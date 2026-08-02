@@ -1,4 +1,4 @@
-# Spostare il progetto su un altro computer
+# Spostare il progetto su un altro PC Windows
 
 Ci sono **tre** cose separate da portare, ed è facile ricordarsene solo una:
 
@@ -10,102 +10,100 @@ Ci sono **tre** cose separate da portare, ed è facile ricordarsene solo una:
 
 ---
 
-## Prima di spegnere questo PC
+## Su questo PC
 
 ### 1. Esporta i tuoi dati dall'app
 
 Apri l'app dove la usi (telefono o browser) → **Altro → Backup → Esporta**.
-Scarica un file `strength-hypertrophy-backup-<data>.json`. Mettilo al sicuro
-(mail a te stesso, cloud, chiavetta). Contiene diario, protocolli, nutrizione,
-peso e misure: è l'unica copia.
+Scarica un file `strength-hypertrophy-backup-<data>.json`. Mettilo al sicuro:
+mail a te stesso, cloud, chiavetta. Contiene diario, protocolli, nutrizione,
+peso e misure — è l'unica copia che esiste.
 
 > Il backup segue il browser, non il computer. Se sul telefono usi la PWA
-> installata, quei dati sono già lì e non serve spostarli — l'export serve
+> installata, quei dati restano lì e non serve spostarli: l'export vale
 > comunque come rete di sicurezza.
 
-### 2. Metti il sorgente su GitHub
+### 2. Crea il repository del sorgente
 
-Il codice è già preparato per essere versionato (c'è un `.gitignore` che tiene
-fuori `node_modules` e `dist`). Da questa cartella:
+Su [github.com/new](https://github.com/new):
 
-```bash
-git init
-git add .
-git commit -m "Sorgente S&C"
-```
+- **Repository name:** `S-C-src`
+- **Private** ✔
+- **non** spuntare README, .gitignore né licenza (il repo dev'essere vuoto)
 
-Poi crea un repository **nuovo e privato** su github.com — chiamalo per esempio
-`S-C-src`, **senza** README né .gitignore iniziali — e collega:
+Poi, da questa cartella (`SC_claudecode`), in PowerShell:
 
-```bash
+```powershell
 git remote add origin https://github.com/Pietro93-3/S-C-src.git
-git branch -M main
 git push -u origin main
 ```
 
-> Perché un repo separato: `Pietro93-3/S-C` è servito da GitHub Pages, la sua
-> radice *è* il sito. Mettere dentro anche il sorgente funzionerebbe, ma rende
-> il deploy più facile da sbagliare.
+Il commit è già pronto: 194 file, 1,3 MB, senza `node_modules` né `dist`.
 
-> Perché privato: dentro non ci sono password, ma ci sono i tuoi protocolli di
-> allenamento e i due `.docx` da cui li ho ricavati. Pubblico va bene lo stesso
-> se ti sta bene condividerli.
+Se al push chiede le credenziali, la password normale di GitHub non funziona:
+serve un [Personal Access Token](https://github.com/settings/tokens/new)
+(classic, spunta `repo`) da incollare al posto della password.
+
+> Perché un repo separato da `S-C`: quello è servito da GitHub Pages, la sua
+> radice *è* il sito pubblicato. Mettere dentro anche il sorgente funzionerebbe,
+> ma rende il deploy più facile da sbagliare.
 
 ---
 
-## Sul computer nuovo
+## Sul PC nuovo
 
-### 3. Installa Node
+### 3. Installa Node e Git
 
-Scarica la versione **LTS** da [nodejs.org](https://nodejs.org) e installala.
-Verifica in un terminale nuovo:
+- **Node:** versione **LTS** da [nodejs.org](https://nodejs.org) — durante
+  l'installazione lascia spuntato *"Add to PATH"*
+- **Git:** da [git-scm.com](https://git-scm.com/download/win)
 
-```bash
+Apri un terminale **nuovo** (il PATH non si aggiorna in quelli già aperti) e
+verifica:
+
+```powershell
 node -v
 npm -v
+git --version
 ```
 
-Qualsiasi versione da 20 in su va bene (qui gira la 24).
+Se `node` non viene trovato, per quella sessione basta:
 
-### 4. Riprendi le due cartelle
+```powershell
+$env:PATH += ';C:\Program Files\nodejs'
+```
 
-```bash
+### 4. Scarica le due cartelle
+
+Scegli una cartella di lavoro **senza `&` nel nome** — per esempio
+`C:\Users\<tuonome>\Progetti\SC`. La `&` di `Desktop\S&C` rompe `npx` su
+Windows, ed è l'unico motivo per cui qui i comandi si lanciano nella forma
+lunga `node .\node_modules\...`. Cambiando nome il problema sparisce.
+
+```powershell
+cd C:\Users\<tuonome>\Progetti\SC
 git clone https://github.com/Pietro93-3/S-C-src.git SC_claudecode
 git clone https://github.com/Pietro93-3/S-C.git S-C-repo
 ```
 
-Tienile **una accanto all'altra**, come qui: la procedura di rilascio copia da
-una all'altra.
-
-> Evita di chiamare la cartella che le contiene `S&C`. La `&` nel percorso rompe
-> `npx` su Windows, ed è la ragione per cui in questo progetto i comandi si
-> lanciano con `node ./node_modules/...`. Un nome come `SC` toglie il problema.
+Tienile **una accanto all'altra**, come qui: la procedura di rilascio copia
+da una all'altra.
 
 ### 5. Installa le dipendenze e prova
 
-Dentro `SC_claudecode`:
-
-```bash
+```powershell
+cd SC_claudecode
 npm install
 npm test
 npm run dev
 ```
 
-I test devono essere tutti verdi (sono ~700). `npm run dev` apre l'app su
-http://localhost:5173.
+`npm install` scarica ~82 MB e ci mette un minuto. I test devono essere tutti
+verdi (sono circa 700). `npm run dev` apre l'app su http://localhost:5173.
 
 ### 6. Rimetti dentro i tuoi allenamenti
 
-Apri l'app → **Altro → Backup → Ripristina** → scegli il file `.json` del
-punto 1.
-
-### 7. Configura git per il push
-
-Al primo `git push` GitHub chiede le credenziali: serve un
-[Personal Access Token](https://github.com/settings/tokens) (classic, permesso
-`repo`) al posto della password. In alternativa installa
-[GitHub CLI](https://cli.github.com) e fai `gh auth login`, che sistema tutto
-da solo.
+Nell'app → **Altro → Backup → Ripristina** → scegli il `.json` del punto 1.
 
 ---
 
@@ -115,17 +113,21 @@ Da `SC_claudecode`:
 
 1. `npm test` — tutto verde
 2. `npm run build`
-3. copia `dist/index.html` e `dist/assets/*` in `../S-C-repo/`
-4. in `../S-C-repo/sw.js` alza `CACHE_VERSION` di uno (v38 → v39)
-5. da `S-C-repo`: `git add -A && git commit -m "..." && git push`
+3. copia `dist\index.html` e `dist\assets\*` dentro `..\S-C-repo\`
+4. in `..\S-C-repo\sw.js` alza `CACHE_VERSION` di uno (v38 → v39)
+5. da `S-C-repo`: `git add -A`, `git commit -m "..."`, `git push`
 
-Il punto 4 è obbligatorio: senza, il telefono continua a servire la versione
-vecchia dalla cache. Dopo il push, sul telefono ricarica **due volte**.
+Il punto 4 non è opzionale. La build produce nomi di file fissi
+(`assets/index.js`, `assets/index.css`): l'URL non cambia mai fra una versione
+e l'altra, e il browser decide se c'è un aggiornamento confrontando `sw.js`
+byte per byte. Se resta identico, sul telefono continui a vedere la versione
+vecchia. Dopo il push ricarica **due volte**: la prima installa il service
+worker nuovo, la seconda serve i file nuovi.
 
 ---
 
-## Cosa non viene copiato, e va bene così
+## Cosa non viene copiato, ed è giusto così
 
-- `node_modules/` — 82 MB che `npm install` ricrea identici
-- `dist/` — si rigenera con `npm run build`
-- `.claude/settings.local.json` — i permessi valgono per questa macchina
+- `node_modules\` — 82 MB che `npm install` ricrea identici
+- `dist\` — si rigenera con `npm run build`
+- `.claude\settings.local.json` — i permessi valgono per la singola macchina
