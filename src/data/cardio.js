@@ -1,0 +1,21 @@
+// Fonte di verità per i tipi di attività aerobica.
+// id: chiave salvata in cardioLog.tipo · label: testo UI · icon: nome icona (vedi iconForCardio) · hasDist: mostra campo distanza.
+// Nessuna emoji: le icone sono componenti SVG coerenti col resto dell'app.
+export const CARDIO_TYPES = [
+  { id: "corsa",      label: "Corsa",       icon: "run",      hasDist: true },
+  { id: "camminata",  label: "Camminata",   icon: "walk",     hasDist: true },
+  { id: "bici",       label: "Bici",        icon: "bike",     hasDist: true },
+  { id: "nuoto",      label: "Nuoto",       icon: "waves",    hasDist: true },
+  { id: "vogatore",   label: "Vogatore",    icon: "rowing",   hasDist: true },
+  { id: "ellittica",  label: "Ellittica",   icon: "activity", hasDist: false },
+  { id: "cyclette",   label: "Cyclette",    icon: "bike",     hasDist: false },
+  { id: "altro",      label: "Altro",       icon: "activity", hasDist: false },
+];
+
+// Livelli di intensità per l'attività aerobica.
+// id: chiave salvata in cardioLog.intensita · label: testo UI · color: token stato.
+export const CARDIO_INTENSITIES = [
+  { id: "facile",   label: "Facile",   color: "#3FB950" },
+  { id: "moderata", label: "Moderata", color: "#CFEF32" },
+  { id: "intensa",  label: "Intensa",  color: "#F85149" },
+];

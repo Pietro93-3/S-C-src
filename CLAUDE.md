@@ -1,0 +1,107 @@
+# S&C — Strength & Conditioning
+
+PWA personale per programmare e registrare allenamenti di forza e condizionamento.
+Gira interamente in locale: nessuna chiamata di rete, tutti i dati in `localStorage`.
+Interfaccia in italiano, usata da telefono.
+
+**Stack:** Vite 5 + React 18 + Vitest (jsdom). Nessuna libreria di UI: gli stili sono
+inline, i token stanno in `src/lib/tokens.js`.
+
+---
+
+## Comandi
+
+```bash
+npm install          # una volta, dopo aver clonato
+npm run dev          # server di sviluppo su :5173
+npm test             # suite completa — deve restare tutta verde
+npm run build        # produzione in dist/
+```
+
+### Su Windows, se npm non parte
+
+Due trappole di questa macchina, indipendenti dal progetto:
+
+1. **Node può non essere nel PATH della shell.** Aggiungerlo per la sessione:
+   `$env:PATH += ';C:\Program Files\nodejs'`
+2. **La `&` in `Desktop\S&C` rompe `npx`**, che passa il percorso a `cmd` senza
+   quotarlo. Chiamare gli eseguibili direttamente con node:
+   ```powershell
+   node ".\node_modules\vitest\vitest.mjs" run
+   node ".\node_modules\vite\bin\vite.js" build
+   ```
+   Rinominare la cartella senza `&` fa sparire il problema una volta per tutte.
+
+---
+
+## Pubblicazione
+
+Il repository GitHub `Pietro93-3/S-C` **non contiene il sorgente**: contiene il sito
+già compilato, servito da GitHub Pages. Sta in una cartella separata (`../S-C-repo`).
+
+Rilascio:
+
+1. `npm run build`
+2. copiare `dist/index.html` e `dist/assets/*` dentro `S-C-repo/`
+3. **incrementare `CACHE_VERSION` in `S-C-repo/sw.js`** (v38 → v39, …)
+4. commit e push da `S-C-repo`
+
+Il passo 3 non è opzionale. La build produce nomi di file fissi
+(`assets/index.js`, `assets/index.css`, vedi `vite.config.js`): l'URL non cambia mai
+fra una versione e l'altra, quindi il browser confronta il service worker byte per
+byte per decidere se c'è un aggiornamento. Se `sw.js` è identico, l'utente continua a
+vedere la versione vecchia anche dopo il push.
+
+Dopo il deploy servono due ricariche: la prima installa il nuovo service worker, la
+seconda serve i file nuovi.
+
+---
+
+## Come è fatto
+
+```
+src/
+  App.jsx                  root: viste, overlay, gestione del tasto "indietro"
+  store/
+    useAppState.js         tutto lo stato + persistenza su localStorage (chiavi pb_*)
+    AppContext.jsx         il contesto che lo distribuisce
+  views/                   Calendar, Dashboard (Progressi), Nutrition, Timer,
+                           Conditioning, e una *SetupView per famiglia di protocollo
+  components/              DayLog (la scheda del giorno), SetPopup, Glossario, …
+  data/                    protocolli, esercizi, WOD, circuiti di condizionamento
+  lib/                     logica pura, senza React — è qui che vivono i calcoli
+  *.test.js(x)             i test stanno accanto al codice, non in una cartella a parte
+```
+
+### Regole che si pagano care se si dimenticano
+
+- **`lib/` non importa React.** È la parte testabile senza DOM: i test `.js` girano in
+  ambiente node, solo i `.jsx` in jsdom (vedi `environmentMatchGlobs` in `vite.config.js`).
+- **Le date sono stringhe locali `YYYY-MM-DD`, mai `toISOString()`.** In Italia la
+  mezzanotte locale cade nel giorno prima in UTC, e le finestre "ultimi 28 giorni"
+  finivano per contarne 29. Usare `lib/dateKeys.js`.
+- **I protocolli precompilano kg *e* ripetizioni.** Per distinguere una seduta svolta
+  da una solo programmata serve il timbro `ts` (lo scrive `updateSet`) o la spunta
+  `eseguita`. Guardare i numeri non basta: c'è già scritto tutto.
+- **I carichi dei metodi vengono dai *carichi di riferimento***
+  (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
+  profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
+- **`* { touch-action: pan-y }`** in `styles.css` impedisce a iOS di consegnare i
+  gesti orizzontali al JS: i caroselli usano lo scroll-snap nativo, non handler.
+- **`* { overscroll-behavior: contain }`** rende ogni `overflow: hidden` un contenitore
+  di scroll che rifiuta di propagare al genitore. È stata la causa di più di un
+  "la pagina non scrolla".
+- **Su iOS `new AudioContext()` può lanciare** (limite per pagina): nel timer il
+  comando va eseguito *prima* dell'audio, e l'audio va sempre in `try/catch`.
+
+---
+
+## Verifica
+
+Prima di considerare finito un lavoro: `npm test` verde, `npm run build` pulito, e
+— se il cambiamento si vede — una prova nel browser con dati seminati in
+`localStorage`, ricordandosi di ripulirli dopo.
+
+I dati dell'utente si esportano dall'app stessa: menù **Altro → Backup → Esporta**,
+che scarica un `strength-hypertrophy-backup-<data>.json`. Lo stesso pannello lo
+ricarica con **Ripristina**.

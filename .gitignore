@@ -1,0 +1,16 @@
+# Dipendenze: si riscaricano con "npm install" (81 MB, non vanno in git)
+node_modules/
+
+# Build: si rigenera con "npm run build". Quello pubblicato vive in S-C-repo.
+dist/
+
+# Permessi decisi macchina per macchina
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# File temporanei dei test
+src/_tmp_*.test.js

@@ -1,0 +1,1144 @@
+// ─── DAYLOG ───────────────────────────────────────────────────────────
+import { createPortal } from "react-dom";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { isWeightedLift, zavorraSuggerita, latestBodyweight } from "../lib/weightedLifts.js";
+import { useAppContext } from "../store/AppContext.jsx";
+import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap, IconFlame, IconAndamento, IconScheda, IconPulse, IconEsporta } from "../components/icons.jsx";
+import { COND_WORKOUTS, COND_CATEGORIE, CATEGORIE_CON_DISTANZA } from "../data/conditioning.js";
+import { RunningLog } from "./RunningAnalysis.jsx";
+import { getProtocollo } from "../data/protocols.js";
+import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
+import { tabellaMetodo } from "../lib/tabelleMetodi.js";
+import { setTimerSession } from "../lib/timerStore.js";
+import { timerDaCondizionamento, etichettaTimer } from "../lib/timerDaCondizionamento.js";
+import { risultatiDiCircuito, miglioreDiSempre, confrontoUltimo, valoreRisultato } from "../lib/storicoCondizionamento.js";
+import { statisticheGiri, fmtGiro } from "../lib/giri.js";
+import { stima6RM } from "../lib/metodo605.js";
+import { TabellaMetodo } from "./TabellaMetodo.jsx";
+
+// ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
+function CondSwapModal({ currentId, onPick, onClose }) {
+  const [q, setQ] = useState("");
+  const ql = q.trim().toLowerCase();
+  return createPortal(
+    <div onClick={onClose}
+      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "85vh", display: "flex", flexDirection: "column", boxSizing: "border-box" }}>
+        <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, marginBottom: 12 }}>Sostituisci workout — solo per questo giorno</div>
+        <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Cerca un workout…"
+          style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 12 }} />
+        <div style={{ overflowY: "auto", flex: 1 }}>
+          {Object.entries(COND_CATEGORIE).map(([cat, meta]) => {
+            const items = COND_WORKOUTS.filter(w => w.categoria === cat && (!ql || w.nome.toLowerCase().includes(ql)));
+            if (!items.length) return null;
+            return (
+              <div key={cat} style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 12, color: "#2DD4BF", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>{meta.sigla}</div>
+                {items.map(w => (
+                  <div key={w.id} onClick={() => onPick(w)}
+                    style={{ padding: "10px 8px", borderRadius: 8, cursor: "pointer", color: w.id === currentId ? "#2DD4BF" : "#ddd", fontWeight: w.id === currentId ? 700 : 400, fontSize: 13, borderBottom: "1px solid #1C1C1F" }}>
+                    {w.nome}{w.id === currentId ? "  · attuale" : ""}
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+        <button onClick={onClose}
+          style={{ background: "#2A2A2E", color: "#aaa", border: "none", borderRadius: 8, padding: "11px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", marginTop: 8 }}>Chiudi</button>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+
+// Suggerimento swipe: lo scorrimento orizzontale tra i giorni non si scopre da solo,
+// quindi lo mostriamo sotto lo stato vuoto solo per le prime aperture dell'app.
+// Le altre sezioni dell'app, raggiungibili dal diario invece che da un menu:
+// il diario è la schermata da cui si parte, e da lì si arriva ovunque. Compare
+// sia nei giorni con allenamento sia nei giorni di riposo.
+// Niente cornici: icona sopra, etichetta sotto, dopo una riga di stacco. Così
+// smettono di competere con le azioni del giorno (Esercizi, Timer…), che sono i
+// comandi che si usano mentre ci si allena. Questo è un piede di pagina, non una
+// tastiera. WOD/Benchmark non è qui: vive dentro Condizionamento, perché risponde
+// alla stessa domanda ("che lavoro metabolico faccio oggi?").
+function SezioniApp() {
+  const { setView, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
+  // Un colore per icona non codificherebbe niente: sarebbe decorazione, e il piede
+  // di pagina finirebbe per gridare più dei comandi sopra. Il colore resta un solo
+  // accento per schermata, speso sull'azione primaria del giorno.
+  const sezioni = [
+    { id: "dashboard",    Icon: IconAndamento, label: "Progressi",       vai: () => setView("dashboard") },
+    { id: "nutrizione",   Icon: IconFlame,     label: "Nutrizione",      vai: () => setView("nutrizione") },
+    { id: "feedback",     Icon: IconScheda,    label: "Protocolli",      vai: () => setView("feedback") },
+    { id: "conditioning", Icon: IconPulse,     label: "Condizionamento", vai: () => setView("conditioning") },
+    { id: "backup",       Icon: IconEsporta,   label: "Backup",          vai: () => { setShowBackup(true); setBackupMsg(null); setRestoreConfirm(null); } },
+  ];
+  return (
+    <>
+      <div style={{ height: 1, background: "#1e1e22", margin: "16px 0 4px" }} />
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
+        {sezioni.map(s => (
+          <button key={s.id} onClick={s.vai}
+            style={{ flex: "0 0 33.33%", display: "flex", flexDirection: "column", alignItems: "center", gap: 5, background: "transparent", border: "none", padding: "10px 2px", cursor: "pointer", fontFamily: "inherit" }}>
+            <s.Icon size={19} color="#6b6b73" strokeWidth={1.75} />
+            <span style={{ fontSize: 11, fontWeight: 600, color: "#8b8b93", textAlign: "center" }}>{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// Le volte precedenti che questo stesso circuito è stato fatto. Compare solo
+// quando c'è davvero uno storico: al primo tentativo non c'è niente da
+// confrontare, e dirlo comunque sarebbe rumore.
+function StoricoCircuito({ condId }) {
+  const { timerWodLog } = useAppContext();
+  const risultati = useMemo(() => risultatiDiCircuito(timerWodLog, condId), [timerWodLog, condId]);
+  if (risultati.length < 1) return null;
+
+  const migliore = miglioreDiSempre(risultati);
+  const confronto = confrontoUltimo(risultati);
+  const etichetta = (r) => {
+    const v = valoreRisultato(r);
+    if (!v) return "—";
+    return v.unita === "s" ? fmtGiro(v.valore) : `${v.valore} ${v.unita}`;
+  };
+  const dataBreve = (d) => { const [, m, g] = d.split("-"); return `${Number(g)}/${Number(m)}`; };
+
+  return (
+    <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+      <div style={{ display: "flex", alignItems: "baseline", marginBottom: 6 }}>
+        <span style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6 }}>
+          Le volte precedenti
+        </span>
+        {confronto?.migliorato != null && (
+          <span style={{ marginLeft: "auto", fontSize: 10.5, color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
+            {confronto.migliorato ? "meglio" : "sotto"} della volta scorsa · {confronto.giorniDaAllora} giorni fa
+          </span>
+        )}
+      </div>
+      {risultati.slice(0, 4).map((r, i) => {
+        const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data;
+        return (
+          <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
+            <span style={{ fontSize: 11, color: "#5f5e5a", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>
+            <span style={{ fontSize: 12, color: eIlMigliore ? "#E8A838" : "#ddd", fontWeight: eIlMigliore ? 800 : 400, fontVariantNumeric: "tabular-nums" }}>
+              {eIlMigliore ? "★ " : ""}{etichetta(r)}
+            </span>
+            {r.giri?.filter(g => g.completo).length > 1 && (
+              <span style={{ fontSize: 10.5, color: "#5f5e5a", marginLeft: "auto" }}>
+                giro medio {fmtGiro(statisticheGiri(r.giri).media)}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SwipeHint() {
+  const [visible] = useState(() => {
+    try {
+      const n = Number(localStorage.getItem("pb_swipe_hint") || 0);
+      if (n >= 5) return false;
+      localStorage.setItem("pb_swipe_hint", String(n + 1));
+      return true;
+    } catch { return true; }
+  });
+  if (!visible) return null;
+  return (
+    <div style={{ textAlign: "center", fontSize: 10.5, color: "#3A3A40", marginTop: 10 }}>
+      ← scorri per cambiare giorno →
+    </div>
+  );
+}
+import { InlineSetCard } from "../components/InlineSetCard.jsx";
+import { CardioList } from "../components/CardioList.jsx";
+import { TimerWodList } from "../components/TimerWodList.jsx";
+import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
+import { epley, lastTimeForExercise, habitualDurationBand, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
+import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from "../lib/carichiRiferimento.js";
+
+  export function DayLog({ dkey }) {
+  const {
+    addSetToEx,
+    cardioLog,
+    confirmDeleteCycle,
+    exMenu,
+    goToday,
+    profile,
+    bwLog,
+    sessions,
+    setCalOpen,
+    setCardioModal,
+    setLogExpanded,
+    setConfirmDeleteCycle,
+    setCopyFrom,
+    setExMenu,
+    setExNote,
+    setExPicker,
+    setLastTimeView,
+    setMovingDay,
+    toggleSuperset,
+    removeSession,
+    removeDayExercise,
+    reorderDayExercises,
+    protocolState,
+    setSixRM,
+    setView,
+    setTimerDkey,
+    timerWodLog,
+    setSessions,
+    setShowBackup,
+    setBackupMsg,
+    setRestoreConfirm,
+  } = useAppContext();
+
+  // Apre il timer col giorno corrente come destinazione del risultato
+  const apriTimer = () => { setTimerDkey(dkey); setView("timer"); };
+
+  // Timer già impostato sul formato del circuito: AMRAP, EMOM, Tabata, death by
+  // o cronometro vengono dedotti dal testo del lavoro, così partire è un tocco
+  // invece di riconfigurare la modalità a mano ogni volta.
+  const apriTimerCond = (ex) => {
+    const conf = timerDaCondizionamento({
+      nome: ex.nome, schema: ex.condData?.schema || [],
+      corpo: ex.condData?.versioneTesto ? [ex.condData.versioneTesto] : [],
+    });
+    if (!conf) { apriTimer(); return; }
+    setTimerDkey(dkey);
+    setTimerSession({
+      mode: conf.mode,
+      cfg: { prepSec: 10, ...conf.cfg },
+      esercizi: conf.esercizi.length ? conf.esercizi : null,
+      // Identità del circuito: senza, il risultato resta un AMRAP come tanti e
+      // lo storico 'GC#22 oggi contro GC#22 fra un anno' non è ricostruibile.
+      cond: { id: ex.condData?.condId || null, nome: ex.nome, categoria: ex.condData?.categoria || null },
+      dkey,
+      startTs: null, pausedAt: null, marks: [], fermato: null,
+    });
+    setView("timer");
+  };
+
+  // ── Sostituzione del workout di condizionamento per il singolo giorno ────
+  const [swapCond, setSwapCond] = useState(null); // indice esercizio | null
+  const sostituisciCond = (ei, w) => {
+    setSessions(prev => {
+      const sess = prev[dkey];
+      if (!sess?.sessione?.[ei]) return prev;
+      const old = sess.sessione[ei];
+      const nuovo = {
+        ...old, nome: w.nome, commento: "",
+        condData: {
+          condId: w.id, categoria: w.categoria, schema: w.schema || [],
+          versione: "classica", versioneLabel: "Classica",
+          versioneTesto: (w.corpo || []).join(" "),
+        },
+      };
+      // Se il titolo della sessione cita il vecchio workout, aggiornalo
+      const titolo = sess.titolo && old.nome && sess.titolo.includes(old.nome)
+        ? sess.titolo.replace(old.nome, w.nome)
+        : sess.titolo;
+      return { ...prev, [dkey]: { ...sess, titolo, sessione: sess.sessione.map((e, i) => (i === ei ? nuovo : e)) } };
+    });
+    setSwapCond(null);
+  };
+
+  // Registra/rimuove la corsa (km + tempo) su una sessione aerobica del giorno
+  const salvaRunData = (ei, data) => {
+    setSessions(prev => {
+      const sess = prev[dkey];
+      if (!sess?.sessione?.[ei]) return prev;
+      const nuovo = { ...sess.sessione[ei] };
+      if (data) nuovo.runData = data; else delete nuovo.runData;
+      return { ...prev, [dkey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? nuovo : e)) } };
+    });
+  };
+
+  // ── Carichi di riferimento ───────────────────────────────────────────────
+  // Un solo numero per alzata, usato ovunque: nel banner RM 1–8, nelle tabelle
+  // dei metodi e nei banner dei protocolli. Viene dagli ultimi 30 giorni di
+  // allenamento, col massimale del profilo come riserva (vedi carichiRiferimento).
+  // `dettaglio` porta anche la fonte, così la UI può dirlo invece di lasciar
+  // credere che sia sempre il valore inserito a mano.
+  const riferimenti = useMemo(
+    () => carichiRiferimento(sessions, profile, { dettaglio: true }),
+    [sessions, profile]
+  );
+  // La stessa cosa in forma piatta, per i metodi che vogliono { squat: 140, … }.
+  const rmsRiferimento = useMemo(() => {
+    const out = {};
+    for (const [lift, v] of Object.entries(riferimenti)) out[lift] = v.valore;
+    return out;
+  }, [riferimenti]);
+
+  const [rmOpenMap, setRmOpenMap] = useState({});
+  const [tabOpenMap, setTabOpenMap] = useState({});
+  // Esecuzione della sessione: aperta la 1ª settimana (la leggi), poi collassata di default
+  const [esecOpen, setEsecOpen] = useState(null); // null = usa il default per settimana
+
+  // ── Drag-to-reorder ──────────────────────────────────────────────────────
+  const [drag, setDrag] = useState(null);
+  // drag = { activeIdx, targetIdx, startY, currentY, cardHeight } | null
+  const cardRefs = useRef({});
+  const longPressTimer = useRef(null);
+  const pointerStart = useRef(null); // { ei, startX, startY }
+  const dragRef = useRef(null);      // mirror of drag state for window listeners
+  const reorderRef = useRef(reorderDayExercises);
+  const dkeyRef = useRef(dkey);
+  const cleanupDragListeners = useRef(null);
+  const LONG_PRESS_MS = 450;
+  const CANCEL_PX = 10;
+
+  useEffect(() => { reorderRef.current = reorderDayExercises; }, [reorderDayExercises]);
+  useEffect(() => { dkeyRef.current = dkey; }, [dkey]);
+
+  const setDragSync = useCallback((val) => {
+    const next = typeof val === "function" ? val(dragRef.current) : val;
+    dragRef.current = next;
+    setDrag(next);
+  }, []);
+
+  const onCardDown = useCallback((ei, e) => {
+    if (e.button != null && e.button !== 0) return;
+    pointerStart.current = { ei, startX: e.clientX, startY: e.clientY };
+
+    longPressTimer.current = setTimeout(() => {
+      const ref = pointerStart.current;
+      if (!ref) return;
+      pointerStart.current = null;
+
+      const cardEl = cardRefs.current[ref.ei];
+      const cardHeight = cardEl ? (cardEl.getBoundingClientRect().height + 13) : 90;
+      setDragSync({ activeIdx: ref.ei, targetIdx: ref.ei, startY: ref.startY, currentY: ref.startY, cardHeight });
+
+      // Non-passive touchmove so preventDefault() actually stops scroll on mobile
+      const handleMove = (ev) => {
+        ev.preventDefault();
+        const clientY = ev.touches ? ev.touches[0]?.clientY : ev.clientY;
+        if (clientY == null) return;
+        const d = dragRef.current;
+        if (!d) return;
+        const n = Object.keys(cardRefs.current).length;
+        const dy = clientY - d.startY;
+        const newTarget = Math.max(0, Math.min(n - 1, Math.round(d.activeIdx + dy / d.cardHeight)));
+        setDragSync(prev => prev ? { ...prev, currentY: clientY, targetIdx: newTarget } : null);
+      };
+
+      const handleEnd = () => {
+        const d = dragRef.current;
+        if (d && d.activeIdx !== d.targetIdx) {
+          reorderRef.current(dkeyRef.current, d.activeIdx, d.targetIdx);
+        }
+        setDragSync(null);
+        if (cleanupDragListeners.current) { cleanupDragListeners.current(); cleanupDragListeners.current = null; }
+      };
+
+      window.addEventListener('touchmove', handleMove, { passive: false });
+      window.addEventListener('touchend', handleEnd);
+      window.addEventListener('touchcancel', handleEnd);
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+
+      cleanupDragListeners.current = () => {
+        window.removeEventListener('touchmove', handleMove);
+        window.removeEventListener('touchend', handleEnd);
+        window.removeEventListener('touchcancel', handleEnd);
+        window.removeEventListener('mousemove', handleMove);
+        window.removeEventListener('mouseup', handleEnd);
+      };
+    }, LONG_PRESS_MS);
+  }, [setDragSync]);
+
+  // Pre-drag only: cancel long press if finger moved too much
+  const onCardMove = useCallback((ei, e) => {
+    if (!pointerStart.current || pointerStart.current.ei !== ei) return;
+    const dx = Math.abs(e.clientX - pointerStart.current.startX);
+    const dy = Math.abs(e.clientY - pointerStart.current.startY);
+    if (dx > CANCEL_PX || dy > CANCEL_PX) {
+      clearTimeout(longPressTimer.current);
+      pointerStart.current = null;
+    }
+  }, []);
+
+  const onCardUp = useCallback(() => {
+    clearTimeout(longPressTimer.current);
+    pointerStart.current = null;
+  }, []);
+
+  const onCardCancel = useCallback(() => {
+    clearTimeout(longPressTimer.current);
+    pointerStart.current = null;
+    if (dragRef.current) {
+      setDragSync(null);
+      if (cleanupDragListeners.current) { cleanupDragListeners.current(); cleanupDragListeners.current = null; }
+    }
+  }, [setDragSync]);
+
+ const sess = sessions[dkey];
+
+ if (!sess || !sess.sessione || sess.sessione.length === 0) {
+   const dayCardio = cardioLog[dkey] || [];
+   const dayTimerWods = timerWodLog?.[dkey] || [];
+   const hasExtra = dayCardio.length > 0 || dayTimerWods.length > 0;
+   return (
+     <div>
+       {dayTimerWods.length > 0 && <TimerWodList dkey={dkey} />}
+       {dayCardio.length > 0 && <CardioList dkey={dkey} />}
+       <div style={{ background: "#141416", borderRadius: 12, padding: "20px 14px", border: `1px ${hasExtra ? "solid #2A2A2E" : "dashed #2A2A2E"}`, textAlign: "center" }}>
+         {hasExtra ? (
+           <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: 14 }}>Aggiungi altro a questa giornata</div>
+         ) : (
+           <div style={{ marginBottom: 14 }}>
+             <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}><IconMoon size={22} color="#3A3A40" /></div>
+             <div style={{ fontSize: 13, color: "#A1A1AA", fontWeight: 600 }}>Giorno di riposo</div>
+             <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 2 }}>Nessun allenamento in programma</div>
+           </div>
+         )}
+         <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+           <button onClick={() => setExPicker({ mode: "add", dkey })}
+             style={{ display: "flex", alignItems: "center", gap: 5, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 8, padding: "9px 16px", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+             <IconPlus size={14} /> Aggiungi
+           </button>
+           <button onClick={apriTimer}
+             style={{ display: "flex", alignItems: "center", gap: 5, background: "transparent", color: "#2DD4BF", border: "1px solid rgba(45,212,191,0.4)", borderRadius: 8, padding: "9px 14px", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+             Timer
+           </button>
+         </div>
+         <button onClick={() => setCopyFrom({ toKey: dkey })}
+           style={{ display: "inline-flex", alignItems: "center", gap: 5, margin: "12px auto 0", background: "transparent", color: "#8b8b93", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+           <IconCopy size={14} /> Copia da un altro giorno
+         </button>
+       </div>
+       <SezioniApp />
+       <SwipeHint />
+     </div>
+   );
+ }
+
+ return (
+   <div>
+     {/* La barra azioni (calendario/Oggi/Sposta/cestino) è renderizzata in modo
+         fisso in CalendarView, fuori dal track traslabile, così resta ancorata
+         in alto anche col calendario aperto. Qui non va più duplicata. */}
+
+     {/* Modal sostituzione condizionamento (solo questo giorno) */}
+     {swapCond != null && (
+       <CondSwapModal
+         currentId={sess?.sessione?.[swapCond]?.condData?.condId}
+         onPick={w => sostituisciCond(swapCond, w)}
+         onClose={() => setSwapCond(null)}
+       />
+     )}
+
+     {/* Banner sessione schema (Titano 2 / varianti) */}
+     {sess.titolo && sess.fromHybrid && (() => {
+       // Default: aperta la settimana 1, collassata dopo (l'esecuzione la conosci già)
+       const aperta = esecOpen != null ? esecOpen : (sess.settimana ? sess.settimana <= 1 : true);
+       return (
+       <div style={{ background: sess.isCircuito ? "rgba(207,240,50,0.08)" : "rgba(88,166,255,0.08)", border: `1px solid ${sess.isCircuito ? "rgba(207,240,50,0.3)" : "rgba(88,166,255,0.3)"}`, borderRadius: 10, padding: "10px 14px", marginBottom: 10 }}>
+         <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+           <div style={{ flex: 1, fontSize: 12, fontWeight: 800, color: sess.isCircuito ? "#CFEF32" : "#58A6FF", letterSpacing: 0.3 }}>
+             {sess.titolo}
+           </div>
+           {sess.esecuzione && (
+             <button onClick={() => setEsecOpen(!aperta)} aria-label={aperta ? "Nascondi esecuzione" : "Mostra esecuzione"}
+               style={{ flexShrink: 0, background: "transparent", border: "none", color: "#71717A", fontSize: 11, cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", alignItems: "center", gap: 3 }}>
+               {aperta ? "meno" : "come si esegue"}
+               <span style={{ display: "inline-flex", transform: aperta ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={14} /></span>
+             </button>
+           )}
+         </div>
+         {sess.esecuzione && aperta && (
+           <div style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 6, lineHeight: 1.5 }}>{sess.esecuzione}</div>
+         )}
+       </div>
+       );
+     })()}
+
+     {/* Statistiche di riepilogo: secondarie, da rivedere a fine sessione (non il focus durante l'allenamento) */}
+     <div style={{ display: "flex", gap: 7, color: "#71717A", fontSize: 12, fontWeight: 600, flexWrap: "wrap", marginBottom: 10, padding: "0 4px", justifyContent: "center" }}>
+       <span>{sess.exs} esercizi</span><span>·</span><span>{sess.sets} serie</span><span>·</span><span>{sess.kg} kg</span>
+       {(() => {
+         // Preferisci la durata REALE appresa dalle abitudini (almeno 3 sedute valide registrate nel
+         // tempo, anche con schede diverse). Finché non c'è abbastanza storico, ripiega sulla stima
+         // teorica dalla scheda. La prima è personale e migliora; la seconda è un'approssimazione a priori.
+         const band = habitualDurationBand(sessions);
+         if (band && band.low != null) {
+           return <><span>·</span><span style={{ color: "#A1A1AA" }} title="Durata tipica delle tue sedute, appresa dallo storico">⌀ {band.low === band.high ? band.low : `${band.low}-${band.high}`}′</span></>;
+         }
+         return null;
+       })()}
+     </div>
+     <div style={{ display: "flex", justifyContent: "center", gap: 14, marginBottom: 14 }}>
+       {(sess.groups || []).map(g => <span key={g} style={{ fontSize: 12, fontWeight: 700, color: GROUP_COLORS[g] || "#A1A1AA" }}>{groupLabel(g)}</span>)}
+     </div>
+
+     {/* Esercizi con serie e pallini di sforzo */}
+     {(sess.sessione || []).map((ex, ei) => {
+       const linkedNext = !!ex.superset && ei < sess.sessione.length - 1;
+       const linkedPrev = ei > 0 && !!sess.sessione[ei - 1].superset;
+       const inSS = linkedNext || linkedPrev;
+
+       const isDragging = drag?.activeIdx === ei;
+       const dragDy = isDragging ? (drag.currentY - drag.startY) : 0;
+       let displaceDy = 0;
+       if (drag && !isDragging) {
+         const { activeIdx, targetIdx, cardHeight } = drag;
+         if (targetIdx > activeIdx && ei > activeIdx && ei <= targetIdx) displaceDy = -cardHeight;
+         if (targetIdx < activeIdx && ei >= targetIdx && ei < activeIdx) displaceDy = cardHeight;
+       }
+
+       return (
+       <div key={ei}
+         ref={el => { if (el) cardRefs.current[ei] = el; else delete cardRefs.current[ei]; }}
+         onPointerDown={e => onCardDown(ei, e)}
+         onPointerMove={e => onCardMove(ei, e)}
+         onPointerUp={onCardUp}
+         onPointerCancel={onCardCancel}
+         onContextMenu={e => { if (dragRef.current) e.preventDefault(); }}
+         style={{
+           background: "#141416", borderRadius: 12, marginBottom: linkedNext ? 3 : 10,
+           border: isDragging ? "1px solid #CFEF32" : (inSS ? "3px solid #4A5A2E" : "1px solid #2A2A2E"),
+           borderLeft: !isDragging && inSS ? "3px solid #4A5A2E" : undefined,
+           opacity: isDragging ? 0.88 : 1,
+           transform: isDragging
+             ? `translateY(${dragDy}px) scale(1.02)`
+             : displaceDy ? `translateY(${displaceDy}px)` : undefined,
+           boxShadow: isDragging ? '0 12px 40px rgba(0,0,0,0.75), 0 0 0 1px rgba(207,239,50,0.3)' : undefined,
+           transition: isDragging ? 'opacity 150ms, box-shadow 150ms' : 'transform 200ms ease, opacity 150ms',
+           position: 'relative',
+           zIndex: isDragging ? 20 : 'auto',
+           willChange: isDragging ? 'transform' : undefined,
+           touchAction: 'auto',
+         }}>
+         <div style={{ padding: "12px 16px 8px" }}>
+           {inSS && <div style={{ fontSize: 11, fontWeight: 700, color: "#8A8A92", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
+           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+             <span style={{ color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{ex.nome}</span>
+             <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
+               <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
+                 style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
+                 <IconPlus size={20} />
+               </button>
+               <button onClick={(e) => {
+                 if (exMenu && exMenu.dkey === dkey && exMenu.ei === ei) { setExMenu(null); return; }
+                 const r = e.currentTarget.getBoundingClientRect();
+                 setExMenu({ dkey, ei, top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) });
+               }} aria-label="Opzioni esercizio"
+                 style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#999", cursor: "pointer", borderRadius: 9 }}>
+                 <IconDots size={18} />
+               </button>
+               {exMenu && exMenu.dkey === dkey && exMenu.ei === ei && createPortal(
+                 <>
+                   {/* Overlay intero (backdrop + pannello) in portal su body: dentro il track
+                       trasformato, position:fixed avrebbe come containing block il track e lo
+                       stacking context del transform terrebbe il pannello SOTTO il backdrop
+                       (i tap colpivano il backdrop → il menu si chiudeva senza agire). */}
+                   <div onClick={() => setExMenu(null)} style={{ position: "fixed", inset: 0, zIndex: 200 }} />
+                   <div style={{ position: "fixed", top: exMenu.top, right: exMenu.right, background: "#1C1C1F", border: "1px solid #3A3A40", borderRadius: 10, padding: 6, zIndex: 201, minWidth: 190, boxShadow: "0 8px 24px rgba(0,0,0,0.5)" }}>
+                     {[
+                       { lbl: "Ultima volta", fn: () => { setLastTimeView({ name: ex.nome, beforeKey: dkey }); setExMenu(null); } },
+                       { lbl: "Commento", fn: () => { setExNote({ dkey, ei, text: ex.commento || "" }); setExMenu(null); } },
+                       ...(ei < sess.sessione.length - 1 ? [{ lbl: ex.superset ? "Togli superset" : "Superset col successivo", fn: () => { toggleSuperset(dkey, ei); setExMenu(null); } }] : []),
+                       { lbl: "Sostituisci", fn: () => { setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } },
+                       { lbl: "Rimuovi", danger: true, fn: () => { removeDayExercise(dkey, ei); setExMenu(null); } },
+                     ].map(it => (
+                       <div key={it.lbl} onClick={it.fn}
+                         style={{ padding: "8px 12px", borderRadius: 8, cursor: "pointer", color: it.danger ? "#F85149" : "#ddd", fontSize: 13, fontWeight: 600 }}>
+                         {it.lbl}
+                       </div>
+                     ))}
+                   </div>
+                 </>,
+                 document.body
+               )}
+             </div>
+           </div>
+           {(() => {
+             // Se c'è un commento generato (schemi Titano), serie/reps/recupero sono già lì:
+             // la riga info mostra solo il carico (kg · %) per non ripetere le stesse cose due volte.
+             const hasCommento = !!ex.commento && ex.fromHybrid;
+             const hasRec = !hasCommento && ex.rec != null && ex.rec !== "";
+             const hasRir = ex.rir != null && ex.rir !== "";
+             const serieNote = ex.serie?.[0]?.note || "";
+             const hasNote = serieNote && ex.fromHybrid;
+             const parts = [];
+             if (ex.serieRange && !hasCommento) parts.push(`${ex.serieRange}×${ex.serie?.[0]?.reps || "?"}`);
+             if (hasNote) parts.push(serieNote);
+             if (hasRec) parts.push(`rec ${ex.rec}`);
+             if (hasRir) parts.push("RIR " + ex.rir);
+             if (ex.isComplementare && !hasCommento) parts.push("complementare");
+             if (!parts.length) return null;
+             return <div style={{ color: "#8A8A92", fontSize: 12, marginTop: 3, letterSpacing: 0.1 }}>{parts.join(" · ")}</div>;
+           })()}
+           {(() => {
+             if (!ex.commento) return null;
+             // Per l'EMOM il banner dice già tutto: il commento sarebbe un doppione.
+             if (ex.serie?.some(s => s.tipo === "emom")) return null;
+             // Per il 605 i carichi si ricalcolano dal 6RM corrente: le righe salvate
+             // alla generazione possono essere vecchie, e banner e tabella le
+             // sostituiscono con i valori aggiornati.
+             const testo = ex.tipo === "605"
+               ? ex.commento.split("\n").filter(r => !/^(Allenamento \d+:|6RM (di partenza|stimato):|Recupero:|−?\d)/.test(r.trim())).join("\n")
+               : ex.commento;
+             if (!testo.trim()) return null;
+             return <div style={{ color: "#9aa", fontSize: 12, marginTop: 3, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
+           })()}
+         </div>
+         {/* ── Banner RM 1–8: carichi di riferimento dalla forma attuale ── */}
+         {(() => {
+           const liftKey = LIFT_DA_NOME[(ex.nome || "").trim().toLowerCase()];
+           if (!liftKey) return null;
+           const voce = riferimenti[liftKey];
+           if (!voce) return null;
+           const rm1 = voce.valore;   // per pullupZav/dipZav è il totale (bw+zavorra)
+           const isWeighted = LIFT_ZAVORRATI.has(liftKey);
+           const bw = isWeighted ? (Number(profile?.weight) || 0) : 0;
+           const isOpen = !!rmOpenMap[ei];
+           // nRM totale → se zavorrato, mostra la zavorra (totale - bw), mai sotto 0
+           const rms = Array.from({ length: 8 }, (_, i) => {
+             const tot = Math.round((rm1 / (1 + (i + 1) / 30)) * 2) / 2;
+             return isWeighted ? Math.max(0, Math.round((tot - bw) * 2) / 2) : tot;
+           });
+           return (
+             <div style={{ borderTop: "1px solid #1e1e22", borderBottom: "1px solid #1e1e22" }}>
+               <button
+                 onClick={() => setRmOpenMap(m => ({ ...m, [ei]: !m[ei] }))}
+                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "7px 14px", background: "#0d0d0f", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
+                 <span style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.5, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 5 }}>
+                   Carichi di riferimento
+                   <span style={{ fontWeight: 400, color: "#555", fontSize: 10, textTransform: "none", letterSpacing: 0 }}>
+                     · {etichettaFonte(voce.fonte)}{isWeighted && bw > 0 ? ` · zavorra (bw ${bw} kg)` : ""}
+                   </span>
+                 </span>
+                 <span style={{ color: "#555", transform: isOpen ? "rotate(180deg)" : "none", display: "inline-flex", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
+               </button>
+               {isOpen && (
+                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", background: "#1a1a1e" }}>
+                   {rms.map((kg, i) => (
+                     <div key={i} style={{ background: "#0d0d0f", padding: "8px 4px 7px", textAlign: "center", borderTop: i >= 4 ? "1px solid #1a1a1e" : undefined, borderRight: (i + 1) % 4 !== 0 ? "1px solid #1a1a1e" : undefined }}>
+                       <div style={{ fontSize: 10, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.3, marginBottom: 3 }}>{i + 1}RM</div>
+                       <div style={{ fontSize: 15, fontWeight: 900, color: "#eee", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{kg}</div>
+                       <div style={{ fontSize: 9, color: "#555", marginTop: 2 }}>{i === 0 ? "100%" : `${Math.round(3000 / (31 + i))}%`}</div>
+                     </div>
+                   ))}
+                 </div>
+               )}
+             </div>
+           );
+         })()}
+         {/* ── Tabella del metodo: progressione completa, riga corrente evidenziata ── */}
+         {(() => {
+           const dati = tabellaMetodo({
+             ex,
+             rms: rmsRiferimento,
+             profile,
+             settimanaIdx: Number(sess?.settimana) || 0,
+             protocolState,
+           });
+           if (!dati) return null;
+           return <TabellaMetodo dati={dati} aperta={!!tabOpenMap[ei]} onToggle={() => setTabOpenMap(m => ({ ...m, [ei]: !m[ei] }))} />;
+         })()}
+         {ex.hicData ? (
+           <div style={{ padding: "0 16px 14px" }}>
+             <div style={{ background: "#1A1006", border: "1px solid rgba(240,136,62,0.25)", borderRadius: 8, padding: 12 }}>
+               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                 <div style={{ color: "#F0883E", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                   HIC #{ex.hicData.hicId}
+                 </div>
+                 {ex.hicData.versione && ex.hicData.versione !== "classica" && (
+                   <div style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
+                     background: ex.hicData.versione === "base" ? "rgba(63,185,80,0.15)" : ex.hicData.versione === "avanzata" ? "rgba(240,136,62,0.15)" : "rgba(88,166,255,0.15)",
+                     color: ex.hicData.versione === "base" ? "#3FB950" : ex.hicData.versione === "avanzata" ? "#F0883E" : "#58A6FF",
+                     border: `1px solid ${ex.hicData.versione === "base" ? "#3FB95033" : ex.hicData.versione === "avanzata" ? "#F0883E33" : "#58A6FF33"}`,
+                   }}>
+                     {ex.hicData.versioneLabel || ex.hicData.versione}
+                   </div>
+                 )}
+               </div>
+               {(ex.hicData.schema || []).map((r, ri) => (
+                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{r}</div>
+               ))}
+               {ex.hicData.versioneTesto && (
+                 <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                   {ex.hicData.versioneTesto}
+                 </div>
+               )}
+               {ex.commento ? (
+                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+               ) : (
+                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
+               )}
+             </div>
+           </div>
+         ) : ex.condData ? (
+           <div style={{ padding: "0 16px 14px" }}>
+             <div style={{ background: "#06181A", border: "1px solid rgba(45,212,191,0.25)", borderRadius: 8, padding: 12 }}>
+               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                 <div style={{ color: "#2DD4BF", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                   {COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
+                 </div>
+                 <div style={{ display: "flex", gap: 6 }}>
+                   {(() => {
+                     const conf = timerDaCondizionamento({ nome: ex.nome, schema: ex.condData?.schema || [] });
+                     return (
+                       <button onClick={() => apriTimerCond(ex)}
+                         style={{ background: "rgba(45,212,191,0.14)", border: "1px solid rgba(45,212,191,0.5)", borderRadius: 6, color: "#2DD4BF", fontSize: 10.5, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                         ▶ {etichettaTimer(conf)}
+                       </button>
+                     );
+                   })()}
+                   <button onClick={() => setSwapCond(ei)}
+                     style={{ background: "transparent", border: "1px solid rgba(45,212,191,0.4)", borderRadius: 6, color: "#2DD4BF", fontSize: 10.5, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                     <IconSwap size={13} /> Sostituisci
+                   </button>
+                 </div>
+               </div>
+               {(ex.condData.schema || []).map((r, ri) => (
+                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{r}</div>
+               ))}
+               {ex.condData.versioneTesto && (
+                 <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                   {ex.condData.versioneTesto}
+                 </div>
+               )}
+               {ex.commento ? (
+                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+               ) : (
+                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere il risultato (tempo, round o reps).</div>
+               )}
+               {/* Chilometri e tempo solo dove c'è locomozione: un finisher di
+                   addominali non ha una distanza da registrare. */}
+               {CATEGORIE_CON_DISTANZA.has(ex.condData.categoria) && (
+                 <RunningLog key={ex.runData ? "r" : "e"} initial={ex.runData} onSave={data => salvaRunData(ei, data)} cbi />
+               )}
+               <StoricoCircuito condId={ex.condData.condId} />
+             </div>
+           </div>
+         ) : ex.enduranceData ? (
+           <div style={{ padding: "0 16px 14px" }}>
+             <div style={{ background: "#0D1A0D", border: "1px solid rgba(207,240,50,0.2)", borderRadius: 8, padding: 12 }}>
+               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                 <div style={{ color: "#CFEF32", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                   Endurance
+                 </div>
+                 {ex.enduranceData.versione && ex.enduranceData.versione !== "classica" && (
+                   <div style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
+                     background: ex.enduranceData.versione === "base" ? "rgba(63,185,80,0.15)" : ex.enduranceData.versione === "avanzata" ? "rgba(240,136,62,0.15)" : "rgba(88,166,255,0.15)",
+                     color: ex.enduranceData.versione === "base" ? "#3FB950" : ex.enduranceData.versione === "avanzata" ? "#F0883E" : "#58A6FF",
+                     border: `1px solid ${ex.enduranceData.versione === "base" ? "#3FB95033" : ex.enduranceData.versione === "avanzata" ? "#F0883E33" : "#58A6FF33"}`,
+                   }}>
+                     {ex.enduranceData.versioneLabel || ex.enduranceData.versione}
+                   </div>
+                 )}
+               </div>
+               {(ex.enduranceData.schema || []).map((r, ri) => (
+                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{r}</div>
+               ))}
+               {ex.enduranceData.versioneTesto && (
+                 <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                   {ex.enduranceData.versioneTesto}
+                 </div>
+               )}
+               {ex.commento ? (
+                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+               ) : (
+                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
+               )}
+               <RunningLog key={ex.runData ? "r" : "e"} initial={ex.runData} onSave={data => salvaRunData(ei, data)} cbi />
+             </div>
+           </div>
+         ) : ex.seData ? (
+           <div style={{ padding: "0 16px 14px" }}>
+             <div style={{ background: "#130F1A", border: `1px solid ${ex.seData.colore || "#C084FC"}33`, borderRadius: 8, padding: 12 }}>
+               <div style={{ color: ex.seData.colore || "#C084FC", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
+                 Forza-Resistenza FR
+               </div>
+               {(ex.seData.esercizi || []).map((e, ei) => (
+                 <div key={ei} style={{ fontSize: 12, color: "#bbb", lineHeight: 1.7 }}>
+                   <span style={{ color: ex.seData.colore || "#C084FC", fontWeight: 700, marginRight: 5 }}>{ei + 1}.</span>{e}
+                 </div>
+               ))}
+               {ex.commento ? (
+                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+               ) : (
+                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
+               )}
+             </div>
+           </div>
+         ) : ex.wodData ? (
+           <div style={{ padding: "0 16px 14px" }}>
+             <div style={{ background: "#242428", borderRadius: 8, padding: 12 }}>
+               <div style={{ color: "#A1A1AA", fontSize: 12, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
+                 {ex.wodData.tipo}{ex.wodData.durataMin != null ? ` · ~${ex.wodData.durataMin} min` : ""} · <span style={{ color: ex.wodData.scaling === "rx" ? "#3FB950" : "#58A6FF" }}>{ex.wodData.scaling === "rx" ? "RX" : "Scaled"}</span>
+               </div>
+               {ex.wodData.movimenti ? (
+                 <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>
+                   {ex.wodData.movimenti.map((m, i) => <div key={i}>• {m}</div>)}
+                 </div>
+               ) : (
+                 <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>{ex.wodData.scaling === "rx" ? ex.wodData.rx : ex.wodData.scaled}</div>
+               )}
+               {ex.wodData.risultato ? (
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 800, marginTop: 8 }}>
+                   ✓ {ex.wodData.risultato.tipo === "time" ? `${ex.wodData.risultato.min}:${String(ex.wodData.risultato.sec).padStart(2, "0")}` : `${ex.wodData.risultato.rounds} round${ex.wodData.risultato.reps ? ` +${ex.wodData.risultato.reps}` : ""}`}
+                 </div>
+               ) : (
+                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Risultato non ancora registrato — aprilo da Altro › Conditioning per salvarlo.</div>
+               )}
+             </div>
+           </div>
+         ) : (
+         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 16px 14px" }}>
+           {(() => {
+             const lastEx = lastTimeForExercise(sessions, ex.nome, dkey);
+             const lastSerie = lastEx?.serie || null;
+             const serie = ex.serie || [];
+             const cards = serie.map((s, si) => {
+               const isAmrap = s.amrap || ex.amrap;
+               const prev = lastSerie ? (lastSerie[si] || lastSerie[lastSerie.length - 1]) : null;
+               return <InlineSetCard key={s._id ?? si} s={s} si={si} dkey={dkey} ei={ei} isAmrap={isAmrap} prev={prev} timed={isTimedExercise(ex.nome)} />;
+             });
+
+             // ── Banner Test AMRAP (Titano 2/4): ricalcolo del 1RM dal risultato ──
+             if (ex.testAmrap) {
+               // La serie AMRAP è l'ultima (le prime sono 2-3 reps di lavoro @85%)
+               const sAmrap = serie[serie.length - 1];
+               const kgT = Number(sAmrap?.kg), repsT = Number(sAmrap?.reps);
+               const est = kgT > 0 && repsT > 0 ? Math.round(epley(kgT, repsT) * 2) / 2 : null;
+               const ref = ex.testAmrap.ref;
+               const delta = est != null && ref ? Math.round((est - ref) * 2) / 2 : null;
+               cards.unshift(
+                 <div key="bannerAmrap" style={{ width: "100%", background: "rgba(207,239,50,0.08)", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: "#CFEF32", marginBottom: 3 }}>
+                     Test AMRAP @85% — più reps possibili
+                   </div>
+                   {est != null ? (
+                     <>
+                       <div style={{ fontSize: 13, color: "#ccc" }}>
+                         Nuovo 1RM stimato: <strong style={{ color: "#fff" }}>{est} kg</strong>
+                         {ref ? <span style={{ fontSize: 12, color: delta >= 0 ? "#3FB950" : "#F85149" }}> ({delta >= 0 ? "+" : ""}{delta} kg vs {ref} kg)</span> : null}
+                       </div>
+                       <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 3 }}>
+                         Usalo come 1RM di riferimento per il prossimo blocco; per il massimale reale, testa un singolo con questo carico.
+                       </div>
+                     </>
+                   ) : (
+                     <div style={{ fontSize: 12, color: "#A1A1AA" }}>Nell'ultima serie fai più reps possibili (AMRAP) con {kgT > 0 ? `${kgT} kg` : "il carico @85%"} e inseriscile: il nuovo 1RM viene stimato automaticamente.</div>
+                   )}
+                 </div>
+               );
+             }
+             // Banner informativo P3: mostra schema settimana e kg calcolato dal 1RM
+             if (ex.tipo === "percentuale_p3" && ex.settimaneData?.pct != null) {
+               const sd = ex.settimaneData;
+               // Il carico di riferimento dell'alzata: gli ultimi 30 giorni, col
+               // massimale del profilo come riserva. Prima si prendeva il maggiore
+               // fra profilo e stima su TUTTO lo storico, e bastava un vecchio PR
+               // per tenere la percentuale ancorata a una forma che non c'era più.
+               const rm1 = Number(rmsRiferimento[ex.lift]) || null;
+               const kgCalc = rm1 ? calcolaCaricoKg(rm1, sd.pct) : null;
+               cards.unshift(
+                 <div key="p3banner" style={{ width: "100%", background: "rgba(52,152,219,0.1)", border: "1px solid rgba(52,152,219,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: "#58A6FF", marginBottom: 3 }}>
+                     {sd.serie}×{sd.reps} @ {sd.pct}% 1RM · recupero {sd.rec}
+                   </div>
+                   {kgCalc
+                     ? <div style={{ fontSize: 13, color: "#ccc" }}>Carico suggerito: <strong style={{ color: "#fff" }}>{kgCalc} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(riferimento {rm1} kg)</span></div>
+                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Logga qualche serie pesante per calcolare il carico automaticamente.</div>
+                   }
+                 </div>
+               );
+             }
+             // ── Banner 5/3/1: Training Max + evidenziazione AMRAP ──
+             if (ex.tipo === "531") {
+               const tm = protocolState?.trainingMax?.[ex.lift];
+               const amrapS = serie.find(s => s.amrap);
+               cards.unshift(
+                 <div key="banner531" style={{ width: "100%", background: "rgba(88,166,255,0.1)", border: "1px solid rgba(88,166,255,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: "#58A6FF", marginBottom: 3 }}>
+                     5/3/1 · carichi sul Training Max
+                   </div>
+                   {tm
+                     ? <div style={{ fontSize: 13, color: "#ccc" }}>TM: <strong style={{ color: "#fff" }}>{tm} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(90% del 1RM)</span></div>
+                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Avvia il protocollo per calcolare il Training Max dal 1RM.</div>
+                   }
+                   {amrapS && <div style={{ fontSize: 12, color: "#58A6FF", marginTop: 3, fontWeight: 700 }}>⚡ Ultima serie AMRAP: spingi al massimo — aggiorna il TM.</div>}
+                 </div>
+               );
+             }
+             // ── Banner EVAt: base 70% del carico di riferimento ──
+             if (ex.tipo === "evat") {
+               const rm = Number(rmsRiferimento[ex.lift]) || 0;
+               const base = rm > 0 ? Math.round((rm * 0.70) * 2) / 2 : null;
+               // Incremento e recupero si leggono sulla fascia del carico di lavoro
+               const incE = rm > 0 ? incrementoEvat(rm) : null;
+               const recE = rm > 0 ? recuperoEvat(rm) : (ex.recupero || null);
+               cards.unshift(
+                 <div key="bannerEvat" style={{ width: "100%", background: "rgba(207,239,50,0.08)", border: "1px solid rgba(207,239,50,0.35)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: "#CFEF32", marginBottom: 3 }}>
+                     EVAt · 6×6 progressivo
+                   </div>
+                   {base
+                     ? <>
+                         <div style={{ fontSize: 13, color: "#ccc" }}>Base 70% del riferimento ({rm} kg): <strong style={{ color: "#fff" }}>{base} kg</strong>. <span style={{ fontSize: 12, color: "#71717A" }}>Se non chiudi le 6×6, scala al 67%.</span></div>
+                         <div style={{ fontSize: 12, color: "#A1A1AA", marginTop: 4 }}>
+                           Recupero <strong style={{ color: "#fff" }}>{recE}</strong> · incremento <strong style={{ color: "#fff" }}>+{incE} kg</strong>
+                           <span style={{ color: "#71717A" }}> (fascia {base} kg)</span>
+                         </div>
+                       </>
+                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Logga una serie pesante — o inserisci il massimale nel profilo — per calcolare la base al 70%.</div>
+                   }
+                 </div>
+               );
+             }
+             // ── Banner EMOM: spiegazione + avvio del timer già configurato ──
+             if (ex.serie?.some(s => s.tipo === "emom")) {
+               const minuti = ex.serie.filter(s => s.tipo === "emom").length;
+               const repsMin = Number(ex.serie.find(s => s.tipo === "emom")?.reps) || 0;
+               cards.unshift(
+                 <div key="bannerEmom" style={{ width: "100%", background: "rgba(45,212,191,0.09)", border: "1px solid rgba(45,212,191,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: "#2DD4BF", marginBottom: 4 }}>
+                     EMOM {minuti}' · {repsMin} reps ogni minuto
+                   </div>
+                   <div style={{ fontSize: 12, color: "#ccc", lineHeight: 1.5 }}>
+                     Allo scoccare di ogni minuto esegui <strong style={{ color: "#fff" }}>{repsMin} ripetizioni</strong>; il tempo che avanza è il recupero.
+                     <span style={{ color: "#71717A" }}> Totale {minuti * repsMin} reps in {minuti} minuti.</span>
+                   </div>
+                   <button
+                     onClick={() => {
+                       setTimerSession({
+                         mode: "emom",
+                         cfg: { prepSec: 10, emomRounds: minuti, emomIntSec: 60, emomSets: 1, emomSetRest: 60 },
+                         esercizi: [{ nome: ex.nome, reps: repsMin }],
+                         dkey,
+                         startTs: null, pausedAt: null, marks: [], fermato: null,
+                       });
+                       setTimerDkey(dkey);
+                       setView("timer");
+                     }}
+                     style={{ marginTop: 9, background: "transparent", border: "1px solid #2DD4BF", borderRadius: 9, color: "#2DD4BF", padding: "8px 14px", fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                     ▶ Avvia col timer
+                   </button>
+                 </div>
+               );
+             }
+             // ── Banner 605: input inline del 6RM + progressione ──
+             if (ex.tipo === "605") {
+               const six = protocolState?.sixRM?.[ex.lift] || "";
+               cards.unshift(
+                 // Serve solo a inserire il 6RM, da cui dipendono tutti i carichi:
+                 // la progressione e i parametri del metodo li mostra la tabella.
+                 <div key="banner605" style={{ width: "100%", background: "rgba(240,136,62,0.1)", border: "1px solid rgba(240,136,62,0.4)", borderRadius: 10, padding: "9px 14px", marginBottom: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                   {(() => {
+                     // Il 6RM misurato è più affidabile di qualsiasi stima, ma il campo
+                     // non resta vuoto: si precompila dal carico di riferimento, così
+                     // basta confermarlo o correggerlo dopo la prima seduta.
+                     const rm1_605 = Number(rmsRiferimento[ex.lift]) || 0;
+                     const stimato = stima6RM(rm1_605);
+                     const misurato = Number(six) > 0;
+                     return (
+                       <>
+                         <span style={{ fontSize: 12, fontWeight: 800, color: "#F0883E" }}>6RM</span>
+                         <input
+                           type="number" inputMode="decimal" defaultValue={misurato ? six : (stimato || "")} placeholder="kg"
+                           onBlur={(e) => setSixRM(ex.lift, e.target.value)}
+                           style={{ width: 80, background: "#1A1A1D", color: misurato ? "#fff" : "#A1A1AA", border: `1px solid ${misurato ? "#3A3A3E" : "#F0883E66"}`, borderRadius: 8, padding: "6px 10px", fontSize: 14, fontFamily: "inherit" }}
+                         />
+                         <span style={{ fontSize: 11.5, color: "#71717A", flex: 1, minWidth: 150, lineHeight: 1.45 }}>
+                           {misurato
+                             ? "il carico che chiudi per 6 ripetizioni: da qui nascono tutte le serie"
+                             : stimato
+                               ? `stimato dal riferimento di ${rm1_605} kg — correggilo col valore reale dopo la prima seduta`
+                               : "inserisci il carico che chiudi per 6 ripetizioni"}
+                         </span>
+                       </>
+                     );
+                   })()}
+                 </div>
+               );
+             }
+             // ── Banner Pyr7 / Wave6: metodo + front squat derivato ──
+             if (ex.tipo === "pyr7" || ex.tipo === "wave6") {
+               const isPyr = ex.tipo === "pyr7";
+               const isFront = ex.lift === "frontSquat";
+               const rmSquatRif = Number(rmsRiferimento.squat) || 0;
+               const rmFront = isFront && rmSquatRif > 0 ? Math.round((rmSquatRif * 0.75) * 2) / 2 : null;
+               cards.unshift(
+                 <div key="bannerPW" style={{ width: "100%", background: isPyr ? "rgba(155,89,182,0.12)" : "rgba(52,152,219,0.12)", border: `1px solid ${isPyr ? "rgba(155,89,182,0.4)" : "rgba(52,152,219,0.4)"}`, borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: isPyr ? "#B47FE0" : "#58A6FF", marginBottom: 3 }}>
+                     {isPyr ? "Pyr7 · piramide 7 serie" : "Wave6 · wave loading 7 serie"}
+                   </div>
+                   {isFront
+                     ? (rmFront
+                         ? <div style={{ fontSize: 13, color: "#ccc" }}>Riferimento front squat: <strong style={{ color: "#fff" }}>{rmFront} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(≈75% dello squat)</span></div>
+                         : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Logga una serie pesante di squat — o inserisci il massimale nel profilo — per derivare il front squat.</div>)
+                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Carichi sul riferimento degli ultimi 30 giorni. Nello scarico si passa a 2×6-8.</div>
+                   }
+                 </div>
+               );
+             }
+             // ── Banner Russian Bear: money set + serie dinamiche ──
+             if (ex.tipo === "russianBear") {
+               cards.unshift(
+                 <div key="bannerRB" style={{ width: "100%", background: "rgba(240,136,62,0.1)", border: "1px solid rgba(240,136,62,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: "#F0883E", marginBottom: 3 }}>
+                     Russian Bear · money set + back-off
+                   </div>
+                   <div style={{ fontSize: 12, color: "#A1A1AA" }}>Money set a RIR 2-3. Dopo il back-off −20%, continua con serie da 5 allo stesso carico finché non caleresti a 4 reps — aggiungile con “+”.</div>
+                 </div>
+               );
+             }
+             // ── Banner TS-BO: top set + back-off ──
+             if (ex.tipo === "tsbo") {
+               const rmIncl = profile?.bench1rm ? Math.round((profile.bench1rm * 0.80) * 2) / 2 : null;
+               cards.unshift(
+                 <div key="bannerTSBO" style={{ width: "100%", background: "rgba(88,166,255,0.1)", border: "1px solid rgba(88,166,255,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 12, fontWeight: 800, color: "#58A6FF", marginBottom: 3 }}>
+                     TS-BO · top set + 4×5 back-off
+                   </div>
+                   {rmIncl
+                     ? <div style={{ fontSize: 13, color: "#ccc" }}>1RM inclinata: <strong style={{ color: "#fff" }}>{rmIncl} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(≈80% della panca piana)</span></div>
+                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Inserisci il 1RM della panca piana per derivare l'inclinata.</div>
+                   }
+                 </div>
+               );
+             }
+             // ── A.P.R.E.E. (percentuale): autoregolazione dopo la serie top ──
+             // quando l'utente ha loggato le reps di quella serie.
+             if (ex.tipo === "percentuale") {
+               // Riferimento = PRIMA serie top della settimana (ref A in sett.1/4, B in
+               // sett.2/5, C in sett.3/6): dalle sue reps si autoregola ogni settimana.
+               const topAIdx = serie.findIndex(s => s.tipo === "top");
+               const topA = topAIdx >= 0 ? serie[topAIdx] : null;
+               const repsLoggati = topA && topA.reps !== "" && topA.reps != null && !isNaN(Number(topA.reps));
+               // ── Back-off: pct% di B, dove B = carico della serie 4 (riga 80-85, col E del file).
+               // Esatto quando la serie 4 ha un kg reale; range dall'autoregolazione altrimenti.
+               // Lift zavorrati: le % si applicano al TOTALE (corpo+zavorra), poi si sottrae il corpo.
+               {
+                 const s4 = serie.find((s, i) => s.tipo === "top" && i > topAIdx);
+                 const s4kg = s4 && s4.kg !== "" && s4.kg != null && !isNaN(Number(s4.kg)) ? Number(s4.kg) : null;
+                 const kgA = topA && topA.kg !== "" && topA.kg != null ? Number(topA.kg) : null;
+                 const adjB = repsLoggati ? calcolaAutoregolazione(Number(topA.reps), ex.settimaneData?.blocco || "6RM") : null;
+                 const pesato = isWeightedLift(ex.lift);
+                 const bw = pesato ? latestBodyweight(bwLog, profile) : 0;
+                 const suggerisci = (refKg, pct) => {
+                   if (pesato && bw > 0) {
+                     const r = zavorraSuggerita(bw + refKg, pct, bw);
+                     return r.corpoLibero ? "corpo libero" : `${r.zavorra} kg`;
+                   }
+                   return `${Math.round(refKg * pct / 100 * 2) / 2} kg`;
+                 };
+                 const hintIdx = [];
+                 serie.forEach((s, i) => { if (s.tipo === "backoff" && s.pct) hintIdx.push(i); });
+                 if (hintIdx.length && (s4kg != null || (kgA != null && adjB))) {
+                   for (let k = hintIdx.length - 1; k >= 0; k--) {
+                     const i = hintIdx[k];
+                     const s = serie[i];
+                     let testo;
+                     if (s4kg != null) {
+                       testo = suggerisci(s4kg, s.pct);
+                     } else {
+                       const lo = suggerisci(kgA + adjB.adj[0], s.pct);
+                       const hi = suggerisci(kgA + adjB.adj[1], s.pct);
+                       testo = lo === hi ? lo : `${lo} – ${hi}`;
+                     }
+                     cards.splice(i + 1, 0,
+                       <div key={`bo-hint-${i}`} style={{ width: "100%", fontSize: 12, color: "#A1A1AA", padding: "2px 6px 0", marginTop: -2 }}>
+                         ↳ Suggerito: <strong style={{ color: "#58A6FF" }}>{testo}</strong>
+                         <span style={{ color: "#71717A" }}> ({s.pct}% di {s.ref}{ex.recupero ? ` · rec ${ex.recupero}` : ""})</span>
+                       </div>
+                     );
+                   }
+                 }
+               }
+               if (repsLoggati) {
+                 const blocco = ex.settimaneData?.blocco || "6RM";
+                 const adj = calcolaAutoregolazione(Number(topA.reps), blocco);
+                 if (adj) {
+                   const colBg = adj.colore === "green" ? "rgba(39,174,96,0.15)" : adj.colore === "red" ? "rgba(231,76,60,0.15)" : "rgba(245,166,35,0.15)";
+                   const colBorder = adj.colore === "green" ? "#3FB950" : adj.colore === "red" ? "#F85149" : "#F0883E";
+                   const colText = adj.colore === "green" ? "#3FB950" : adj.colore === "red" ? "#F85149" : "#F0883E";
+                   const kgTopA = topA.kg !== "" && topA.kg != null ? Number(topA.kg) : null;
+                   cards.splice(topAIdx + 1, 0,
+                     <div key="autoreg" style={{ width: "100%", background: colBg, border: `1px solid ${colBorder}`, borderRadius: 10, padding: "10px 14px", marginTop: 4 }}>
+                       <div style={{ fontSize: 12, fontWeight: 800, color: colText, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>
+                         {adj.colore === "green" ? "↑" : adj.colore === "red" ? "↓" : "→"} Autoregolazione
+                       </div>
+                       <div style={{ fontSize: 13, color: "#ccc" }}>
+                         {Number(topA.reps)} reps → <strong style={{ color: colText }}>{adj.label}</strong>
+                       </div>
+                       {kgTopA && (
+                         <div style={{ fontSize: 12, color: "#A1A1AA", marginTop: 3 }}>
+                           Prossima serie suggerita:{" "}
+                           <strong style={{ color: "#fff" }}>
+                             {adj.adj[0] !== adj.adj[1]
+                               ? `${(kgTopA + adj.adj[0]).toFixed(1)} – ${(kgTopA + adj.adj[1]).toFixed(1)} kg`
+                               : adj.adj[0] === 0 ? `${kgTopA} kg` : `${(kgTopA + adj.adj[0]).toFixed(1)} kg`}
+                           </strong>
+                         </div>
+                       )}
+                     </div>
+                   );
+                 }
+               }
+             }
+             return cards;
+           })()}
+         </div>
+         )}
+       </div>
+       );
+     })}
+
+     {/* Attività aerobiche aggiunte a questa giornata di allenamento */}
+     <TimerWodList dkey={dkey} />
+     <CardioList dkey={dkey} />
+
+     {/* Nota di fine protocollo (es. settimana di scarico): solo nell'ultima settimana */}
+     {(() => {
+       if (!sess?.fromProtocol || !sess.protocolloId) return null;
+       const p = getProtocollo(sess.protocolloId);
+       if (!p?.note_fine) return null;
+       if (Number(sess.settimana) !== p.settimane - 1) return null;
+       return (
+         <div style={{ marginTop: 12, background: "rgba(240,136,62,0.07)", border: "1px solid rgba(240,136,62,0.3)", borderRadius: 10, padding: "11px 13px" }}>
+           <div style={{ fontSize: 10, fontWeight: 800, color: "#F0883E", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>Fine protocollo</div>
+           <div style={{ fontSize: 12, color: "#bbb", lineHeight: 1.55 }}>{p.note_fine}</div>
+         </div>
+       );
+     })()}
+
+     {/* Azioni a livello di giornata. Un solo accento pieno: "Aggiungi" è quello
+         che si tocca a ogni esercizio, e deve trovarsi senza leggere. Il verbo al
+         posto del sostantivo perché un pulsante promette un esito, non un posto.
+         "Copia" scende a link: si usa quando si ripete una scheda, non durante
+         l'allenamento, ed è utile che dica da dove copia. */}
+     <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+       <button onClick={() => setExPicker({ mode: "add", dkey })}
+         style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "13px 8px", fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+         <IconPlus size={16} /> Aggiungi
+       </button>
+       <button onClick={apriTimer}
+         style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#141416", color: "#2DD4BF", border: "1px solid rgba(45,212,191,0.5)", borderRadius: 10, padding: "13px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+         Timer
+       </button>
+     </div>
+     <button onClick={() => setCopyFrom({ toKey: dkey })}
+       style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, background: "transparent", color: "#8b8b93", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+       <IconCopy size={14} /> Copia da un altro giorno
+     </button>
+
+     <SezioniApp />
+
+   </div>
+ );
+  };
+
+  // ── Popup inserimento serie ──

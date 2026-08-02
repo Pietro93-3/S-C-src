@@ -1,0 +1,275 @@
+/* ─── MICROINTERAZIONI GLOBALI ───────────────────────────────────────────────
+   Stati interattivi accessibili applicati a button e elementi tappabili.
+   Durata 120-180ms, ease-out. Nessun effetto superfluo. */
+
+/* ─── BASE ───────────────────────────────────────────────────────────────────
+   html e body coprono l'intera viewport senza margini né bande laterali.
+   background su html (non solo body) elimina le linee bianche laterali
+   che alcuni browser Android mostrano fuori dal body. */
+/* Font display sportivo (Oswald, variabile 200-700) per numeri chiave e titoli.
+   Self-hosted: l'app resta utilizzabile offline. */
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./assets/fonts/oswald.woff2") format("woff2");
+}
+
+:root {
+  --topbar-h: calc(44px + env(safe-area-inset-top, 0px));
+  --font-display: "Oswald", "Segoe UI", system-ui, sans-serif;
+}
+
+html {
+  background: #0d0d0d;
+  min-height: 100%;
+  overscroll-behavior-y: none;
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: #0d0d0d;
+  min-height: 100%;
+  /* Font unico per tutta l'app, portali inclusi: i modal renderizzati con
+     createPortal su document.body non ereditano il font del contenitore React */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  /* Comportamento da app nativa su TUTTA l'app: il long-press non deve
+     selezionare il testo (su Android apre il menu Converti/Copia/Condividi
+     e il pannello di ricerca Google). Input e textarea restano editabili
+     e selezionabili (regola sotto). */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+#root {
+  min-height: 100vh;
+  background: #0d0d0d;
+  overscroll-behavior-y: none;
+}
+
+/* touch-action:pan-y garantisce che lo scroll verticale funzioni anche quando il
+   gesto inizia su un elemento interattivo (button, div, ecc.): senza, iOS può
+   bloccarlo se il touch parte su un non-scrollabile. Chi ha bisogno anche
+   dell'asse orizzontale (il carosello dei giorni) lo riapre esplicitamente. */
+* {
+  touch-action: pan-y;
+}
+
+/* ATTENZIONE — qui c'era anche `overscroll-behavior: contain` sullo stesso
+   selettore universale, ed era un bug serio: quella proprietà vale per i
+   contenitori di scorrimento, e in CSS *qualunque* elemento con overflow:hidden
+   lo è, anche quando serve solo ad arrotondare gli angoli di una card. Il
+   risultato era che toccando una di quelle card — la lista degli alimenti in
+   Cibi, le card dei pasti in Oggi — lo scorrimento verticale non partiva: il
+   gesto veniva attribuito a una scatola che non può scorrere, e `contain`
+   impediva di passarlo al contenitore sopra. Il pull-to-refresh resta bloccato
+   dalla regola qui sotto, che agisce dove serve davvero. */
+html, body, #root {
+  overscroll-behavior: none;
+}
+/* I contenitori che scorrono per davvero non devono trascinare con sé la
+   pagina quando arrivano a fine corsa. */
+.pb-screen-scroll,
+.pb-giorni-pagina,
+[data-day-pager] {
+  overscroll-behavior: contain;
+}
+
+/* Transizioni globali per feedback tattile sui pulsanti. */
+button {
+  transition: transform 120ms ease-out, filter 120ms ease-out, background-color 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Pressed: feedback tattile coerente su tutti i pulsanti */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(0.92);
+}
+/* Hover (solo dispositivi con puntatore: non interferisce col touch) */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+/* Focus visibile per navigazione da tastiera (accessibilità WCAG 2.4.7) */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #CFEF32;
+  outline-offset: 2px;
+}
+/* Input: bordo accento al focus */
+input:focus, select:focus {
+  border-color: #CFEF32 !important;
+}
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Skeleton shimmer per stati di caricamento */
+@keyframes pb-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.pb-skeleton {
+  background: linear-gradient(90deg, #1C1C1F 25%, #242428 50%, #1C1C1F 75%);
+  background-size: 200% 100%;
+  animation: pb-shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+/* Entrata leggera dei grafici (draw-in) */
+@keyframes pb-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pb-animate-in { animation: pb-fade-up 250ms ease-out; }
+
+/* ─── SCHERMATA CALENDARIO: viewport-bounded ─────────────────────────────────
+   La schermata calendario è alta esattamente quanto il viewport: la scheda del
+   giorno scrolla INTERNAMENTE (flex:1 + overflow-y:auto). dvh corregge la barra
+   URL mobile; la prima dichiarazione (vh) è il fallback per browser senza dvh. */
+.pb-cal-screen {
+  height: calc(100vh - var(--topbar-h));
+  height: calc(100dvh - var(--topbar-h));
+  display: flex;
+  flex-direction: column;
+  /* Comportamento da app nativa: il tocco prolungato (long-press) o il
+     trascinamento sul contenuto NON deve avviare la selezione del testo.
+     Se il testo è selezionabile, il long-press su un esercizio "cattura" il
+     gesto per selezionare e impedisce lo scroll della lista (bug segnalato).
+     Gli input restano editabili e selezionabili (regola sotto). */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pb-cal-screen input,
+.pb-cal-screen textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ─── SCHERMATE CON INTESTAZIONE FERMA ───────────────────────────────────────
+   Stessa struttura del calendario, per le viste che si raggiungono dal diario:
+   altezza pari al viewport, intestazione e schede ferme in alto, contenuto che
+   scorre internamente. Qui va sottratto anche il padding che App applica alle
+   viste diverse dal calendario (safe-area in alto, 8px sopra e 16px sotto),
+   altrimenti la schermata sfora e ricompare lo scroll del documento. */
+.pb-screen {
+  /* Riempie il contenitore di App, che per queste viste è alto quanto il
+     viewport: calcolare qui l'altezza a mano significherebbe rincorrere il suo
+     padding e la safe-area, e sbagliare di qualche pixel a ogni cambiamento. */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pb-screen input,
+.pb-screen textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* Il contenuto scorre qui dentro, non nel documento: overscroll contenuto
+   impedisce che il gesto "sfondi" fino alla pagina e attivi il pull-to-refresh. */
+.pb-screen-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+.pb-screen-scroll::-webkit-scrollbar { display: none; }
+
+/* ─── CAROSELLO DEI GIORNI (Nutrizione) ──────────────────────────────────────
+   Il gesto orizzontale è scorrimento nativo con scroll-snap, non riconoscimento
+   JS: su iPhone la regola universale touch-action:pan-y impediva agli handler
+   scritti a mano di ricevere il gesto in modo affidabile. Qui touch-action va
+   riaperto su entrambi gli assi, altrimenti quella stessa regola bloccherebbe
+   anche lo scorrimento nativo orizzontale. */
+.pb-giorni-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pb-giorni-track {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.pb-giorni-track::-webkit-scrollbar { display: none; }
+
+/* Ogni giorno è una pagina larga quanto la traccia; lo scorrimento verticale
+   avviene dentro la pagina, così le pagine restano affiancate. */
+.pb-giorni-pagina {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.pb-giorni-pagina::-webkit-scrollbar { display: none; }
+.pb-giorni-lato { opacity: 0.5; }
+/* Nessuno scroll-snap-align qui: non è una pagina di arrivo, solo lo spazio che
+   fa sentire il limite quando si prova ad andare oltre oggi. */
+.pb-giorni-muro { flex: 0 0 22%; scroll-snap-align: none; }
+
+/* ─── DAY PAGER ──────────────────────────────────────────────────────────────
+   Lo swipe fra i giorni è gestito da JS con listener non passivi (vedi
+   DayPager.jsx): serve pan-y, così il browser continua a occuparsi dello
+   scroll verticale mentre il gesto orizzontale resta nostro. La vecchia
+   regola imponeva pan-x per uno scroll nativo che non esiste più, e la classe
+   non era nemmeno applicata. */
+[data-day-pager] {
+  touch-action: pan-y;
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* Edge legacy */
+}
+[data-day-pager]::-webkit-scrollbar {
+  display: none;                /* Chrome/Safari */
+}
+
+/* Pulse di conferma sulla card serie dopo il salvataggio */
+@keyframes setSavedPulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.set-saved-pulse { animation: setSavedPulse 260ms ease-out; }
+
+/* Entrata del menu laterale (drawer) da sinistra */
+@keyframes drawerIn {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+/* Dissolvenza dell'overlay dietro il drawer */
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+/* Pulsazione sottile per il chip del timer attivo */
+@keyframes timerPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}

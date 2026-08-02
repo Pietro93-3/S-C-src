@@ -1,0 +1,67 @@
+// ─── CARDIOLIST ───────────────────────────────────────────────────────────
+import { useAppContext } from "../store/AppContext.jsx";
+import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
+import { cardioIconMap } from "./icons.jsx";
+import { IconTrash } from "../components/icons.jsx";
+
+  export function CardioList({ dkey }) {
+  const {
+    cardioLog,
+    removeCardio,
+    setCardioDraft,
+    setCardioModal,
+  } = useAppContext();
+
+ const list = cardioLog[dkey] || [];
+ if (!list.length) return null;
+
+ // Toccare una voce la riapre nel modulo per correggerla: il caso tipico è
+ // segnare prima i minuti che si vogliono fare e aggiungere i chilometri al
+ // rientro, senza cancellare e reinserire tutto.
+ const modifica = (c) => {
+   setCardioDraft({
+     tipo: c.tipo,
+     durataMin: c.durataMin != null ? String(c.durataMin) : "",
+     durataSec: c.durataSec ? String(c.durataSec) : "",
+     intensita: c.intensita || "facile",
+     distanzaKm: c.distanzaKm != null ? String(c.distanzaKm) : "",
+     nota: c.nota || "",
+   });
+   setCardioModal({ dkey, id: c.id });
+ };
+ return (
+   <div style={{ marginBottom: 12 }}>
+     {list.map(c => {
+       const tm = CARDIO_TYPES.find(t => t.id === c.tipo) || { icon: "activity", label: c.tipo };
+       const im = CARDIO_INTENSITIES.find(i => i.id === c.intensita) || { label: c.intensita, color: "#A1A1AA" };
+       return (
+         <div key={c.id} style={{ background: "#141416", borderRadius: 12, border: "1px solid #2A2A2E", marginBottom: 8, display: "flex", alignItems: "center" }}>
+           <button onClick={() => modifica(c)} aria-label={`Modifica ${tm.label}`}
+             style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, padding: "12px 0 12px 14px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+             {(() => { const Ic = cardioIconMap[tm.icon]; return Ic ? <Ic size={20} color="#A1A1AA" /> : null; })()}
+             <div style={{ flex: 1, minWidth: 0 }}>
+               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                 <span style={{ color: "#eee", fontSize: 14, fontWeight: 700 }}>{tm.label}</span>
+                 <span style={{ background: im.color, color: "#242428", borderRadius: 4, padding: "1px 7px", fontSize: 12, fontWeight: 800 }}>{im.label}</span>
+               </div>
+               <div style={{ color: "#A1A1AA", fontSize: 12, marginTop: 2 }}>
+                 {c.durataMin}′{c.distanzaKm ? ` · ${c.distanzaKm} km` : ""}{c.nota ? ` · ${c.nota}` : ""}
+                 {/* Senza distanza il dato è a metà: si dice cosa manca, invece di
+                     lasciar credere che la corsa sia registrata per intero. */}
+                 {!c.distanzaKm && <span style={{ color: "#5f5e5a" }}> · tocca per aggiungere i km</span>}
+               </div>
+             </div>
+           </button>
+           <button onClick={() => removeCardio(dkey, c.id)} aria-label="Rimuovi attività"
+             style={{ background: "transparent", border: "none", color: "#777", cursor: "pointer", padding: "6px 14px 6px 6px" }}>
+             <IconTrash size={17} />
+           </button>
+         </div>
+       );
+     })}
+   </div>
+ );
+  };
+
+
+
