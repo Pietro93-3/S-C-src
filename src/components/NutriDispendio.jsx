@@ -1,111 +1,199 @@
 // ─── DISPENDIO ────────────────────────────────────────────────────────────────
 // Il dispendio energetico reale, stimato da peso e calorie registrate.
 //
-// Mostra tre cose che la media su finestra non può dare: quanto della
-// variazione di peso è acqua, quanto è sicura la stima, e se qualcosa è
-// cambiato davvero. Il grafico tiene insieme il rumore (i punti grezzi) e il
-// segnale (la linea): nasconderei i punti e la linea sembrerebbe inventata.
-import { useMemo } from "react";
+// SCELTE GRAFICHE, e perché. La prima versione di questa scheda era un cruscotto
+// tecnico: etichette da 10 px maiuscole, lime su ogni numero, bordi netti,
+// quattro dati per riga. Leggibile, ma sembrava uno strumento di diagnostica.
+//
+//  1. Un solo numero protagonista. Il dispendio sta a 52 px e in bianco; tutto
+//     il resto scende di un gradino. Se tre numeri gridano insieme, nessuno
+//     viene letto.
+//  2. L'accento è raro. Il lime resta la firma dell'app, ma qui marca solo la
+//     linea di tendenza e il target proposto — cioè le due cose su cui si
+//     decide. Un accento ovunque non è un accento, è un colore di sfondo.
+//  3. Profondità al posto dei bordi. Le card hanno un gradiente verticale
+//     appena percettibile, una luce di un pixel sul bordo superiore e un'ombra
+//     morbida: sembrano materia. Il bordo netto le fa sembrare ritagliate.
+//  4. Il grafico è il protagonista, non una miniatura. 180 px, riempimento
+//     sfumato sotto la linea, punto finale in evidenza.
+//  5. Le etichette sono in tondo, non maiuscolo. Il maiuscoletto spaziato dice
+//     "pannello di controllo"; il tondo dice "prodotto".
+import { useMemo, useState } from "react";
 import { stimaAdattiva, suggerimentoCalorie, proiezionePeso } from "../lib/tdeeAdattivo.js";
 import { fabbisognoReale, r0, r1 } from "../lib/nutrizione.js";
 
 const LIME = "#CFEF32", BLU = "#58A6FF", VERDE = "#3FB950", ARANCIO = "#F0883E", ROSSO = "#F85149";
-const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
-const lbl = { fontSize: 10.5, color: "#71717A", marginBottom: 4 };
-const titolo = { ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 10 };
+const T1 = "#FFFFFF", T2 = "#A1A1AA", T3 = "#71717A";
+
+// Superficie: gradiente appena percettibile + luce sul bordo alto + ombra
+// morbida. È la differenza fra una card che sembra materia e una ritagliata.
+const superficie = {
+  background: "linear-gradient(180deg, #17171A 0%, #141416 100%)",
+  border: "1px solid rgba(255,255,255,0.055)",
+  borderRadius: 18,
+  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.045), 0 8px 24px rgba(0,0,0,0.35)",
+  padding: 20,
+  marginBottom: 12,
+};
+
+const etichetta = { fontSize: 13, color: T2, fontWeight: 500, letterSpacing: 0 };
+const num = { fontFamily: "var(--font-display)", fontVariantNumeric: "tabular-nums" };
 
 const COL_REGIME = { definizione: BLU, massa: ARANCIO, mantenimento: VERDE };
-const ETICHETTA_REGIME = { definizione: "Definizione", massa: "Massa", mantenimento: "Mantenimento" };
+const NOME_REGIME = { definizione: "Definizione", massa: "Massa", mantenimento: "Mantenimento" };
 
-// ─── Barra della confidenza ───────────────────────────────────────────────────
-// Un numero stimato non si presenta mai nudo: senza incertezza accanto,
-// l'utente non capisce perché il target non cambia quando il peso oscilla.
-function BarraConfidenza({ valore }) {
+// ─── Pastiglia di variazione ──────────────────────────────────────────────────
+// Il colore da solo non basta: la freccia porta il significato anche per chi non
+// distingue blu e arancio.
+function Pastiglia({ valore, unita }) {
+  const su = valore > 0;
+  const neutro = Math.abs(valore) < 0.05;
+  // Freddo quando scende, caldo quando sale. Nessun giudizio di merito: un calo
+  // non e' "buono" in assoluto, dipende dalla fase — che e' scritta accanto.
+  const col = neutro ? T2 : (su ? ARANCIO : BLU);
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: 4,
+      background: `${col}1A`, color: col, borderRadius: 999,
+      padding: "4px 10px", fontSize: 12.5, fontWeight: 700,
+      fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap",
+    }}>
+      {!neutro && <span style={{ fontSize: 9 }}>{su ? "▲" : "▼"}</span>}
+      {su ? "+" : ""}{r1(valore)} {unita}
+    </span>
+  );
+}
+
+// ─── Barra di confidenza ──────────────────────────────────────────────────────
+function Confidenza({ valore }) {
   const col = valore >= 65 ? VERDE : valore >= 40 ? ARANCIO : ROSSO;
   const testo = valore >= 65 ? "buona" : valore >= 40 ? "discreta" : "bassa";
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
-        <span style={{ fontSize: 10.5, color: "#71717A" }}>Confidenza</span>
-        <span style={{ fontSize: 11, color: col, fontWeight: 700 }}>{valore}% · {testo}</span>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 7 }}>
+        <span style={{ fontSize: 12.5, color: T3 }}>Confidenza della stima</span>
+        <span style={{ fontSize: 12.5, color: col, fontWeight: 600 }}>{valore}% · {testo}</span>
       </div>
-      <div style={{ height: 5, background: "#1f1f22", borderRadius: 3, overflow: "hidden" }}>
-        <div style={{ width: `${valore}%`, height: "100%", background: col, borderRadius: 3, transition: "width .48s cubic-bezier(.2,0,0,1)" }} />
+      {/* traccia incassata: l'ombra interna la fa sembrare scavata, non disegnata */}
+      <div style={{ height: 6, background: "#0E0E10", borderRadius: 999, overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)" }}>
+        <div style={{
+          width: `${valore}%`, height: "100%", borderRadius: 999,
+          background: `linear-gradient(90deg, ${col}99, ${col})`,
+          transition: "width .5s cubic-bezier(.2,0,0,1)",
+        }} />
       </div>
     </div>
   );
 }
 
-// ─── Grafico del peso ─────────────────────────────────────────────────────────
-// Punti grezzi tenui, linea di tendenza piena, banda di incertezza attorno.
-// La banda è ciò che spiega da sola perché una risalita di un chilo non è un
-// problema: se resta dentro, non è successo niente.
-function GraficoTrend({ serie }) {
-  const punti = useMemo(() => serie.filter(p => p.pesoGrezzo != null), [serie]);
+// ─── Selettore di periodo ─────────────────────────────────────────────────────
+function Periodo({ valore, onChange, opzioni }) {
+  return (
+    <div style={{ display: "flex", gap: 2, background: "#0E0E10", borderRadius: 999, padding: 3 }}>
+      {opzioni.map(([v, label]) => {
+        const sel = valore === v;
+        return (
+          <button key={v} onClick={() => onChange(v)}
+            style={{
+              border: "none", cursor: "pointer", fontFamily: "inherit",
+              background: sel ? "#26262B" : "transparent",
+              color: sel ? T1 : T3, fontWeight: sel ? 700 : 500,
+              fontSize: 11.5, padding: "5px 11px", borderRadius: 999,
+              boxShadow: sel ? "0 1px 2px rgba(0,0,0,0.4)" : "none",
+              transition: "background 160ms ease-out, color 160ms ease-out",
+            }}>
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Grafico ──────────────────────────────────────────────────────────────────
+// Punti grezzi tenui, linea di tendenza piena, riempimento sfumato sotto.
+// I punti non si nascondono mai: mostrarli è ciò che rende credibile la linea.
+function Grafico({ serie }) {
   if (serie.length < 3) return null;
 
-  const W = 320, H = 128, padB = 16, padT = 8;
-  // Le pesate rifiutate NON entrano nella scala: un errore di digitazione da
-  // +9 kg dilaterebbe l'asse e schiaccerebbe tutti i dati veri in una riga.
-  // Restano però disegnate, appoggiate al bordo: un dato scartato va visto.
+  const W = 320, H = 180, padT = 14, padB = 22, padR = 34;
+  const grezzi = serie.filter(p => p.pesoGrezzo != null);
+
+  // Le pesate rifiutate non entrano nella scala: un errore da +9 kg dilaterebbe
+  // l'asse e schiaccerebbe i dati veri in una riga. Restano disegnate al bordo.
   const valori = [
-    ...punti.filter(p => !p.rifiutata).map(p => p.pesoGrezzo),
+    ...grezzi.filter(p => !p.rifiutata).map(p => p.pesoGrezzo),
     ...serie.map(p => p.pesoTrend),
   ];
   const min = Math.min(...valori), max = Math.max(...valori);
-  const range = Math.max(0.8, max - min);
-  const lo = min - range * 0.12, hi = max + range * 0.12;
+  const span = Math.max(0.8, max - min);
+  const lo = min - span * 0.18, hi = max + span * 0.18;
 
-  const x = i => (i / Math.max(1, serie.length - 1)) * W;
-  const yGrezza = kg => padT + (1 - (kg - lo) / (hi - lo)) * (H - padT - padB);
-  const y = kg => Math.max(padT, Math.min(H - padB, yGrezza(kg)));
+  const x = i => (i / Math.max(1, serie.length - 1)) * (W - padR);
+  const yRaw = kg => padT + (1 - (kg - lo) / (hi - lo)) * (H - padT - padB);
+  const y = kg => Math.max(padT, Math.min(H - padB, yRaw(kg)));
 
-  // Banda ±1σ attorno al trend, ricavata dalla stessa incertezza del filtro
-  const banda = 0.35;
-  const sopra = serie.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.pesoTrend + banda).toFixed(1)}`).join(" ");
-  const sotto = serie.map((p, i) => `L${x(serie.length - 1 - i).toFixed(1)},${y(serie[serie.length - 1 - i].pesoTrend - banda).toFixed(1)}`).join(" ");
-  const dTrend = serie.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.pesoTrend).toFixed(1)}`).join(" ");
+  const dTrend = serie.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${yRaw(p.pesoTrend).toFixed(1)}`).join(" ");
+  const dArea = `${dTrend} L${x(serie.length - 1).toFixed(1)},${H - padB} L0,${H - padB} Z`;
 
   const ultimo = serie[serie.length - 1];
+  const primo = serie[0];
+  const tickKg = [hi - span * 0.18, (lo + hi) / 2, lo + span * 0.18];
 
   return (
-    <div style={{ marginTop: 4 }}>
+    <div style={{ marginTop: 14 }}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} style={{ display: "block", overflow: "visible" }}
-        role="img" aria-label="Andamento del peso: pesate registrate e linea di tendenza">
-        {/* griglia continua, non tratteggiata: il tratteggio legge come soglia */}
-        {[0, 1, 2].map(g => {
-          const gy = padT + (g / 2) * (H - padT - padB);
-          return <line key={g} x1="0" y1={gy} x2={W} y2={gy} stroke="#1f1f22" strokeWidth="1" />;
-        })}
-        <path d={`${sopra} ${sotto} Z`} fill={LIME} opacity="0.10" />
-        {punti.map(p => {
+        role="img" aria-label={`Peso da ${r1(primo.pesoTrend)} a ${r1(ultimo.pesoTrend)} chili in ${serie.length} giorni`}>
+        <defs>
+          <linearGradient id="areaPeso" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={LIME} stopOpacity="0.22" />
+            <stop offset="100%" stopColor={LIME} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {/* griglia continua e quasi invisibile: una tacca sopra il fondo */}
+        {tickKg.map((kg, i) => (
+          <g key={i}>
+            <line x1="0" y1={yRaw(kg)} x2={W - padR} y2={yRaw(kg)} stroke="#232327" strokeWidth="1" />
+            <text x={W - padR + 6} y={yRaw(kg) + 3.5} fontSize="10" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
+              {r1(kg)}
+            </text>
+          </g>
+        ))}
+
+        <path d={dArea} fill="url(#areaPeso)" />
+
+        {grezzi.map(p => {
           const i = serie.indexOf(p);
-          return <circle key={p.key} cx={x(i)} cy={y(p.pesoGrezzo)} r="1.9"
-            fill={p.rifiutata ? ROSSO : "#ededed"} opacity={p.rifiutata ? 0.9 : 0.28} />;
+          return <circle key={p.key} cx={x(i)} cy={y(p.pesoGrezzo)} r={p.rifiutata ? 2.6 : 1.9}
+            fill={p.rifiutata ? ROSSO : "#FFFFFF"} opacity={p.rifiutata ? 0.85 : 0.2} />;
         })}
-        <path d={dTrend} fill="none" stroke={LIME} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        {/* punto finale con anello del colore di fondo, così stacca dalla linea */}
-        <circle cx={x(serie.length - 1)} cy={y(ultimo.pesoTrend)} r="4" fill={LIME} stroke="#141416" strokeWidth="2" />
+
+        <path d={dTrend} fill="none" stroke={LIME} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* punto finale: alone tenue + anello del colore della card, così stacca */}
+        <circle cx={x(serie.length - 1)} cy={yRaw(ultimo.pesoTrend)} r="9" fill={LIME} opacity="0.16" />
+        <circle cx={x(serie.length - 1)} cy={yRaw(ultimo.pesoTrend)} r="4.2" fill={LIME} stroke="#151517" strokeWidth="2.5" />
       </svg>
-      <div style={{ display: "flex", gap: 12, fontSize: 9, color: "#5f5e5a", marginTop: 6, flexWrap: "wrap" }}>
-        <span><span style={{ color: "#ededed", opacity: 0.5 }}>●</span> pesate registrate</span>
-        <span><span style={{ color: LIME }}>—</span> tendenza reale</span>
-        <span><span style={{ color: LIME, opacity: 0.35 }}>▬</span> margine</span>
+
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: T3, marginTop: 8, paddingRight: 34 }}>
+        <span>{serie.length} giorni fa</span>
+        <span>oggi</span>
       </div>
     </div>
   );
 }
 
-// ─── Riquadro di un dato ──────────────────────────────────────────────────────
-function Dato({ label, valore, unita, colore = "#ededed", nota }) {
+// ─── Dato secondario ──────────────────────────────────────────────────────────
+function Dato({ label, valore, unita, colore = T1, nota }) {
   return (
-    <div style={{ flex: 1, minWidth: 92 }}>
-      <div style={lbl}>{label}</div>
-      <div style={{ fontFamily: "var(--font-display)", fontSize: 19, color: colore, lineHeight: 1.15 }}>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontSize: 12, color: T3, marginBottom: 5 }}>{label}</div>
+      <div style={{ ...num, fontSize: 22, color: colore, lineHeight: 1.1 }}>
         {valore}
-        {unita && <span style={{ fontSize: 10.5, color: "#5f5e5a", fontFamily: "inherit", marginLeft: 2 }}>{unita}</span>}
+        {unita && <span style={{ fontSize: 11.5, color: T3, marginLeft: 3, fontFamily: "inherit" }}>{unita}</span>}
       </div>
-      {nota && <div style={{ fontSize: 9.5, color: "#5f5e5a", marginTop: 2 }}>{nota}</div>}
+      {nota && <div style={{ fontSize: 11, color: T3, marginTop: 4, lineHeight: 1.4 }}>{nota}</div>}
     </div>
   );
 }
@@ -114,10 +202,11 @@ function Dato({ label, valore, unita, colore = "#ededed", nota }) {
 
 export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKcal, ritmoPctSett = 0, waistLog = {} }) {
   const oggiKey = todayKeyNow();
+  const [periodo, setPeriodo] = useState(90);
 
-  // La percentuale di grasso serve solo a dare un punto di partenza a ρ: se non
-  // c'è la circonferenza vita si usa una stima per sesso, e il filtro la
-  // corregge da sé giorno per giorno.
+  // La percentuale di grasso dà solo un punto di partenza a ρ: se non c'è la
+  // circonferenza vita si parte da una stima per sesso, e il filtro la corregge
+  // giorno per giorno.
   const percentualeGrasso = useMemo(() => {
     const chiavi = Object.keys(waistLog).filter(k => Number(waistLog[k]?.cm) > 0).sort();
     if (!chiavi.length || !profile?.heightCm) return null;
@@ -132,8 +221,6 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
     [foodLog, bwLog, profile, oggiKey, percentualeGrasso]
   );
 
-  // Il metodo a finestra resta esposto come controprova: due strade diverse che
-  // arrivano vicine danno fiducia, e quando divergono il motivo è interessante.
   const finestra = useMemo(
     () => fabbisognoReale({ foodLog, bwLog, oggiKey, finestra: 21 }),
     [foodLog, bwLog, oggiKey]
@@ -149,139 +236,179 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
     [stima, obiettivoKcal]
   );
 
+  // Il periodo taglia solo la vista: la stima usa sempre tutta la storia.
+  const serieVista = useMemo(() => {
+    if (!stima.pronto) return [];
+    return periodo === 0 ? stima.serie : stima.serie.slice(-periodo);
+  }, [stima, periodo]);
+
   // ── Non pronto ──────────────────────────────────────────────────────────────
   if (!stima.pronto) {
     return (
-      <div style={{ ...card, padding: 16 }}>
-        <div style={titolo}>Dispendio reale</div>
-        <div style={{ fontSize: 13, color: "#ededed", lineHeight: 1.55, marginBottom: 10 }}>
+      <div style={superficie}>
+        <div style={{ ...etichetta, marginBottom: 10 }}>Dispendio reale</div>
+        <div style={{ fontSize: 15, color: T1, lineHeight: 1.5, marginBottom: 12, fontWeight: 500 }}>
           {stima.motivo ? stima.motivo[0].toUpperCase() + stima.motivo.slice(1) + "." : "Dati insufficienti."}
         </div>
-        <div style={{ fontSize: 11.5, color: "#71717A", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 13, color: T2, lineHeight: 1.6 }}>
           Servono il peso e i pasti registrati per qualche settimana. Fino ad
           allora vale la stima da formula
-          {stima.prior ? <> — <b style={{ color: "#A1A1AA" }}>{stima.prior} kcal</b>, con un margine ampio</> : null}.
+          {stima.prior ? <> — <b style={{ color: T1 }}>{stima.prior} kcal</b>, con un margine ampio</> : null}.
         </div>
         {(stima.giorni > 0 || stima.pesate > 0) && (
-          <div style={{ display: "flex", gap: 14, marginTop: 12, paddingTop: 12, borderTop: "1px solid #232327" }}>
-            <Dato label="Giorni di storia" valore={stima.giorni} />
+          <div style={{ display: "flex", gap: 16, marginTop: 18, paddingTop: 16, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+            <Dato label="Storia" valore={stima.giorni} unita="gg" />
             <Dato label="Pesate" valore={stima.pesate} />
-            <Dato label="Giorni col diario" valore={stima.giorniKcal} />
+            <Dato label="Col diario" valore={stima.giorniKcal} unita="gg" />
           </div>
         )}
       </div>
     );
   }
 
-  const colRegime = COL_REGIME[stima.regime] || VERDE;
   const scarto = finestra.pronto ? stima.tdee - finestra.kcalStimate : null;
+  const opzioniPeriodo = [[30, "30g"], [90, "90g"], [0, "Tutto"]].filter(
+    ([v]) => v === 0 || v <= stima.giorni + 15
+  );
 
   return (
     <>
       {/* ── Il numero ─────────────────────────────────────────────────────── */}
-      <div style={{ ...card, padding: 16, marginBottom: 12 }}>
-        <div style={titolo}>Dispendio reale stimato</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 38, color: LIME, lineHeight: 1 }}>
+      <div style={superficie}>
+        <div style={etichetta}>Dispendio reale</div>
+
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+          <div style={{ ...num, fontSize: 52, color: T1, lineHeight: 0.92, letterSpacing: "-0.01em" }}>
             {r0(stima.tdee)}
           </div>
-          <span style={{ fontSize: 14, color: "#5f5e5a" }}>kcal</span>
-          <span style={{ fontSize: 11.5, color: "#71717A", marginLeft: "auto" }}>± {stima.sd}</span>
+          <div style={{ paddingBottom: 5 }}>
+            <div style={{ fontSize: 13.5, color: T2, fontWeight: 500 }}>kcal al giorno</div>
+            <div style={{ fontSize: 11.5, color: T3, fontVariantNumeric: "tabular-nums" }}>margine ± {stima.sd}</div>
+          </div>
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <BarraConfidenza valore={stima.confidenza} />
-        </div>
-
-        <div style={{ display: "flex", gap: 10, marginTop: 14, paddingTop: 12, borderTop: "1px solid #232327", flexWrap: "wrap" }}>
-          <Dato label="Peso tendenziale" valore={r1(stima.pesoTrend)} unita="kg" colore={LIME} />
-          <Dato label="Variazione" valore={(stima.pendenzaKgSett > 0 ? "+" : "") + r1(stima.pendenzaKgSett)} unita="kg/sett"
-            colore={Math.abs(stima.pendenzaKgSett) < 0.1 ? "#ededed" : stima.pendenzaKgSett < 0 ? BLU : ARANCIO} />
-          <Dato label="Fase" valore={ETICHETTA_REGIME[stima.regime]} colore={colRegime} />
+        <div style={{ marginTop: 20 }}>
+          <Confidenza valore={stima.confidenza} />
         </div>
 
         {Math.abs(stima.fluidiKg) >= 0.3 && (
-          <div style={{ marginTop: 12, padding: "9px 11px", background: "#0F1620", border: "1px solid #1E3A5F", borderRadius: 9, fontSize: 11.5, color: "#9FC5F0", lineHeight: 1.5 }}>
-            Di quello che segna la bilancia in questo momento, circa{" "}
-            <b>{stima.fluidiKg > 0 ? "+" : ""}{r1(stima.fluidiKg)} kg</b> è acqua e
-            glicogeno: non entra nel calcolo del dispendio.
+          <div style={{ marginTop: 18, padding: "12px 14px", background: "rgba(88,166,255,0.07)", border: "1px solid rgba(88,166,255,0.18)", borderRadius: 12, fontSize: 12.5, color: "#B8D4F5", lineHeight: 1.55 }}>
+            Circa <b style={{ color: BLU }}>{stima.fluidiKg > 0 ? "+" : ""}{r1(stima.fluidiKg)} kg</b> di
+            quello che segna la bilancia oggi è acqua e glicogeno. Non entra nel
+            calcolo del dispendio.
           </div>
         )}
       </div>
 
-      {/* ── Andamento ─────────────────────────────────────────────────────── */}
-      <div style={{ ...card, padding: 16, marginBottom: 12 }}>
-        <div style={titolo}>Andamento del peso · {stima.giorni} giorni</div>
-        <GraficoTrend serie={stima.serie} />
+      {/* ── Peso ──────────────────────────────────────────────────────────── */}
+      <div style={superficie}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+          <div style={etichetta}>Peso</div>
+          {opzioniPeriodo.length > 1 && (
+            <Periodo valore={periodo} onChange={setPeriodo} opzioni={opzioniPeriodo} />
+          )}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
+          <div style={{ ...num, fontSize: 34, color: T1, lineHeight: 1, letterSpacing: "-0.01em" }}>
+            {r1(stima.pesoTrend)}
+            <span style={{ fontSize: 15, color: T3, marginLeft: 4, fontFamily: "inherit" }}>kg</span>
+          </div>
+          <Pastiglia valore={stima.pendenzaKgSett} unita="kg/sett" />
+        </div>
+        <div style={{ fontSize: 11.5, color: T3, marginTop: 6 }}>
+          tendenza depurata da acqua e oscillazioni
+        </div>
+
+        <Grafico serie={serieVista} />
+
+        <div style={{ display: "flex", gap: 14, fontSize: 10.5, color: T3, marginTop: 4, flexWrap: "wrap" }}>
+          <span><span style={{ color: "#FFF", opacity: 0.35 }}>●</span> pesate</span>
+          <span><span style={{ color: LIME }}>—</span> tendenza</span>
+          {stima.anomalie.length > 0 && <span><span style={{ color: ROSSO }}>●</span> scartate</span>}
+        </div>
       </div>
 
-      {/* ── Suggerimento ──────────────────────────────────────────────────── */}
+      {/* ── Fase e proiezione, appaiate ───────────────────────────────────── */}
+      <div style={{ display: "flex", gap: 12, marginBottom: 12 }}>
+        <div style={{ ...superficie, flex: 1, marginBottom: 0, padding: 18 }}>
+          <div style={{ fontSize: 12, color: T3, marginBottom: 6 }}>Fase attuale</div>
+          <div style={{ ...num, fontSize: 20, color: COL_REGIME[stima.regime] || VERDE, lineHeight: 1.15 }}>
+            {NOME_REGIME[stima.regime]}
+          </div>
+        </div>
+        {proiezione && obiettivoKcal > 0 && (
+          <div style={{ ...superficie, flex: 1, marginBottom: 0, padding: 18 }}>
+            <div style={{ fontSize: 12, color: T3, marginBottom: 6 }}>Fra 30 giorni</div>
+            <div style={{ ...num, fontSize: 20, color: T1, lineHeight: 1.15 }}>
+              {r1(proiezione.peso)}<span style={{ fontSize: 12, color: T3, marginLeft: 3, fontFamily: "inherit" }}>kg</span>
+            </div>
+            <div style={{ fontSize: 10.5, color: T3, marginTop: 5, fontVariantNumeric: "tabular-nums" }}>
+              fra {r1(proiezione.min)} e {r1(proiezione.max)}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── Obiettivo ─────────────────────────────────────────────────────── */}
       {obiettivoKcal > 0 && (
-        <div style={{ ...card, padding: 16, marginBottom: 12 }}>
-          <div style={titolo}>Obiettivo calorico</div>
+        <div style={superficie}>
+          <div style={{ ...etichetta, marginBottom: 14 }}>Obiettivo calorico</div>
           {suggerimento.cambia ? (
             <>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 13, color: "#71717A", textDecoration: "line-through" }}>{r0(obiettivoKcal)}</span>
-                <span style={{ fontFamily: "var(--font-display)", fontSize: 26, color: LIME, lineHeight: 1 }}>{r0(suggerimento.target)}</span>
-                <span style={{ fontSize: 12, color: suggerimento.delta < 0 ? BLU : ARANCIO, fontWeight: 700 }}>
-                  {suggerimento.delta > 0 ? "+" : ""}{suggerimento.delta} kcal
+              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <span style={{ ...num, fontSize: 20, color: T3, textDecoration: "line-through", textDecorationColor: "#4a4a4e" }}>
+                  {r0(obiettivoKcal)}
                 </span>
+                <span style={{ color: T3, fontSize: 15 }}>→</span>
+                <span style={{ ...num, fontSize: 34, color: LIME, lineHeight: 1, letterSpacing: "-0.01em" }}>
+                  {r0(suggerimento.target)}
+                </span>
+                <Pastiglia valore={suggerimento.delta} unita="kcal" />
               </div>
-              <div style={{ fontSize: 11.5, color: "#A1A1AA", lineHeight: 1.6, marginTop: 8 }}>
+              <div style={{ fontSize: 13, color: T2, lineHeight: 1.6, marginTop: 14 }}>
                 {suggerimento.motivo}
               </div>
-              <div style={{ fontSize: 10.5, color: "#5f5e5a", lineHeight: 1.5, marginTop: 8 }}>
+              <div style={{ fontSize: 11.5, color: T3, lineHeight: 1.5, marginTop: 10, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.05)" }}>
                 Il consiglio non si applica da solo: lo imposti tu in Obiettivi.
               </div>
             </>
           ) : (
-            <div style={{ fontSize: 12.5, color: "#ededed", lineHeight: 1.6 }}>
-              {suggerimento.motivo[0].toUpperCase() + suggerimento.motivo.slice(1)}.
-              <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 6 }}>
-                Obiettivo attuale {r0(obiettivoKcal)} kcal, dispendio stimato {r0(stima.tdee)}.
+            <>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <span style={{ width: 8, height: 8, borderRadius: 999, background: VERDE, boxShadow: `0 0 10px ${VERDE}80`, flexShrink: 0 }} />
+                <span style={{ fontSize: 15, color: T1, fontWeight: 600 }}>Il piano sta funzionando</span>
               </div>
-            </div>
+              <div style={{ fontSize: 12.5, color: T2, lineHeight: 1.6, marginTop: 10 }}>
+                {suggerimento.motivo[0].toUpperCase() + suggerimento.motivo.slice(1)}.
+              </div>
+              <div style={{ display: "flex", gap: 20, marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+                <Dato label="Obiettivo" valore={r0(obiettivoKcal)} unita="kcal" />
+                <Dato label="Dispendio" valore={r0(stima.tdee)} unita="kcal" />
+              </div>
+            </>
           )}
         </div>
       )}
 
-      {/* ── Proiezione ────────────────────────────────────────────────────── */}
-      {proiezione && obiettivoKcal > 0 && (
-        <div style={{ ...card, padding: 16, marginBottom: 12 }}>
-          <div style={titolo}>Fra 30 giorni</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 26, color: "#ededed", lineHeight: 1 }}>{r1(proiezione.peso)}</div>
-            <span style={{ fontSize: 12, color: "#5f5e5a" }}>kg</span>
-            <span style={{ fontSize: 11, color: "#71717A", marginLeft: "auto" }}>
-              fra {r1(proiezione.min)} e {r1(proiezione.max)}
-            </span>
-          </div>
-          <div style={{ fontSize: 10.5, color: "#5f5e5a", lineHeight: 1.55, marginTop: 8 }}>
-            Mangiando {r0(obiettivoKcal)} kcal al giorno. Il calo rallenta col
-            tempo: perdendo peso cala anche il dispendio.
-          </div>
-        </div>
-      )}
-
       {/* ── Controprova ───────────────────────────────────────────────────── */}
-      <div style={{ ...card, padding: 16, marginBottom: 12 }}>
-        <div style={titolo}>Controprova · metodo a finestra</div>
+      <div style={superficie}>
+        <div style={{ ...etichetta, marginBottom: 14 }}>Controprova</div>
         {finestra.pronto ? (
           <>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Dato label="Media 21 giorni" valore={r0(finestra.kcalStimate)} unita="kcal" />
+            <div style={{ display: "flex", gap: 20 }}>
+              <Dato label="Metodo a finestra" valore={r0(finestra.kcalStimate)} unita="kcal" />
               <Dato label="Scarto" valore={(scarto > 0 ? "+" : "") + r0(scarto)} unita="kcal"
                 colore={Math.abs(scarto) < 150 ? VERDE : ARANCIO} />
             </div>
-            <div style={{ fontSize: 10.5, color: "#5f5e5a", lineHeight: 1.6, marginTop: 10 }}>
+            <div style={{ fontSize: 12.5, color: T2, lineHeight: 1.6, marginTop: 14 }}>
               {Math.abs(scarto) < 150
                 ? "Due metodi diversi arrivano vicini: è un buon segno."
-                : "I due metodi divergono. Di solito significa che il peso si è mosso per acqua, oppure che qualcosa è cambiato di recente e la finestra deve ancora accorgersene."}
+                : "I due metodi divergono. Di solito significa che il peso si è mosso per acqua, oppure che qualcosa è cambiato di recente e la media su 21 giorni deve ancora accorgersene."}
             </div>
           </>
         ) : (
-          <div style={{ fontSize: 11.5, color: "#71717A", lineHeight: 1.6 }}>
+          <div style={{ fontSize: 12.5, color: T2, lineHeight: 1.6 }}>
             {finestra.motivo || "Non ancora disponibile"}.
           </div>
         )}
@@ -289,26 +416,26 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
 
       {/* ── Segnalazioni ──────────────────────────────────────────────────── */}
       {(stima.anomalie.length > 0 || stima.ultimoCambio) && (
-        <div style={{ ...card, padding: 16, marginBottom: 12 }}>
-          <div style={titolo}>Segnalazioni</div>
+        <div style={superficie}>
+          <div style={{ ...etichetta, marginBottom: 14 }}>Segnalazioni</div>
           {stima.ultimoCambio && (
-            <div style={{ fontSize: 11.5, color: "#A1A1AA", lineHeight: 1.6, marginBottom: stima.anomalie.length ? 10 : 0 }}>
-              Il <b style={{ color: "#ededed" }}>{stima.ultimoCambio}</b> qualcosa è cambiato
+            <div style={{ fontSize: 12.5, color: T2, lineHeight: 1.6, marginBottom: stima.anomalie.length ? 14 : 0 }}>
+              Il <b style={{ color: T1 }}>{stima.ultimoCambio}</b> qualcosa è cambiato
               nell'andamento: la stima si è riallineata più in fretta del solito.
             </div>
           )}
           {stima.anomalie.length > 0 && (
-            <div style={{ fontSize: 11.5, color: "#A1A1AA", lineHeight: 1.6 }}>
+            <div style={{ fontSize: 12.5, color: T2, lineHeight: 1.6 }}>
               {stima.anomalie.length === 1 ? "Una pesata" : `${stima.anomalie.length} pesate`} fuori scala
               {stima.anomalie.length <= 3 && <> ({stima.anomalie.join(", ")})</>}: non
-              {stima.anomalie.length === 1 ? " è stata usata" : " sono state usate"} nel calcolo.
-              Se il valore era giusto, correggilo in Storico.
+              {stima.anomalie.length === 1 ? " è stata usata" : " sono state usate"} nel
+              calcolo. Se il valore era giusto, correggilo in Storico.
             </div>
           )}
         </div>
       )}
 
-      <div style={{ fontSize: 10, color: "#4a4a4e", lineHeight: 1.6, padding: "0 2px 8px" }}>
+      <div style={{ fontSize: 11, color: "#55555a", lineHeight: 1.65, padding: "4px 4px 12px" }}>
         La stima si basa su quanto registri. Se il diario è incompleto il numero
         è più basso del dispendio reale — ma resta utile per impostare
         l'obiettivo, perché anche l'obiettivo è nella stessa scala.
