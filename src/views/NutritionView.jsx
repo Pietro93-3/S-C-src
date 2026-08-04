@@ -8,6 +8,7 @@ import { IconPlus, IconClose, IconChevron, IconBarcode } from "../components/ico
 import { BarcodeScanner, ProdottoTrovato } from "../components/BarcodeScanner.jsx";
 import { CibiTab } from "../components/NutriCibi.jsx";
 import { AnalisiTab } from "../components/NutriAnalisi.jsx";
+import { DispendioTab } from "../components/NutriDispendio.jsx";
 import { FaseNutrizionale } from "../components/NutriFasi.jsx";
 import { CampiMicro, RiepilogoMicro } from "../components/NutriMicro.jsx";
 import { totaliMicro } from "../lib/micronutrienti.js";
@@ -462,7 +463,7 @@ export function NutritionView() {
   const [tab, setTab] = useState(() => { try { return localStorage.getItem("pb_nutri_tab") || "oggi"; } catch { return "oggi"; } });
   const cambiaTab = t => { setTab(t); try { localStorage.setItem("pb_nutri_tab", t); } catch { /* no-op */ } };
   // Tornando su Progressi si riapre l'ultima sottosezione usata
-  const sottoProgressi = ["analisi", "storico", "obiettivi"].includes(tab) ? tab : null;
+  const sottoProgressi = ["dispendio", "analisi", "storico", "obiettivi"].includes(tab) ? tab : null;
   const [addPasto, setAddPasto] = useState(null);
   const [editQta, setEditQta] = useState(null);
 
@@ -494,6 +495,12 @@ export function NutritionView() {
     [foodLog, bwLog, finestra, todayKeyNow]
   );
 
+  // Ritmo settimanale desiderato, in percentuale del peso. L'obiettivo del
+  // profilo dice la direzione ("perdere"/"aumentare"), non la velocità: qui si
+  // traducono in tassi prudenti — mezzo punto percentuale a settimana in
+  // definizione preserva la massa magra, un quarto in massa limita il grasso.
+  const ritmoPctSett = { perdere: -0.5, aumentare: 0.25 }[profile?.obiettivoPeso] || 0;
+
   const salvaObiettivi = (patch) => setNutriGoals({ ...g, ...patch });
   const usaConsigliati = () => setNutriGoals({ kcal: tdee, ...auto, bonusAllenamento: g.bonusAllenamento || 0 });
 
@@ -513,9 +520,9 @@ export function NutritionView() {
         {/* Tre tab: cinque non entravano in 375 px e l'ultimo restava tagliato.
             Storico e Obiettivi vivono dentro Progressi, dove si aprono di rado. */}
         {[{ id: "oggi", label: "Oggi" }, { id: "cibi", label: "Cibi" }, { id: "progressi", label: "Progressi" }].map(t => {
-          const sel = tab === t.id || (t.id === "progressi" && ["analisi", "storico", "obiettivi"].includes(tab));
+          const sel = tab === t.id || (t.id === "progressi" && ["dispendio", "analisi", "storico", "obiettivi"].includes(tab));
           return (
-            <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "analisi") : t.id)}
+            <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "dispendio") : t.id)}
               style={{ flex: 1, padding: "10px 0", borderRadius: 10, border: `1.5px solid ${sel ? LIME : "#2A2A2E"}`, background: sel ? "rgba(207,240,50,0.08)" : "transparent", color: sel ? LIME : "#71717A", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
               {t.label}
             </button>
@@ -524,13 +531,13 @@ export function NutritionView() {
       </div>
 
       {/* Sottosezioni di Progressi */}
-      {["analisi", "storico", "obiettivi"].includes(tab) && (
+      {["dispendio", "analisi", "storico", "obiettivi"].includes(tab) && (
         <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-          {[["analisi", "Analisi"], ["storico", "Storico"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
+          {[["dispendio", "Dispendio"], ["analisi", "Analisi"], ["storico", "Storico"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
             const sel = tab === id;
             return (
               <button key={id} onClick={() => cambiaTab(id)}
-                style={{ flex: 1, padding: "7px 0", borderRadius: 9, border: "none", background: sel ? "#222226" : "transparent", color: sel ? "#ededed" : "#71717A", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ flex: 1, padding: "7px 2px", borderRadius: 9, border: "none", background: sel ? "#222226" : "transparent", color: sel ? "#ededed" : "#71717A", fontWeight: 700, fontSize: 11.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
                 {label}
               </button>
             );
@@ -687,6 +694,9 @@ export function NutritionView() {
       ) : tab === "cibi" ? (
         <CibiTab myFoods={myFoods} recipes={recipes} addMyFood={addMyFood} updateMyFood={updateMyFood}
           removeMyFood={removeMyFood} saveRecipe={saveRecipe} removeRecipe={removeRecipe} />
+      ) : tab === "dispendio" ? (
+        <DispendioTab foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
+          obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} waistLog={waistLog} />
       ) : tab === "analisi" ? (
         <AnalisiTab foodLog={foodLog} bwLog={bwLog} sessions={sessions} todayKeyNow={todayKeyNow}
           obiettivoKcal={g.kcal} obiettivoProt={g.prot} waistLog={waistLog} profile={profile} />
