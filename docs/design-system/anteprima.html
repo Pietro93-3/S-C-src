@@ -1,0 +1,904 @@
+<title>Design system — allenamento e nutrizione</title>
+
+<style>
+/* ═══ TOKEN ═══════════════════════════════════════════════════════════════
+   La pagina usa il sistema che documenta: ogni colore qui sotto è uno dei
+   valori validati in §3, non una scelta editoriale separata. */
+:root {
+  color-scheme: light;
+  --bg:            #F7F8FA;
+  --surface:       #FFFFFF;
+  --surface-var:   #F1F3F6;
+  --ink:           #0E1116;
+  --ink-2:         #5A6472;
+  --ink-3:         #6E7885;
+  --divider:       #E6E9EE;
+  --border:        rgba(14,17,22,.08);
+  --primary:       #2F6BEB;
+  --success:       #0C7F41;
+  --warning:       #9A6408;
+  --error:         #C4362B;
+  --grid:          #E6E9EE;
+  --chart-surface: #FFFFFF;
+
+  --s1: #2F6BEB;  --s2: #E8722C;  --s3: #00A38A;  --s4: #E0A106;
+  --s5: #E2789F;  --s6: #1E8A3C;  --s7: #6A4BD6;  --s8: #DC4C4C;
+
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+
+  --x1:4px; --x2:8px; --x3:12px; --x4:16px; --x5:20px;
+  --x6:24px; --x7:32px; --x8:40px; --x9:48px; --x10:64px;
+  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:20px;
+  --maxw: 1080px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg:#0C0E11; --surface:#16181C; --surface-var:#1D2026;
+    --ink:#F2F4F7; --ink-2:#A2ADBB; --ink-3:#7A8492;
+    --divider:#262A31; --border:rgba(255,255,255,.09);
+    --primary:#5B8DFF; --success:#2FBF6E; --warning:#E5A93B; --error:#F0625A;
+    --grid:#262A31; --chart-surface:#16181C;
+    --s1:#5B8DFF; --s2:#D9713C; --s3:#10A183; --s4:#BC8A0A;
+    --s5:#CE6690; --s6:#2E8F49; --s7:#8B71EE; --s8:#E15A5A;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#0C0E11; --surface:#16181C; --surface-var:#1D2026;
+  --ink:#F2F4F7; --ink-2:#A2ADBB; --ink-3:#7A8492;
+  --divider:#262A31; --border:rgba(255,255,255,.09);
+  --primary:#5B8DFF; --success:#2FBF6E; --warning:#E5A93B; --error:#F0625A;
+  --grid:#262A31; --chart-surface:#16181C;
+  --s1:#5B8DFF; --s2:#D9713C; --s3:#10A183; --s4:#BC8A0A;
+  --s5:#CE6690; --s6:#2E8F49; --s7:#8B71EE; --s8:#E15A5A;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: var(--x8) var(--x5) var(--x10); }
+
+/* ═══ TIPOGRAFIA ═══ */
+h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.08; font-weight: 700;
+     letter-spacing: -.024em; margin: 0; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -.012em;
+     margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -.006em; margin: 0; }
+p  { margin: 0; max-width: 68ch; }
+.lede { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 62ch; }
+.eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .09em;
+           text-transform: uppercase; color: var(--ink-3); margin: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+code, .mono { font-family: var(--mono); font-size: .88em; font-variant-numeric: tabular-nums; }
+
+/* ═══ STRUTTURA ═══ */
+header.masthead { display: flex; flex-direction: column; gap: var(--x4);
+                  padding-bottom: var(--x7); border-bottom: 1px solid var(--divider); }
+.masthead-top { display: flex; justify-content: space-between; align-items: flex-start;
+                gap: var(--x4); flex-wrap: wrap; }
+main { display: flex; flex-direction: column; gap: var(--x10); padding-top: var(--x8); }
+section { display: flex; flex-direction: column; gap: var(--x5); }
+.sec-head { display: flex; flex-direction: column; gap: var(--x2); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: var(--x4); }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: var(--x4); }
+
+.card { background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--r-md); padding: var(--x5); }
+
+/* ═══ CONTROLLI ═══ */
+.controls { display: flex; gap: var(--x2); flex-wrap: wrap; }
+button.ctl {
+  font: inherit; font-size: 13px; font-weight: 550; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--divider);
+  border-radius: 999px; padding: 7px 14px; cursor: pointer;
+  transition: background .16s cubic-bezier(.2,0,0,1), border-color .16s;
+}
+button.ctl:hover { background: var(--surface-var); }
+button.ctl[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--surface);
+}
+button.ctl:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ═══ SWATCH ═══ */
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px,1fr)); gap: var(--x3); }
+.swatch { display: flex; flex-direction: column; gap: var(--x2); }
+.chip { height: 60px; border-radius: var(--r-sm); border: 1px solid var(--border); }
+.chip.tall { height: 84px; }
+.swatch .name { font-size: 12px; font-weight: 600; }
+.swatch .hex { font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+               font-variant-numeric: tabular-nums; }
+
+/* ═══ TABELLE ═══ */
+.tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+th, td { text-align: left; padding: 10px var(--x4); border-bottom: 1px solid var(--divider); }
+th { font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase;
+     color: var(--ink-3); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+td.hex { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+       vertical-align: -1px; margin-right: 7px; border: 1px solid var(--border); }
+.pass { color: var(--success); font-weight: 600; }
+.fail { color: var(--error); font-weight: 600; }
+.warnc { color: var(--warning); font-weight: 600; }
+
+/* ═══ SCALA TIPOGRAFICA ═══ */
+.typerow { display: grid; grid-template-columns: 108px 1fr; gap: var(--x4);
+           align-items: baseline; padding: var(--x3) 0; border-bottom: 1px solid var(--divider); }
+.typerow:last-child { border-bottom: none; }
+.typemeta { font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+            font-variant-numeric: tabular-nums; line-height: 1.4; }
+.t-display { font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.022em; }
+.t-title1  { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -.018em; }
+.t-title2  { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -.012em; }
+.t-title3  { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.008em; }
+.t-body    { font-size: 15px; line-height: 1.47; font-weight: 400; }
+.t-callout { font-size: 15px; line-height: 1.33; font-weight: 550; }
+.t-label   { font-size: 13px; line-height: 1.38; font-weight: 550; letter-spacing: .004em; }
+.t-caption { font-size: 12px; line-height: 1.33; font-weight: 500; letter-spacing: .01em; }
+.t-over    { font-size: 11px; line-height: 1.27; font-weight: 650; letter-spacing: .06em;
+             text-transform: uppercase; }
+
+/* ═══ MOCKUP APP ═══ */
+.phone { background: var(--bg); border: 1px solid var(--divider); border-radius: var(--r-lg);
+         padding: var(--x4); display: flex; flex-direction: column; gap: var(--x3); }
+.appcard { background: var(--surface); border: 1px solid var(--border);
+           border-radius: var(--r-md); padding: var(--x4); }
+.metric { font-size: 34px; font-weight: 700; letter-spacing: -.022em; line-height: 1.05; }
+.metric .unit { font-size: 17px; font-weight: 600; color: var(--ink-2); margin-left: 5px;
+                letter-spacing: 0; }
+.delta { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.ringrow { display: flex; justify-content: space-between; gap: var(--x2);
+           margin-top: var(--x4); padding-top: var(--x4); border-top: 1px solid var(--divider); }
+.ringcell { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+.ringcell .lab { font-size: 11px; font-weight: 600; letter-spacing: .04em;
+                 text-transform: uppercase; color: var(--ink-3); }
+.ringcell .val { font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+                 font-variant-numeric: tabular-nums; }
+.navbar { display: flex; background: var(--surface); border: 1px solid var(--border);
+          border-radius: var(--r-md); padding: var(--x2) var(--x1); }
+.navitem { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+           font-size: 11px; font-weight: 500; color: var(--ink-2); padding: 4px 0; }
+.navitem.on { color: var(--primary); font-weight: 600; }
+.navpill { width: 46px; height: 26px; border-radius: 999px; display: grid; place-items: center; }
+.navitem.on .navpill { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+/* ═══ CONFRONTO MACRO ═══ */
+.vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: var(--x4); }
+.vscard { border: 1px solid var(--border); border-radius: var(--r-md);
+          padding: var(--x4); background: var(--surface); display: flex;
+          flex-direction: column; gap: var(--x3); }
+.vscard.bad { border-color: color-mix(in srgb, var(--error) 45%, var(--border)); }
+.vscard.good { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+.verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650;
+           letter-spacing: .03em; text-transform: uppercase; }
+.trio { display: flex; gap: var(--x2); }
+.trio > div { flex: 1; height: 52px; border-radius: var(--r-xs); border: 1px solid var(--border); }
+
+/* ═══ MOTION ═══ */
+.motionrow { display: grid; grid-template-columns: 96px 64px 1fr; gap: var(--x3);
+             align-items: center; padding: 9px 0; border-bottom: 1px solid var(--divider); }
+.motionrow:last-child { border-bottom: none; }
+.track { height: 6px; background: var(--surface-var); border-radius: 999px; overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 999px; }
+
+/* ═══ VARIANTI ═══ */
+.variant { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--border);
+           display: flex; flex-direction: column; }
+.variant .demo { padding: var(--x5); display: flex; flex-direction: column; gap: var(--x3); }
+.variant .meta { padding: var(--x4) var(--x5); background: var(--surface);
+                 border-top: 1px solid var(--divider); display: flex; flex-direction: column; gap: var(--x2); }
+.vcard { border-radius: inherit; padding: var(--x3) var(--x4); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em;
+       text-transform: uppercase; padding: 3px 8px; border-radius: var(--r-xs);
+       background: var(--surface-var); color: var(--ink-2); }
+
+.note { border-left: 2px solid var(--primary); padding-left: var(--x4);
+        display: flex; flex-direction: column; gap: var(--x2); }
+
+footer { margin-top: var(--x10); padding-top: var(--x5);
+         border-top: 1px solid var(--divider); color: var(--ink-3); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="masthead-top">
+      <p class="eyebrow">Design system · app di allenamento e nutrizione</p>
+      <div class="controls">
+        <button class="ctl" id="cvdBtn" aria-pressed="false">Simula deuteranopia</button>
+        <button class="ctl" id="themeBtn">Tema</button>
+      </div>
+    </div>
+    <h1>Precisione, affidabilità, semplicità —<br>con i numeri per dimostrarlo.</h1>
+    <p class="lede">
+      Un sistema visivo per un'app che deve rendere credibile un numero stimato.
+      I colori dei grafici non sono stati scelti a occhio: sono passati per un
+      validatore che misura luminosità, croma, separazione sotto daltonismo e
+      contrasto. Le misure sono qui sotto, accanto ai colori che le hanno superate.
+    </p>
+  </header>
+
+  <main>
+
+    <!-- ═══ PALETTE FUNZIONALE ═══ -->
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">01 — Fondamenta</p>
+        <h2>Superfici, testo, stati</h2>
+        <p class="muted">
+          Quattro livelli di superficie, non di più. In chiaro il piano di fondo è
+          più scuro delle card, così le card avanzano senza ombre; in scuro
+          l'ordine si inverte e ogni livello schiarisce.
+        </p>
+      </div>
+
+      <div class="swatches">
+        <div class="swatch"><div class="chip" style="background:var(--bg)"></div>
+          <span class="name">Background</span><span class="hex" data-tok="bg"></span></div>
+        <div class="swatch"><div class="chip" style="background:var(--surface)"></div>
+          <span class="name">Surface</span><span class="hex" data-tok="surface"></span></div>
+        <div class="swatch"><div class="chip" style="background:var(--surface-var)"></div>
+          <span class="name">Surface variant</span><span class="hex" data-tok="surface-var"></span></div>
+        <div class="swatch"><div class="chip" style="background:var(--primary)"></div>
+          <span class="name">Primary</span><span class="hex" data-tok="primary"></span></div>
+        <div class="swatch"><div class="chip" style="background:var(--success)"></div>
+          <span class="name">Success</span><span class="hex" data-tok="success"></span></div>
+        <div class="swatch"><div class="chip" style="background:var(--warning)"></div>
+          <span class="name">Warning</span><span class="hex" data-tok="warning"></span></div>
+        <div class="swatch"><div class="chip" style="background:var(--error)"></div>
+          <span class="name">Error</span><span class="hex" data-tok="error"></span></div>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Ruolo</th><th>Chiaro</th><th class="num">Contrasto</th>
+                <th>Scuro</th><th class="num">Contrasto</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Testo primario</td><td class="hex">#0E1116</td><td class="num">18,91</td>
+                <td class="hex">#F2F4F7</td><td class="num">16,13</td></tr>
+            <tr><td>Testo secondario</td><td class="hex">#5A6472</td><td class="num">6,00</td>
+                <td class="hex">#A2ADBB</td><td class="num">7,81</td></tr>
+            <tr><td>Testo terziario · assi</td><td class="hex">#6E7885</td><td class="num">4,48</td>
+                <td class="hex">#7A8492</td><td class="num">4,69</td></tr>
+            <tr><td>Primary</td><td class="hex">#2F6BEB</td><td class="num">4,75</td>
+                <td class="hex">#5B8DFF</td><td class="num">5,67</td></tr>
+            <tr><td>Success</td><td class="hex">#0C7F41</td><td class="num">5,09</td>
+                <td class="hex">#2FBF6E</td><td class="num">7,45</td></tr>
+            <tr><td>Warning</td><td class="hex">#9A6408</td><td class="num">5,00</td>
+                <td class="hex">#E5A93B</td><td class="num">8,52</td></tr>
+            <tr><td>Error</td><td class="hex">#C4362B</td><td class="num">5,37</td>
+                <td class="hex">#F0625A</td><td class="num">5,59</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <p class="small">
+          <strong>Success e warning sono stati ritoccati.</strong> I valori di partenza
+          — <code>#0E8A47</code> e <code>#B0720A</code> — si fermavano a 4,43 e 3,99:1,
+          sotto la soglia di 4,5 per il testo. Sono stati scuriti finché non l'hanno
+          superata. Nessuno stato compare mai da solo: sempre icona più etichetta,
+          perché il colore non deve essere l'unico portatore del significato.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══ SERIE ═══ -->
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">02 — Grafici</p>
+        <h2>Otto slot in ordine fisso</h2>
+        <p class="muted">
+          L'ordine non è estetico: è il meccanismo che garantisce la separazione
+          sotto daltonismo, perché in barre, linee e stack solo gli slot adiacenti
+          si toccano. Si assegnano in sequenza e non si riciclano mai — una nona
+          serie diventa «Altro», non un nono colore.
+          <strong>Prova il pulsante «Simula deuteranopia» in alto.</strong>
+        </p>
+      </div>
+
+      <div class="swatches" id="seriesSwatches"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Verifica</th><th>Chiaro</th><th>Scuro</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Banda di luminosità <span class="mono">(OKLCH L)</span></td>
+                <td><span class="pass">8/8</span> in 0,43–0,77</td>
+                <td><span class="pass">8/8</span> in 0,48–0,67</td></tr>
+            <tr><td>Soglia di croma <span class="mono">(C ≥ 0,10)</span></td>
+                <td><span class="pass">8/8</span></td><td><span class="pass">8/8</span></td></tr>
+            <tr><td>Separazione daltonismo, peggior coppia adiacente</td>
+                <td><span class="pass">ΔE 11,6</span> <span class="muted">teal↔arancio</span></td>
+                <td><span class="pass">ΔE 9,4</span> <span class="muted">verde↔rosa</span></td></tr>
+            <tr><td>Soglia vista normale <span class="mono">(≥ 15)</span></td>
+                <td><span class="pass">ΔE 19,8</span></td><td><span class="pass">ΔE 18,3</span></td></tr>
+            <tr><td>Contrasto sulla superficie <span class="mono">(≥ 3:1)</span></td>
+                <td><span class="warnc">6/8</span> <span class="muted">ambra e rosa richiedono etichetta</span></td>
+                <td><span class="pass">8/8</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="small">
+        Il verde in scuro è passato da <code>#35A354</code> a <code>#2E8F49</code>
+        proprio per questo controllo: alla prima misura la coppia verde↔rosa si
+        fermava a ΔE 6,9, dentro la fascia di avviso. Abbassare la luminosità
+        l'ha portata a 9,4.
+      </p>
+    </section>
+
+    <!-- ═══ IL CASO MACRO ═══ -->
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">03 — Il controllo che ha cambiato una decisione</p>
+        <h2>Proteine, carboidrati, grassi</h2>
+        <p class="muted">
+          Negli anelli di progresso due archi qualunque possono trovarsi affiancati:
+          la verifica va fatta su <em>tutte</em> le coppie, non solo sulle adiacenti.
+          La scelta istintiva era cromaticamente gradevole. Misurata, non reggeva.
+        </p>
+      </div>
+
+      <div class="vs">
+        <div class="vscard bad">
+          <span class="verdict" style="color:var(--error)">✕ Respinta</span>
+          <h3>Blu · Ambra · Viola</h3>
+          <div class="trio">
+            <div style="background:var(--s1)"></div>
+            <div style="background:var(--s4)"></div>
+            <div style="background:var(--s7)"></div>
+          </div>
+          <p class="small">
+            <code>blu ↔ viola</code> — ΔE <strong>4,0</strong> sotto deuteranopia,
+            <strong>9,5</strong> anche a colori pieni, contro una soglia di 15.
+            I due collassano, e a occhio non si vedeva.
+          </p>
+        </div>
+        <div class="vscard good">
+          <span class="verdict" style="color:var(--success)">✓ Adottata</span>
+          <h3>Blu · Teal · Arancio</h3>
+          <div class="trio">
+            <div style="background:var(--s1)"></div>
+            <div style="background:var(--s3)"></div>
+            <div style="background:var(--s2)"></div>
+          </div>
+          <p class="small">
+            Peggior coppia su tutte le combinazioni: ΔE <strong>11,6</strong>
+            daltonismo e <strong>24,1</strong> vista normale in chiaro;
+            <strong>10,0</strong> e <strong>21,8</strong> in scuro. Tutte e tre
+            sopra 3:1 di contrasto.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TIPOGRAFIA ═══ -->
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">04 — Tipografia</p>
+        <h2>Una scala per il testo, una per i numeri</h2>
+        <p class="muted">
+          Inter, con fallback di sistema. Niente carattere display, neanche sui
+          numeri grandi: un numero in un carattere diverso legge come decorazione,
+          non come misura. Cifre a larghezza fissa solo dove i numeri si
+          incolonnano — su un numero isolato fanno sembrare <span class="mono">121</span> slegato.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="typerow"><div class="typemeta">display<br>40/44 · 700</div>
+          <div class="t-display">2 350 kcal</div></div>
+        <div class="typerow"><div class="typemeta">title-1<br>30/36 · 700</div>
+          <div class="t-title1">Progressi</div></div>
+        <div class="typerow"><div class="typemeta">title-2<br>24/30 · 650</div>
+          <div class="t-title2">Questa settimana</div></div>
+        <div class="typerow"><div class="typemeta">title-3<br>20/26 · 600</div>
+          <div class="t-title3">Peso tendenziale</div></div>
+        <div class="typerow"><div class="typemeta">body<br>15/22 · 400</div>
+          <div class="t-body">Il dispendio stimato è calato di circa 90 kcal dopo la riduzione dei passi delle ultime due settimane.</div></div>
+        <div class="typerow"><div class="typemeta">callout<br>15/20 · 550</div>
+          <div class="t-callout">Registra il peso</div></div>
+        <div class="typerow"><div class="typemeta">label<br>13/18 · 550</div>
+          <div class="t-label">Obiettivo settimanale</div></div>
+        <div class="typerow"><div class="typemeta">caption<br>12/16 · 500</div>
+          <div class="t-caption">Aggiornato oggi alle 07:12</div></div>
+        <div class="typerow"><div class="typemeta">overline<br>11/14 · 650</div>
+          <div class="t-over">Calorie rimanenti</div></div>
+      </div>
+    </section>
+
+    <!-- ═══ COMPONENTI ═══ -->
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">05 — Componenti</p>
+        <h2>Tre secondi</h2>
+        <p class="muted">
+          Ogni schermata risponde alla sua domanda principale entro tre secondi
+          dall'apertura, senza scorrere. Le calorie rimanenti si consultano più
+          volte al giorno e stanno in cima; l'obiettivo attuale cambia una volta
+          al mese ed è contesto, non dato operativo.
+        </p>
+      </div>
+
+      <div class="grid2">
+        <div class="phone">
+          <div class="appcard">
+            <p class="eyebrow" style="margin-bottom:var(--x2)">Calorie rimanenti</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--x4)">
+              <div>
+                <div class="metric">640<span class="unit">kcal</span></div>
+                <div class="small" style="margin-top:2px">di 2 350</div>
+              </div>
+              <svg width="104" height="104" viewBox="0 0 104 104" role="img"
+                   aria-label="73 per cento delle calorie consumate">
+                <circle cx="52" cy="52" r="44" fill="none" stroke="var(--surface-var)" stroke-width="12"/>
+                <circle cx="52" cy="52" r="44" fill="none" stroke="var(--s1)" stroke-width="12"
+                        stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="74.6"
+                        transform="rotate(-90 52 52)"/>
+                <text x="52" y="57" text-anchor="middle" font-family="var(--sans)"
+                      font-size="19" font-weight="700" fill="var(--ink)">73%</text>
+              </svg>
+            </div>
+            <div class="ringrow" id="macroRings"></div>
+          </div>
+
+          <div class="navbar">
+            <div class="navitem on"><span class="navpill">◉</span>Oggi</div>
+            <div class="navitem"><span class="navpill">◍</span>Nutrizione</div>
+            <div class="navitem"><span class="navpill">◎</span>Allenamento</div>
+            <div class="navitem"><span class="navpill">◈</span>Progressi</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--x4)">
+          <div class="appcard">
+            <p class="eyebrow" style="margin-bottom:var(--x2)">Peso tendenziale · 28 giorni</p>
+            <div style="display:flex;align-items:baseline;gap:var(--x3);flex-wrap:wrap">
+              <div class="metric" style="font-size:28px">84,62<span class="unit">kg</span></div>
+              <span class="delta" style="color:var(--success)">▼ 0,41 kg/settimana</span>
+            </div>
+            <svg id="trendChart" viewBox="0 0 420 150" width="100%" height="150"
+                 style="margin-top:var(--x3);overflow:visible" role="img"
+                 aria-label="Peso grezzo, linea di tendenza con banda di incertezza e proiezione"></svg>
+            <p class="small" style="margin-top:var(--x2)">
+              I punti grezzi non si nascondono mai: mostrarli è ciò che rende
+              credibile la linea di tendenza.
+            </p>
+          </div>
+
+          <div class="appcard">
+            <p class="eyebrow" style="margin-bottom:var(--x3)">Macro della settimana</p>
+            <svg id="stackChart" viewBox="0 0 420 130" width="100%" height="130"
+                 style="overflow:visible" role="img"
+                 aria-label="Barre impilate di proteine, carboidrati e grassi per giorno"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ MOTION ═══ -->
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">06 — Movimento</p>
+        <h2>Ogni animazione spiega qualcosa</h2>
+        <p class="muted">
+          Sopra i 480 ms l'utente aspetta e se ne accorge; sotto gli 80 ms non
+          percepisce un movimento, solo uno scatto. Il numero che cambia non fa
+          mai un salto secco: conta, ed è così che comunica «questo valore è
+          stato ricalcolato».
+        </p>
+      </div>
+      <div class="card" id="motionDemo">
+        <div class="motionrow"><span class="mono">instant</span><span class="mono">80 ms</span>
+          <span class="track"><i data-ms="80"></i></span></div>
+        <div class="motionrow"><span class="mono">fast</span><span class="mono">160 ms</span>
+          <span class="track"><i data-ms="160"></i></span></div>
+        <div class="motionrow"><span class="mono">base</span><span class="mono">240 ms</span>
+          <span class="track"><i data-ms="240"></i></span></div>
+        <div class="motionrow"><span class="mono">slow</span><span class="mono">320 ms</span>
+          <span class="track"><i data-ms="320"></i></span></div>
+        <div class="motionrow"><span class="mono">deliberate</span><span class="mono">480 ms</span>
+          <span class="track"><i data-ms="480"></i></span></div>
+      </div>
+    </section>
+
+    <!-- ═══ VARIANTI ═══ -->
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">07 — Tre varianti</p>
+        <h2>Stessa struttura, tre temperature</h2>
+        <p class="muted">
+          Condividono struttura, spaziatura, tipografia e regole dei grafici.
+          Cambiano superfici, accenti e densità: sono temi, non design diversi.
+        </p>
+      </div>
+
+      <div class="grid3">
+        <div class="variant">
+          <div class="demo" style="background:#F7F8FA">
+            <div class="vcard" style="background:#FFF;border:1px solid #E6E9EE;border-radius:6px">
+              <div style="font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#6E7885">TDEE stimato</div>
+              <div style="font-size:26px;font-weight:600;letter-spacing:-.02em;color:#0E1116;font-variant-numeric:tabular-nums">2 812 kcal</div>
+              <div style="font-size:11px;color:#5A6472;font-variant-numeric:tabular-nums">conf. 78% · σ 96 kcal</div>
+            </div>
+            <div class="vcard" style="background:#FFF;border:1px solid #E6E9EE;border-radius:6px">
+              <div style="font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#6E7885">Aderenza</div>
+              <div style="font-size:26px;font-weight:600;letter-spacing:-.02em;color:#0E1116;font-variant-numeric:tabular-nums">93%</div>
+            </div>
+          </div>
+          <div class="meta">
+            <h3>Scientific Minimal</h3>
+            <span class="tag">densità alta · raggi 6px</span>
+            <p class="small">Il dato non ha bisogno di essere venduto. Tabelle accanto a ogni grafico, nessuna ombra, 3-4 card sopra la piega. Per chi consulta l'app più volte al giorno e sa cosa cerca.</p>
+          </div>
+        </div>
+
+        <div class="variant">
+          <div class="demo" style="background:#FBFBFD;justify-content:center;min-height:196px">
+            <div class="vcard" style="background:#FFF;border-radius:20px;padding:24px;text-align:center">
+              <div style="font-size:12px;font-weight:500;letter-spacing:.02em;color:#5A6472">Calorie rimanenti</div>
+              <div style="font-size:44px;font-weight:700;letter-spacing:-.024em;color:#0E1116;line-height:1.1;margin-top:6px">640</div>
+              <div style="font-size:13px;color:#5A6472">di 2 350 kcal</div>
+            </div>
+          </div>
+          <div class="meta">
+            <h3>Apple Premium</h3>
+            <span class="tag">densità bassa · raggi 20px</span>
+            <p class="small">Lo spazio bianco è il messaggio: tanto vuoto attorno a un numero significa che quel numero conta. Una card protagonista per schermata. Regge meglio la prima settimana e gli screenshot dello store.</p>
+          </div>
+        </div>
+
+        <div class="variant">
+          <div class="demo" style="background:#0C0E11">
+            <div class="vcard" style="background:#16181C;border:1px solid #262A31;border-radius:14px">
+              <div style="font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#10A183">Deficit · settimana 4</div>
+              <div style="font-size:15px;font-weight:600;color:#F2F4F7;line-height:1.35;margin-top:6px">Il peso è fermo da 12 giorni, ma il dispendio è calato di 90 kcal.</div>
+              <div style="font-size:12px;color:#A2ADBB;margin-top:6px">Sono i passi, non il metabolismo.</div>
+            </div>
+            <div class="vcard" style="background:#16181C;border:1px solid #262A31;border-radius:14px;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:12px;color:#A2ADBB">Passi · 14 giorni</span>
+              <svg width="80" height="22" viewBox="0 0 80 22" aria-hidden="true">
+                <polyline points="0,6 12,5 24,7 36,6 48,14 60,16 72,15 80,17" fill="none"
+                          stroke="#10A183" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3>Performance AI</h3>
+            <span class="tag">scuro primario · accento dinamico</span>
+            <p class="small">Mostra conclusioni, non dati. L'accento segue il regime — teal in deficit, blu a mantenimento, arancio in surplus — ma cambia solo a regime confermato. Amplifica gli errori del modello: da adottare quando il motore di stima è maturo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Palette verificata con il validatore della skill <span class="mono">dataviz</span>:
+    banda di luminosità, soglia di croma, separazione sotto protanopia e deuteranopia
+    (Machado-Oliveira-Fernandes 2009, severità 1.0), soglia per vista normale e
+    contrasto sulla superficie. La simulazione del daltonismo in questa pagina usa
+    la stessa matrice.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SERIES = [
+    ['Blu',     'Proteine'],
+    ['Arancio', 'Grassi'],
+    ['Teal',    'Carboidrati'],
+    ['Ambra',   'Calorie'],
+    ['Rosa',    '—'],
+    ['Verde',   '—'],
+    ['Viola',   'TDEE'],
+    ['Rosso',   '—'],
+  ];
+
+  // ── conversione colore ──────────────────────────────────────────────────
+  const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const linearToSrgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+  function hexToRgb(hex) {
+    const h = hex.trim().replace('#', '');
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map((v) => Math.round(clamp01(v) * 255).toString(16).padStart(2, '0')).join('');
+  }
+
+  // Machado-Oliveira-Fernandes 2009, deuteranopia severità 1.0.
+  // La stessa matrice usata dal validatore: la simulazione qui mostra
+  // esattamente ciò che il controllo misura.
+  const DEUTAN = [
+    [ 0.367322,  0.860646, -0.227968],
+    [ 0.280085,  0.672501,  0.047413],
+    [-0.011820,  0.042940,  0.968881],
+  ];
+
+  function simulate(hex) {
+    const lin = hexToRgb(hex).map(srgbToLinear);
+    const out = DEUTAN.map((row) => row.reduce((s, m, i) => s + m * lin[i], 0));
+    return rgbToHex(out.map((v) => linearToSrgb(clamp01(v))));
+  }
+
+  // ── stato ───────────────────────────────────────────────────────────────
+  const root = document.documentElement;
+  let cvdOn = false;
+  let baseSeries = [];
+
+  function readBaseSeries() {
+    const cs = getComputedStyle(root);
+    baseSeries = [];
+    for (let i = 1; i <= 8; i++) {
+      // il valore calcolato può arrivare come rgb(): normalizzo a hex
+      const raw = cs.getPropertyValue('--s' + i).trim();
+      baseSeries.push(normalize(raw));
+    }
+  }
+
+  function normalize(value) {
+    if (value.startsWith('#')) return value.length === 4
+      ? '#' + [...value.slice(1)].map((c) => c + c).join('')
+      : value;
+    const m = value.match(/-?\d+\.?\d*/g);
+    return m ? rgbToHex(m.slice(0, 3).map((n) => +n / 255)) : '#000000';
+  }
+
+  function applySeries() {
+    baseSeries.forEach((hex, i) => {
+      root.style.setProperty('--s' + (i + 1), cvdOn ? simulate(hex) : hex);
+    });
+  }
+
+  // ── swatch delle serie ──────────────────────────────────────────────────
+  const swatchHost = document.getElementById('seriesSwatches');
+  SERIES.forEach(([name, role], i) => {
+    const el = document.createElement('div');
+    el.className = 'swatch';
+    el.innerHTML =
+      '<div class="chip tall" style="background:var(--s' + (i + 1) + ')"></div>' +
+      '<span class="name">' + (i + 1) + ' · ' + name + '</span>' +
+      '<span class="hex" data-series="' + i + '"></span>' +
+      (role !== '—' ? '<span class="hex" style="color:var(--ink-2)">' + role + '</span>' : '');
+    swatchHost.appendChild(el);
+  });
+
+  // ── anelli dei macro ────────────────────────────────────────────────────
+  const MACROS = [
+    ['Prot', 118, 185, 1],
+    ['Carb', 140, 240, 3],
+    ['Gras',  48,  72, 2],
+  ];
+  const ringHost = document.getElementById('macroRings');
+  MACROS.forEach(([lab, val, target, slot]) => {
+    const pct = val / target;
+    const r = 22, circ = 2 * Math.PI * r;
+    const cell = document.createElement('div');
+    cell.className = 'ringcell';
+    cell.innerHTML =
+      '<svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="' +
+        lab + ' ' + val + ' su ' + target + ' grammi">' +
+        '<circle cx="28" cy="28" r="' + r + '" fill="none" stroke="var(--surface-var)" stroke-width="7"/>' +
+        '<circle cx="28" cy="28" r="' + r + '" fill="none" stroke="var(--s' + slot + ')" ' +
+          'stroke-width="7" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" ' +
+          'stroke-dashoffset="' + (circ * (1 - pct)).toFixed(1) + '" transform="rotate(-90 28 28)"/>' +
+      '</svg>' +
+      '<span class="lab">' + lab + '</span>' +
+      '<span class="val">' + val + '/' + target + '</span>';
+    ringHost.appendChild(cell);
+  });
+
+  // ── grafico di tendenza ─────────────────────────────────────────────────
+  // Punti grezzi + linea di trend + banda ±1σ + proiezione: il grafico firma
+  // del sistema, perché mostra insieme il rumore e il segnale.
+  function drawTrend() {
+    const svg = document.getElementById('trendChart');
+    const W = 420, H = 150, padL = 4, padR = 4, padT = 8, padB = 22;
+    const N = 28, PROJ = 7;
+    const raw = [], trend = [];
+    let seed = 42;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+
+    for (let i = 0; i < N; i++) {
+      const t = 86.1 - i * 0.055;
+      trend.push(t);
+      raw.push(t + (rnd() - 0.5) * 1.15);
+    }
+    const proj = [];
+    for (let i = 0; i < PROJ; i++) proj.push(trend[N - 1] - (i + 1) * 0.055);
+
+    const all = raw.concat(trend, proj);
+    const lo = Math.min(...all) - 0.5, hi = Math.max(...all) + 0.5;
+    const total = N + PROJ;
+    const x = (i) => padL + (i / (total - 1)) * (W - padL - padR);
+    const y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+
+    const band = 0.42;
+    const bandPath =
+      trend.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v + band).toFixed(1)).join(' ') +
+      ' ' + trend.map((v, i) => 'L' + x(N - 1 - i).toFixed(1) + ' ' + y(trend[N - 1 - i] - band).toFixed(1)).join(' ') + ' Z';
+
+    const projBand =
+      proj.map((v, i) => (i ? 'L' : 'M') + x(N + i).toFixed(1) + ' ' + y(v + band + (i + 1) * 0.06).toFixed(1)).join(' ') +
+      ' ' + proj.map((v, i) => 'L' + x(N + PROJ - 1 - i).toFixed(1) + ' ' +
+            y(proj[PROJ - 1 - i] - band - (PROJ - i) * 0.06).toFixed(1)).join(' ') + ' Z';
+
+    let out = '';
+    // griglia orizzontale, capillare e continua — mai tratteggiata
+    for (let g = 0; g <= 3; g++) {
+      const gy = padT + (g / 3) * (H - padT - padB);
+      out += '<line x1="0" y1="' + gy.toFixed(1) + '" x2="' + W + '" y2="' + gy.toFixed(1) +
+             '" stroke="var(--grid)" stroke-width="1"/>';
+    }
+    out += '<path d="' + bandPath + '" fill="var(--s1)" opacity=".12"/>';
+    out += '<path d="' + projBand + '" fill="var(--s1)" opacity=".07"/>';
+    // punti grezzi: sempre visibili
+    raw.forEach((v, i) => {
+      out += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) +
+             '" r="2" fill="var(--s1)" opacity=".22"/>';
+    });
+    out += '<path d="' + trend.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ') +
+           '" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    out += '<path d="M' + x(N - 1).toFixed(1) + ' ' + y(trend[N - 1]).toFixed(1) + ' ' +
+           proj.map((v, i) => 'L' + x(N + i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ') +
+           '" fill="none" stroke="var(--s1)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>';
+    // endpoint enfatizzato, con anello del colore della superficie
+    out += '<circle cx="' + x(N - 1).toFixed(1) + '" cy="' + y(trend[N - 1]).toFixed(1) +
+           '" r="4.5" fill="var(--s1)" stroke="var(--chart-surface)" stroke-width="2"/>';
+    // soglia: qui il tratteggio è corretto, è davvero un target
+    const ty = y(83.8);
+    out += '<line x1="0" y1="' + ty.toFixed(1) + '" x2="' + W + '" y2="' + ty.toFixed(1) +
+           '" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>';
+    out += '<text x="' + W + '" y="' + (ty - 5).toFixed(1) + '" text-anchor="end" font-size="10" ' +
+           'fill="var(--ink-3)" font-family="var(--sans)">obiettivo 83,8</text>';
+    ['4 lug', '18 lug', '1 ago', 'proiez.'].forEach((lab, i) => {
+      out += '<text x="' + x(i * 9).toFixed(1) + '" y="' + (H - 4) + '" font-size="10" ' +
+             'fill="var(--ink-3)" font-family="var(--sans)">' + lab + '</text>';
+    });
+    svg.innerHTML = out;
+  }
+
+  // ── barre impilate ──────────────────────────────────────────────────────
+  function drawStack() {
+    const svg = document.getElementById('stackChart');
+    const W = 420, H = 130, padB = 20, padT = 6;
+    const days = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+    const data = [
+      [182, 236, 70], [178, 240, 74], [186, 228, 68],
+      [175, 251, 76], [188, 244, 71], [171, 268, 82], [180, 232, 66],
+    ];
+    const kcal = (d) => d[0] * 4 + d[1] * 4 + d[2] * 9;
+    const max = Math.max(...data.map(kcal)) * 1.12;
+    const step = W / days.length;
+    const bw = step * 0.6;
+    const GAP = 2;   // distacco fra segmenti: mai un bordo attorno ai segni
+    const slots = [1, 3, 2];   // proteine, carboidrati, grassi
+
+    let out = '';
+    data.forEach((d, i) => {
+      const cx = i * step + step / 2;
+      const parts = [d[0] * 4, d[1] * 4, d[2] * 9];
+      let acc = 0;
+      parts.forEach((p, j) => {
+        const h = (p / max) * (H - padB - padT);
+        const yTop = H - padB - acc - h;
+        const r = j === 2 ? 3 : 0;
+        out += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (yTop + (j ? GAP : 0)).toFixed(1) +
+               '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, h - (j ? GAP : 0)).toFixed(1) +
+               '" rx="' + r + '" fill="var(--s' + slots[j] + ')"/>';
+        acc += h;
+      });
+      // target: una tacca capillare, non una seconda barra
+      const tY = H - padB - (2300 / max) * (H - padB - padT);
+      out += '<line x1="' + (cx - bw / 2 - 3).toFixed(1) + '" y1="' + tY.toFixed(1) +
+             '" x2="' + (cx + bw / 2 + 3).toFixed(1) + '" y2="' + tY.toFixed(1) +
+             '" stroke="var(--ink-3)" stroke-width="1.5" opacity=".85"/>';
+      out += '<text x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" ' +
+             'fill="var(--ink-3)" font-family="var(--sans)">' + days[i] + '</text>';
+    });
+    svg.innerHTML = out;
+  }
+
+  // ── legenda: identità mai affidata al solo colore ───────────────────────
+  function refreshHexLabels() {
+    document.querySelectorAll('[data-series]').forEach((el) => {
+      const i = +el.dataset.series;
+      const cur = getComputedStyle(root).getPropertyValue('--s' + (i + 1)).trim();
+      el.textContent = normalize(cur).toUpperCase();
+    });
+    const cs = getComputedStyle(root);
+    document.querySelectorAll('[data-tok]').forEach((el) => {
+      el.textContent = normalize(cs.getPropertyValue('--' + el.dataset.tok).trim()).toUpperCase();
+    });
+  }
+
+  // ── controlli ───────────────────────────────────────────────────────────
+  const cvdBtn = document.getElementById('cvdBtn');
+  cvdBtn.addEventListener('click', () => {
+    cvdOn = !cvdOn;
+    cvdBtn.setAttribute('aria-pressed', String(cvdOn));
+    cvdBtn.textContent = cvdOn ? 'Vista normale' : 'Simula deuteranopia';
+    applySeries();
+    refreshHexLabels();
+  });
+
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    const dark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.hasAttribute('data-theme') &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    root.style.cssText = '';          // rilascio le override delle serie
+    readBaseSeries();
+    applySeries();
+    refreshHexLabels();
+  });
+
+  // ── barre di durata ─────────────────────────────────────────────────────
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function playMotion() {
+    if (reduced) {
+      document.querySelectorAll('#motionDemo i').forEach((b) => { b.style.width = '100%'; });
+      return;
+    }
+    document.querySelectorAll('#motionDemo i').forEach((bar) => {
+      const ms = +bar.dataset.ms;
+      bar.style.transition = 'none';
+      bar.style.width = '0';
+      requestAnimationFrame(() => {
+        bar.style.transition = 'width ' + ms + 'ms cubic-bezier(.2,0,0,1)';
+        bar.style.width = '100%';
+      });
+    });
+  }
+  const motionHost = document.getElementById('motionDemo');
+  motionHost.addEventListener('click', playMotion);
+  motionHost.style.cursor = 'pointer';
+  motionHost.title = 'Tocca per rigiocare';
+
+  // ── avvio ───────────────────────────────────────────────────────────────
+  readBaseSeries();
+  refreshHexLabels();
+  drawTrend();
+  drawStack();
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { playMotion(); io.disconnect(); } });
+    }, { threshold: 0.4 });
+    io.observe(motionHost);
+  } else {
+    playMotion();
+  }
+})();
+</script>
