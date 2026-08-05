@@ -126,6 +126,52 @@ export function CardApprofondimento({ titolo, periodo, valore, unita, colore = u
   );
 }
 
+// ─── Anelli di impatto ────────────────────────────────────────────────────────
+// Quanto pesa QUESTO alimento sugli obiettivi della giornata, in percentuale.
+// È la domanda che ci si fa davvero davanti a un cibo — "quanto mi costa?" — e
+// a cui i grammi da soli non rispondono: 30 g di proteine non dicono niente
+// finché non sai che sono un sesto della giornata.
+function AnelloImpatto({ etichetta, pct, colore }) {
+  const r = 22, c = 2 * Math.PI * r;
+  const quota = Math.max(0, Math.min(1, pct / 100));
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 7 }}>
+      <div style={{ position: "relative", width: 54, height: 54 }}>
+        <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+          <circle cx="27" cy="27" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="3" />
+          <circle cx="27" cy="27" r={r} fill="none" stroke={colore} strokeWidth="3" strokeLinecap="round"
+            strokeDasharray={`${(c * quota).toFixed(1)} ${c.toFixed(1)}`}
+            transform="rotate(-90 27 27)"
+            style={{ transition: "stroke-dasharray .35s cubic-bezier(.2,0,0,1)" }} />
+        </svg>
+        <div style={{
+          position: "absolute", inset: 0, display: "grid", placeItems: "center",
+          fontSize: 13, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums",
+        }}>
+          {Math.round(pct)}%
+        </div>
+      </div>
+      <span style={{ ...typeUi.meta, color: ui.t3 }}>{etichetta}</span>
+    </div>
+  );
+}
+
+export function ImpattoObiettivi({ voce, targetKcal, targetMacro }) {
+  const pct = (v, t) => (t > 0 ? (Number(v) || 0) / t * 100 : 0);
+  if (!(targetKcal > 0)) return null;
+  return (
+    <div style={{ background: ui.card, borderRadius: radiusUi.card, padding: spaceUi.card, marginBottom: spaceUi.gap }}>
+      <div style={{ ...typeUi.section, color: ui.t1, marginBottom: 16 }}>Impatto sulla giornata</div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <AnelloImpatto etichetta="Calorie" pct={pct(voce.kcal, targetKcal)} colore={ui.accent} />
+        <AnelloImpatto etichetta="Proteine" pct={pct(voce.prot, targetMacro.prot)} colore="#5B8DFF" />
+        <AnelloImpatto etichetta="Grassi" pct={pct(voce.gras, targetMacro.gras)} colore="#D9713C" />
+        <AnelloImpatto etichetta="Carbo" pct={pct(voce.carb, targetMacro.carb)} colore="#10A183" />
+      </div>
+    </div>
+  );
+}
+
 // ─── Riepilogo settimanale a colonne ──────────────────────────────────────────
 // Quattro righe (kcal e tre macro), sette colonne. Ogni cella è una barretta che
 // si riempie: si legge la costanza della settimana senza numeri, e il giorno

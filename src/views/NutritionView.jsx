@@ -22,7 +22,7 @@ import {
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { RiepilogoGiorno } from "../components/NutriRiepilogo.jsx";
 import { BarraGiorni } from "../components/NutriBarraGiorni.jsx";
-import { CardOpzione, AzioneFissa, CardApprofondimento, SettimanaNutrizione } from "../components/NutriPrimitive.jsx";
+import { CardOpzione, AzioneFissa, CardApprofondimento, SettimanaNutrizione, ImpattoObiettivi } from "../components/NutriPrimitive.jsx";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -80,7 +80,7 @@ function Anello({ carb, prot, gras, size = 150 }) {
 }
 
 // Modal di inserimento alimento
-function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood }) {
+function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood, targetKcal = 0, targetMacro = {} }) {
   const [f, setF] = useState({ nome: "", qta: "", kcal: "", carb: "", prot: "", gras: "" });
   const [salva, setSalva] = useState(true);
   const [scanner, setScanner] = useState(false);
@@ -106,69 +106,85 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
   }
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box" }}>
-        <div style={{ display: "flex", alignItems: "center", marginBottom: 14 }}>
-          <span style={{ color: "#fff", fontSize: 16, fontWeight: 800, flex: 1 }}>Aggiungi a {pasto}</span>
-          <button onClick={onClose} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#71717A", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
+      <div onClick={e => e.stopPropagation()} style={{
+        background: ui.bg, borderRadius: `${radiusUi.card}px ${radiusUi.card}px 0 0`,
+        width: "100%", maxWidth: 480, height: "92vh", boxSizing: "border-box",
+        display: "flex", flexDirection: "column", overflow: "hidden",
+      }}>
+        {/* Intestazione ferma: la maniglia, il pasto e la chiusura restano
+            raggiungibili mentre il contenuto scorre. */}
+        <div style={{ padding: "10px 20px 14px", flexShrink: 0 }}>
+          <div style={{ width: 36, height: 4, borderRadius: 999, background: "rgba(255,255,255,.14)", margin: "0 auto 16px" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <button onClick={onClose} aria-label="Chiudi"
+              style={{ width: 34, height: 34, borderRadius: 999, border: "none", background: ui.card2, color: ui.t2, cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}>
+              <IconClose size={17} />
+            </button>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ ...typeUi.meta, color: ui.t3 }}>Aggiungi a</div>
+              <div style={{ fontSize: 19, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.15 }}>{pasto}</div>
+            </div>
+            <button onClick={() => setScanner(true)} aria-label="Scansiona codice a barre"
+              style={{ width: 38, height: 38, borderRadius: 999, border: "none", background: ui.card2, color: ui.t1, cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}>
+              <IconBarcode size={19} />
+            </button>
+          </div>
         </div>
 
-        <button onClick={() => setScanner(true)}
-          style={{ width: "100%", marginBottom: 16, background: "rgba(88,166,255,0.08)", border: "1px solid #58A6FF66", borderRadius: 10, color: "#58A6FF", padding: "11px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-          <IconBarcode size={18} /> Scansiona codice a barre
-        </button>
+        {/* Contenuto scorrevole */}
+        <div style={{ flex: 1, overflowY: "auto", padding: "0 20px", WebkitOverflowScrolling: "touch" }}>
 
         {recipes.length > 0 && (
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700 }}>Le tue ricette · una porzione</div>
-            <div style={{ maxHeight: 130, overflowY: "auto" }}>
-              {recipes.map(r => {
-                const p = totaliRicetta(r).perPorzione;
-                return (
-                  <button key={r.id} onClick={() => { onAdd({ nome: r.nome, qta: "1 porzione", ...p, pasto }, false); onClose(); }}
-                    style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, padding: "8px 0", borderBottom: "1px solid #1C1C1F", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, color: "#ededed" }}>{r.nome}</div>
-                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>C {r1(p.carb)} · P {r1(p.prot)} · G {r1(p.gras)}</div>
+          <div style={{ marginBottom: spaceUi.block }}>
+            <div style={{ ...typeUi.section, color: ui.t1, marginBottom: 12 }}>Le tue ricette</div>
+            {recipes.map(r => {
+              const p = totaliRicetta(r).perPorzione;
+              return (
+                <button key={r.id} onClick={() => { onAdd({ nome: r.nome, qta: "1 porzione", ...p, pasto }, false); onClose(); }}
+                  style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "13px 15px", marginBottom: 7, background: ui.card, borderRadius: radiusUi.tight, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, color: ui.t1, fontWeight: 500 }}>{r.nome}</div>
+                    <div style={{ ...typeUi.meta, color: ui.t4, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
+                      una porzione · P {r1(p.prot)} · C {r1(p.carb)} · G {r1(p.gras)}
                     </div>
-                    <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: LIME }}>{r0(p.kcal)}</span>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                  <span style={{ fontSize: 16, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(p.kcal)}</span>
+                </button>
+              );
+            })}
           </div>
         )}
 
         {myFoods.length > 0 && (
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
-              <span style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 0, flex: 1 }}>
-                I tuoi alimenti
-              </span>
+          <div style={{ marginBottom: spaceUi.block }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+              <span style={{ ...typeUi.section, color: ui.t1, flex: 1 }}>I tuoi alimenti</span>
               {myFoods.length > 5 && (
                 <input value={cerca} onChange={e => setCerca(e.target.value)} placeholder="cerca…"
-                  style={{ ...field, width: 120, fontSize: 12, padding: "5px 8px" }} />
+                  style={{ ...field, width: 130, fontSize: 13, padding: "8px 12px" }} />
               )}
             </div>
             {cerca && !myFiltrati.length && (
-              <div style={{ fontSize: 11.5, color: "#71717A", padding: "6px 0" }}>Nessun alimento con questo nome.</div>
+              <div style={{ ...typeUi.meta, color: ui.t3, padding: "8px 0" }}>Nessun alimento con questo nome.</div>
             )}
-            <div style={{ maxHeight: 150, overflowY: "auto" }}>
-              {myFiltrati.map(mf => (
-                <div key={mf.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0", borderBottom: "1px solid #1C1C1F" }}>
-                  <button onClick={() => usaSalvato(mf)} style={{ flex: 1, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
-                    <div style={{ fontSize: 13, color: "#ededed" }}>{mf.nome}</div>
-                    <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>{mf.qta} · C {r1(mf.carb)} · P {r1(mf.prot)} · G {r1(mf.gras)}</div>
-                  </button>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: LIME }}>{r0(mf.kcal)}</span>
-                  <button onClick={() => onRemoveMyFood(mf.id)} aria-label="Elimina" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 2px" }}>×</button>
-                </div>
-              ))}
-            </div>
+            {myFiltrati.map(mf => (
+              <div key={mf.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "13px 15px", marginBottom: 7, background: ui.card, borderRadius: radiusUi.tight }}>
+                <button onClick={() => usaSalvato(mf)} style={{ flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
+                  <div style={{ fontSize: 14, color: ui.t1, fontWeight: 500 }}>{mf.nome}</div>
+                  <div style={{ ...typeUi.meta, color: ui.t4, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
+                    {mf.qta ? `${mf.qta} · ` : ""}P {r1(mf.prot)} · C {r1(mf.carb)} · G {r1(mf.gras)}
+                  </div>
+                </button>
+                <span style={{ fontSize: 16, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(mf.kcal)}</span>
+                <button onClick={() => onRemoveMyFood(mf.id)} aria-label="Elimina"
+                  style={{ background: "transparent", border: "none", color: ui.t4, fontSize: 17, cursor: "pointer", padding: "2px 4px", lineHeight: 1, flexShrink: 0 }}>×</button>
+              </div>
+            ))}
           </div>
         )}
 
-        <div style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700 }}>Nuovo alimento</div>
+        <div style={{ ...typeUi.section, color: ui.t1, marginBottom: 12 }}>Nuovo alimento</div>
         <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
           <div style={{ flex: 2 }}><div style={lbl}>Nome</div>
             <input value={f.nome} onChange={e => set("nome", e.target.value)} placeholder="Petto di pollo" style={field} /></div>
@@ -188,15 +204,35 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
 
         <CampiMicro valori={f} onChange={(k, v) => set(k, v)} />
 
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, cursor: "pointer" }}>
-          <input type="checkbox" checked={salva} onChange={e => setSalva(e.target.checked)} style={{ width: 16, height: 16, accentColor: LIME }} />
-          <span style={{ fontSize: 12, color: "#A1A1AA" }}>Salva tra i miei alimenti (riusabile)</span>
+        {/* Quanto pesa questo alimento sulla giornata. Compare solo quando i
+            numeri ci sono: un anello a zero non informa, occupa. */}
+        {valido && (
+          <div style={{ marginTop: spaceUi.block }}>
+            <ImpattoObiettivi voce={f} targetKcal={targetKcal} targetMacro={targetMacro} />
+          </div>
+        )}
+
+        <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0 20px", cursor: "pointer" }}>
+          <input type="checkbox" checked={salva} onChange={e => setSalva(e.target.checked)}
+            style={{ width: 18, height: 18, accentColor: LIME, flexShrink: 0 }} />
+          <span style={{ ...typeUi.label, color: ui.t2 }}>Salva tra i miei alimenti, così lo riusi</span>
         </label>
 
-        <button onClick={() => { if (valido) { onAdd({ ...f, pasto }, salva); onClose(); } }} disabled={!valido}
-          style={{ width: "100%", background: valido ? LIME : "#222226", color: valido ? "#1a1a00" : "#555", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: valido ? "pointer" : "default", fontFamily: "inherit" }}>
-          Aggiungi
-        </button>
+        </div>{/* fine contenuto scorrevole */}
+
+        {/* Azione ancorata: resta nella zona del pollice anche con la tastiera
+            aperta e l'elenco lungo. */}
+        <div style={{ flexShrink: 0, padding: "14px 20px calc(16px + env(safe-area-inset-bottom, 0px))", background: ui.bg, borderTop: `1px solid ${ui.hairline}` }}>
+          <button onClick={() => { if (valido) { onAdd({ ...f, pasto }, salva); onClose(); } }} disabled={!valido}
+            style={{
+              width: "100%", height: 52, borderRadius: radiusUi.tight, border: "none",
+              background: valido ? LIME : ui.card2, color: valido ? "#0B0C0D" : ui.t4,
+              fontWeight: 650, fontSize: 16, cursor: valido ? "pointer" : "default", fontFamily: "inherit",
+              transition: "background 180ms ease-out",
+            }}>
+            {valido ? `Aggiungi · ${r0(f.kcal)} kcal` : "Aggiungi"}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -993,7 +1029,8 @@ export function NutritionView() {
       )}
       {addPasto && (
         <AddFoodModal pasto={addPasto} myFoods={myFoods} recipes={recipes} onClose={() => setAddPasto(null)}
-          onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood} />
+          onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood}
+          targetKcal={kcalTarget} targetMacro={target} />
       )}
 
       {/* Dentro lo scroller: in fondo al contenuto, non inchiodato in basso a
