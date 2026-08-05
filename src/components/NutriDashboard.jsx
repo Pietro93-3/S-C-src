@@ -273,16 +273,16 @@ export function DashboardNutrizione({
         </div>
       </Sezione>
 
-      <Sezione titolo="Misure" azione="Vedi tutto" onAzione={() => onVai("storico")}>
+      <Sezione titolo="Misure" azione="Vedi tutto" onAzione={() => onVai("analisi")}>
         <div style={griglia2}>
           <Card titolo="Peso" periodo="Ultima registrata"
             valore={ultimoPeso != null ? r1(ultimoPeso) : "—"} unita="kg"
-            onClick={() => onVai("storico")}>
+            onClick={() => onVai("analisi")}>
             <Spark valori={seriePeso} colore={C_PROT} />
           </Card>
           <Card titolo="Girovita" periodo="Ultima registrata"
             valore={ultimaVita != null ? r1(ultimaVita) : "—"} unita="cm"
-            onClick={() => onVai("storico")}>
+            onClick={() => onVai("analisi")}>
             <Spark valori={chiaviVita.slice(-10).map(k => Number(waistLog[k].cm))} colore={C_GRAS} />
           </Card>
         </div>
@@ -316,7 +316,7 @@ export function DashboardNutrizione({
         <div style={{ background: ui.card, borderRadius: radiusUi.card, overflow: "hidden" }}>
           {[
             ["obiettivi", "Obiettivi e calcolo"],
-            ["storico", "Correggi giorni passati"],
+            ["diario", "Correggi giorni passati"],
             ["analisi", "Analisi del periodo"],
           ].map(([id, testo], i) => (
             <button key={id} onClick={() => onVai(id)}

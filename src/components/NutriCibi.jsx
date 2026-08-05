@@ -54,7 +54,7 @@ function AlimentoModal({ iniziale, onSalva, onClose }) {
 }
 
 // Modal di creazione/modifica di una ricetta
-function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
+export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
   const [nome, setNome] = useState(iniziale?.nome || "");
   const [porzioni, setPorzioni] = useState(String(iniziale?.porzioni || 1));
   const [ing, setIng] = useState(iniziale?.ingredienti || []);

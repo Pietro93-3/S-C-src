@@ -55,9 +55,24 @@ export function BarraGiorni({
 }) {
   const lunedi = lunediDi(dkey);
   const giorni = Array.from({ length: 7 }, (_, i) => giorniPrima(lunedi, -i));
+  // Salto di settimana: senza, il diario arriva solo fino a lunedì e per
+  // correggere un giorno di due settimane fa non c'era strada.
+  const settimanaPrec = giorniPrima(lunedi, 7);
+  const settimanaSucc = giorniPrima(lunedi, -7);
+  const puoAvanti = settimanaSucc <= oggiKey;
+  const nomeMese = new Date(lunedi + "T00:00:00").toLocaleDateString("it-IT", { month: "long", year: "numeric" });
 
   return (
     <div style={{ marginBottom: spaceUi.gap }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+        <button onClick={() => onScegli(settimanaPrec)} aria-label="Settimana precedente"
+          style={{ width: 32, height: 32, borderRadius: 999, border: "none", background: ui.card2, color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 15, flexShrink: 0 }}>‹</button>
+        <span style={{ flex: 1, textAlign: "center", ...typeUi.label, color: ui.t2, textTransform: "capitalize" }}>{nomeMese}</span>
+        <button onClick={() => puoAvanti && onScegli(settimanaSucc > oggiKey ? oggiKey : settimanaSucc)}
+          disabled={!puoAvanti} aria-label="Settimana successiva"
+          style={{ width: 32, height: 32, borderRadius: 999, border: "none", background: ui.card2, color: puoAvanti ? ui.t2 : ui.t4, cursor: puoAvanti ? "pointer" : "default", fontFamily: "inherit", fontSize: 15, flexShrink: 0 }}>›</button>
+      </div>
+
       {/* Sette pastiglie ovali. Su quella scelta corre un arco che mostra
           quanto del budget calorico è già andato: è l'unico posto dove
           l'avanzamento del giorno si vede senza leggere un numero. */}

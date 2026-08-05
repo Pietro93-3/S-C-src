@@ -6,6 +6,7 @@ import { useState, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconPlus, IconClose, IconChevron, IconBarcode } from "../components/icons.jsx";
 import { BarcodeScanner, ProdottoTrovato } from "../components/BarcodeScanner.jsx";
+import { RicettaModal } from "../components/NutriCibi.jsx";
 import { AnalisiTab } from "../components/NutriAnalisi.jsx";
 import { DispendioTab } from "../components/NutriDispendio.jsx";
 import { FaseNutrizionale } from "../components/NutriFasi.jsx";
@@ -80,12 +81,13 @@ function Anello({ carb, prot, gras, size = 150 }) {
 }
 
 // Modal di inserimento alimento
-function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood, targetKcal = 0, targetMacro = {} }) {
+function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood, onSalvaRicetta, targetKcal = 0, targetMacro = {} }) {
   const [f, setF] = useState({ nome: "", qta: "", kcal: "", carb: "", prot: "", gras: "" });
   const [salva, setSalva] = useState(true);
   const [scanner, setScanner] = useState(false);
   const [trovato, setTrovato] = useState(null);
   const [cerca, setCerca] = useState("");
+  const [ricetta, setRicetta] = useState(null);   // {} = nuova, oggetto = modifica
   // Con la libreria che cresce, scorrere l'elenco diventa più lento del cercare
   const myFiltrati = useMemo(() => {
     const q = cerca.trim().toLowerCase();
@@ -103,6 +105,11 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
     return <ProdottoTrovato prodotto={trovato.prod} daCache={trovato.daCache}
       onAnnulla={() => setTrovato(null)}
       onConferma={(voce) => { onAdd({ ...voce, pasto }, true); onClose(); }} />;
+  }
+  if (ricetta) {
+    return <RicettaModal iniziale={ricetta.id ? ricetta : null} myFoods={myFoods}
+      onSalva={r => { onSalvaRicetta(r); setRicetta(null); }}
+      onClose={() => setRicetta(null)} />;
   }
 
   return (
@@ -135,26 +142,39 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
         {/* Contenuto scorrevole */}
         <div style={{ flex: 1, overflowY: "auto", padding: "0 20px", WebkitOverflowScrolling: "touch" }}>
 
-        {recipes.length > 0 && (
-          <div style={{ marginBottom: spaceUi.block }}>
-            <div style={{ ...typeUi.section, color: ui.t1, marginBottom: 12 }}>Le tue ricette</div>
-            {recipes.map(r => {
+        {/* Le ricette si creano e si modificano da qui: stavano nella scheda
+            Cibi, che non esiste più. Il posto giusto è dove le usi. */}
+        <div style={{ marginBottom: spaceUi.block }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+            <span style={{ ...typeUi.section, color: ui.t1, flex: 1 }}>Le tue ricette</span>
+            <button onClick={() => setRicetta({})}
+              style={{ background: ui.card2, border: "none", borderRadius: radiusUi.pill, color: ui.t1, fontSize: 12.5, fontWeight: 550, padding: "7px 14px", cursor: "pointer", fontFamily: "inherit" }}>
+              + Nuova
+            </button>
+          </div>
+          {recipes.length === 0 && (
+            <div style={{ ...typeUi.meta, color: ui.t3, marginBottom: 8 }}>
+              Una ricetta è un insieme di ingredienti diviso in porzioni: la aggiungi al diario una porzione per volta.
+            </div>
+          )}
+          {recipes.map(r => {
               const p = totaliRicetta(r).perPorzione;
               return (
-                <button key={r.id} onClick={() => { onAdd({ nome: r.nome, qta: "1 porzione", ...p, pasto }, false); onClose(); }}
-                  style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "13px 15px", marginBottom: 7, background: ui.card, borderRadius: radiusUi.tight, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "13px 15px", marginBottom: 7, background: ui.card, borderRadius: radiusUi.tight }}>
+                  <button onClick={() => { onAdd({ nome: r.nome, qta: "1 porzione", ...p, pasto }, false); onClose(); }}
+                    style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", padding: 0 }}>
                     <div style={{ fontSize: 14, color: ui.t1, fontWeight: 500 }}>{r.nome}</div>
                     <div style={{ ...typeUi.meta, color: ui.t4, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
                       una porzione · P {r1(p.prot)} · C {r1(p.carb)} · G {r1(p.gras)}
                     </div>
-                  </div>
+                  </button>
                   <span style={{ fontSize: 16, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(p.kcal)}</span>
-                </button>
+                  <button onClick={() => setRicetta(r)} aria-label={`Modifica ${r.nome}`}
+                    style={{ background: "transparent", border: "none", color: ui.t3, fontSize: 15, cursor: "pointer", padding: "2px 4px", flexShrink: 0 }}>✎</button>
+                </div>
               );
             })}
-          </div>
-        )}
+        </div>
 
         {myFoods.length > 0 && (
           <div style={{ marginBottom: spaceUi.block }}>
@@ -335,132 +355,7 @@ function MisureGiorno({ dkey, oggi, bwLog, waistLog, logBw, logVita }) {
   );
 }
 
-function StoricoTab({ foodLog, bwLog, logBw, setRiepilogoGiorno, removeFood, todayKeyNow, waistLog = {}, logVita }) {
-  const [d, setD] = useState(() => shift(todayKeyNow(), -1));
-  const [kcal, setKcal] = useState("");
-  const [kg, setKg] = useState("");
-  const [vita, setVita] = useState("");
-  const [ok, setOk] = useState("");
-
-  const vociGiorno = foodLog[d] || [];
-  const dettagliato = vociGiorno.some(v => !v.riepilogo);
-  const futuro = d > todayKeyNow();
-
-  // Precarica i valori già presenti quando cambia la data
-  const caricaGiorno = (nuova) => {
-    setD(nuova);
-    const v = (foodLog[nuova] || []).find(x => x.riepilogo);
-    setKcal(v ? String(v.kcal) : "");
-    setKg(bwLog[nuova]?.kg ? String(bwLog[nuova].kg) : "");
-    setVita(waistLog[nuova]?.cm ? String(waistLog[nuova].cm) : "");
-    setOk("");
-  };
-
-  const salva = () => {
-    if (futuro) return;
-    if (kcal !== "" && !dettagliato) setRiepilogoGiorno(d, { kcal });
-    if (kg !== "") logBw(d, kg);
-    if (vita !== "") logVita?.(d, vita);
-    setOk(dataIt(d));
-    const prec = shift(d, -1);
-    setD(prec);
-    const v = (foodLog[prec] || []).find(x => x.riepilogo);
-    setKcal(v ? String(v.kcal) : "");
-    setKg(bwLog[prec]?.kg ? String(bwLog[prec].kg) : "");
-    setVita(waistLog[prec]?.cm ? String(waistLog[prec].cm) : "");
-  };
-
-  // Copertura degli ultimi 4 mesi, per vedere a colpo d'occhio cosa manca
-  const GIORNI_GRIGLIA = 120;
-  const oggi = todayKeyNow();
-  const griglia = useMemo(() => {
-    const out = [];
-    for (let i = 0; i < GIORNI_GRIGLIA; i++) {
-      const k = shift(oggi, -i);
-      const vc = foodLog[k] || [];
-      out.push({ k, kcal: vc.length ? totaliVoci(vc).kcal : null, kg: bwLog[k]?.kg || null });
-    }
-    return out;
-  }, [foodLog, bwLog, oggi]);
-
-  const compilati = griglia.filter(g => g.kcal != null).length;
-  const pesati = griglia.filter(g => g.kg != null).length;
-
-  return (
-    <>
-      <div style={{ ...card, padding: 14, marginBottom: 12 }}>
-        <div style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 8 }}>Inserisci un giorno passato</div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-          <button onClick={() => caricaGiorno(shift(d, -1))} aria-label="Giorno precedente"
-            style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", width: 34, height: 36, cursor: "pointer", fontSize: 15, fontFamily: "inherit" }}>‹</button>
-          <input type="date" value={d} max={oggi} onChange={e => e.target.value && caricaGiorno(e.target.value)}
-            style={{ ...field, flex: 1, textAlign: "center", colorScheme: "dark" }} />
-          <button onClick={() => caricaGiorno(shift(d, 1))} aria-label="Giorno successivo" disabled={d >= oggi}
-            style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: d >= oggi ? "#3A3A40" : "#A1A1AA", width: 34, height: 36, cursor: d >= oggi ? "default" : "pointer", fontSize: 15, fontFamily: "inherit" }}>›</button>
-        </div>
-        <div style={{ fontSize: 12.5, color: "#71717A", marginBottom: 10, textAlign: "center" }}>{dataIt(d)}</div>
-
-        <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-          <div style={{ flex: 1 }}>
-            <div style={lbl}>Calorie totali</div>
-            <input type="number" inputMode="numeric" value={kcal} disabled={dettagliato} placeholder={dettagliato ? "—" : "2300"}
-              onChange={e => setKcal(e.target.value)} onKeyDown={e => e.key === "Enter" && salva()}
-              style={{ ...field, opacity: dettagliato ? 0.4 : 1 }} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={lbl}>Peso (kg)</div>
-            <input type="number" inputMode="decimal" step="0.1" value={kg} placeholder="64.7"
-              onChange={e => setKg(e.target.value)} onKeyDown={e => e.key === "Enter" && salva()} style={field} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={lbl}>Vita (cm)</div>
-            <input type="number" inputMode="decimal" step="0.5" value={vita} placeholder="—"
-              onChange={e => setVita(e.target.value)} onKeyDown={e => e.key === "Enter" && salva()} style={field} />
-          </div>
-        </div>
-
-        {dettagliato && (
-          <div style={{ fontSize: 12.5, color: "#F0883E", marginBottom: 10, lineHeight: 1.5 }}>
-            Questo giorno ha già i pasti registrati nel dettaglio ({r0(totaliVoci(vociGiorno).kcal)} kcal): le calorie non si sovrascrivono.
-          </div>
-        )}
-
-        <button onClick={salva} disabled={futuro || (kcal === "" && kg === "" && vita === "")}
-          style={{ width: "100%", background: (futuro || (kcal === "" && kg === "" && vita === "")) ? "#222226" : LIME, color: (futuro || (kcal === "" && kg === "" && vita === "")) ? "#555" : "#1a1a00", border: "none", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 13.5, cursor: (futuro || (kcal === "" && kg === "" && vita === "")) ? "default" : "pointer", fontFamily: "inherit" }}>
-          Salva e vai al giorno prima
-        </button>
-        {ok && <div style={{ fontSize: 12.5, color: "#3FB950", marginTop: 8, textAlign: "center" }}>Salvato: {ok}</div>}
-
-        <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
-          Per i giorni passati basta il totale delle calorie: serve a stimare il fabbisogno reale, non a ricostruire i pasti.
-          Dopo il salvataggio la data torna indietro di un giorno, così si risale lo storico di seguito.
-        </div>
-      </div>
-
-      {/* Copertura degli ultimi 60 giorni */}
-      <div style={{ ...card, padding: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", marginBottom: 10 }}>
-          <span style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 0, flex: 1 }}>Ultimi 4 mesi</span>
-          <span style={{ fontSize: 12, color: "#71717A" }}>{compilati} kcal · {pesati} pesate</span>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(15, 1fr)", gap: 3, marginBottom: 10 }}>
-          {griglia.slice().reverse().map(g => {
-            const col = g.kcal != null && g.kg != null ? "#3FB950" : g.kcal != null ? "#58A6FF" : g.kg != null ? "#B47FE0" : "#1f1f22";
-            return <button key={g.k} onClick={() => caricaGiorno(g.k)} title={`${dataIt(g.k)}${g.kcal != null ? " · " + r0(g.kcal) + " kcal" : ""}${g.kg != null ? " · " + g.kg + " kg" : ""}`}
-              style={{ aspectRatio: "1", background: col, border: g.k === d ? "1.5px solid #fff" : "none", borderRadius: 3, cursor: "pointer", padding: 0 }} />;
-          })}
-        </div>
-        <div style={{ display: "flex", gap: 12, fontSize: 11.5, color: "#71717A", flexWrap: "wrap" }}>
-          <span><span style={{ color: "#3FB950" }}>■</span> kcal + peso</span>
-          <span><span style={{ color: "#58A6FF" }}>■</span> solo kcal</span>
-          <span><span style={{ color: "#B47FE0" }}>■</span> solo peso</span>
-          <span><span style={{ color: "#3A3A40" }}>■</span> vuoto</span>
-        </div>
-      </div>
-    </>
-  );
-}
+ 
 
 // Modifica della quantità di una voce già registrata: i valori si riscalano in
 // proporzione mentre scrivi, così vedi il risultato prima di confermare.
@@ -514,6 +409,38 @@ function EditQtaModal({ voce, onSalva, onClose }) {
   );
 }
 
+// Totale di un giorno passato senza dettagliare i pasti. Non sostituisce il
+// diario: lo evita, quando ricostruire i pasti di mercoledì scorso costa più
+// di quanto valga.
+function RiepilogoVeloce({ dkey, valore, onSalva }) {
+  const [kcal, setKcal] = useState(String(valore ?? ""));
+  const [ultimo, setUltimo] = useState(dkey);
+  if (ultimo !== dkey) { setUltimo(dkey); setKcal(String(valore ?? "")); }
+  const cambiato = String(valore ?? "") !== kcal.trim();
+
+  return (
+    <div style={{ ...card, padding: spaceUi.card, marginBottom: spaceUi.gap }}>
+      <div style={{ ...typeUi.section, color: ui.t1, marginBottom: 6 }}>Solo il totale</div>
+      <div style={{ ...typeUi.meta, color: ui.t3, marginBottom: 14 }}>
+        Se non vuoi ricostruire i pasti di questo giorno, scrivi le calorie e basta.
+      </div>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <input type="number" inputMode="numeric" value={kcal} placeholder="2100"
+          onChange={e => setKcal(e.target.value)}
+          style={{ ...field, flex: 1 }} />
+        <button onClick={() => { onSalva(Number(kcal) || 0); }} disabled={!cambiato}
+          style={{
+            height: 44, padding: "0 20px", borderRadius: radiusUi.chip, border: "none",
+            background: cambiato ? ui.accent : ui.card2, color: cambiato ? "#0B0C0D" : ui.t4,
+            fontWeight: 650, fontSize: 14, cursor: cambiato ? "pointer" : "default", fontFamily: "inherit",
+          }}>
+          Salva
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Vista principale ────────────────────────────────────────────────────────
 export function NutritionView() {
   const { setView, profile, setProfile, todayKeyNow, selectedDay, foodLog, myFoods, nutriGoals, setNutriGoals, addFood, removeFood, removeMyFood, sessions, bwLog, logBw, setRiepilogoGiorno, updateFoodQta,
@@ -526,7 +453,7 @@ export function NutritionView() {
   });
   const cambiaTab = t => { setTab(t); try { localStorage.setItem("pb_nutri_tab", t); } catch { /* no-op */ } };
   // Tornando su Progressi si riapre l'ultima sottosezione usata
-  const sottoProgressi = ["dispendio", "analisi", "storico", "obiettivi"].includes(tab) ? tab : null;
+  const sottoProgressi = ["dispendio", "analisi", "obiettivi"].includes(tab) ? tab : null;
   const [addPasto, setAddPasto] = useState(null);
   const [editQta, setEditQta] = useState(null);
   // Punto di vista del cruscotto: consumato o rimanente.
@@ -608,7 +535,7 @@ export function NutritionView() {
         {/* Niente scheda "Cibi": la libreria degli alimenti si raggiunge dal
             diario, nel momento in cui serve davvero — quando stai aggiungendo. */}
         {[{ id: "oggi", label: "Oggi" }, { id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
-          const sel = tab === t.id || (t.id === "progressi" && ["dispendio", "analisi", "storico", "obiettivi"].includes(tab));
+          const sel = tab === t.id || (t.id === "progressi" && ["dispendio", "analisi", "obiettivi"].includes(tab));
           return (
             <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "dispendio") : t.id)}
               style={{ flex: 1, padding: "9px 0", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.card2 : "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 650 : 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", boxShadow: sel ? "0 1px 3px rgba(0,0,0,0.45)" : "none", transition: "background 180ms ease-out, color 180ms ease-out" }}>
@@ -619,11 +546,11 @@ export function NutritionView() {
       </div>
 
       {/* Sottosezioni di Progressi */}
-      {["dispendio", "analisi", "storico", "obiettivi"].includes(tab) && (
+      {["dispendio", "analisi", "obiettivi"].includes(tab) && (
         <div style={{ display: "flex", gap: 14, marginBottom: spaceUi.row, paddingLeft: 2 }}>
           {/* Sottosezioni come voci di testo, non come seconda fila di pulsanti:
               due file di pillole in cima erano il rumore piu' evidente. */}
-          {[["dispendio", "Dispendio"], ["analisi", "Analisi"], ["storico", "Storico"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
+          {[["dispendio", "Dispendio"], ["analisi", "Analisi"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
             const sel = tab === id;
             return (
               <button key={id} onClick={() => cambiaTab(id)}
@@ -736,6 +663,18 @@ export function NutritionView() {
           })()}
 
           {/* Pasti */}
+          {/* Riepilogo veloce: per i giorni passati che non hai voglia di
+              dettagliare, il totale e basta. Stava nello Storico; ora vive qui,
+              dove c'è già il giorno selezionato. Sparisce appena registri un
+              alimento vero, perché a quel punto conterebbe due volte. */}
+          {!voci.some(v => !v.riepilogo) && dkey < todayKeyNow() && (
+            <RiepilogoVeloce
+              dkey={dkey}
+              valore={voci.find(v => v.riepilogo)?.kcal ?? ""}
+              onSalva={kcal => setRiepilogoGiorno(dkey, { kcal })}
+            />
+          )}
+
           {/* Diario a linea del tempo: una riga verticale, una pastiglia per
               pasto col suo "+", e gli alimenti come card staccate a destra.
               È il pattern a fasce, ma ancorato ai PASTI e non alle ore: nel
@@ -810,9 +749,6 @@ export function NutritionView() {
       ) : tab === "analisi" ? (
         <AnalisiTab foodLog={foodLog} bwLog={bwLog} sessions={sessions} todayKeyNow={todayKeyNow}
           obiettivoKcal={g.kcal} obiettivoProt={g.prot} waistLog={waistLog} profile={profile} />
-      ) : tab === "storico" ? (
-        <StoricoTab foodLog={foodLog} bwLog={bwLog} logBw={logBw} setRiepilogoGiorno={setRiepilogoGiorno}
-          removeFood={removeFood} todayKeyNow={todayKeyNow} waistLog={waistLog} logVita={logVita} />
       ) : (
         <>
           {/* Dati per il calcolo */}
@@ -1027,7 +963,7 @@ export function NutritionView() {
       )}
       {addPasto && (
         <AddFoodModal pasto={addPasto} myFoods={myFoods} recipes={recipes} onClose={() => setAddPasto(null)}
-          onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood}
+          onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood} onSalvaRicetta={saveRecipe}
           targetKcal={kcalTarget} targetMacro={target} />
       )}
 
