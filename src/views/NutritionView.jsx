@@ -22,7 +22,8 @@ import {
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { RiepilogoGiorno } from "../components/NutriRiepilogo.jsx";
 import { BarraGiorni } from "../components/NutriBarraGiorni.jsx";
-import { CardOpzione, AzioneFissa, CardApprofondimento, SettimanaNutrizione, ImpattoObiettivi } from "../components/NutriPrimitive.jsx";
+import { CardOpzione, AzioneFissa, ImpattoObiettivi } from "../components/NutriPrimitive.jsx";
+import { DashboardNutrizione } from "../components/NutriDashboard.jsx";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -524,6 +525,8 @@ export function NutritionView() {
   const sottoProgressi = ["dispendio", "analisi", "storico", "obiettivi"].includes(tab) ? tab : null;
   const [addPasto, setAddPasto] = useState(null);
   const [editQta, setEditQta] = useState(null);
+  // Punto di vista del cruscotto: consumato o rimanente.
+  const [vistaCruscotto, setVistaCruscotto] = useState("consumato");
 
   // Il diario alimentare ha una sua navigazione, indipendente dal giorno scelto
   // nel calendario degli allenamenti: si correggono i giorni passati senza
@@ -598,7 +601,7 @@ export function NutritionView() {
       <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3, marginBottom: spaceUi.row }}>
         {/* Tre tab: cinque non entravano in 375 px e l'ultimo restava tagliato.
             Storico e Obiettivi vivono dentro Progressi, dove si aprono di rado. */}
-        {[{ id: "oggi", label: "Oggi" }, { id: "cibi", label: "Cibi" }, { id: "progressi", label: "Progressi" }].map(t => {
+        {[{ id: "oggi", label: "Oggi" }, { id: "diario", label: "Diario" }, { id: "cibi", label: "Cibi" }, { id: "progressi", label: "Progressi" }].map(t => {
           const sel = tab === t.id || (t.id === "progressi" && ["dispendio", "analisi", "storico", "obiettivi"].includes(tab));
           return (
             <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "dispendio") : t.id)}
@@ -628,9 +631,29 @@ export function NutritionView() {
 
       {/* Il contenuto scorre qui dentro; per la scheda del giorno lo scroll
           verticale vive invece dentro la pagina del carosello. */}
-      <div className={tab === "oggi" ? "pb-giorni-wrap" : "pb-screen-scroll"}>
+      <div className={tab === "diario" ? "pb-giorni-wrap" : "pb-screen-scroll"}>
 
       {tab === "oggi" ? (
+        // Il cruscotto: si consulta. Il diario, che si usa, sta nella scheda
+        // accanto — sono due gesti diversi e mescolarli obbliga a scorrere
+        // sotto il diario ogni volta che vuoi solo un numero.
+        <DashboardNutrizione
+          lunedi={lunediSettimana}
+          dkey={dkey}
+          oggiKey={todayKeyNow()}
+          totaliPerGiorno={totaliSettimana}
+          target={kcalTarget}
+          targetMacro={target}
+          vista={vistaCruscotto}
+          onVista={setVistaCruscotto}
+          dispendio={reale}
+          bwLog={bwLog}
+          waistLog={waistLog}
+          foodLog={foodLog}
+          sessions={sessions}
+          onVai={cambiaTab}
+        />
+      ) : tab === "diario" ? (
         <>
           {/* La settimana come sette pastiglie: il salto a un altro giorno è
               sempre un tocco solo, e i pallini dicono quali hai registrato. */}
@@ -689,34 +712,6 @@ export function NutritionView() {
               </div>
             );
           })()}
-
-          <SettimanaNutrizione
-            lunedi={lunediSettimana}
-            dkey={dkey}
-            oggiKey={todayKeyNow()}
-            totaliPerGiorno={totaliSettimana}
-            target={kcalTarget}
-            targetMacro={target}
-          />
-
-          {/* Approfondimenti: due card per riga che portano dove il dato vive
-              per esteso. Non ripetono l'informazione, la indicizzano. */}
-          <div style={{ ...typeUi.section, color: ui.t1, marginBottom: 14, marginTop: spaceUi.block }}>Approfondimenti</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: spaceUi.gap }}>
-            <CardApprofondimento
-              titolo="Dispendio" periodo="Stimato oggi"
-              valore={reale.pronto ? r0(reale.kcalStimate) : "—"} unita={reale.pronto ? "kcal" : ""}
-              serie={Object.keys(totaliSettimana).sort().map(k => totaliSettimana[k].kcal)}
-              onClick={() => cambiaTab("dispendio")}
-            />
-            <CardApprofondimento
-              titolo="Peso" periodo="Ultime pesate"
-              valore={(() => { const ks = Object.keys(bwLog).filter(k => Number(bwLog[k]?.kg) > 0).sort(); return ks.length ? r1(bwLog[ks[ks.length - 1]].kg) : "—"; })()}
-              unita="kg" colore="#5B8DFF"
-              serie={Object.keys(bwLog).filter(k => Number(bwLog[k]?.kg) > 0).sort().slice(-10).map(k => Number(bwLog[k].kg))}
-              onClick={() => cambiaTab("analisi")}
-            />
-          </div>
 
           {/* Altri nutrienti del giorno, se ne hai tracciato qualcuno */}
           <RiepilogoMicro totali={totaliMicro(voci)} sesso={profile?.sex === "F" ? "F" : "M"} />
