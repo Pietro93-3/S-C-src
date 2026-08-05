@@ -31,7 +31,7 @@ describe('Nuova Dashboard Progressi', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     openProgressi(getByText, container);
     noCrash(container.innerHTML);
-    expect(container.innerHTML).toContain('Totale'); // hero della sezione FORZA
+    expect(container.innerHTML).toContain('totale sollevato'); // etichetta del numero protagonista, sezione FORZA
     expect(container.innerHTML).toContain('360'); // 120+90+150
     expect(container.innerHTML).toContain('Livello');
   });
@@ -44,7 +44,7 @@ describe('Nuova Dashboard Progressi', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     openProgressi(getByText, container);
     noCrash(container.innerHTML);
-    expect(container.innerHTML).toContain('Totale');
+    expect(container.innerHTML).toContain('totale sollevato');
   });
 
   it('MOLTI dati: hero, livello, evoluzione visibili; sezioni rimosse assenti', () => {
@@ -65,7 +65,7 @@ describe('Nuova Dashboard Progressi', () => {
     openProgressi(getByText, container);
     const html = container.innerHTML;
     noCrash(html);
-    expect(html).toContain('Totale');
+    expect(html).toContain('totale sollevato');
     expect(html).toContain('Livello');
     expect(html).not.toContain('giorni di fila');
     expect(html).not.toContain('Statistiche');

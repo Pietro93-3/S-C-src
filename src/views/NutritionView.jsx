@@ -19,25 +19,35 @@ import {
   fabbisognoReale, totaliRicetta, riscalaVoce, numeroQta, unitaQta, qtaScalabile,
   rimanentiPerPasto, shiftKey,
 } from "../lib/nutrizione.js";
+import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 
-const C_CARB = "#58A6FF", C_PROT = "#B47FE0", C_GRAS = "#F0883E", LIME = "#CFEF32";
-const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
-const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
-const lbl = { fontSize: 10.5, color: "#71717A", marginBottom: 4 };
+// Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
+// non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
+const C_CARB = "#10A183", C_PROT = "#5B8DFF", C_GRAS = "#D9713C", LIME = "#CFEF32";
+// Card senza bordo: la separazione la fa il salto di superficie.
+const card = { background: ui.card, borderRadius: radiusUi.card };
+const field = { background: ui.inset, border: `1px solid ${ui.hairline}`, borderRadius: radiusUi.chip, color: ui.t1, fontSize: 16, padding: "11px 12px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
+const lbl = { ...typeUi.meta, color: ui.t3, marginBottom: 6 };
 
-// Barra di avanzamento di un macro
+// Riga di un macro: nome a sinistra, valore a destra, traccia sottile sotto.
+// Prima erano tre colonne strette con numeri colorati da 17 px: i tre valori
+// competevano fra loro e col totale delle calorie. In riga si leggono in
+// sequenza, e il colore resta solo sulla traccia — dove serve a distinguere,
+// non a gridare.
 function MacroBar({ label, val, target, colore }) {
   const pct = target > 0 ? Math.min(100, (val / target) * 100) : 0;
   return (
-    <div>
-      <div style={{ fontSize: 9.5, color: "#71717A" }}>{label}</div>
-      <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: colore, lineHeight: 1.1 }}>
-        {r0(val)}
-        {/* Senza obiettivo il "/0" sarebbe fuorviante: si mostra solo il valore */}
-        {target > 0 && <span style={{ fontSize: 10, color: "#5f5e5a", fontFamily: "inherit" }}>/{r0(target)}</span>}
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <span style={{ fontSize: 14, color: ui.t2, fontWeight: 450 }}>{label}</span>
+        <span style={{ fontSize: 14.5, color: ui.t1, fontWeight: 550, fontVariantNumeric: "tabular-nums" }}>
+          {r0(val)}
+          {/* Senza obiettivo il "/0" sarebbe fuorviante: si mostra solo il valore */}
+          {target > 0 && <span style={{ color: ui.t4, fontWeight: 400, fontSize: 12.5 }}> / {r0(target)} g</span>}
+        </span>
       </div>
-      <div style={{ height: 3, background: "#1f1f22", borderRadius: 2, marginTop: 3 }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: colore, borderRadius: 2 }} />
+      <div style={{ height: 2, background: "rgba(255,255,255,.07)", borderRadius: 999, overflow: "hidden" }}>
+        <div style={{ width: `${pct}%`, height: "100%", background: colore, borderRadius: 999, transition: "width .4s cubic-bezier(.2,0,0,1)" }} />
       </div>
     </div>
   );
@@ -511,19 +521,19 @@ export function NutritionView() {
     // scorre internamente. Prima scorreva tutta la pagina e l'intestazione se ne
     // andava via con i pasti.
     <div className="pb-screen" style={{ paddingTop: 16 }}>
-      <div style={{ fontFamily: "var(--font-display)", fontSize: 23, fontWeight: 600, letterSpacing: 0.3, color: LIME, marginBottom: 4 }}>Nutrizione</div>
-      <div style={{ fontSize: 12.5, color: "#A1A1AA", lineHeight: 1.5, marginBottom: 14 }}>
-        Diario dei pasti e obiettivi calorici. Tutto offline.
-      </div>
+      {/* Titolo in bianco, non in lime: l'accento vale solo se e' raro, e il
+          nome della schermata non e' l'informazione importante. La riga di
+          spiegazione e' sparita — chi apre Nutrizione sa cos'e'. */}
+      <div style={{ ...typeUi.title, color: ui.t1, marginBottom: spaceUi.row }}>Nutrizione</div>
 
-      <div style={{ display: "flex", gap: 7, marginBottom: 14, overflowX: "auto", paddingBottom: 2, WebkitOverflowScrolling: "touch" }}>
+      <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3, marginBottom: spaceUi.row }}>
         {/* Tre tab: cinque non entravano in 375 px e l'ultimo restava tagliato.
             Storico e Obiettivi vivono dentro Progressi, dove si aprono di rado. */}
         {[{ id: "oggi", label: "Oggi" }, { id: "cibi", label: "Cibi" }, { id: "progressi", label: "Progressi" }].map(t => {
           const sel = tab === t.id || (t.id === "progressi" && ["dispendio", "analisi", "storico", "obiettivi"].includes(tab));
           return (
             <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "dispendio") : t.id)}
-              style={{ flex: 1, padding: "10px 0", borderRadius: 10, border: `1.5px solid ${sel ? LIME : "#2A2A2E"}`, background: sel ? "rgba(207,240,50,0.08)" : "transparent", color: sel ? LIME : "#71717A", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+              style={{ flex: 1, padding: "9px 0", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.card2 : "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 650 : 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", boxShadow: sel ? "0 1px 3px rgba(0,0,0,0.45)" : "none", transition: "background 180ms ease-out, color 180ms ease-out" }}>
               {t.label}
             </button>
           );
@@ -532,12 +542,14 @@ export function NutritionView() {
 
       {/* Sottosezioni di Progressi */}
       {["dispendio", "analisi", "storico", "obiettivi"].includes(tab) && (
-        <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+        <div style={{ display: "flex", gap: 14, marginBottom: spaceUi.row, paddingLeft: 2 }}>
+          {/* Sottosezioni come voci di testo, non come seconda fila di pulsanti:
+              due file di pillole in cima erano il rumore piu' evidente. */}
           {[["dispendio", "Dispendio"], ["analisi", "Analisi"], ["storico", "Storico"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
             const sel = tab === id;
             return (
               <button key={id} onClick={() => cambiaTab(id)}
-                style={{ flex: 1, padding: "7px 2px", borderRadius: 9, border: "none", background: sel ? "#222226" : "transparent", color: sel ? "#ededed" : "#71717A", fontWeight: 700, fontSize: 11.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                style={{ padding: "4px 0", border: "none", background: "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 600 : 450, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", borderBottom: `1.5px solid ${sel ? ui.accent : "transparent"}`, transition: "color 180ms ease-out" }}>
                 {label}
               </button>
             );
@@ -580,11 +592,11 @@ export function NutritionView() {
               const t = totaliVoci(foodLog[k] || []);
               return (
                 <div style={{ textAlign: "center", paddingTop: 26 }}>
-                  <div style={{ fontSize: 13, color: "#A1A1AA" }}>
+                  <div style={{ ...typeUi.label, color: ui.t3 }}>
                     {k === todayKeyNow() ? "Oggi" : etichettaGiorno(k)}
                   </div>
-                  <div style={{ fontFamily: "var(--font-display)", fontSize: 30, color: "#5f5e5a", marginTop: 6 }}>
-                    {r0(t.kcal)}<span style={{ fontSize: 12, marginLeft: 3 }}>kcal</span>
+                  <div style={{ ...typeUi.metric, color: ui.t4, marginTop: 8 }}>
+                    {r0(t.kcal)}<span style={{ fontSize: 13, marginLeft: 4, fontWeight: 400, letterSpacing: 0 }}>kcal</span>
                   </div>
                 </div>
               );
@@ -595,48 +607,51 @@ export function NutritionView() {
             logBw={logBw} logVita={logVita} />
 
           {/* Riepilogo del giorno */}
-          <div style={{ ...card, padding: "14px 14px 12px", marginBottom: 12 }}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-              <span style={{ fontFamily: "var(--font-display)", fontSize: 42, fontWeight: 600, color: LIME, lineHeight: .9 }}>{r0(tot.kcal)}</span>
-              {/* Senza obiettivo impostato non si mostra "/ 0 kcal": darebbe
-                  l'impressione di aver già sfondato un budget inesistente. */}
-              {kcalTarget > 0 ? (
-                <>
-                  <span style={{ fontSize: 12, color: "#71717A" }}>/ {kcalTarget} kcal</span>
-                  <span style={{ marginLeft: "auto", fontSize: 11, color: tot.kcal > kcalTarget ? "#F0883E" : "#71717A" }}>
-                    {tot.kcal > kcalTarget ? `+${r0(tot.kcal - kcalTarget)}` : `restano ${r0(kcalTarget - tot.kcal)}`}
-                  </span>
-                </>
-              ) : (
-                <span style={{ fontSize: 12, color: "#71717A" }}>kcal</span>
-              )}
-            </div>
+          <div style={{ ...card, padding: spaceUi.card, marginBottom: spaceUi.gap }}>
+            {/* Il numero protagonista sono le calorie CHE RESTANO, non quelle
+                mangiate: è la domanda che l'utente si fa dieci volte al giorno,
+                e prima costringeva a una sottrazione a mente. */}
             {kcalTarget > 0 ? (
-              <div style={{ marginTop: 8, height: 5, background: "#1f1f22", borderRadius: 3, overflow: "hidden" }}>
-                <div style={{ width: `${Math.min(100, tot.kcal / kcalTarget * 100)}%`, height: "100%", background: tot.kcal > kcalTarget ? "#F0883E" : LIME }} />
-              </div>
+              <>
+                <div style={{ ...typeUi.hero, color: tot.kcal > kcalTarget ? ui.orange : ui.t1 }}>
+                  {tot.kcal > kcalTarget ? `+${r0(tot.kcal - kcalTarget)}` : r0(kcalTarget - tot.kcal)}
+                  <span style={{ fontSize: 18, color: ui.t3, marginLeft: 8, fontWeight: 450, letterSpacing: 0 }}>kcal</span>
+                </div>
+                <div style={{ ...typeUi.label, color: ui.t3, marginTop: 12 }}>
+                  {tot.kcal > kcalTarget ? "oltre l'obiettivo" : "rimanenti"} · {r0(tot.kcal)} di {kcalTarget}
+                </div>
+                <div style={{ marginTop: spaceUi.row, height: 2, background: "rgba(255,255,255,.07)", borderRadius: 999, overflow: "hidden" }}>
+                  <div style={{ width: `${Math.min(100, tot.kcal / kcalTarget * 100)}%`, height: "100%", background: tot.kcal > kcalTarget ? ui.orange : ui.accent, borderRadius: 999, transition: "width .4s cubic-bezier(.2,0,0,1)" }} />
+                </div>
+              </>
             ) : (
-              <button onClick={() => cambiaTab("obiettivi")}
-                style={{ marginTop: 8, background: "transparent", border: "none", padding: 0, color: LIME, fontSize: 11.5, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>
-                Imposta un obiettivo calorico per vedere quanto ti resta
-              </button>
+              <>
+                <div style={{ ...typeUi.hero, color: ui.t1 }}>
+                  {r0(tot.kcal)}<span style={{ fontSize: 18, color: ui.t3, marginLeft: 8, fontWeight: 450, letterSpacing: 0 }}>kcal</span>
+                </div>
+                <button onClick={() => cambiaTab("obiettivi")}
+                  style={{ marginTop: 14, background: "transparent", border: "none", padding: 0, color: ui.accent, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+                  Imposta un obiettivo per vedere quanto ti resta →
+                </button>
+              </>
             )}
+
             {(() => {
               const rim = rimanentiPerPasto({ voci, obiettivoKcal: kcalTarget });
               if (!rim.prossimoPasto || rim.rimanenti <= 0) return null;
               return (
-                <div style={{ fontSize: 11, color: "#A1A1AA", marginTop: 7, lineHeight: 1.5 }}>
-                  Restano <strong style={{ color: LIME }}>{rim.perPasto} kcal</strong> a pasto per {rim.pastiVuoti === 1 ? "il pasto" : `i ${rim.pastiVuoti} pasti`} che mancano
-                  {rim.prossimoPasto && <span style={{ color: "#5f5e5a" }}> · prossimo: {rim.prossimoPasto}</span>}
+                <div style={{ ...typeUi.meta, color: ui.t3, marginTop: spaceUi.row }}>
+                  <strong style={{ color: ui.t2, fontWeight: 550 }}>{rim.perPasto} kcal</strong> a pasto per {rim.pastiVuoti === 1 ? "il pasto" : `i ${rim.pastiVuoti} pasti`} che mancano · prossimo: {rim.prossimoPasto}
                 </div>
               );
             })()}
             {allenamentoOggi && Number(g.bonusAllenamento) > 0 && (
-              <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 6 }}>Giorno di allenamento: +{g.bonusAllenamento} kcal sull'obiettivo</div>
+              <div style={{ ...typeUi.meta, color: ui.t4, marginTop: 8 }}>Giorno di allenamento: +{g.bonusAllenamento} kcal sull'obiettivo</div>
             )}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10, marginTop: 12 }}>
-              <MacroBar label="Carboidrati" val={tot.carb} target={target.carb} colore={C_CARB} />
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: spaceUi.block }}>
               <MacroBar label="Proteine" val={tot.prot} target={target.prot} colore={C_PROT} />
+              <MacroBar label="Carboidrati" val={tot.carb} target={target.carb} colore={C_CARB} />
               <MacroBar label="Grassi" val={tot.gras} target={target.gras} colore={C_GRAS} />
             </div>
           </div>

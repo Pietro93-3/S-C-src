@@ -318,9 +318,12 @@ function PowerbuildingApp({ storagePrefix }) {
       // La barra in alto esiste solo nel diario: nelle altre viste il titolo della
       // pagina fa già da intestazione, e una fascia con lo stesso logo ovunque
       // sarebbe una riga di rumore fissa. Lì basta lo spazio della safe-area.
+      // Progressi e Nutrizione hanno adottato il linguaggio 2026, che porta il
+      // margine di schermo da 16 a 22 px: è la voce che da sola cambia di più
+      // la percezione di qualità. Le altre viste seguiranno.
       padding: view === "calendar"
         ? "var(--topbar-h) 16px 0"
-        : "calc(env(safe-area-inset-top, 0px) + 8px) 16px calc(16px + env(safe-area-inset-bottom, 0px))",
+        : `calc(env(safe-area-inset-top, 0px) + 8px) ${view === "dashboard" || view === "nutrizione" ? 22 : 16}px calc(16px + env(safe-area-inset-bottom, 0px))`,
       // Le viste che si comportano come il diario (intestazione ferma, contenuto
       // che scorre dentro) hanno bisogno di un'altezza definita da cui partire:
       // con box-sizing border-box il padding qui sopra è già compreso, così il

@@ -5,7 +5,7 @@ import { TermineTecnico } from "../components/Glossario.jsx";
 import { classifyLift, overallLevel, LEVEL_LABELS } from "../data/strengthStandards.js";
 import { Sparkline, MultiLineChart, LevelBar } from "../components/ProgressCharts.jsx";
 import { IconTrendUp, IconChart } from "../components/icons.jsx";
-import { color, font, space, radius, tabularNums, sectionColor } from "../lib/tokens.js";
+import { color, font, space, radius, tabularNums, sectionColor, ui, radiusUi, spaceUi, typeUi, cardUi } from "../lib/tokens.js";
 import { runningSummary, fmtPace, fmtClock } from "../lib/runningStats.js";
 import { epley } from "../lib/calc.js";
 import { LIFT_META } from "../data/operator.js";
@@ -29,32 +29,37 @@ import { incrocioPesoVita } from "../lib/nutrizione.js";
 import { composizione, ripartizioneVariazione } from "../lib/composizione.js";
 import { giorniPrima, giorniTra } from "../lib/dateKeys.js";
 
-const CARD = { background: color.surface1, borderRadius: radius.md, padding: space.lg, marginBottom: space.md, border: `1px solid ${color.border}` };
+// Card senza bordo: la separazione la fa il salto di superficie. Ventiquattro
+// riquadri con cornice a un pixel sommavano rumore e mangiavano larghezza.
+const CARD = { ...cardUi };
+
 // Colori fissi per lift — identici in tutti i grafici e tile così "il blu è sempre la panca"
 const LIFT_COLORS = { squat: "#9BCB2E", bench: "#58A6FF", dead: "#3FB950" };
 
 function EmptyHint({ children }) {
-  return <div style={{ fontSize: 12, color: "#777", lineHeight: 1.5, textAlign: "center", padding: "8px 4px" }}>{children}</div>;
+  return <div style={{ ...typeUi.meta, color: ui.t4, textAlign: "center", padding: "10px 4px" }}>{children}</div>;
 }
 
-// Divisore di sezione: etichetta lime + riga orizzontale
+// Titolo di sezione. Il maiuscoletto sopravvive solo qui, dove serve a separare
+// senza disegnare una riga: la riga orizzontale è sparita, la fa lo spazio.
 function SectionHeader({ label }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "20px 0 10px" }}>
-      <span style={{ fontSize: 10, fontWeight: 800, color: "#CFEF32", letterSpacing: 1.2, textTransform: "uppercase", flexShrink: 0 }}>{label}</span>
-      <div style={{ flex: 1, height: 1, background: "#2A2A2E" }} />
+    <div style={{ ...typeUi.kicker, color: ui.t4, margin: `${spaceUi.block}px 0 ${spaceUi.row}px` }}>
+      {label}
     </div>
   );
 }
 
-// Tile numerica unificata — usata ovunque per coerenza visiva
+// Tile numerica unificata. Niente sfondo proprio né centratura: dentro una card
+// senza bordi, un riquadro annidato ricrea esattamente il rumore che si voleva
+// togliere. Allineata a sinistra, come tutto il resto della colonna.
 function MetricTile({ value, unit, label, valueColor }) {
   return (
-    <div style={{ background: "#0A0A0B", borderRadius: 10, padding: "12px 8px", textAlign: "center" }}>
-      <div style={{ fontFamily: font.displayFamily, fontSize: 24, fontWeight: 600, color: valueColor || "#eee", ...tabularNums, lineHeight: 1 }}>
-        {value}{unit && <span style={{ fontSize: 11, color: "#71717A", marginLeft: 2, fontFamily: font.family }}>{unit}</span>}
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ ...typeUi.metricS, color: valueColor || ui.t1 }}>
+        {value}{unit && <span style={{ fontSize: 12.5, color: ui.t4, marginLeft: 3, fontWeight: 400, letterSpacing: 0 }}>{unit}</span>}
       </div>
-      <div style={{ fontSize: 11, color: "#71717A", marginTop: 4 }}>{label}</div>
+      <div style={{ ...typeUi.meta, color: ui.t3, marginTop: 6 }}>{label}</div>
     </div>
   );
 }
@@ -117,11 +122,13 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
 // Intestazione di card con il "?" del glossario al posto del paragrafo esplicativo.
 function TitoloCard({ termine, testo, nota }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
-      <span style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8 }}>
+    // Titolo di card in tondo: il maiuscoletto spaziato a 11 px era il dettaglio
+    // che più invecchiava la schermata, ed era su ogni card.
+    <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: spaceUi.row, flexWrap: "wrap" }}>
+      <span style={{ ...typeUi.section, color: ui.t1 }}>
         {termine ? <TermineTecnico termine={termine}>{testo}</TermineTecnico> : testo}
       </span>
-      {nota && <span style={{ fontSize: 10.5, color: "#5f5e5a", marginLeft: "auto" }}>{nota}</span>}
+      {nota && <span style={{ ...typeUi.meta, color: ui.t4, marginLeft: "auto" }}>{nota}</span>}
     </div>
   );
 }
@@ -691,22 +698,34 @@ export function Dashboard() {
 
       <StrisciaSettimana dati={settimana} />
 
-      {/* ── Tab: una sezione alla volta ── */}
-      <div style={{ display: "flex", gap: 8, padding: "4px 16px 12px" }}>
-        {[
-          { id: "forza", label: "Forza", colore: "#CFEF32" },
-          { id: "ipertrofia", label: "Ipertrofia", colore: "#D2A8FF" },
-          { id: "cardio", label: "Cardio", colore: "#F0883E" },
-          { id: "corpo", label: "Corpo", colore: "#58A6FF" },
-        ].map(t => {
-          const sel = dashTab === t.id;
-          return (
-            <button key={t.id} onClick={() => cambiaTab(t.id)}
-              style={{ flex: 1, padding: "10px 0", borderRadius: 10, border: `1.5px solid ${sel ? t.colore : "#2A2A2E"}`, background: sel ? `${t.colore}14` : "transparent", color: sel ? t.colore : "#71717A", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
-              {t.label}
-            </button>
-          );
-        })}
+      {/* ── Tab: una sezione alla volta ──
+          Segmenti su traccia incassata invece di quattro pillole con bordo
+          colorato. Quattro bordi accesi in cima alla schermata erano la prima
+          cosa che l'occhio incontrava, e non è la cosa che conta. */}
+      <div style={{ padding: `4px 0 ${spaceUi.row}px` }}>
+        <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3 }}>
+          {[
+            { id: "forza", label: "Forza" },
+            { id: "ipertrofia", label: "Ipertrofia" },
+            { id: "cardio", label: "Cardio" },
+            { id: "corpo", label: "Corpo" },
+          ].map(t => {
+            const sel = dashTab === t.id;
+            return (
+              <button key={t.id} onClick={() => cambiaTab(t.id)}
+                style={{
+                  flex: 1, padding: "9px 0", borderRadius: radiusUi.pill, border: "none",
+                  background: sel ? ui.card2 : "transparent",
+                  color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 650 : 500,
+                  fontSize: 12.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap",
+                  boxShadow: sel ? "0 1px 3px rgba(0,0,0,0.45)" : "none",
+                  transition: "background 180ms ease-out, color 180ms ease-out",
+                }}>
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ════════════════ FORZA ════════════════ */}
@@ -714,60 +733,70 @@ export function Dashboard() {
 
       {/* Card unificata: totale + 1RM per lift + evoluzione nel tempo */}
       <div style={CARD}>
-        {/* Hero: totale + delta + sparkline */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div>
-            <div style={{ fontSize: 11, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8 }}>Totale</div>
-            <div style={{ fontFamily: font.displayFamily, fontSize: 46, fontWeight: 600, color: "#CFEF32", marginTop: 2, lineHeight: 1, ...tabularNums }}>
-              {hero.total}<span style={{ fontSize: 15, color: "#A1A1AA", marginLeft: 4, fontFamily: font.family }}>kg</span>
+        {/* Numero protagonista. Bianco e non lime: l'accento vale solo se è
+            raro, e qui serve sul delta — cioè su ciò che è cambiato. */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ ...typeUi.hero, color: ui.t1 }}>
+              {hero.total}<span style={{ fontSize: 18, color: ui.t3, marginLeft: 7, fontWeight: 450, letterSpacing: 0 }}>kg</span>
             </div>
-            {hero.delta !== 0 && hero.total > 0 && (
-              <div style={{ fontSize: 12, color: deltaColor, fontWeight: 700, marginTop: 4 }}>
-                {deltaSign}{hero.delta} kg <span style={{ color: "#71717A", fontWeight: 400 }}>· 30 giorni</span>
-              </div>
-            )}
+            <div style={{ ...typeUi.label, color: ui.t3, marginTop: 12 }}>
+              totale sollevato · 30 giorni
+              {hero.delta !== 0 && hero.total > 0 && (
+                <span style={{ color: deltaColor, fontWeight: 600, marginLeft: 8 }}>
+                  {deltaSign}{hero.delta}
+                </span>
+              )}
+            </div>
           </div>
           {hero.spark.length > 1 && (
-            <div style={{ marginTop: 4, width: 90, maxWidth: "35%" }}><Sparkline values={hero.spark} /></div>
+            <div style={{ marginTop: 6, width: 96, maxWidth: "36%", flexShrink: 0 }}><Sparkline values={hero.spark} /></div>
           )}
         </div>
 
-        {/* 1RM per lift — colonne colorate per lift, con stima Epley sotto */}
+        {/* Massimali: elenco allineato a sinistra invece di tre colonne
+            centrate. In colonna i numeri si confrontano a colpo d'occhio;
+            centrati, l'occhio deve ripartire da capo tre volte. */}
         {lifts.some(l => l.val > 0) && (
-          <>
-            <div style={{ height: 1, background: "#222226", margin: "16px 0 14px" }} />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
-              {lifts.map(l => {
-                const recent = recentRM[l.key] || 0;
-                return (
-                  <div key={l.key} style={{ textAlign: "center", padding: "10px 4px" }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: LIFT_COLORS[l.key], textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 5 }}>{l.label}</div>
-                    <div style={{ fontSize: 26, fontWeight: 900, color: l.val > 0 ? "#fff" : "#444", ...tabularNums, lineHeight: 1 }}>
+          <div style={{ marginTop: spaceUi.block }}>
+            {lifts.map((l, i) => {
+              const recent = recentRM[l.key] || 0;
+              return (
+                <div key={l.key} style={{
+                  display: "flex", justifyContent: "space-between", alignItems: "baseline",
+                  gap: 12, padding: "14px 0",
+                  borderBottom: i < lifts.length - 1 ? `1px solid ${ui.hairline}` : "none",
+                }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ ...typeUi.section, color: ui.t1 }}>{l.label}</div>
+                    {l.val > 0 && (
+                      <div style={{ ...typeUi.meta, color: l.cls.color, marginTop: 3 }}>{l.cls.label}</div>
+                    )}
+                  </div>
+                  <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                    <span style={{ ...typeUi.metricS, color: l.val > 0 ? ui.t1 : ui.t4 }}>
                       {l.val > 0 ? l.val : "—"}
-                    </div>
-                    <div style={{ fontSize: 9, color: l.val > 0 ? l.cls.color : "#444", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 }}>
-                      {l.val > 0 ? l.cls.label : "—"}
-                    </div>
+                    </span>
+                    <span style={{ fontSize: 12.5, color: ui.t4, marginLeft: 4 }}>kg</span>
                     {recent > 0 && (
-                      <div style={{ fontSize: 10, color: "#555", marginTop: 5 }}>
-                        forma <span style={{ color: LIFT_COLORS[l.key], fontWeight: 700 }}>{recent}</span>
+                      <div style={{ ...typeUi.meta, color: ui.t4, marginTop: 4 }}>
+                        forma <span style={{ color: LIFT_COLORS[l.key], fontWeight: 600 }}>{recent}</span>
                       </div>
                     )}
                   </div>
-                );
-              })}
-            </div>
-          </>
+                </div>
+              );
+            })}
+          </div>
         )}
 
         {/* Evoluzione 1RM nel tempo */}
-        <div style={{ height: 1, background: "#222226", margin: "14px 0 12px" }} />
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <span style={{ fontSize: 11, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.6 }}>Evoluzione <TermineTecnico termine="1RM" /></span>
-          <div style={{ display: "flex", gap: 3 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: spaceUi.block, marginBottom: spaceUi.row }}>
+          <span style={{ ...typeUi.kicker, color: ui.t4 }}>Evoluzione <TermineTecnico termine="1RM" /></span>
+          <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3 }}>
             {[{ l: "30g", v: 30 }, { l: "90g", v: 90 }, { l: "1A", v: 365 }, { l: "Tutto", v: null }].map(opt => (
               <button key={opt.l} onClick={() => setPeriod(opt.v)}
-                style={{ background: period === opt.v ? "#CFEF32" : "transparent", color: period === opt.v ? "#1a1a00" : "#71717A", border: `1px solid ${period === opt.v ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 5, padding: "3px 7px", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ background: period === opt.v ? ui.card2 : "transparent", color: period === opt.v ? ui.t1 : ui.t3, border: "none", borderRadius: radiusUi.pill, padding: "5px 10px", fontSize: 11, fontWeight: period === opt.v ? 650 : 500, cursor: "pointer", fontFamily: "inherit", boxShadow: period === opt.v ? "0 1px 2px rgba(0,0,0,0.4)" : "none", transition: "background 180ms ease-out" }}>
                 {opt.l}
               </button>
             ))}
