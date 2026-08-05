@@ -6,7 +6,6 @@ import { useState, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconPlus, IconClose, IconChevron, IconBarcode } from "../components/icons.jsx";
 import { BarcodeScanner, ProdottoTrovato } from "../components/BarcodeScanner.jsx";
-import { CibiTab } from "../components/NutriCibi.jsx";
 import { AnalisiTab } from "../components/NutriAnalisi.jsx";
 import { DispendioTab } from "../components/NutriDispendio.jsx";
 import { FaseNutrizionale } from "../components/NutriFasi.jsx";
@@ -519,7 +518,12 @@ function EditQtaModal({ voce, onSalva, onClose }) {
 export function NutritionView() {
   const { setView, profile, setProfile, todayKeyNow, selectedDay, foodLog, myFoods, nutriGoals, setNutriGoals, addFood, removeFood, removeMyFood, sessions, bwLog, logBw, setRiepilogoGiorno, updateFoodQta,
     updateMyFood, addMyFood, recipes, saveRecipe, removeRecipe, waistLog, logVita, copiaGiornoCibo } = useAppContext();
-  const [tab, setTab] = useState(() => { try { return localStorage.getItem("pb_nutri_tab") || "oggi"; } catch { return "oggi"; } });
+  // "cibi" non esiste più: chi ce l'aveva salvata in localStorage finirebbe su
+  // Obiettivi senza capire perché.
+  const [tab, setTab] = useState(() => {
+    try { const t = localStorage.getItem("pb_nutri_tab"); return !t || t === "cibi" ? "oggi" : t; }
+    catch { return "oggi"; }
+  });
   const cambiaTab = t => { setTab(t); try { localStorage.setItem("pb_nutri_tab", t); } catch { /* no-op */ } };
   // Tornando su Progressi si riapre l'ultima sottosezione usata
   const sottoProgressi = ["dispendio", "analisi", "storico", "obiettivi"].includes(tab) ? tab : null;
@@ -601,7 +605,9 @@ export function NutritionView() {
       <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3, marginBottom: spaceUi.row }}>
         {/* Tre tab: cinque non entravano in 375 px e l'ultimo restava tagliato.
             Storico e Obiettivi vivono dentro Progressi, dove si aprono di rado. */}
-        {[{ id: "oggi", label: "Oggi" }, { id: "diario", label: "Diario" }, { id: "cibi", label: "Cibi" }, { id: "progressi", label: "Progressi" }].map(t => {
+        {/* Niente scheda "Cibi": la libreria degli alimenti si raggiunge dal
+            diario, nel momento in cui serve davvero — quando stai aggiungendo. */}
+        {[{ id: "oggi", label: "Oggi" }, { id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
           const sel = tab === t.id || (t.id === "progressi" && ["dispendio", "analisi", "storico", "obiettivi"].includes(tab));
           return (
             <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "dispendio") : t.id)}
@@ -798,9 +804,6 @@ export function NutritionView() {
 
           </SwipeGiorni>
         </>
-      ) : tab === "cibi" ? (
-        <CibiTab myFoods={myFoods} recipes={recipes} addMyFood={addMyFood} updateMyFood={updateMyFood}
-          removeMyFood={removeMyFood} saveRecipe={saveRecipe} removeRecipe={removeRecipe} />
       ) : tab === "dispendio" ? (
         <DispendioTab foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
           obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} waistLog={waistLog} />
