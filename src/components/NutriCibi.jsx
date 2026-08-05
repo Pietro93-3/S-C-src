@@ -10,12 +10,12 @@ import { totaliRicetta, totaliVoci, r0, r1 } from "../lib/nutrizione.js";
 const LIME = "#CFEF32", C_CARB = "#58A6FF", C_PROT = "#B47FE0", C_GRAS = "#F0883E";
 const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
 const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
-const lbl = { fontSize: 10.5, color: "#71717A", marginBottom: 4 };
+const lbl = { fontSize: 12, color: "#71717A", marginBottom: 4 };
 const btnPrim = (attivo) => ({ width: "100%", background: attivo ? LIME : "#222226", color: attivo ? "#1a1a00" : "#555", border: "none", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 13.5, cursor: attivo ? "pointer" : "default", fontFamily: "inherit" });
 
 function Macro({ v }) {
   return (
-    <span style={{ fontSize: 10, color: "#5f5e5a" }}>
+    <span style={{ fontSize: 11.5, color: "#5f5e5a" }}>
       C <span style={{ color: C_CARB }}>{r1(v.carb)}</span> · P <span style={{ color: C_PROT }}>{r1(v.prot)}</span> · G <span style={{ color: C_GRAS }}>{r1(v.gras)}</span>
     </span>
   );
@@ -93,7 +93,7 @@ function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
               <div key={idx} style={{ display: "flex", alignItems: "center", padding: "8px 11px", borderBottom: idx < ing.length - 1 ? "1px solid #1a1a1d" : "none" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12.5, color: "#ededed" }}>{i.nome}</div>
-                  <div>{i.qta ? <span style={{ fontSize: 10, color: "#5f5e5a" }}>{i.qta} · </span> : null}<Macro v={i} /></div>
+                  <div>{i.qta ? <span style={{ fontSize: 11.5, color: "#5f5e5a" }}>{i.qta} · </span> : null}<Macro v={i} /></div>
                 </div>
                 <span style={{ fontFamily: "var(--font-display)", fontSize: 14, color: "#e8e8e8", marginRight: 8 }}>{r0(i.kcal)}</span>
                 <button onClick={() => rimuoviIng(idx)} aria-label="Rimuovi" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>×</button>
@@ -116,7 +116,7 @@ function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
                     style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, padding: "8px 11px", background: "transparent", border: "none", borderBottom: "1px solid #1a1a1d", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 12.5, color: "#ededed" }}>{mf.nome}</div>
-                      <div style={{ fontSize: 10, color: "#5f5e5a" }}>{mf.qta}</div>
+                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>{mf.qta}</div>
                     </div>
                     <span style={{ fontFamily: "var(--font-display)", fontSize: 14, color: LIME }}>{r0(mf.kcal)}</span>
                     <IconPlus size={14} />
@@ -149,11 +149,11 @@ function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
           <div style={{ background: "#0A0A0B", borderRadius: 12, padding: 12, marginBottom: 14, display: "flex", alignItems: "center" }}>
             <div>
               <div style={{ fontFamily: "var(--font-display)", fontSize: 26, color: LIME, lineHeight: 1 }}>{perPorzione.kcal}</div>
-              <div style={{ fontSize: 9.5, color: "#71717A" }}>kcal per porzione</div>
+              <div style={{ fontSize: 11.5, color: "#71717A" }}>kcal per porzione</div>
             </div>
             <div style={{ marginLeft: "auto", textAlign: "right" }}>
               <Macro v={perPorzione} />
-              <div style={{ fontSize: 9.5, color: "#5f5e5a", marginTop: 3 }}>totale {r0(tot.kcal)} kcal · {nP} porzioni</div>
+              <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 3 }}>totale {r0(tot.kcal)} kcal · {nP} porzioni</div>
             </div>
           </div>
         )}
@@ -215,7 +215,7 @@ export function CibiTab({ myFoods, recipes, addMyFood, updateMyFood, removeMyFoo
                 <div key={f.id} style={{ display: "flex", alignItems: "center", padding: "10px 13px", borderBottom: i < alimentiFiltrati.length - 1 ? "1px solid #1a1a1d" : "none" }}>
                   <button onClick={() => setModAlimento({ iniziale: f })} style={{ flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
                     <div style={{ fontSize: 13, color: "#ededed" }}>{f.nome}</div>
-                    <div>{f.qta ? <span style={{ fontSize: 10, color: "#5f5e5a" }}>{f.qta} · </span> : null}<Macro v={f} /></div>
+                    <div>{f.qta ? <span style={{ fontSize: 11.5, color: "#5f5e5a" }}>{f.qta} · </span> : null}<Macro v={f} /></div>
                   </button>
                   <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: LIME, marginRight: 10 }}>{r0(f.kcal)}</span>
                   <button onClick={() => setDaEliminare({ tipo: "alimento", id: f.id, nome: f.nome })} aria-label="Elimina" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>×</button>
@@ -244,14 +244,14 @@ export function CibiTab({ myFoods, recipes, addMyFood, updateMyFood, removeMyFoo
                 <div key={r.id} style={{ ...card, padding: "11px 13px", marginBottom: 8, display: "flex", alignItems: "center" }}>
                   <button onClick={() => setModRicetta({ iniziale: r })} style={{ flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
                     <div style={{ fontSize: 13.5, color: "#ededed", fontWeight: 700 }}>{r.nome}</div>
-                    <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 2 }}>
+                    <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 2 }}>
                       {r.ingredienti.length} ingredienti · {r.porzioni} porzion{r.porzioni === 1 ? "e" : "i"}
                     </div>
                     <div style={{ marginTop: 2 }}><Macro v={t.perPorzione} /></div>
                   </button>
                   <div style={{ textAlign: "right", marginRight: 10 }}>
                     <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: LIME }}>{t.perPorzione.kcal}</div>
-                    <div style={{ fontSize: 9, color: "#5f5e5a" }}>a porzione</div>
+                    <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>a porzione</div>
                   </div>
                   <button onClick={() => setDaEliminare({ tipo: "ricetta", id: r.id, nome: r.nome, n: r.ingredienti.length })} aria-label="Elimina" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>×</button>
                 </div>

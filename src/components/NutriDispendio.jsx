@@ -5,15 +5,14 @@
 // tecnico: etichette da 10 px maiuscole, lime su ogni numero, bordi netti,
 // quattro dati per riga. Leggibile, ma sembrava uno strumento di diagnostica.
 //
-//  1. Un solo numero protagonista. Il dispendio sta a 52 px e in bianco; tutto
-//     il resto scende di un gradino. Se tre numeri gridano insieme, nessuno
-//     viene letto.
+//  1. Un solo numero protagonista, in bianco; tutto il resto scende di un
+//     gradino. Se tre numeri gridano insieme, nessuno viene letto.
 //  2. L'accento è raro. Il lime resta la firma dell'app, ma qui marca solo la
 //     linea di tendenza e il target proposto — cioè le due cose su cui si
 //     decide. Un accento ovunque non è un accento, è un colore di sfondo.
-//  3. Profondità al posto dei bordi. Le card hanno un gradiente verticale
-//     appena percettibile, una luce di un pixel sul bordo superiore e un'ombra
-//     morbida: sembrano materia. Il bordo netto le fa sembrare ritagliate.
+//  3. Card piatte senza bordo, raggio 24: le stesse del resto di Nutrizione.
+//     Prima questa scheda aveva un suo stile (bordo, raggio 18, gradiente) e
+//     dentro la stessa schermata convivevano due tipi di card.
 //  4. Il grafico è il protagonista, non una miniatura. 180 px, riempimento
 //     sfumato sotto la linea, punto finale in evidenza.
 //  5. Le etichette sono in tondo, non maiuscolo. Il maiuscoletto spaziato dice
@@ -21,22 +20,22 @@
 import { useMemo, useState } from "react";
 import { stimaAdattiva, suggerimentoCalorie, proiezionePeso } from "../lib/tdeeAdattivo.js";
 import { fabbisognoReale, r0, r1 } from "../lib/nutrizione.js";
+import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 
-const LIME = "#CFEF32", BLU = "#58A6FF", VERDE = "#3FB950", ARANCIO = "#F0883E", ROSSO = "#F85149";
-const T1 = "#FFFFFF", T2 = "#A1A1AA", T3 = "#71717A";
+const LIME = ui.accent, BLU = ui.blue, VERDE = ui.green, ARANCIO = ui.orange, ROSSO = ui.red;
+const T1 = ui.t1, T2 = ui.t2, T3 = ui.t3;
 
-// Superficie: gradiente appena percettibile + luce sul bordo alto + ombra
-// morbida. È la differenza fra una card che sembra materia e una ritagliata.
+// Stessa superficie del resto di Nutrizione: card piatta senza bordo, raggio 24.
+// La versione precedente aveva bordo e raggio 18, e dentro la stessa schermata
+// convivevano due stili di card — la cosa che si nota per prima.
 const superficie = {
-  background: "linear-gradient(180deg, #17171A 0%, #141416 100%)",
-  border: "1px solid rgba(255,255,255,0.055)",
-  borderRadius: 18,
-  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.045), 0 8px 24px rgba(0,0,0,0.35)",
-  padding: 20,
-  marginBottom: 12,
+  background: ui.card,
+  borderRadius: radiusUi.card,
+  padding: spaceUi.card,
+  marginBottom: spaceUi.gap,
 };
 
-const etichetta = { fontSize: 13, color: T2, fontWeight: 500, letterSpacing: 0 };
+const etichetta = { ...typeUi.section, color: T1 };
 const num = { fontFamily: "var(--font-display)", fontVariantNumeric: "tabular-nums" };
 
 const COL_REGIME = { definizione: BLU, massa: ARANCIO, mantenimento: VERDE };
@@ -58,7 +57,7 @@ function Pastiglia({ valore, unita }) {
       padding: "4px 10px", fontSize: 12.5, fontWeight: 700,
       fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap",
     }}>
-      {!neutro && <span style={{ fontSize: 9 }}>{su ? "▲" : "▼"}</span>}
+      {!neutro && <span style={{ fontSize: 11.5 }}>{su ? "▲" : "▼"}</span>}
       {su ? "+" : ""}{r1(valore)} {unita}
     </span>
   );
@@ -75,7 +74,7 @@ function Confidenza({ valore }) {
         <span style={{ fontSize: 12.5, color: col, fontWeight: 600 }}>{valore}% · {testo}</span>
       </div>
       {/* traccia incassata: l'ombra interna la fa sembrare scavata, non disegnata */}
-      <div style={{ height: 6, background: "#0E0E10", borderRadius: 999, overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)" }}>
+      <div style={{ height: 6, background: ui.inset, borderRadius: 999, overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)" }}>
         <div style={{
           width: `${valore}%`, height: "100%", borderRadius: 999,
           background: `linear-gradient(90deg, ${col}99, ${col})`,
@@ -89,14 +88,14 @@ function Confidenza({ valore }) {
 // ─── Selettore di periodo ─────────────────────────────────────────────────────
 function Periodo({ valore, onChange, opzioni }) {
   return (
-    <div style={{ display: "flex", gap: 2, background: "#0E0E10", borderRadius: 999, padding: 3 }}>
+    <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: 999, padding: 3 }}>
       {opzioni.map(([v, label]) => {
         const sel = valore === v;
         return (
           <button key={v} onClick={() => onChange(v)}
             style={{
               border: "none", cursor: "pointer", fontFamily: "inherit",
-              background: sel ? "#26262B" : "transparent",
+              background: sel ? ui.card2 : "transparent",
               color: sel ? T1 : T3, fontWeight: sel ? 700 : 500,
               fontSize: 11.5, padding: "5px 11px", borderRadius: 999,
               boxShadow: sel ? "0 1px 2px rgba(0,0,0,0.4)" : "none",
@@ -176,7 +175,7 @@ function Grafico({ serie }) {
         <circle cx={x(serie.length - 1)} cy={yRaw(ultimo.pesoTrend)} r="4.2" fill={LIME} stroke="#151517" strokeWidth="2.5" />
       </svg>
 
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: T3, marginTop: 8, paddingRight: 34 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T3, marginTop: 8, paddingRight: 34 }}>
         <span>{serie.length} giorni fa</span>
         <span>oggi</span>
       </div>
@@ -322,7 +321,7 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
 
         <Grafico serie={serieVista} />
 
-        <div style={{ display: "flex", gap: 14, fontSize: 10.5, color: T3, marginTop: 4, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 14, fontSize: 12, color: T3, marginTop: 4, flexWrap: "wrap" }}>
           <span><span style={{ color: "#FFF", opacity: 0.35 }}>●</span> pesate</span>
           <span><span style={{ color: LIME }}>—</span> tendenza</span>
           {stima.anomalie.length > 0 && <span><span style={{ color: ROSSO }}>●</span> scartate</span>}
@@ -343,7 +342,7 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
             <div style={{ ...num, fontSize: 20, color: T1, lineHeight: 1.15 }}>
               {r1(proiezione.peso)}<span style={{ fontSize: 12, color: T3, marginLeft: 3, fontFamily: "inherit" }}>kg</span>
             </div>
-            <div style={{ fontSize: 10.5, color: T3, marginTop: 5, fontVariantNumeric: "tabular-nums" }}>
+            <div style={{ fontSize: 12, color: T3, marginTop: 5, fontVariantNumeric: "tabular-nums" }}>
               fra {r1(proiezione.min)} e {r1(proiezione.max)}
             </div>
           </div>

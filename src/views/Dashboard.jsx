@@ -78,7 +78,7 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
         <span style={{ fontSize: 13, color: "#ddd", flex: 1 }}>{label}</span>
         <span style={{ fontSize: 14, fontWeight: 800, color: stato.colore, ...tabularNums }}>{gruppo.serieSettimana}</span>
-        <span style={{ fontSize: 10.5, color: "#5f5e5a" }}>serie · {frequenza.label}</span>
+        <span style={{ fontSize: 12, color: "#5f5e5a" }}>serie · {frequenza.label}</span>
       </div>
       <div style={{ position: "relative", height: 6, background: "#1A1A1E", borderRadius: 3, overflow: "hidden" }}>
         <div style={{ position: "absolute", left: `${daPct}%`, width: `${aPct - daPct}%`, top: 0, bottom: 0, background: "rgba(63,185,80,0.16)" }} />
@@ -87,8 +87,8 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${pctDure}%`, background: stato.colore, borderRadius: 3 }} />
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
-        <span style={{ fontSize: 10.5, color: stato.colore }}>{stato.label}</span>
-        <span style={{ fontSize: 10.5, color: "#5f5e5a", ...tabularNums }}>
+        <span style={{ fontSize: 12, color: stato.colore }}>{stato.label}</span>
+        <span style={{ fontSize: 12, color: "#5f5e5a", ...tabularNums }}>
           {gruppo.serieDure > 0 ? `${gruppo.serieDureSettimana} vicino al cedimento` : "nessuna serie dura segnata"}
         </span>
       </div>
@@ -97,10 +97,10 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
           panca e trazioni il numero sale da solo. */}
       {gruppo.indirette > 0 && (
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 3 }}>
-          <span style={{ fontSize: 10.5, color: "#5f5e5a" }}>
+          <span style={{ fontSize: 12, color: "#5f5e5a" }}>
             <TermineTecnico termine="Volume indiretto">provenienza delle serie</TermineTecnico>
           </span>
-          <span style={{ fontSize: 10.5, color: "#5f5e5a", ...tabularNums }}>
+          <span style={{ fontSize: 12, color: "#5f5e5a", ...tabularNums }}>
             {gruppo.diretteSettimana} dirette + {gruppo.indiretteSettimana} indirette
           </span>
         </div>
@@ -109,8 +109,8 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
           lavorando di più, non più pesante — è il segnale classico di stallo. */}
       {caricoMedio != null && (
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 3 }}>
-          <span style={{ fontSize: 10.5, color: "#5f5e5a" }}>carico medio per serie</span>
-          <span style={{ fontSize: 10.5, color: caricoMedio.colore, ...tabularNums }}>
+          <span style={{ fontSize: 12, color: "#5f5e5a" }}>carico medio per serie</span>
+          <span style={{ fontSize: 12, color: caricoMedio.colore, ...tabularNums }}>
             {gruppo.caricoMedio} kg{caricoMedio.testo ? ` · ${caricoMedio.testo}` : ""}
           </span>
         </div>
@@ -141,7 +141,7 @@ function RigaMisura({ etichetta, valore, variazione, coloreVariazione, valori, c
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: bordo ? "1px solid #1C1C1F" : "none" }}>
       <div style={{ width: 96, flexShrink: 0 }}>
         <div style={{ fontSize: 12.5, color: "#ddd" }}>{etichetta}</div>
-        <div style={{ fontSize: 10.5, color: coloreVariazione, marginTop: 2, whiteSpace: "nowrap", ...tabularNums }}>
+        <div style={{ fontSize: 12, color: coloreVariazione, marginTop: 2, whiteSpace: "nowrap", ...tabularNums }}>
           {variazione}
         </div>
       </div>
@@ -176,23 +176,25 @@ function StrisciaSettimana({ dati }) {
   ];
 
   return (
-    <div style={{ ...CARD, paddingBottom: 12 }}>
-      <div style={{ display: "flex", alignItems: "baseline", marginBottom: 12 }}>
-        <span style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8 }}>
-          Questa settimana
-        </span>
-        <span style={{ marginLeft: "auto", fontSize: 11, color: riposo.colore }}>{riposo.label}</span>
+    // È il primo blocco che si incontra aprendo Progressi: se resta nel vecchio
+    // registro, la schermata sembra non essere cambiata anche quando tutto il
+    // resto lo è. Valori allineati a sinistra e non centrati, come il resto
+    // della colonna: tre numeri centrati costringono l'occhio a tre partenze.
+    <div style={CARD}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: spaceUi.row }}>
+        <span style={{ ...typeUi.section, color: ui.t1 }}>Questa settimana</span>
+        <span style={{ ...typeUi.meta, color: riposo.colore, marginLeft: "auto" }}>{riposo.label}</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+      <div style={{ display: "flex", gap: 12 }}>
         {voci.map(v => (
-          <div key={v.id} style={{ textAlign: "center" }}>
-            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3 }}>
-              <span style={{ fontFamily: font.displayFamily, fontSize: 26, fontWeight: 600, color: "#eee", ...tabularNums, lineHeight: 1 }}>{v.valore}</span>
-              {v.unita && <span style={{ fontSize: 11, color: "#71717A" }}>{v.unita}</span>}
+          <div key={v.id} style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ ...typeUi.metricS, color: ui.t1 }}>
+              {v.valore}
+              {v.unita && <span style={{ fontSize: 12.5, color: ui.t4, marginLeft: 3, fontWeight: 400, letterSpacing: 0 }}>{v.unita}</span>}
             </div>
-            <div style={{ fontSize: 11, color: "#71717A", marginTop: 4 }}>{v.label}</div>
-            {v.sotto && <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 1 }}>{v.sotto}</div>}
-            <div style={{ fontSize: 10.5, color: colore(v.delta), marginTop: 2, ...tabularNums }}>
+            <div style={{ ...typeUi.meta, color: ui.t3, marginTop: 6 }}>{v.label}</div>
+            {v.sotto && <div style={{ ...typeUi.meta, fontSize: 11.5, color: ui.t4, marginTop: 2 }}>{v.sotto}</div>}
+            <div style={{ ...typeUi.meta, fontSize: 11.5, color: v.delta === 0 ? ui.t4 : colore(v.delta), marginTop: 4 }}>
               {v.delta === 0 ? "come la scorsa" : `${segno(v.delta)} vs scorsa`}
             </div>
           </div>
@@ -226,7 +228,7 @@ function BarraComposta({ parti, totale }) {
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", marginTop: 9 }}>
         {parti.map(p => (
-          <span key={p.id} style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#A1A1AA" }}>
+          <span key={p.id} style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12.5, color: "#A1A1AA" }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, background: p.colore, flexShrink: 0 }} />
             {p.label}
             <span style={{ color: "#e8e8e8", fontWeight: 700, ...tabularNums }}>{Math.round((p.valore / totale) * 100)}%</span>
@@ -588,16 +590,16 @@ export function Dashboard() {
           <div style={{ ...CARD, padding: "16px" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
               <div style={{ background: "#0A0A0B", borderRadius: 10, padding: "12px 8px", textAlign: "center" }}>
-                <div style={{ fontSize: 20, fontWeight: 900, color: "#CFEF32", ...tabularNums, lineHeight: 1 }}>325<span style={{ fontSize: 11, color: "#71717A", marginLeft: 2 }}>kg</span></div>
-                <div style={{ fontSize: 11, color: "#71717A", marginTop: 4 }}>Totale</div>
+                <div style={{ fontSize: 20, fontWeight: 900, color: "#CFEF32", ...tabularNums, lineHeight: 1 }}>325<span style={{ fontSize: 12.5, color: "#71717A", marginLeft: 2 }}>kg</span></div>
+                <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 4 }}>Totale</div>
               </div>
               <div style={{ background: "#0A0A0B", borderRadius: 10, padding: "12px 8px", textAlign: "center" }}>
-                <div style={{ fontSize: 20, fontWeight: 900, color: "#3FB950", ...tabularNums, lineHeight: 1 }}>+15<span style={{ fontSize: 11, color: "#71717A", marginLeft: 2 }}>kg</span></div>
-                <div style={{ fontSize: 11, color: "#71717A", marginTop: 4 }}>vs 4 sett. fa</div>
+                <div style={{ fontSize: 20, fontWeight: 900, color: "#3FB950", ...tabularNums, lineHeight: 1 }}>+15<span style={{ fontSize: 12.5, color: "#71717A", marginLeft: 2 }}>kg</span></div>
+                <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 4 }}>vs 4 sett. fa</div>
               </div>
               <div style={{ background: "#0A0A0B", borderRadius: 10, padding: "12px 8px", textAlign: "center" }}>
                 <div style={{ fontSize: 20, fontWeight: 900, color: "#eee", ...tabularNums, lineHeight: 1 }}>12</div>
-                <div style={{ fontSize: 11, color: "#71717A", marginTop: 4 }}>Sessioni</div>
+                <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 4 }}>Sessioni</div>
               </div>
             </div>
             {/* Fake sparkline */}
@@ -612,7 +614,7 @@ export function Dashboard() {
             <div style={{ fontSize: 28, fontWeight: 900, color: "#CFEF32", ...tabularNums }}>7</div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: "#eee" }}>giorni di streak</div>
-              <div style={{ fontSize: 11, color: "#71717A" }}>85% costanza nelle ultime 4 settimane</div>
+              <div style={{ fontSize: 12.5, color: "#71717A" }}>85% costanza nelle ultime 4 settimane</div>
             </div>
           </div>
 
@@ -620,8 +622,8 @@ export function Dashboard() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 12 }}>
             {[{ nome: "Squat", kg: 120, col: "#CFEF32" }, { nome: "Panca", kg: 90, col: "#58A6FF" }, { nome: "Stacco", kg: 140, col: "#3FB950" }].map(l => (
               <div key={l.nome} style={{ background: color.surface1, borderRadius: 10, padding: "12px 8px", textAlign: "center", border: `1px solid ${color.border}` }}>
-                <div style={{ fontSize: 18, fontWeight: 900, color: l.col, ...tabularNums, lineHeight: 1 }}>{l.kg}<span style={{ fontSize: 10, color: "#71717A", marginLeft: 2 }}>kg</span></div>
-                <div style={{ fontSize: 10, color: "#71717A", marginTop: 4 }}>{l.nome} 1RM</div>
+                <div style={{ fontSize: 18, fontWeight: 900, color: l.col, ...tabularNums, lineHeight: 1 }}>{l.kg}<span style={{ fontSize: 11.5, color: "#71717A", marginLeft: 2 }}>kg</span></div>
+                <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 4 }}>{l.nome} 1RM</div>
               </div>
             ))}
           </div>
@@ -658,19 +660,19 @@ export function Dashboard() {
       {bilancio && (
         <div style={{ ...CARD, border: "1px solid rgba(207,240,50,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ fontSize: 11, fontWeight: 800, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.8 }}>Bilancio Titano 3</span>
-            <span style={{ fontSize: 10.5, color: "#5f5e5a" }}>
+            <span style={{ fontSize: 12.5, fontWeight: 800, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.8 }}>Bilancio Titano 3</span>
+            <span style={{ fontSize: 12, color: "#5f5e5a" }}>
               {bilancio.settimane} sett. · {(() => { const [, mm, dd] = bilancio.lastDate.split("-"); return `${Number(dd)}/${Number(mm)}`; })()}
             </span>
           </div>
-          <div style={{ fontSize: 10.5, color: "#71717A", margin: "2px 0 10px" }}>TM di partenza → 1RM stimato a fine ciclo</div>
+          <div style={{ fontSize: 12, color: "#71717A", margin: "2px 0 10px" }}>TM di partenza → 1RM stimato a fine ciclo</div>
           {bilancio.rows.map(r => (
             <div key={r.lift} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: "1px solid #222226" }}>
               <span style={{ fontSize: 13, color: "#ddd" }}>{r.label}</span>
               <span style={{ fontSize: 13, color: "#eee", ...tabularNums }}>
                 {r.tm} → <span style={{ fontWeight: 800 }}>{r.est > 0 ? r.est : "—"}</span> kg
                 {r.delta != null && (
-                  <span style={{ fontSize: 11, fontWeight: 700, marginLeft: 5, color: r.delta > 0 ? "#3FB950" : r.delta < 0 ? "#F0883E" : "#71717A" }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, marginLeft: 5, color: r.delta > 0 ? "#3FB950" : r.delta < 0 ? "#F0883E" : "#71717A" }}>
                     {r.delta > 0 ? `+${r.delta}` : r.delta < 0 ? r.delta : "="}
                   </span>
                 )}
@@ -796,7 +798,7 @@ export function Dashboard() {
           <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3 }}>
             {[{ l: "30g", v: 30 }, { l: "90g", v: 90 }, { l: "1A", v: 365 }, { l: "Tutto", v: null }].map(opt => (
               <button key={opt.l} onClick={() => setPeriod(opt.v)}
-                style={{ background: period === opt.v ? ui.card2 : "transparent", color: period === opt.v ? ui.t1 : ui.t3, border: "none", borderRadius: radiusUi.pill, padding: "5px 10px", fontSize: 11, fontWeight: period === opt.v ? 650 : 500, cursor: "pointer", fontFamily: "inherit", boxShadow: period === opt.v ? "0 1px 2px rgba(0,0,0,0.4)" : "none", transition: "background 180ms ease-out" }}>
+                style={{ background: period === opt.v ? ui.card2 : "transparent", color: period === opt.v ? ui.t1 : ui.t3, border: "none", borderRadius: radiusUi.pill, padding: "5px 10px", fontSize: 12.5, fontWeight: period === opt.v ? 650 : 500, cursor: "pointer", fontFamily: "inherit", boxShadow: period === opt.v ? "0 1px 2px rgba(0,0,0,0.4)" : "none", transition: "background 180ms ease-out" }}>
                 {opt.l}
               </button>
             ))}
@@ -811,9 +813,9 @@ export function Dashboard() {
       {/* Livello di forza */}
       <div style={CARD}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8 }}>Livello</span>
+          <span style={{ ...typeUi.section, color: ui.t1 }}>Livello</span>
           {overall?.idx > 0 && (
-            <span style={{ background: overall.color, color: "#242428", borderRadius: 4, padding: "2px 8px", fontSize: 12, fontWeight: 800, textTransform: "uppercase" }}>{overall.label}</span>
+            <span style={{ background: `${overall.color}1F`, color: overall.color, borderRadius: radiusUi.pill, padding: "4px 11px", fontSize: 12, fontWeight: 600 }}>{overall.label}</span>
           )}
         </div>
 
@@ -835,11 +837,11 @@ export function Dashboard() {
               </div>
               <LevelBar pct={c.pct} color={c.color} />
               {c.next ? (
-                <div style={{ fontSize: 11, color: isClose ? "#CFEF32" : "#666", marginTop: 3, fontWeight: isClose ? 700 : 400 }}>
+                <div style={{ fontSize: 12.5, color: isClose ? "#CFEF32" : "#666", marginTop: 3, fontWeight: isClose ? 700 : 400 }}>
                   {LEVEL_LABELS[Math.min(c.idx + 1, 3)]} tra {toNext} kg{isClose ? " · ci sei quasi" : ""}
                 </div>
               ) : (
-                <div style={{ fontSize: 11, color: "#CFEF32", marginTop: 3, fontWeight: 700 }}>Livello massimo raggiunto</div>
+                <div style={{ fontSize: 12.5, color: "#CFEF32", marginTop: 3, fontWeight: 700 }}>Livello massimo raggiunto</div>
               )}
             </div>
           );
@@ -880,7 +882,7 @@ export function Dashboard() {
           calcolo disegnato due volte. */}
       {trend.growing.length > 0 && (
         <div style={CARD}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#3FB950", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10, display: "flex", alignItems: "center", gap: 5 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#3FB950", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10, display: "flex", alignItems: "center", gap: 5 }}>
             <IconTrendUp size={12} color="#3FB950" /> In crescita
           </div>
           {trend.growing.map(g => (
@@ -919,7 +921,7 @@ export function Dashboard() {
               <span style={{ fontSize: 12.5, color: "#ddd", flex: 1 }}>{r.label}</span>
               <span style={{ fontSize: 11.5, color: "#5f5e5a", ...tabularNums }}>atteso {r.atteso.toFixed(2)}</span>
               <span style={{ fontSize: 13.5, fontWeight: 800, color: "#e8e8e8", ...tabularNums, minWidth: 38, textAlign: "right" }}>{r.valore.toFixed(2)}</span>
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: r.stato.colore, minWidth: 76, textAlign: "right" }}>{r.stato.label}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: r.stato.colore, minWidth: 76, textAlign: "right" }}>{r.stato.label}</span>
             </div>
           ))}
         </div>
@@ -1069,7 +1071,7 @@ export function Dashboard() {
                 <MetricTile value={compos.ora.ffmi} label="indice magra" />
               </div>
               {compos.ora.livelloFfmi && (
-                <div style={{ fontSize: 11, color: "#71717A", marginTop: 6 }}>
+                <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 6 }}>
                   Indice di massa magra {compos.ora.ffmi}: {compos.ora.livelloFfmi.label}.
                 </div>
               )}
@@ -1079,7 +1081,7 @@ export function Dashboard() {
                   background: compos.variazione.lettura.esito === "buono" ? "rgba(63,185,80,0.07)" : "rgba(240,136,62,0.07)",
                   border: `1px solid ${compos.variazione.lettura.esito === "buono" ? "rgba(63,185,80,0.3)" : "rgba(240,136,62,0.3)"}` }}>
                   <div style={{ fontSize: 11.5, color: "#bbb", lineHeight: 1.55 }}>{compos.variazione.lettura.testo}</div>
-                  <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 5, ...tabularNums }}>
+                  <div style={{ fontSize: 12, color: "#5f5e5a", marginTop: 5, ...tabularNums }}>
                     peso {compos.variazione.deltaPeso > 0 ? "+" : ""}{compos.variazione.deltaPeso} kg ·
                     grasso {compos.variazione.deltaGrasso > 0 ? "+" : ""}{compos.variazione.deltaGrasso} kg ·
                     magra {compos.variazione.deltaMagra > 0 ? "+" : ""}{compos.variazione.deltaMagra} kg
@@ -1097,8 +1099,8 @@ export function Dashboard() {
         {relStrength && (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-              <span style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8 }}>Forza relativa</span>
-              <span style={{ fontSize: 10.5, color: "#5f5e5a" }}>÷ {relStrength.bwNow} kg</span>
+              <span style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8 }}>Forza relativa</span>
+              <span style={{ fontSize: 12, color: "#5f5e5a" }}>÷ {relStrength.bwNow} kg</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
               {relStrength.lifts.map(l => (
@@ -1106,7 +1108,7 @@ export function Dashboard() {
                   <div style={{ fontSize: 18, fontWeight: 900, color: l.mult > 0 ? l.color : "#444", ...tabularNums }}>
                     {l.mult > 0 ? `${l.mult}×` : "—"}
                   </div>
-                  <div style={{ fontSize: 10, color: "#71717A", marginTop: 3 }}>
+                  <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 3 }}>
                     {l.label}{" "}
                     {l.trend === 1 ? <span style={{ color: "#3FB950" }}>▲</span>
                       : l.trend === -1 ? <span style={{ color: "#F0883E" }}>▼</span>
@@ -1138,7 +1140,7 @@ export function Dashboard() {
                       return <polyline key={s.key} points={pts} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />;
                     })}
                   </svg>
-                  <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: 10, color: "#71717A" }}>
+                  <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: 11.5, color: "#71717A" }}>
                     {series.map(s => <span key={s.key}><span style={{ color: s.color }}>●</span> {s.label}</span>)}
                     <span style={{ marginLeft: "auto", color: "#5f5e5a" }}>90 giorni</span>
                   </div>
@@ -1173,7 +1175,7 @@ export function Dashboard() {
 
         return (
           <div style={CARD}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>
               Peso corporeo vs forza relativa
             </div>
             <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }} preserveAspectRatio="none">
@@ -1184,7 +1186,7 @@ export function Dashboard() {
               <path d={bwPath} fill="none" stroke="#58A6FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               <path d={strPath} fill="none" stroke="#CFEF32" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <div style={{ display: "flex", gap: 14, marginTop: 6, fontSize: 10, color: "#71717A" }}>
+            <div style={{ display: "flex", gap: 14, marginTop: 6, fontSize: 11.5, color: "#71717A" }}>
               <span><span style={{ color: "#58A6FF" }}>●</span> Peso (kg)</span>
               <span><span style={{ color: "#CFEF32" }}>●</span> Forza rel. (tot/BW)</span>
               <span style={{ marginLeft: "auto", color: "#5f5e5a" }}>6 mesi</span>
@@ -1246,7 +1248,7 @@ export function Dashboard() {
                 <span style={{ fontFamily: font.displayFamily, fontSize: 22, fontWeight: 600, color: c.stato.colore, ...tabularNums, minWidth: 44 }}>
                   {c.rapporto.toFixed(2).replace(".", ",")}
                 </span>
-                <span style={{ fontSize: 11, color: c.stato.colore, lineHeight: 1.4, flex: 1 }}>{c.stato.label}</span>
+                <span style={{ fontSize: 12.5, color: c.stato.colore, lineHeight: 1.4, flex: 1 }}>{c.stato.label}</span>
               </div>
             )
           ))}
@@ -1271,7 +1273,7 @@ export function Dashboard() {
       {/* Minuti per settimana, ultime 8 */}
       {cardioSett.some(s => s.minuti > 0) && (
         <div style={CARD}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 12 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 12 }}>
             Minuti per settimana
           </div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 5, height: 70 }}>
@@ -1280,7 +1282,7 @@ export function Dashboard() {
               return cardioSett.map((s, i) => (
                 <div key={s.fine} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   <div style={{ width: "100%", height: `${Math.max(2, (s.minuti / max) * 56)}px`, background: i === cardioSett.length - 1 ? "#F0883E" : "#F0883E66", borderRadius: 3 }} />
-                  <span style={{ fontSize: 9.5, color: "#5f5e5a", ...tabularNums }}>{s.minuti || ""}</span>
+                  <span style={{ fontSize: 11.5, color: "#5f5e5a", ...tabularNums }}>{s.minuti || ""}</span>
                 </div>
               ));
             })()}
@@ -1291,7 +1293,7 @@ export function Dashboard() {
       {/* Per tipo di attività */}
       {Object.keys(cardio28.perTipo).length > 0 && (
         <div style={CARD}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>
             Per attività · ultime 4 settimane
           </div>
           {Object.entries(cardio28.perTipo).sort((a, b) => b[1].minuti - a[1].minuti).map(([id, t]) => (
@@ -1310,8 +1312,8 @@ export function Dashboard() {
       {running && (
         <div style={CARD}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, color: "#58A6FF", textTransform: "uppercase", letterSpacing: 0.8 }}>Corsa</span>
-            <span style={{ fontSize: 11, fontWeight: 800, color: running.level.colore, border: `1px solid ${running.level.colore}`, borderRadius: 6, padding: "2px 8px" }}>{running.level.label}</span>
+            <span style={{ fontSize: 12.5, fontWeight: 800, color: "#58A6FF", textTransform: "uppercase", letterSpacing: 0.8 }}>Corsa</span>
+            <span style={{ fontSize: 12.5, fontWeight: 800, color: running.level.colore, border: `1px solid ${running.level.colore}`, borderRadius: 6, padding: "2px 8px" }}>{running.level.label}</span>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
@@ -1322,14 +1324,14 @@ export function Dashboard() {
 
           {running.speedSeries.length >= 2 && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#71717A", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "#71717A", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>
                 <span>Trend velocità</span><span>{fmtPace(running.recentPace)} /km ultima</span>
               </div>
               <Sparkline values={running.speedSeries} color="#58A6FF" height={40} />
             </div>
           )}
 
-          <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>
+          <div style={{ fontSize: 11.5, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>
             Proiezioni di gara <span style={{ color: "#5f5e5a", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>· dalla miglior prova</span>
           </div>
           <div style={{ background: "#101418", borderRadius: 8, overflow: "hidden" }}>
@@ -1340,7 +1342,7 @@ export function Dashboard() {
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 10.5, color: "#5f5e5a", lineHeight: 1.5, marginTop: 8 }}>
+          <div style={{ fontSize: 12, color: "#5f5e5a", lineHeight: 1.5, marginTop: 8 }}>
             Stima teorica (formula di Riegel) sulla tua prova più veloce.
           </div>
         </div>
@@ -1349,17 +1351,17 @@ export function Dashboard() {
       {/* Condizionamento HIC / SE */}
       {(condStats.hic.sessioni > 0 || condStats.se.sessioni > 0) && (
         <div style={CARD}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 12 }}>Condizionamento</div>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 12 }}>Condizionamento</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             {/* HIC */}
             <div style={{ background: "#0A0A0B", borderRadius: 10, padding: 12 }}>
-              <div style={{ fontSize: 10, fontWeight: 800, color: sectionColor.hic, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>HIC</div>
+              <div style={{ fontSize: 11.5, fontWeight: 800, color: sectionColor.hic, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>HIC</div>
               <div style={{ fontSize: 24, fontWeight: 900, color: sectionColor.hic, ...tabularNums, lineHeight: 1 }}>{condStats.hic.sessioni}</div>
-              <div style={{ fontSize: 11, color: "#71717A", marginTop: 3 }}>sessioni</div>
+              <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 3 }}>sessioni</div>
               {Object.keys(condStats.hic.perCategoria).length > 0 && (
                 <div style={{ marginTop: 8, borderTop: `1px solid ${color.divider}`, paddingTop: 6 }}>
                   {Object.entries(condStats.hic.perCategoria).sort((a, b) => b[1] - a[1]).map(([cat, n]) => (
-                    <div key={cat} style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#999", padding: "2px 0" }}>
+                    <div key={cat} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#999", padding: "2px 0" }}>
                       <span>{cat}</span><span style={{ fontWeight: 700, color: "#ccc", ...tabularNums }}>{n}</span>
                     </div>
                   ))}
@@ -1368,12 +1370,12 @@ export function Dashboard() {
             </div>
             {/* SE */}
             <div style={{ background: "#0A0A0B", borderRadius: 10, padding: 12 }}>
-              <div style={{ fontSize: 10, fontWeight: 800, color: sectionColor.se, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>SE</div>
+              <div style={{ fontSize: 11.5, fontWeight: 800, color: sectionColor.se, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>SE</div>
               <div style={{ fontSize: 24, fontWeight: 900, color: sectionColor.se, ...tabularNums, lineHeight: 1 }}>{condStats.se.sessioni}</div>
-              <div style={{ fontSize: 11, color: "#71717A", marginTop: 3 }}>sessioni</div>
+              <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 3 }}>sessioni</div>
               {condStats.se.circuiti > 0 && (
                 <div style={{ marginTop: 8, borderTop: `1px solid ${color.divider}`, paddingTop: 6 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#999", padding: "2px 0" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#999", padding: "2px 0" }}>
                     <span>Circuiti</span><span style={{ fontWeight: 700, color: "#ccc", ...tabularNums }}>{condStats.se.circuiti}</span>
                   </div>
                 </div>

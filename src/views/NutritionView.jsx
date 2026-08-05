@@ -67,7 +67,7 @@ function Anello({ carb, prot, gras, size = 150 }) {
         <circle cx="60" cy="60" r={R} fill="none" stroke={C_PROT} strokeWidth="15" strokeDasharray={`${dProt} ${C - dProt}`} strokeDashoffset={-dCarb} transform="rotate(-90 60 60)" />
         <circle cx="60" cy="60" r={R} fill="none" stroke={C_GRAS} strokeWidth="15" strokeDasharray={`${dGras} ${C - dGras}`} strokeDashoffset={-(dCarb + dProt)} transform="rotate(-90 60 60)" />
       </svg>
-      <div style={{ display: "flex", justifyContent: "center", gap: 12, fontSize: 10.5, color: "#71717A", marginTop: 4 }}>
+      <div style={{ display: "flex", justifyContent: "center", gap: 12, fontSize: 12, color: "#71717A", marginTop: 4 }}>
         <span><span style={{ color: C_CARB }}>●</span> {rip.carb}%</span>
         <span><span style={{ color: C_PROT }}>●</span> {rip.prot}%</span>
         <span><span style={{ color: C_GRAS }}>●</span> {rip.gras}%</span>
@@ -126,7 +126,7 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
                     style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, padding: "8px 0", borderBottom: "1px solid #1C1C1F", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, color: "#ededed" }}>{r.nome}</div>
-                      <div style={{ fontSize: 10, color: "#5f5e5a" }}>C {r1(p.carb)} · P {r1(p.prot)} · G {r1(p.gras)}</div>
+                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>C {r1(p.carb)} · P {r1(p.prot)} · G {r1(p.gras)}</div>
                     </div>
                     <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: LIME }}>{r0(p.kcal)}</span>
                   </button>
@@ -155,7 +155,7 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
                 <div key={mf.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0", borderBottom: "1px solid #1C1C1F" }}>
                   <button onClick={() => usaSalvato(mf)} style={{ flex: 1, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
                     <div style={{ fontSize: 13, color: "#ededed" }}>{mf.nome}</div>
-                    <div style={{ fontSize: 10, color: "#5f5e5a" }}>{mf.qta} · C {r1(mf.carb)} · P {r1(mf.prot)} · G {r1(mf.gras)}</div>
+                    <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>{mf.qta} · C {r1(mf.carb)} · P {r1(mf.prot)} · G {r1(mf.gras)}</div>
                   </button>
                   <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: LIME }}>{r0(mf.kcal)}</span>
                   <button onClick={() => onRemoveMyFood(mf.id)} aria-label="Elimina" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 2px" }}>×</button>
@@ -245,13 +245,13 @@ function MisureGiorno({ dkey, oggi, bwLog, waistLog, logBw, logVita }) {
   if (completo && !aperto) {
     return (
       <button onClick={() => { setKg(String(pesoSalvato)); setCm(String(vitaSalvata)); setAperto(true); }}
-        style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent",
-          border: "1px solid #1f1f22", borderRadius: 10, padding: "9px 12px", marginBottom: 10,
+        style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "transparent",
+          border: "none", borderRadius: radiusUi.chip, padding: "10px 2px", marginBottom: spaceUi.gap,
           cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-        <span style={{ fontSize: 11.5, color: "#5f5e5a" }}>{etichetta}</span>
-        <span style={{ fontSize: 13, color: "#ededed", fontVariantNumeric: "tabular-nums" }}>{pesoSalvato} kg</span>
-        <span style={{ fontSize: 13, color: "#ededed", fontVariantNumeric: "tabular-nums" }}>{vitaSalvata} cm</span>
-        <span style={{ marginLeft: "auto", fontSize: 11, color: "#3FB950" }}>✓</span>
+        <span style={{ ...typeUi.meta, color: ui.t3 }}>{etichetta}</span>
+        <span style={{ fontSize: 14, color: ui.t1, fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{pesoSalvato} kg</span>
+        <span style={{ fontSize: 14, color: ui.t1, fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{vitaSalvata} cm</span>
+        <span style={{ marginLeft: "auto", fontSize: 12, color: ui.green }}>✓</span>
       </button>
     );
   }
@@ -260,12 +260,14 @@ function MisureGiorno({ dkey, oggi, bwLog, waistLog, logBw, logVita }) {
     : pesoSalvato == null ? "il peso" : "il girovita";
 
   return (
-    <div style={{ ...card, padding: "12px 13px", marginBottom: 10, borderColor: aperto ? "#2A2A2E" : "rgba(207,240,50,0.25)" }}>
-      <div style={{ display: "flex", alignItems: "baseline", marginBottom: 9 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: LIME, textTransform: "uppercase", letterSpacing: 0.5 }}>{etichetta}</span>
-        {!aperto && <span style={{ marginLeft: 8, fontSize: 11, color: "#71717A" }}>manca {manca}</span>}
+    // Primo blocco della schermata: se resta nel vecchio registro, Nutrizione
+    // sembra non essere cambiata anche quando tutto il resto lo è.
+    <div style={{ ...card, padding: spaceUi.card, marginBottom: spaceUi.gap }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: spaceUi.row }}>
+        <span style={{ ...typeUi.section, color: ui.t1 }}>{etichetta}</span>
+        {!aperto && <span style={{ ...typeUi.meta, color: ui.t3 }}>manca {manca}</span>}
       </div>
-      <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
         <div style={{ flex: 1 }}>
           <div style={lbl}>Peso (kg)</div>
           <input type="number" inputMode="decimal" step="0.1" value={kg} placeholder={pesoSalvato != null ? String(pesoSalvato) : "73.4"}
@@ -277,9 +279,9 @@ function MisureGiorno({ dkey, oggi, bwLog, waistLog, logBw, logVita }) {
             onChange={e => setCm(e.target.value)} onKeyDown={e => e.key === "Enter" && salva()} style={field} />
         </div>
         <button onClick={salva} disabled={kg === "" && cm === ""}
-          style={{ background: (kg === "" && cm === "") ? "#1f1f22" : LIME, color: (kg === "" && cm === "") ? "#555" : "#1A1A1E",
-            border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 800, fontSize: 13,
-            cursor: (kg === "" && cm === "") ? "default" : "pointer", fontFamily: "inherit", height: 38 }}>
+          style={{ background: (kg === "" && cm === "") ? ui.card2 : LIME, color: (kg === "" && cm === "") ? ui.t4 : "#0B0C0D",
+            border: "none", borderRadius: radiusUi.chip, padding: "0 18px", fontWeight: 650, fontSize: 13.5,
+            cursor: (kg === "" && cm === "") ? "default" : "pointer", fontFamily: "inherit", height: 44 }}>
           Salva
         </button>
       </div>
@@ -351,7 +353,7 @@ function StoricoTab({ foodLog, bwLog, logBw, setRiepilogoGiorno, removeFood, tod
           <button onClick={() => caricaGiorno(shift(d, 1))} aria-label="Giorno successivo" disabled={d >= oggi}
             style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: d >= oggi ? "#3A3A40" : "#A1A1AA", width: 34, height: 36, cursor: d >= oggi ? "default" : "pointer", fontSize: 15, fontFamily: "inherit" }}>›</button>
         </div>
-        <div style={{ fontSize: 11, color: "#71717A", marginBottom: 10, textAlign: "center" }}>{dataIt(d)}</div>
+        <div style={{ fontSize: 12.5, color: "#71717A", marginBottom: 10, textAlign: "center" }}>{dataIt(d)}</div>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           <div style={{ flex: 1 }}>
@@ -373,7 +375,7 @@ function StoricoTab({ foodLog, bwLog, logBw, setRiepilogoGiorno, removeFood, tod
         </div>
 
         {dettagliato && (
-          <div style={{ fontSize: 11, color: "#F0883E", marginBottom: 10, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12.5, color: "#F0883E", marginBottom: 10, lineHeight: 1.5 }}>
             Questo giorno ha già i pasti registrati nel dettaglio ({r0(totaliVoci(vociGiorno).kcal)} kcal): le calorie non si sovrascrivono.
           </div>
         )}
@@ -382,9 +384,9 @@ function StoricoTab({ foodLog, bwLog, logBw, setRiepilogoGiorno, removeFood, tod
           style={{ width: "100%", background: (futuro || (kcal === "" && kg === "" && vita === "")) ? "#222226" : LIME, color: (futuro || (kcal === "" && kg === "" && vita === "")) ? "#555" : "#1a1a00", border: "none", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 13.5, cursor: (futuro || (kcal === "" && kg === "" && vita === "")) ? "default" : "pointer", fontFamily: "inherit" }}>
           Salva e vai al giorno prima
         </button>
-        {ok && <div style={{ fontSize: 11, color: "#3FB950", marginTop: 8, textAlign: "center" }}>Salvato: {ok}</div>}
+        {ok && <div style={{ fontSize: 12.5, color: "#3FB950", marginTop: 8, textAlign: "center" }}>Salvato: {ok}</div>}
 
-        <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
+        <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
           Per i giorni passati basta il totale delle calorie: serve a stimare il fabbisogno reale, non a ricostruire i pasti.
           Dopo il salvataggio la data torna indietro di un giorno, così si risale lo storico di seguito.
         </div>
@@ -394,7 +396,7 @@ function StoricoTab({ foodLog, bwLog, logBw, setRiepilogoGiorno, removeFood, tod
       <div style={{ ...card, padding: 14 }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 10 }}>
           <span style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 0, flex: 1 }}>Ultimi 4 mesi</span>
-          <span style={{ fontSize: 10.5, color: "#71717A" }}>{compilati} kcal · {pesati} pesate</span>
+          <span style={{ fontSize: 12, color: "#71717A" }}>{compilati} kcal · {pesati} pesate</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(15, 1fr)", gap: 3, marginBottom: 10 }}>
           {griglia.slice().reverse().map(g => {
@@ -403,7 +405,7 @@ function StoricoTab({ foodLog, bwLog, logBw, setRiepilogoGiorno, removeFood, tod
               style={{ aspectRatio: "1", background: col, border: g.k === d ? "1.5px solid #fff" : "none", borderRadius: 3, cursor: "pointer", padding: 0 }} />;
           })}
         </div>
-        <div style={{ display: "flex", gap: 12, fontSize: 9.5, color: "#71717A", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 12, fontSize: 11.5, color: "#71717A", flexWrap: "wrap" }}>
           <span><span style={{ color: "#3FB950" }}>■</span> kcal + peso</span>
           <span><span style={{ color: "#58A6FF" }}>■</span> solo kcal</span>
           <span><span style={{ color: "#B47FE0" }}>■</span> solo peso</span>
@@ -430,7 +432,7 @@ function EditQtaModal({ voce, onSalva, onClose }) {
           <span style={{ color: "#fff", fontSize: 16, fontWeight: 800, flex: 1 }}>{voce.nome}</span>
           <button onClick={onClose} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#71717A", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
         </div>
-        <div style={{ fontSize: 11, color: "#71717A", marginBottom: 14 }}>Registrato con {voce.qta}</div>
+        <div style={{ fontSize: 12.5, color: "#71717A", marginBottom: 14 }}>Registrato con {voce.qta}</div>
 
         <div style={lbl}>Quantità{unita ? ` (${unita})` : ""}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -445,13 +447,13 @@ function EditQtaModal({ voce, onSalva, onClose }) {
         <div style={{ background: "#0A0A0B", borderRadius: 12, padding: 12, marginTop: 14, display: "flex", alignItems: "center", gap: 10 }}>
           <div>
             <div style={{ fontFamily: "var(--font-display)", fontSize: 30, color: LIME, lineHeight: 1 }}>{r0(anteprima.kcal)}</div>
-            <div style={{ fontSize: 9.5, color: "#71717A" }}>kcal</div>
+            <div style={{ fontSize: 11.5, color: "#71717A" }}>kcal</div>
           </div>
           <div style={{ display: "flex", gap: 12, marginLeft: "auto", textAlign: "right" }}>
             {[["C", anteprima.carb, C_CARB], ["P", anteprima.prot, C_PROT], ["G", anteprima.gras, C_GRAS]].map(([k, val, c]) => (
               <div key={k}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: c }}>{r1(val)}</div>
-                <div style={{ fontSize: 9.5, color: "#71717A" }}>{k}</div>
+                <div style={{ fontSize: 11.5, color: "#71717A" }}>{k}</div>
               </div>
             ))}
           </div>
@@ -573,7 +575,7 @@ export function NutritionView() {
               <div style={{ fontSize: 13, fontWeight: 700, color: dkey === todayKeyNow() ? LIME : "#ededed" }}>
                 {dkey === todayKeyNow() ? "Oggi" : etichettaGiorno(dkey)}
               </div>
-              {dkey !== todayKeyNow() && <div style={{ fontSize: 9.5, color: "#5f5e5a" }}>tocca per tornare a oggi</div>}
+              {dkey !== todayKeyNow() && <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>tocca per tornare a oggi</div>}
             </button>
             <button onClick={() => dkey < todayKeyNow() && setGiornoDiario(shiftKey(dkey, 1))} aria-label="Giorno successivo"
               disabled={dkey >= todayKeyNow()}
@@ -687,7 +689,7 @@ export function NutritionView() {
                     <button onClick={() => qtaScalabile(v.qta) && setEditQta(v)} disabled={!qtaScalabile(v.qta)}
                       style={{ flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", padding: 0, cursor: qtaScalabile(v.qta) ? "pointer" : "default", fontFamily: "inherit" }}>
                       <div style={{ fontSize: 12.5, color: "#ededed" }}>{v.nome}</div>
-                      <div style={{ fontSize: 10, color: "#5f5e5a" }}>
+                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>
                         {v.qta ? <span style={{ color: qtaScalabile(v.qta) ? C_CARB : "#5f5e5a" }}>{v.qta}</span> : null}
                         {v.qta ? " · " : ""}C {r1(v.carb)} · P {r1(v.prot)} · G {r1(v.gras)}
                       </div>
@@ -747,11 +749,11 @@ export function NutritionView() {
               <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
                 <div style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "10px 8px", textAlign: "center" }}>
                   <div style={{ fontFamily: "var(--font-display)", fontSize: 22, color: "#e8e8e8" }}>{mb}</div>
-                  <div style={{ fontSize: 10, color: "#71717A" }}>metabolismo basale</div>
+                  <div style={{ fontSize: 11.5, color: "#71717A" }}>metabolismo basale</div>
                 </div>
                 <div style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "10px 8px", textAlign: "center" }}>
                   <div style={{ fontFamily: "var(--font-display)", fontSize: 22, color: LIME }}>{tdee}</div>
-                  <div style={{ fontSize: 10, color: "#71717A" }}>fabbisogno</div>
+                  <div style={{ fontSize: 11.5, color: "#71717A" }}>fabbisogno</div>
                 </div>
               </div>
             ) : (
@@ -778,7 +780,7 @@ export function NutritionView() {
             <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
               <span style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 0, flex: 1, color: "#2DD4BF" }}>Fabbisogno reale</span>
               <select value={finestra} onChange={e => salvaObiettivi({ finestra: Number(e.target.value) })}
-                style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", fontSize: 11, padding: "3px 6px", fontFamily: "inherit", cursor: "pointer" }}>
+                style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", fontSize: 12.5, padding: "3px 6px", fontFamily: "inherit", cursor: "pointer" }}>
                 <option value={14}>14 giorni</option>
                 <option value={21}>21 giorni</option>
                 <option value={28}>28 giorni</option>
@@ -802,24 +804,24 @@ export function NutritionView() {
                 <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
                   <div style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "9px 6px", textAlign: "center" }}>
                     <div style={{ fontFamily: "var(--font-display)", fontSize: 19, color: "#e8e8e8" }}>{reale.kcalMedie}</div>
-                    <div style={{ fontSize: 9.5, color: "#71717A" }}>kcal medie</div>
+                    <div style={{ fontSize: 11.5, color: "#71717A" }}>kcal medie</div>
                   </div>
                   <div style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "9px 6px", textAlign: "center" }}>
                     <div style={{ fontFamily: "var(--font-display)", fontSize: 19, color: reale.trendKgSett < 0 ? "#58A6FF" : reale.trendKgSett > 0 ? "#F0883E" : "#e8e8e8" }}>
                       {reale.trendKgSett > 0 ? "+" : ""}{reale.trendKgSett}
                     </div>
-                    <div style={{ fontSize: 9.5, color: "#71717A" }}>kg / settimana</div>
+                    <div style={{ fontSize: 11.5, color: "#71717A" }}>kg / settimana</div>
                   </div>
                   <div style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "9px 6px", textAlign: "center" }}>
                     <div style={{ fontFamily: "var(--font-display)", fontSize: 19, color: reale.affidabilita === "alta" ? "#3FB950" : reale.affidabilita === "media" ? "#F0883E" : "#F85149" }}>
                       {reale.giorniKcal}/{reale.pesate}
                     </div>
-                    <div style={{ fontSize: 9.5, color: "#71717A" }}>giorni / pesate</div>
+                    <div style={{ fontSize: 11.5, color: "#71717A" }}>giorni / pesate</div>
                   </div>
                 </div>
 
                 {reale.affidabilita !== "alta" && (
-                  <div style={{ fontSize: 10.5, color: "#F0883E", marginTop: 8, lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 12, color: "#F0883E", marginTop: 8, lineHeight: 1.5 }}>
                     Affidabilità {reale.affidabilita}: registra pasti e peso più spesso per una stima più precisa.
                   </div>
                 )}
@@ -832,14 +834,14 @@ export function NutritionView() {
             ) : (
               <div style={{ fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
                 Calcolato dalle calorie registrate e dall'andamento del peso: {reale.motivo}.
-                <div style={{ marginTop: 8, display: "flex", gap: 14, fontSize: 11 }}>
+                <div style={{ marginTop: 8, display: "flex", gap: 14, fontSize: 12.5 }}>
                   <span>Giorni con pasti: <strong style={{ color: "#ededed" }}>{reale.giorniKcal}</strong></span>
                   <span>Pesate: <strong style={{ color: "#ededed" }}>{reale.pesate}</strong></span>
                 </div>
               </div>
             )}
 
-            <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
+            <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
               Usa la tendenza del peso (non le singole pesate) per annullare le oscillazioni di acqua e glicogeno.
               Vale quanto è accurato il diario. Nelle prime due settimane di un cambio di dieta il peso si muove anche per motivi diversi dal grasso.
             </div>
@@ -850,7 +852,7 @@ export function NutritionView() {
             <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}>
               <span style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 0, flex: 1 }}>Obiettivo calorico</span>
               {tdee > 0 && (
-                <button onClick={usaConsigliati} style={{ background: "transparent", border: `1px solid ${LIME}55`, borderRadius: 8, color: LIME, fontSize: 11, padding: "4px 9px", cursor: "pointer", fontFamily: "inherit" }}>
+                <button onClick={usaConsigliati} style={{ background: "transparent", border: `1px solid ${LIME}55`, borderRadius: 8, color: LIME, fontSize: 12.5, padding: "4px 9px", cursor: "pointer", fontFamily: "inherit" }}>
                   usa consigliati
                 </button>
               )}
@@ -868,12 +870,12 @@ export function NutritionView() {
                 <div key={k} style={{ flex: 1 }}>
                   <div style={{ ...lbl, color: col }}>{label} (g)</div>
                   <input type="number" inputMode="numeric" value={g[k] || ""} onChange={e => salvaObiettivi({ [k]: Number(e.target.value) || 0 })} style={field} />
-                  <div style={{ fontSize: 9.5, color: "#5f5e5a", marginTop: 3, textAlign: "center" }}>{r0((g[k] || 0) * KCAL_G[k])} kcal</div>
+                  <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 3, textAlign: "center" }}>{r0((g[k] || 0) * KCAL_G[k])} kcal</div>
                 </div>
               ))}
             </div>
             {Math.abs(((g.carb || 0) * 4 + (g.prot || 0) * 4 + (g.gras || 0) * 9) - (g.kcal || 0)) > 30 && (
-              <div style={{ fontSize: 11, color: "#F0883E", marginTop: 8, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 12.5, color: "#F0883E", marginTop: 8, lineHeight: 1.5 }}>
                 I macro sommano {r0((g.carb || 0) * 4 + (g.prot || 0) * 4 + (g.gras || 0) * 9)} kcal, diverse dall'obiettivo di {g.kcal}.
               </div>
             )}

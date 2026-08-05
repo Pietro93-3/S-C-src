@@ -309,7 +309,10 @@ function PowerbuildingApp({ storagePrefix }) {
   return (
     <AppContext.Provider value={appState}>
     <div style={{
-      minHeight: "100vh", background: "#0A0A0B", color: "#ddd",
+      // Fondo del linguaggio 2026: due tacche piu' profondo del precedente
+      // #0A0A0B. Su OLED il nero quasi puro fa sparire il bordo dello schermo,
+      // e le card sembrano sospese invece che appoggiate.
+      minHeight: "100vh", background: "#08090A", color: "#ddd",
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
       maxWidth: 480, margin: "0 auto",
       // La vista calendario è a tutto schermo (100dvh) con scroll interno: il

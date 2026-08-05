@@ -12,7 +12,7 @@ import { diagnosiFase } from "../lib/diagnosiFase.js";
 const LIME = "#CFEF32", C_CARB = "#58A6FF", C_PROT = "#B47FE0", C_GRAS = "#F0883E", ACQUA = "#2DD4BF";
 const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
 const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
-const lbl = { fontSize: 10.5, color: "#71717A", marginBottom: 4 };
+const lbl = { fontSize: 12, color: "#71717A", marginBottom: 4 };
 const titolo = { ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700 };
 
 // Applicando una correzione alle calorie i macro vanno ricalcolati: le proteine
@@ -92,7 +92,7 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
               {calcolo.scostamento > 0 ? "+" : ""}{calcolo.scostamento} sul fabbisogno
             </span>
           </div>
-          <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 3 }}>
+          <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 3 }}>
             Calcolate sul fabbisogno {daMisura ? "reale misurato" : "teorico"} di {base} kcal
             {calcolo.intervallo && ` · intervallo utile ${calcolo.intervallo[0]}-${calcolo.intervallo[1]}`}
           </div>
@@ -100,12 +100,12 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             {[["Carb", calcolo.macro.carb, C_CARB], ["Prot", calcolo.macro.prot, C_PROT], ["Gras", calcolo.macro.gras, C_GRAS]].map(([n, v, c]) => (
               <div key={n} style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "9px 6px", textAlign: "center" }}>
-                <div style={{ fontFamily: "var(--font-display)", fontSize: 19, color: c }}>{v}<span style={{ fontSize: 10, color: "#5f5e5a" }}> g</span></div>
-                <div style={{ fontSize: 9.5, color: "#71717A" }}>{n}</div>
+                <div style={{ fontFamily: "var(--font-display)", fontSize: 19, color: c }}>{v}<span style={{ fontSize: 11.5, color: "#5f5e5a" }}> g</span></div>
+                <div style={{ fontSize: 11.5, color: "#71717A" }}>{n}</div>
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 6 }}>
+          <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 6 }}>
             Proteine {calcolo.protPerKg} g per kg · durata consigliata {calcolo.durataSett[0]}-{calcolo.durataSett[1]} settimane
           </div>
 
@@ -121,12 +121,12 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
           {prog && (
             <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "#0A0A0B", border: "1px solid #1f1f22" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: prog.pronto ? 8 : 0 }}>
-                <span style={{ fontSize: 10, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700 }}>
+                <span style={{ fontSize: 11.5, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700 }}>
                   Settimana {prog.settimane}
                   {calcolo.durataSett && <span style={{ fontWeight: 400 }}> di {calcolo.durataSett[0]}-{calcolo.durataSett[1]}</span>}
                 </span>
                 <button onClick={() => setModificaData(v => !v)}
-                  style={{ marginLeft: "auto", background: "transparent", border: "none", color: "#5f5e5a", fontSize: 10.5, cursor: "pointer", fontFamily: "inherit", padding: 0, textDecoration: "underline" }}>
+                  style={{ marginLeft: "auto", background: "transparent", border: "none", color: "#5f5e5a", fontSize: 12, cursor: "pointer", fontFamily: "inherit", padding: 0, textDecoration: "underline" }}>
                   dal {prog.faseDal.split("-").reverse().join("/")}
                 </button>
               </div>
@@ -146,39 +146,39 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
                   <div style={{ display: "flex", gap: 8 }}>
                     <div style={{ flex: 1, textAlign: "center" }}>
                       <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "#A1A1AA" }}>{prog.pesoIniziale}</div>
-                      <div style={{ fontSize: 9, color: "#5f5e5a" }}>partenza</div>
+                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>partenza</div>
                     </div>
                     <div style={{ flex: 1, textAlign: "center" }}>
                       <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "#ededed" }}>{prog.pesoAttuale}</div>
-                      <div style={{ fontSize: 9, color: "#5f5e5a" }}>oggi</div>
+                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>oggi</div>
                     </div>
                     <div style={{ flex: 1, textAlign: "center" }}>
                       <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: prog.deltaKg > 0 ? "#3FB950" : prog.deltaKg < 0 ? C_CARB : "#A1A1AA" }}>
                         {prog.deltaKg > 0 ? "+" : ""}{prog.deltaKg}
                       </div>
-                      <div style={{ fontSize: 9, color: "#5f5e5a" }}>kg</div>
+                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>kg</div>
                     </div>
                     <div style={{ flex: 1, textAlign: "center" }}>
                       <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "#ededed" }}>
                         {prog.trendKgSett > 0 ? "+" : ""}{prog.trendKgSett}
                       </div>
-                      <div style={{ fontSize: 9, color: "#5f5e5a" }}>kg/sett</div>
+                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>kg/sett</div>
                     </div>
                   </div>
                   {prog.attesoOra && (
-                    <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 8, lineHeight: 1.5 }}>
+                    <div style={{ fontSize: 12, color: "#5f5e5a", marginTop: 8, lineHeight: 1.5 }}>
                       Secondo la fase oggi dovresti essere fra <strong style={{ color: "#A1A1AA" }}>{prog.attesoOra[0]}</strong> e <strong style={{ color: "#A1A1AA" }}>{prog.attesoOra[1]} kg</strong>.
                     </div>
                   )}
                   {prog.oltreDurata && (
-                    <div style={{ fontSize: 10.5, color: COL_FASE[faseId], marginTop: 6, lineHeight: 1.5 }}>
+                    <div style={{ fontSize: 12, color: COL_FASE[faseId], marginTop: 6, lineHeight: 1.5 }}>
                       Sei oltre la durata consigliata: valuta di cambiare fase.
                       {calcolo.fase.avvisoDurata ? ` ${calcolo.fase.avvisoDurata}` : ""}
                     </div>
                   )}
                 </>
               ) : (
-                <div style={{ fontSize: 10.5, color: "#5f5e5a", lineHeight: 1.5 }}>
+                <div style={{ fontSize: 12, color: "#5f5e5a", lineHeight: 1.5 }}>
                   {prog.motivo}: pesati per vedere l'andamento da quando è iniziata la fase.
                 </div>
               )}
@@ -221,7 +221,7 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
             return (
               <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(207,240,50,0.06)", border: `1px solid ${LIME}44` }}>
                 <div style={{ fontSize: 12, color: "#ededed", lineHeight: 1.5 }}>{sugg.testo}</div>
-                <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 3 }}>{sugg.dettaglio}</div>
+                <div style={{ fontSize: 12, color: "#5f5e5a", marginTop: 3 }}>{sugg.dettaglio}</div>
                 <button onClick={() => onApplica({
                   kcal: sugg.nuoveKcal,
                   ...macroPerKcal(sugg.nuoveKcal, calcolo, peso),
@@ -237,14 +237,14 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
           {/* Confronto con l'andamento reale */}
           {andamento && (
             <div style={{ marginTop: 10, padding: "9px 11px", borderRadius: 8, background: andamento.stato === "in linea" ? "rgba(63,185,80,0.07)" : "rgba(240,136,62,0.07)", border: `1px solid ${andamento.stato === "in linea" ? "#3FB95044" : "#F0883E44"}` }}>
-              <div style={{ fontSize: 10, color: andamento.stato === "in linea" ? "#3FB950" : "#F0883E", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 3 }}>
+              <div style={{ fontSize: 11.5, color: andamento.stato === "in linea" ? "#3FB950" : "#F0883E", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 3 }}>
                 Andamento {andamento.stato}
               </div>
               <div style={{ fontSize: 11.5, color: "#A1A1AA", lineHeight: 1.55 }}>{andamento.testo}</div>
             </div>
           )}
 
-          <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
+          <div style={{ fontSize: 12, color: "#5f5e5a", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
             {calcolo.fase.note}
           </div>
 
@@ -296,7 +296,7 @@ function SceltaFase({ attuale, livello, peso, sesso, base, limite, settimanaReve
         {f?.tipo === "surplus" && (
           <>
             <div style={titolo}>Livello di esperienza</div>
-            <div style={{ fontSize: 10.5, color: "#5f5e5a", marginBottom: 7, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12, color: "#5f5e5a", marginBottom: 7, lineHeight: 1.5 }}>
               Il surplus utile si riduce con l'esperienza: chi è avanzato costruisce muscolo più lentamente e con un surplus ampio guadagnerebbe soprattutto grasso.
             </div>
             <select value={liv} onChange={e => setLiv(e.target.value)} style={{ ...field, marginBottom: 14, cursor: "pointer" }}>
@@ -308,7 +308,7 @@ function SceltaFase({ attuale, livello, peso, sesso, base, limite, settimanaReve
         {f?.tipo === "risalita" && (
           <>
             <div style={titolo}>Settimana di risalita</div>
-            <div style={{ fontSize: 10.5, color: "#5f5e5a", marginBottom: 7, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12, color: "#5f5e5a", marginBottom: 7, lineHeight: 1.5 }}>
               Le calorie salgono di circa il 7% a settimana fino a tornare al mantenimento. Aggiorna questo numero ogni settimana.
             </div>
             <input type="number" inputMode="numeric" min="1" max="12" value={sett} onChange={e => setSett(e.target.value)} style={{ ...field, marginBottom: 14 }} />
@@ -325,7 +325,7 @@ function SceltaFase({ attuale, livello, peso, sesso, base, limite, settimanaReve
               </span>
             </div>
             {anteprima.correttaAlLimite && (
-              <div style={{ fontSize: 10.5, color: "#F85149", marginTop: 7, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 12, color: "#F85149", marginTop: 7, lineHeight: 1.5 }}>
                 Alzate al limite di sicurezza di {limite} kcal ({LIMITE_KCAL_KG[sesso]} kcal per kg).
               </div>
             )}
@@ -337,7 +337,7 @@ function SceltaFase({ attuale, livello, peso, sesso, base, limite, settimanaReve
           Imposta {f?.nome}
         </button>
 
-        <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 12, lineHeight: 1.55 }}>
+        <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 12, lineHeight: 1.55 }}>
           Valori di riferimento tratti dalle raccomandazioni per atleti natural. Sono medie di popolazione, non prescrizioni
           individuali: verifica sul campo e regola in base a come risponde il tuo peso. In caso di condizioni mediche, senti un professionista.
         </div>

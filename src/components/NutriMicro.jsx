@@ -11,7 +11,7 @@ import {
 const LIME = "#CFEF32", VERDE = "#3FB950", ARANCIO = "#F0883E", ROSSO = "#F85149";
 const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
 const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "8px 9px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
-const lbl = { fontSize: 10, color: "#71717A", marginBottom: 3 };
+const lbl = { fontSize: 11.5, color: "#71717A", marginBottom: 3 };
 
 const COLORE = { sotto: ARANCIO, ok: VERDE, oltre: ROSSO };
 
@@ -33,7 +33,7 @@ export function CampiMicro({ valori, onChange }) {
 
       {aperto && (
         <div style={{ marginTop: 10 }}>
-          <div style={{ fontSize: 10.5, color: "#5f5e5a", lineHeight: 1.5, marginBottom: 10 }}>
+          <div style={{ fontSize: 12, color: "#5f5e5a", lineHeight: 1.5, marginBottom: 10 }}>
             Tutti facoltativi: compila solo quelli che ti interessano. Si riscalano con la quantità come kcal e macro.
           </div>
           {GRUPPI_MICRO.map(g => (
@@ -74,7 +74,7 @@ export function RiepilogoMicro({ totali, sesso = "M" }) {
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "transparent", border: "none", padding: "11px 13px", cursor: "pointer", fontFamily: "inherit" }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: LIME, textTransform: "uppercase", letterSpacing: 0.5 }}>
           Altri nutrienti
-          <span style={{ fontWeight: 400, color: "#555", fontSize: 10, textTransform: "none", letterSpacing: 0 }}>
+          <span style={{ fontWeight: 400, color: "#555", fontSize: 11.5, textTransform: "none", letterSpacing: 0 }}>
             {" "}· {presenti.length} tracciati{fuori > 0 ? ` · ${fuori} oltre il limite` : ""}
           </span>
         </span>
@@ -100,10 +100,10 @@ export function RiepilogoMicro({ totali, sesso = "M" }) {
                       <div style={{ display: "flex", alignItems: "baseline", fontSize: 11.5 }}>
                         <span style={{ color: "#ededed", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.label}</span>
                         <span style={{ fontFamily: "var(--font-display)", fontSize: 13, color: COLORE[stato] || "#e8e8e8" }}>
-                          {v}<span style={{ fontSize: 9.5, color: "#5f5e5a" }}> {m.unita}</span>
+                          {v}<span style={{ fontSize: 11.5, color: "#5f5e5a" }}> {m.unita}</span>
                         </span>
                         {target != null && (
-                          <span style={{ fontSize: 9.5, color: "#5f5e5a", marginLeft: 5, whiteSpace: "nowrap" }}>
+                          <span style={{ fontSize: 11.5, color: "#5f5e5a", marginLeft: 5, whiteSpace: "nowrap" }}>
                             / {target} {rif == null ? "max" : ""}
                           </span>
                         )}
@@ -120,7 +120,7 @@ export function RiepilogoMicro({ totali, sesso = "M" }) {
             );
           })}
 
-          <div style={{ fontSize: 9.5, color: "#5f5e5a", lineHeight: 1.55, marginTop: 12, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
+          <div style={{ fontSize: 11.5, color: "#5f5e5a", lineHeight: 1.55, marginTop: 12, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
             Riferimenti per un adulto sano, distinti per sesso dove serve. Variano con età, attività e condizioni
             personali: sono un metro di paragone, non una prescrizione. I totali contano solo gli alimenti in cui
             hai compilato quel valore, quindi sono per difetto.
