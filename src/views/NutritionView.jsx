@@ -20,6 +20,9 @@ import {
   rimanentiPerPasto, shiftKey,
 } from "../lib/nutrizione.js";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
+import { RiepilogoGiorno } from "../components/NutriRiepilogo.jsx";
+import { BarraGiorni } from "../components/NutriBarraGiorni.jsx";
+import { CardOpzione, AzioneFissa, CardApprofondimento, SettimanaNutrizione } from "../components/NutriPrimitive.jsx";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -206,6 +209,13 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
 // senza toccare il selettore ogni volta.
 const shift = (k, n) => { const d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const etichettaGiorno = k => { const d=new Date(k+"T00:00:00"); const oggi=new Date(); oggi.setHours(0,0,0,0); const diff=Math.round((oggi-d)/86400000); if(diff===1) return "Ieri"; return d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}); };
+// "MERCOLEDÌ, 5 AGOSTO" — l'intestazione la mostra in maiuscoletto spaziato.
+const dataEstesa = k => {
+  const d = new Date(k + "T00:00:00");
+  const g = d.toLocaleDateString("it-IT", { weekday: "long" });
+  const r = d.toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+  return `${g}, ${r}`;
+};
 const dataIt = k => { const d = new Date(k + "T00:00:00"); return d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" }); };
 
 // ── MISURE DEL MATTINO ────────────────────────────────────────────────────────
@@ -513,6 +523,21 @@ export function NutritionView() {
   // definizione preserva la massa magra, un quarto in massa limita il grasso.
   const ritmoPctSett = { perdere: -0.5, aumentare: 0.25 }[profile?.obiettivoPeso] || 0;
 
+  // Totali per giorno della settimana mostrata: servono al riepilogo a colonne.
+  const lunediSettimana = useMemo(() => {
+    const d = new Date(dkey + "T00:00:00");
+    return shiftKey(dkey, -((d.getDay() + 6) % 7));
+  }, [dkey]);
+
+  const totaliSettimana = useMemo(() => {
+    const out = {};
+    for (let i = 0; i < 7; i++) {
+      const k = shiftKey(lunediSettimana, i);
+      out[k] = totaliVoci(foodLog[k] || []);
+    }
+    return out;
+  }, [lunediSettimana, foodLog]);
+
   const salvaObiettivi = (patch) => setNutriGoals({ ...g, ...patch });
   const usaConsigliati = () => setNutriGoals({ kcal: tdee, ...auto, bonusAllenamento: g.bonusAllenamento || 0 });
 
@@ -523,10 +548,16 @@ export function NutritionView() {
     // scorre internamente. Prima scorreva tutta la pagina e l'intestazione se ne
     // andava via con i pasti.
     <div className="pb-screen" style={{ paddingTop: 16 }}>
-      {/* Titolo in bianco, non in lime: l'accento vale solo se e' raro, e il
-          nome della schermata non e' l'informazione importante. La riga di
-          spiegazione e' sparita — chi apre Nutrizione sa cos'e'. */}
-      <div style={{ ...typeUi.title, color: ui.t1, marginBottom: spaceUi.row }}>Nutrizione</div>
+      {/* Intestazione: data in alto piccola e spaziata, titolo grande in
+          maiuscolo sotto. La data prima del titolo perché è l'ancora — dice
+          "quale giorno stai guardando" prima di dire "dove sei". */}
+      <div style={{ ...typeUi.kicker, color: ui.t3, marginBottom: 5 }}>{dataEstesa(todayKeyNow())}</div>
+      <div style={{
+        fontSize: 33, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1,
+        textTransform: "uppercase", color: ui.t1, marginBottom: spaceUi.row,
+      }}>
+        Nutrizione
+      </div>
 
       <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3, marginBottom: spaceUi.row }}>
         {/* Tre tab: cinque non entravano in 375 px e l'ultimo restava tagliato.
@@ -565,22 +596,17 @@ export function NutritionView() {
 
       {tab === "oggi" ? (
         <>
-          {/* Navigazione fra i giorni: il diario di ieri e dei giorni scorsi
-              resta modificabile, non solo consultabile. */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-            <button onClick={() => setGiornoDiario(shiftKey(dkey, -1))} aria-label="Giorno precedente"
-              style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 9, color: "#A1A1AA", width: 38, height: 36, cursor: "pointer", fontSize: 15, fontFamily: "inherit" }}>‹</button>
-            <button onClick={() => setGiornoDiario(null)}
-              style={{ flex: 1, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: dkey === todayKeyNow() ? LIME : "#ededed" }}>
-                {dkey === todayKeyNow() ? "Oggi" : etichettaGiorno(dkey)}
-              </div>
-              {dkey !== todayKeyNow() && <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>tocca per tornare a oggi</div>}
-            </button>
-            <button onClick={() => dkey < todayKeyNow() && setGiornoDiario(shiftKey(dkey, 1))} aria-label="Giorno successivo"
-              disabled={dkey >= todayKeyNow()}
-              style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 9, color: dkey >= todayKeyNow() ? "#3A3A40" : "#A1A1AA", width: 38, height: 36, cursor: dkey >= todayKeyNow() ? "default" : "pointer", fontSize: 15, fontFamily: "inherit" }}>›</button>
-          </div>
+          {/* La settimana come sette pastiglie: il salto a un altro giorno è
+              sempre un tocco solo, e i pallini dicono quali hai registrato. */}
+          <BarraGiorni
+            dkey={dkey}
+            oggiKey={todayKeyNow()}
+            onScegli={k => setGiornoDiario(k === todayKeyNow() ? null : k)}
+            totali={tot}
+            target={kcalTarget}
+            targetMacro={target}
+            giorniRegistrati={foodLog}
+          />
 
           <SwipeGiorni
             dkey={dkey}
@@ -609,53 +635,51 @@ export function NutritionView() {
             logBw={logBw} logVita={logVita} />
 
           {/* Riepilogo del giorno */}
-          <div style={{ ...card, padding: spaceUi.card, marginBottom: spaceUi.gap }}>
-            {/* Il numero protagonista sono le calorie CHE RESTANO, non quelle
-                mangiate: è la domanda che l'utente si fa dieci volte al giorno,
-                e prima costringeva a una sottrazione a mente. */}
-            {kcalTarget > 0 ? (
-              <>
-                <div style={{ ...typeUi.hero, color: tot.kcal > kcalTarget ? ui.orange : ui.t1 }}>
-                  {tot.kcal > kcalTarget ? `+${r0(tot.kcal - kcalTarget)}` : r0(kcalTarget - tot.kcal)}
-                  <span style={{ fontSize: 18, color: ui.t3, marginLeft: 8, fontWeight: 450, letterSpacing: 0 }}>kcal</span>
-                </div>
-                <div style={{ ...typeUi.label, color: ui.t3, marginTop: 12 }}>
-                  {tot.kcal > kcalTarget ? "oltre l'obiettivo" : "rimanenti"} · {r0(tot.kcal)} di {kcalTarget}
-                </div>
-                <div style={{ marginTop: spaceUi.row, height: 2, background: "rgba(255,255,255,.07)", borderRadius: 999, overflow: "hidden" }}>
-                  <div style={{ width: `${Math.min(100, tot.kcal / kcalTarget * 100)}%`, height: "100%", background: tot.kcal > kcalTarget ? ui.orange : ui.accent, borderRadius: 999, transition: "width .4s cubic-bezier(.2,0,0,1)" }} />
-                </div>
-              </>
-            ) : (
-              <>
-                <div style={{ ...typeUi.hero, color: ui.t1 }}>
-                  {r0(tot.kcal)}<span style={{ fontSize: 18, color: ui.t3, marginLeft: 8, fontWeight: 450, letterSpacing: 0 }}>kcal</span>
-                </div>
-                <button onClick={() => cambiaTab("obiettivi")}
-                  style={{ marginTop: 14, background: "transparent", border: "none", padding: 0, color: ui.accent, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                  Imposta un obiettivo per vedere quanto ti resta →
-                </button>
-              </>
-            )}
+          <RiepilogoGiorno
+            consumate={tot.kcal}
+            target={kcalTarget}
+            macro={{ prot: tot.prot, carb: tot.carb, gras: tot.gras }}
+            targetMacro={target}
+            bonusAllenamento={allenamentoOggi ? (Number(g.bonusAllenamento) || 0) : 0}
+            onImpostaObiettivo={() => cambiaTab("obiettivi")}
+          />
 
-            {(() => {
-              const rim = rimanentiPerPasto({ voci, obiettivoKcal: kcalTarget });
-              if (!rim.prossimoPasto || rim.rimanenti <= 0) return null;
-              return (
-                <div style={{ ...typeUi.meta, color: ui.t3, marginTop: spaceUi.row }}>
-                  <strong style={{ color: ui.t2, fontWeight: 550 }}>{rim.perPasto} kcal</strong> a pasto per {rim.pastiVuoti === 1 ? "il pasto" : `i ${rim.pastiVuoti} pasti`} che mancano · prossimo: {rim.prossimoPasto}
-                </div>
-              );
-            })()}
-            {allenamentoOggi && Number(g.bonusAllenamento) > 0 && (
-              <div style={{ ...typeUi.meta, color: ui.t4, marginTop: 8 }}>Giorno di allenamento: +{g.bonusAllenamento} kcal sull'obiettivo</div>
-            )}
+          {(() => {
+            const rim = rimanentiPerPasto({ voci, obiettivoKcal: kcalTarget });
+            if (!rim.prossimoPasto || rim.rimanenti <= 0) return null;
+            return (
+              <div style={{ ...typeUi.meta, color: ui.t3, marginBottom: spaceUi.gap, paddingLeft: 2 }}>
+                <strong style={{ color: ui.t2, fontWeight: 550 }}>{rim.perPasto} kcal</strong> a pasto per {rim.pastiVuoti === 1 ? "il pasto" : `i ${rim.pastiVuoti} pasti`} che mancano · prossimo: {rim.prossimoPasto}
+              </div>
+            );
+          })()}
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: spaceUi.block }}>
-              <MacroBar label="Proteine" val={tot.prot} target={target.prot} colore={C_PROT} />
-              <MacroBar label="Carboidrati" val={tot.carb} target={target.carb} colore={C_CARB} />
-              <MacroBar label="Grassi" val={tot.gras} target={target.gras} colore={C_GRAS} />
-            </div>
+          <SettimanaNutrizione
+            lunedi={lunediSettimana}
+            dkey={dkey}
+            oggiKey={todayKeyNow()}
+            totaliPerGiorno={totaliSettimana}
+            target={kcalTarget}
+            targetMacro={target}
+          />
+
+          {/* Approfondimenti: due card per riga che portano dove il dato vive
+              per esteso. Non ripetono l'informazione, la indicizzano. */}
+          <div style={{ ...typeUi.section, color: ui.t1, marginBottom: 14, marginTop: spaceUi.block }}>Approfondimenti</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: spaceUi.gap }}>
+            <CardApprofondimento
+              titolo="Dispendio" periodo="Stimato oggi"
+              valore={reale.pronto ? r0(reale.kcalStimate) : "—"} unita={reale.pronto ? "kcal" : ""}
+              serie={Object.keys(totaliSettimana).sort().map(k => totaliSettimana[k].kcal)}
+              onClick={() => cambiaTab("dispendio")}
+            />
+            <CardApprofondimento
+              titolo="Peso" periodo="Ultime pesate"
+              valore={(() => { const ks = Object.keys(bwLog).filter(k => Number(bwLog[k]?.kg) > 0).sort(); return ks.length ? r1(bwLog[ks[ks.length - 1]].kg) : "—"; })()}
+              unita="kg" colore="#5B8DFF"
+              serie={Object.keys(bwLog).filter(k => Number(bwLog[k]?.kg) > 0).sort().slice(-10).map(k => Number(bwLog[k].kg))}
+              onClick={() => cambiaTab("analisi")}
+            />
           </div>
 
           {/* Altri nutrienti del giorno, se ne hai tracciato qualcuno */}
@@ -675,36 +699,71 @@ export function NutritionView() {
           })()}
 
           {/* Pasti */}
-          {pasti.map(pasto => {
-            const vp = voci.filter(v => v.pasto === pasto);
-            const tp = totaliVoci(vp);
-            return (
-              <div key={pasto} style={{ ...card, marginBottom: 10, overflow: "hidden" }}>
-                <div style={{ display: "flex", alignItems: "center", padding: "11px 13px", borderBottom: vp.length ? "1px solid #1f1f22" : "none" }}>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: 15, fontWeight: 600, color: "#fff", flex: 1, letterSpacing: 0.3 }}>{pasto}</span>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: 16, color: vp.length ? LIME : "#3A3A40" }}>{r0(tp.kcal)}</span>
-                </div>
-                {vp.map(v => (
-                  <div key={v.id} style={{ display: "flex", alignItems: "center", padding: "9px 13px", borderBottom: "1px solid #1a1a1d" }}>
-                    <button onClick={() => qtaScalabile(v.qta) && setEditQta(v)} disabled={!qtaScalabile(v.qta)}
-                      style={{ flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", padding: 0, cursor: qtaScalabile(v.qta) ? "pointer" : "default", fontFamily: "inherit" }}>
-                      <div style={{ fontSize: 12.5, color: "#ededed" }}>{v.nome}</div>
-                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>
-                        {v.qta ? <span style={{ color: qtaScalabile(v.qta) ? C_CARB : "#5f5e5a" }}>{v.qta}</span> : null}
-                        {v.qta ? " · " : ""}C {r1(v.carb)} · P {r1(v.prot)} · G {r1(v.gras)}
-                      </div>
+          {/* Diario a linea del tempo: una riga verticale, una pastiglia per
+              pasto col suo "+", e gli alimenti come card staccate a destra.
+              È il pattern a fasce, ma ancorato ai PASTI e non alle ore: nel
+              diario il timbro `ts` è l'ora in cui hai *registrato* il cibo, non
+              quella in cui l'hai mangiato. Appendere la colazione alle 22:40
+              perché l'hai inserita la sera sarebbe una bugia con una bella
+              grafica. */}
+          <div style={{ position: "relative", paddingLeft: 2 }}>
+            {/* la linea passa dietro alle pastiglie */}
+            <div style={{ position: "absolute", left: 41, top: 14, bottom: 14, width: 1, background: "rgba(255,255,255,.07)" }} />
+
+            {pasti.map(pasto => {
+              const vp = voci.filter(v => v.pasto === pasto);
+              const tp = totaliVoci(vp);
+              return (
+                <div key={pasto} style={{ display: "flex", gap: 12, marginBottom: 6, position: "relative" }}>
+                  {/* colonna sinistra: pastiglia del pasto + tasto aggiungi */}
+                  <div style={{ width: 80, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, paddingTop: 2 }}>
+                    <span style={{
+                      background: vp.length ? ui.card2 : ui.inset, color: vp.length ? ui.t1 : ui.t3,
+                      borderRadius: radiusUi.pill, padding: "6px 12px", fontSize: 12.5,
+                      fontWeight: 550, whiteSpace: "nowrap", zIndex: 1,
+                    }}>
+                      {pasto}
+                    </span>
+                    <button onClick={() => setAddPasto(pasto)} aria-label={`Aggiungi a ${pasto}`}
+                      style={{
+                        width: 30, height: 30, borderRadius: 999, border: "none",
+                        background: ui.card2, color: ui.t2, cursor: "pointer",
+                        display: "grid", placeItems: "center", fontFamily: "inherit", zIndex: 1,
+                      }}>
+                      <IconPlus size={14} />
                     </button>
-                    <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: "#e8e8e8", marginRight: 8 }}>{r0(v.kcal)}</span>
-                    <button onClick={() => removeFood(dkey, v.id)} aria-label="Rimuovi" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>×</button>
                   </div>
-                ))}
-                <button onClick={() => setAddPasto(pasto)}
-                  style={{ width: "100%", background: "transparent", border: "none", borderTop: vp.length ? "1px solid #1f1f22" : "none", color: "#71717A", fontSize: 11.5, padding: "10px", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                  <IconPlus size={14} /> aggiungi alimento
-                </button>
-              </div>
-            );
-          })}
+
+                  {/* colonna destra: gli alimenti */}
+                  <div style={{ flex: 1, minWidth: 0, paddingBottom: 14 }}>
+                    {vp.length > 0 && (
+                      <div style={{ ...typeUi.meta, color: ui.t3, marginBottom: 8, fontVariantNumeric: "tabular-nums" }}>
+                        {r0(tp.kcal)} kcal · P {r0(tp.prot)} · C {r0(tp.carb)} · G {r0(tp.gras)}
+                      </div>
+                    )}
+                    {vp.map(v => (
+                      <div key={v.id} style={{
+                        display: "flex", alignItems: "center", gap: 8,
+                        background: ui.card, borderRadius: radiusUi.tight,
+                        padding: "12px 14px", marginBottom: 6,
+                      }}>
+                        <button onClick={() => qtaScalabile(v.qta) && setEditQta(v)} disabled={!qtaScalabile(v.qta)}
+                          style={{ flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", padding: 0, cursor: qtaScalabile(v.qta) ? "pointer" : "default", fontFamily: "inherit" }}>
+                          <div style={{ fontSize: 14, color: ui.t1, fontWeight: 500, lineHeight: 1.3 }}>{v.nome}</div>
+                          <div style={{ ...typeUi.meta, color: ui.t4, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
+                            {r0(v.kcal)} kcal · P {r1(v.prot)} · C {r1(v.carb)} · G {r1(v.gras)}
+                            {v.qta ? <span style={{ color: qtaScalabile(v.qta) ? ui.teal : ui.t4 }}> · {v.qta}</span> : null}
+                          </div>
+                        </button>
+                        <button onClick={() => removeFood(dkey, v.id)} aria-label="Rimuovi"
+                          style={{ background: "transparent", border: "none", color: ui.t4, fontSize: 17, cursor: "pointer", padding: "2px 4px", lineHeight: 1, flexShrink: 0 }}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
 
           </SwipeGiorni>
         </>
@@ -736,14 +795,34 @@ export function NutritionView() {
                 <input type="number" inputMode="numeric" value={profile?.age || ""} placeholder="30"
                   onChange={e => setProfile(p => ({ ...p, age: Number(e.target.value) || 0 }))} style={field} /></div>
             </div>
-            <div style={lbl}>Livello di attività</div>
-            <select value={profile?.attivita || "moderato"} onChange={e => setProfile(p => ({ ...p, attivita: e.target.value }))} style={{ ...field, marginBottom: 10, cursor: "pointer" }}>
-              {LIVELLI_ATTIVITA.map(l => <option key={l.id} value={l.id}>{l.label} — {l.desc}</option>)}
-            </select>
-            <div style={lbl}>Obiettivo</div>
-            <select value={profile?.obiettivoPeso || "mantenere"} onChange={e => setProfile(p => ({ ...p, obiettivoPeso: e.target.value }))} style={{ ...field, cursor: "pointer" }}>
-              {OBIETTIVI_PESO.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
+            {/* Card-opzione al posto delle tendine. Una <select> nasconde le
+                alternative finché non la apri, e su queste due scelte le
+                alternative SONO l'informazione: nessuno sa cosa voglia dire
+                "moderato" senza leggere accanto quante sedute sono. */}
+            <div style={{ ...typeUi.section, color: ui.t1, marginTop: spaceUi.block, marginBottom: 14 }}>
+              Quanto ti muovi?
+            </div>
+            {LIVELLI_ATTIVITA.map(l => (
+              <CardOpzione key={l.id}
+                titolo={l.label} descrizione={l.desc}
+                selezionata={(profile?.attivita || "moderato") === l.id}
+                onClick={() => setProfile(p => ({ ...p, attivita: l.id }))}
+              />
+            ))}
+
+            <div style={{ ...typeUi.section, color: ui.t1, marginTop: spaceUi.block, marginBottom: 14 }}>
+              Qual è il tuo obiettivo?
+            </div>
+            {OBIETTIVI_PESO.map(o => (
+              <CardOpzione key={o.id}
+                titolo={o.label}
+                descrizione={o.id === "perdere" ? "Circa lo 0,5% del peso a settimana"
+                  : o.id === "aumentare" ? "Circa lo 0,25% del peso a settimana"
+                  : "Peso stabile, composizione che migliora"}
+                selezionata={(profile?.obiettivoPeso || "mantenere") === o.id}
+                onClick={() => setProfile(p => ({ ...p, obiettivoPeso: o.id }))}
+              />
+            ))}
 
             {mb > 0 ? (
               <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
@@ -892,6 +971,19 @@ export function NutritionView() {
               </span>
             </div>
           </div>
+
+          {/* Azione ancorata in fondo, nella zona del pollice. Non salva: i
+              campi sopra salvano già mentre li tocchi. Riporta i valori a
+              quelli calcolati dal profilo, che è l'unica azione che qui non si
+              può fare campo per campo. */}
+          <AzioneFissa
+            etichetta="Usa i valori consigliati"
+            onClick={usaConsigliati}
+            disabilitata={!(tdee > 0)}
+            nota={tdee > 0
+              ? `Dal tuo profilo: ${tdee} kcal, P ${auto.prot} · C ${auto.carb} · G ${auto.gras}`
+              : "Compila peso, altezza ed età per avere un calcolo"}
+          />
         </>
       )}
 
