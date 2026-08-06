@@ -128,7 +128,7 @@ export function ApprofondimentiTab({ stima, foodLog, bwLog, oggiKey, ritmoPctSet
 
         <CardGrande titolo="Progresso obiettivo" periodo="Rispetto al ritmo scelto"
           valore={aderenza != null ? r0(aderenza * 100) : "—"} unita={aderenza != null ? "%" : ""}
-          onClick={() => onVai("obiettivi")}>
+          onClick={() => onVai("progresso")}>
           <BarraObiettivo quota={aderenza ?? 0} />
         </CardGrande>
       </div>

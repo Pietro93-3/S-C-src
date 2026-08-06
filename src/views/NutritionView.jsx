@@ -10,6 +10,7 @@ import { RicettaModal } from "../components/NutriCibi.jsx";
 import { ApprofondimentiTab } from "../components/NutriApprofondimenti.jsx";
 import { PesoTab } from "../components/NutriPeso.jsx";
 import { BilancioTab } from "../components/NutriBilancio.jsx";
+import { ObiettivoProgressoTab } from "../components/NutriObiettivo.jsx";
 import { stimaAdattiva } from "../lib/tdeeAdattivo.js";
 import { AnalisiTab } from "../components/NutriAnalisi.jsx";
 import { DispendioTab } from "../components/NutriDispendio.jsx";
@@ -457,7 +458,7 @@ export function NutritionView() {
   });
   const cambiaTab = t => { setTab(t); try { localStorage.setItem("pb_nutri_tab", t); } catch { /* no-op */ } };
   // Tornando su Progressi si riapre l'ultima sottosezione usata
-  const sottoProgressi = ["approfondimenti", "dispendio", "peso", "bilancio", "analisi", "obiettivi"].includes(tab) ? tab : null;
+  const sottoProgressi = ["approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab) ? tab : null;
   const [addPasto, setAddPasto] = useState(null);
   const [editQta, setEditQta] = useState(null);
   // Punto di vista del cruscotto: consumato o rimanente.
@@ -546,7 +547,7 @@ export function NutritionView() {
         {/* Niente scheda "Cibi": la libreria degli alimenti si raggiunge dal
             diario, nel momento in cui serve davvero — quando stai aggiungendo. */}
         {[{ id: "oggi", label: "Oggi" }, { id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
-          const sel = tab === t.id || (t.id === "progressi" && ["approfondimenti", "dispendio", "peso", "bilancio", "analisi", "obiettivi"].includes(tab));
+          const sel = tab === t.id || (t.id === "progressi" && ["approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab));
           return (
             <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "approfondimenti") : t.id)}
               style={{ flex: 1, padding: "9px 0", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.card2 : "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 650 : 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", boxShadow: sel ? "0 1px 3px rgba(0,0,0,0.45)" : "none", transition: "background 180ms ease-out, color 180ms ease-out" }}>
@@ -557,11 +558,16 @@ export function NutritionView() {
       </div>
 
       {/* Sottosezioni di Progressi */}
-      {["approfondimenti", "dispendio", "peso", "bilancio", "analisi", "obiettivi"].includes(tab) && (
-        <div style={{ display: "flex", gap: 14, marginBottom: spaceUi.row, paddingLeft: 2 }}>
+      {["approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab) && (
+        // Sette voci non entrano in 375 px: la riga scorre invece di tagliare
+        // l'ultima. La sbavatura a destra fa capire che continua.
+        <div style={{ display: "flex", gap: 14, marginBottom: spaceUi.row, paddingLeft: 2,
+          overflowX: "auto", scrollbarWidth: "none", WebkitOverflowScrolling: "touch",
+          maskImage: "linear-gradient(90deg, #000 88%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent 100%)" }}>
           {/* Sottosezioni come voci di testo, non come seconda fila di pulsanti:
               due file di pillole in cima erano il rumore piu' evidente. */}
-          {[["approfondimenti", "Tutti"], ["dispendio", "Dispendio"], ["peso", "Peso"], ["bilancio", "Bilancio"], ["analisi", "Analisi"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
+          {[["approfondimenti", "Tutti"], ["dispendio", "Dispendio"], ["peso", "Peso"], ["bilancio", "Bilancio"], ["progresso", "Progresso"], ["analisi", "Analisi"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
             const sel = tab === id;
             return (
               <button key={id} onClick={() => cambiaTab(id)}
@@ -761,6 +767,11 @@ export function NutritionView() {
         <PesoTab stima={stimaDispendio} obiettivoKcal={kcalTarget} onVai={cambiaTab} />
       ) : tab === "bilancio" ? (
         <BilancioTab stima={stimaDispendio} foodLog={foodLog} target={kcalTarget} oggiKey={todayKeyNow()} />
+      ) : tab === "progresso" ? (
+        <ObiettivoProgressoTab stima={stimaDispendio} bwLog={bwLog}
+          pesoObiettivo={Number(profile?.pesoObiettivo) || 0}
+          dataInizio={profile?.pesoObiettivoDa || null}
+          oggiKey={todayKeyNow()} onVai={cambiaTab} />
       ) : tab === "dispendio" ? (
         <DispendioTab foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
           obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} waistLog={waistLog} />
@@ -797,6 +808,29 @@ export function NutritionView() {
                 onClick={() => setProfile(p => ({ ...p, attivita: l.id }))}
               />
             ))}
+
+            {/* Peso di arrivo: la direzione da sola dice dove andare, non
+                quanto manca. Senza, la pagina Progresso non ha un numero. */}
+            <div style={{ ...typeUi.section, color: ui.t1, marginTop: spaceUi.block, marginBottom: 6 }}>
+              Peso obiettivo
+            </div>
+            <div style={{ ...typeUi.meta, color: ui.t3, marginBottom: 12 }}>
+              Facoltativo. Serve a misurare quanto manca e a stimare quando ci arrivi.
+            </div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 4 }}>
+              <input type="number" inputMode="decimal" step="0.1" value={profile?.pesoObiettivo || ""}
+                placeholder={profile?.weight ? String(Math.round((profile.weight - 4) * 10) / 10) : "75"}
+                onChange={e => setProfile(p => ({
+                  ...p,
+                  pesoObiettivo: Number(e.target.value) || 0,
+                  // La data di partenza si fissa quando l'obiettivo compare per
+                  // la prima volta: serve a contare i giorni e la distanza da
+                  // cui sei partito.
+                  pesoObiettivoDa: p.pesoObiettivoDa || todayKeyNow(),
+                }))}
+                style={{ ...field, width: 130 }} />
+              <span style={{ ...typeUi.meta, color: ui.t3 }}>kg</span>
+            </div>
 
             <div style={{ ...typeUi.section, color: ui.t1, marginTop: spaceUi.block, marginBottom: 14 }}>
               Qual è il tuo obiettivo?
