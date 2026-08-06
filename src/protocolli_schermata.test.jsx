@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import PowerbuildingAppRoot from './App.jsx';
+import { vaiA } from './testUtils/naviga.js';
 
 beforeEach(() => { cleanup(); localStorage.clear(); });
 
@@ -21,10 +22,9 @@ function protocolloConPrimaSettimanaFatta() {
   return sessions;
 }
 
-function apriProtocolli() {
-  const btn = [...document.body.querySelectorAll('button')].find(b => /protocoll/i.test(b.textContent || ''));
-  if (btn) fireEvent.click(btn);
-}
+// "Protocolli" sta dietro il tasto "Altro" della barra in basso: vaiA apre il
+// foglio e poi tocca la voce.
+function apriProtocolli(container) { vaiA(container, 'Protocolli'); }
 
 describe('Schermata dei protocolli in corso', () => {
   it('la prima settimana finita non vale più 0%', () => {
@@ -35,8 +35,8 @@ describe('Schermata dei protocolli in corso', () => {
     }));
     localStorage.setItem('pb_sessions', JSON.stringify(protocolloConPrimaSettimanaFatta()));
 
-    render(<PowerbuildingAppRoot />);
-    apriProtocolli();
+    const { container } = render(<PowerbuildingAppRoot />);
+    apriProtocolli(container);
 
     const testo = document.body.textContent;
     expect(testo).toContain('Protocollo in corso');
@@ -51,8 +51,8 @@ describe('Schermata dei protocolli in corso', () => {
       protocolloId: '1', giorni: ['Lun', 'Mer'], startDate: oggi,
       sospeso: false, settimanaRipresa: 0, giornoRipresa: 0,
     }));
-    render(<PowerbuildingAppRoot />);
-    apriProtocolli();
+    const { container } = render(<PowerbuildingAppRoot />);
+    apriProtocolli(container);
 
     expect(document.body.textContent).toContain('Gli altri protocolli');
     expect(document.body.textContent).not.toContain('Kratos');   // chiuso di default
@@ -77,8 +77,8 @@ describe('Schermata dei protocolli in corso', () => {
     localStorage.setItem('pb_zulu', JSON.stringify({
       startDate: fa(3), durataSettimane: 6, giorni: ['Mar', 'Gio'],
     }));
-    render(<PowerbuildingAppRoot />);
-    apriProtocolli();
+    const { container } = render(<PowerbuildingAppRoot />);
+    apriProtocolli(container);
 
     const testo = document.body.textContent;
     expect(testo).toContain('Protocolli in corso');

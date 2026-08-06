@@ -1,0 +1,39 @@
+// ─── ETICHETTA DEL CRONOMETRO IN CORSO ────────────────────────────────────────
+// Il tempo da mostrare fuori dalla schermata del timer: prima viveva dentro la
+// barra in alto come useMemo, e serviva in un posto solo. Ora lo mostra il tasto
+// centrale della barra delle sezioni, quindi vive qui — puro, senza React, e
+// testabile senza montare niente.
+//
+// Cosa mostra, per modalità: AMRAP e DEATH BY il tempo che manca alla fine,
+// FOR TIME quello passato, EMOM e TABATA quanto resta dell'intervallo in corso.
+// Durante la preparazione (t negativo) mostra il conto alla rovescia.
+
+const fmt = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, "0")}`;
+
+export function tempoTimer(sessione, ora = Date.now()) {
+  if (!sessione) return null;
+  const { mode, cfg, startTs, pausedAt, fermato } = sessione;
+  // Armato ma non ancora partito: aspetta il tocco su "tocca per iniziare".
+  if (startTs == null) return "▶";
+
+  const t = fermato != null ? fermato : pausedAt != null ? pausedAt : (ora - startTs) / 1000;
+  if (t < 0) return fmt(Math.ceil(-t));
+
+  if (mode === "amrap") return fmt(Math.max(0, cfg.amrapMin * 60 - t));
+  if (mode === "fortime") return fmt(t);
+  if (mode === "emom") return fmt(Math.max(0, cfg.emomIntSec - (t % cfg.emomIntSec)));
+  if (mode === "tabata") {
+    const ciclo = cfg.tabWorkSec + cfg.tabRestSec;
+    const inCiclo = t % ciclo;
+    return fmt(Math.max(0, (inCiclo < cfg.tabWorkSec ? cfg.tabWorkSec : ciclo) - inCiclo));
+  }
+  if (mode === "deathby") return fmt(Math.max(0, cfg.dbIntSec - (t % cfg.dbIntSec)));
+  return null;
+}
+
+// Il cronometro sta correndo davvero? Serve alla barra per decidere se pulsare:
+// in pausa o dopo "fermato" il tempo resta scritto ma fermo, e un'animazione
+// direbbe il contrario di quello che sta succedendo.
+export function timerInCorso(sessione) {
+  return !!sessione && sessione.startTs != null && sessione.pausedAt == null && sessione.fermato == null;
+}

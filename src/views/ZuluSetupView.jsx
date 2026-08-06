@@ -355,7 +355,7 @@ export function ZuluSetupView({ onClose }) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
           <span style={{ ...sectionLabel, marginBottom: 0 }}>Complementari (facoltativi)</span>
           <button onClick={setDefaults}
-            style={{ background: "transparent", border: "none", background: "rgba(207,240,50,0.14)", borderRadius: 10, color: "#CFEF32", fontSize: 12.5, fontWeight: 600, padding: "5px 10px", cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ background: "rgba(207,240,50,0.14)", border: "none", borderRadius: 10, color: "#CFEF32", fontSize: 12.5, fontWeight: 600, padding: "5px 10px", cursor: "pointer", fontFamily: "inherit" }}>
             Usa consigliati
           </button>
         </div>

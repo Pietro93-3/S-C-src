@@ -18,6 +18,10 @@
 
 :root {
   --topbar-h: calc(44px + env(safe-area-inset-top, 0px));
+  /* Barra delle sezioni in basso. Il tasto centrale del timer sporge di 27px
+     sopra il bordo: quello NON entra nel calcolo: e: un cerchio che galleggia
+     sopra il contenuto, non altezza che gli viene tolta. */
+  --navbar-h: calc(64px + env(safe-area-inset-bottom, 0px));
   --font-display: "Oswald", "Segoe UI", system-ui, sans-serif;
 }
 
@@ -136,8 +140,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    giorno scrolla INTERNAMENTE (flex:1 + overflow-y:auto). dvh corregge la barra
    URL mobile; la prima dichiarazione (vh) è il fallback per browser senza dvh. */
 .pb-cal-screen {
-  height: calc(100vh - var(--topbar-h));
-  height: calc(100dvh - var(--topbar-h));
+  height: calc(100vh - var(--topbar-h) - var(--navbar-h));
+  height: calc(100dvh - var(--topbar-h) - var(--navbar-h));
   display: flex;
   flex-direction: column;
   /* Comportamento da app nativa: il tocco prolungato (long-press) o il

@@ -860,26 +860,26 @@ export function Dashboard() {
         <details style={{ marginTop: 8 }}>
           <summary style={{ fontSize: 12, color: "#555", cursor: "pointer", listStyle: "none" }}>Modifica profilo</summary>
           <div style={{ marginTop: 10 }}>
-            <label style={{ fontSize: 12, color: "#A1A1AA", display: "block", marginBottom: 4 }}>NOME</label>
+            <label style={{ fontSize: 12.5, color: ui.t2, display: "block", marginBottom: 6 }}>Nome</label>
             <input type="text" maxLength={30} value={profile?.name || ""} placeholder="Il tuo nome"
               onChange={e => setProfile(p => ({ ...p, name: e.target.value }))}
               style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box" }} />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
             <div>
-              <label style={{ fontSize: 12, color: "#A1A1AA", display: "block", marginBottom: 4 }}>SESSO</label>
+              <label style={{ fontSize: 12.5, color: ui.t2, display: "block", marginBottom: 6 }}>Sesso</label>
               <select value={profile?.sex || "M"} onChange={e => setProfile(p => ({ ...p, sex: e.target.value }))}
                 style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box" }}>
                 <option value="M">M</option><option value="F">F</option>
               </select>
             </div>
             <div>
-              <label style={{ fontSize: 12, color: "#A1A1AA", display: "block", marginBottom: 4 }}>ETÀ</label>
+              <label style={{ fontSize: 12.5, color: ui.t2, display: "block", marginBottom: 6 }}>Età</label>
               <input type="number" min={10} max={90} value={profile?.age || ""} onChange={e => { const v = Number(e.target.value); setProfile(p => ({ ...p, age: v > 0 ? v : p.age })); }}
                 style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box" }} />
             </div>
             <div>
-              <label style={{ fontSize: 12, color: "#A1A1AA", display: "block", marginBottom: 4 }}>PESO</label>
+              <label style={{ fontSize: 12.5, color: ui.t2, display: "block", marginBottom: 6 }}>Peso</label>
               <input type="number" min={20} max={200} step={0.5} value={profile?.weight || ""} onChange={e => { const v = Number(e.target.value); setProfile(p => ({ ...p, weight: v > 0 ? v : p.weight })); }}
                 style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box" }} />
             </div>

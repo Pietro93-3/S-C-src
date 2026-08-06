@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { isWeightedLift, zavorraSuggerita, latestBodyweight } from "../lib/weightedLifts.js";
 import { useAppContext } from "../store/AppContext.jsx";
-import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap, IconFlame, IconAndamento, IconScheda, IconPulse, IconEsporta } from "../components/icons.jsx";
+import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
+import { ui } from "../lib/tokens.js";
 import { COND_WORKOUTS, COND_CATEGORIE, CATEGORIE_CON_DISTANZA } from "../data/conditioning.js";
 import { RunningLog } from "./RunningAnalysis.jsx";
 import { getProtocollo } from "../data/protocols.js";
@@ -64,33 +65,6 @@ function CondSwapModal({ currentId, onPick, onClose }) {
 // comandi che si usano mentre ci si allena. Questo è un piede di pagina, non una
 // tastiera. WOD/Benchmark non è qui: vive dentro Condizionamento, perché risponde
 // alla stessa domanda ("che lavoro metabolico faccio oggi?").
-function SezioniApp() {
-  const { setView, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
-  // Un colore per icona non codificherebbe niente: sarebbe decorazione, e il piede
-  // di pagina finirebbe per gridare più dei comandi sopra. Il colore resta un solo
-  // accento per schermata, speso sull'azione primaria del giorno.
-  const sezioni = [
-    { id: "dashboard",    Icon: IconAndamento, label: "Progressi",       vai: () => setView("dashboard") },
-    { id: "nutrizione",   Icon: IconFlame,     label: "Nutrizione",      vai: () => setView("nutrizione") },
-    { id: "feedback",     Icon: IconScheda,    label: "Protocolli",      vai: () => setView("feedback") },
-    { id: "conditioning", Icon: IconPulse,     label: "Condizionamento", vai: () => setView("conditioning") },
-    { id: "backup",       Icon: IconEsporta,   label: "Backup",          vai: () => { setShowBackup(true); setBackupMsg(null); setRestoreConfirm(null); } },
-  ];
-  return (
-    <>
-      <div style={{ height: 1, background: "#1e1e22", margin: "16px 0 4px" }} />
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
-        {sezioni.map(s => (
-          <button key={s.id} onClick={s.vai}
-            style={{ flex: "0 0 33.33%", display: "flex", flexDirection: "column", alignItems: "center", gap: 5, background: "transparent", border: "none", padding: "10px 2px", cursor: "pointer", fontFamily: "inherit" }}>
-            <s.Icon size={19} color="#6b6b73" strokeWidth={1.75} />
-            <span style={{ fontSize: 11, fontWeight: 600, color: "#8b8b93", textAlign: "center" }}>{s.label}</span>
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
 
 // Le volte precedenti che questo stesso circuito è stato fatto. Compare solo
 // quando c'è davvero uno storico: al primo tentativo non c'è niente da
@@ -415,7 +389,6 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
            <IconCopy size={14} /> Copia da un altro giorno
          </button>
        </div>
-       <SezioniApp />
        <SwipeHint />
      </div>
    );
@@ -540,8 +513,8 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
                        trasformato, position:fixed avrebbe come containing block il track e lo
                        stacking context del transform terrebbe il pannello SOTTO il backdrop
                        (i tap colpivano il backdrop → il menu si chiudeva senza agire). */}
-                   <div onClick={() => setExMenu(null)} style={{ position: "fixed", inset: 0, zIndex: 200 }} />
-                   <div style={{ position: "fixed", top: exMenu.top, right: exMenu.right, background: "#1C1C1F", border: "1px solid #3A3A40", borderRadius: 10, padding: 6, zIndex: 201, minWidth: 190, boxShadow: "0 8px 24px rgba(0,0,0,0.5)" }}>
+                   <div onClick={() => setExMenu(null)} style={{ position: "fixed", inset: 0, zIndex: 350 }} />
+                   <div style={{ position: "fixed", top: exMenu.top, right: exMenu.right, background: ui.card2, border: "none", borderRadius: 18, padding: 7, zIndex: 351, minWidth: 210, boxShadow: "0 16px 44px rgba(0,0,0,0.6)" }}>
                      {[
                        { lbl: "Ultima volta", fn: () => { setLastTimeView({ name: ex.nome, beforeKey: dkey }); setExMenu(null); } },
                        { lbl: "Commento", fn: () => { setExNote({ dkey, ei, text: ex.commento || "" }); setExMenu(null); } },
@@ -550,7 +523,7 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
                        { lbl: "Rimuovi", danger: true, fn: () => { removeDayExercise(dkey, ei); setExMenu(null); } },
                      ].map(it => (
                        <div key={it.lbl} onClick={it.fn}
-                         style={{ padding: "8px 12px", borderRadius: 8, cursor: "pointer", color: it.danger ? "#F85149" : "#ddd", fontSize: 13, fontWeight: 600 }}>
+                         style={{ padding: "12px 13px", borderRadius: 12, cursor: "pointer", color: it.danger ? ui.red : ui.t1, fontSize: 14.5, fontWeight: 550, letterSpacing: "-0.01em" }}>
                          {it.lbl}
                        </div>
                      ))}
@@ -1134,8 +1107,6 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, background: "transparent", color: "#8b8b93", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
        <IconCopy size={14} /> Copia da un altro giorno
      </button>
-
-     <SezioniApp />
 
    </div>
  );

@@ -1,0 +1,630 @@
+<title>S&C — proposta di ridisegno</title>
+
+<style>
+/* ═══ PAGINA ═══════════════════════════════════════════════════════════════ */
+:root{
+  color-scheme: dark;
+  --page:#0B0C0D; --panel:#131416; --line:rgba(255,255,255,.07);
+  --pt1:#F2F3F5; --pt2:#9AA0A8; --pt3:#63686F;
+  --lime:#CFEF32; --blue:#5B8DFF; --rose:#F0625A;
+  --ui: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono: ui-monospace,"SF Mono","Cascadia Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--pt1);font-family:var(--ui);
+     font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:44px 20px 80px}
+
+h1{font-size:clamp(30px,5.2vw,46px);line-height:1.04;font-weight:600;
+   letter-spacing:-.035em;margin:0;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;font-weight:600;letter-spacing:-.02em;margin:0}
+h3{font-size:15px;font-weight:600;letter-spacing:-.005em;margin:0}
+p{margin:0;max-width:66ch}
+.lede{font-size:17.5px;color:var(--pt2);max-width:60ch;line-height:1.62}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;
+         color:var(--pt3);margin:0}
+.small{font-size:13.5px;color:var(--pt2);line-height:1.62}
+.mono{font-family:var(--mono);font-size:.86em;font-variant-numeric:tabular-nums}
+
+header{display:flex;flex-direction:column;gap:18px;padding-bottom:34px;
+       border-bottom:1px solid var(--line)}
+main{display:flex;flex-direction:column;gap:72px;padding-top:44px}
+section{display:flex;flex-direction:column;gap:22px}
+.sechead{display:flex;flex-direction:column;gap:9px}
+
+/* ═══ INTERRUTTORE PRIMA/DOPO ══════════════════════════════════════════════ */
+.switch{position:sticky;top:12px;z-index:20;align-self:flex-start;
+        display:inline-flex;gap:3px;background:#191A1D;border-radius:999px;padding:4px;
+        box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.switch button{font:inherit;font-size:13px;font-weight:600;border:none;cursor:pointer;
+  padding:8px 20px;border-radius:999px;background:transparent;color:var(--pt3);
+  transition:background .2s cubic-bezier(.2,0,0,1),color .2s}
+.switch button[aria-pressed="true"]{background:#2A2C31;color:var(--pt1)}
+.switch button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+/* ═══ TELEFONI ═════════════════════════════════════════════════════════════ */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:34px}
+.slot{display:flex;flex-direction:column;gap:14px}
+.phone{width:100%;max-width:390px;margin:0 auto;border-radius:38px;padding:9px;
+       background:#1B1D20;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.viewport{border-radius:30px;overflow:hidden;height:660px;position:relative}
+.scroll{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.caption{text-align:center;font-size:12.5px;color:var(--pt3)}
+
+/* mostra prima o dopo */
+.v-prima,.v-dopo{display:none}
+:root[data-v="prima"] .v-prima{display:block}
+:root[data-v="dopo"]  .v-dopo{display:block}
+
+/* ═══ SCHERMATA — STATO ATTUALE ════════════════════════════════════════════ */
+.old{background:#0d0d0d;font-family:var(--ui);padding:14px;min-height:100%}
+.old .h{font-size:23px;font-weight:700;color:#CFEF32;letter-spacing:.3px;margin-bottom:3px}
+.old .sub{font-size:12.5px;color:#A1A1AA;margin-bottom:13px;line-height:1.5}
+.old .tabs{display:flex;gap:7px;margin-bottom:13px}
+.old .tab{flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #2A2A2E;
+          text-align:center;font-size:13px;font-weight:800;color:#71717A}
+.old .tab.on{border-color:#CFEF32;background:rgba(207,240,50,.08);color:#CFEF32}
+.old .card{background:#141416;border:1px solid #2A2A2E;border-radius:14px;
+           padding:14px;margin-bottom:11px}
+.old .lab{font-size:10.5px;color:#71717A;text-transform:uppercase;letter-spacing:.6px;
+          font-weight:700;margin-bottom:9px}
+.old .big{font-size:30px;font-weight:700;color:#CFEF32;line-height:1}
+.old .row{display:flex;gap:10px}
+.old .row>div{flex:1}
+.old .mini{font-size:9.5px;color:#71717A;margin-bottom:3px}
+.old .val{font-size:17px;font-weight:700;line-height:1.1}
+.old .bar{height:3px;background:#1f1f22;border-radius:2px;margin-top:3px}
+.old .bar i{display:block;height:100%;border-radius:2px}
+.old .ex{border-top:1px solid #232327;padding:9px 0}
+.old .exn{font-size:14px;font-weight:700;color:#ededed}
+.old .exs{font-size:11px;color:#71717A;margin-top:2px}
+.old .set{display:inline-block;background:#1C1C1F;border:1px solid #2A2A2E;
+          border-radius:6px;padding:3px 7px;font-size:11px;margin:4px 4px 0 0;color:#A1A1AA}
+
+/* ═══ SCHERMATA — PROPOSTA ═════════════════════════════════════════════════ */
+.new{background:#08090A;min-height:100%;padding:26px 22px 34px;
+     font-family:var(--ui);color:#F2F3F5}
+.new .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px}
+.new .day{font-size:13px;color:#63686F;letter-spacing:.02em}
+.new .ttl{font-size:26px;font-weight:600;letter-spacing:-.028em;line-height:1.1;margin-top:3px}
+.new .avatar{width:32px;height:32px;border-radius:999px;background:#17181C;flex:0 0 auto}
+
+/* numero eroe — il gesto centrale del ridisegno */
+.new .hero{font-size:76px;font-weight:600;letter-spacing:-.05em;line-height:.86;
+           font-variant-numeric:tabular-nums}
+.new .hero .u{font-size:19px;font-weight:500;color:#63686F;letter-spacing:-.01em;margin-left:8px}
+.new .heroLab{font-size:13.5px;color:#63686F;margin-top:12px;letter-spacing:.01em}
+
+.new .sep{height:1px;background:rgba(255,255,255,.055);margin:30px 0}
+.new .blk{margin-bottom:30px}
+.new .kicker{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+             color:#4E535A;margin-bottom:16px}
+
+/* barre dei macro: nessun box, solo linea e numeri */
+.new .macro{display:flex;flex-direction:column;gap:17px}
+.new .mrow{display:flex;flex-direction:column;gap:8px}
+.new .mtop{display:flex;justify-content:space-between;align-items:baseline}
+.new .mname{font-size:14.5px;color:#9AA0A8;font-weight:450}
+.new .mval{font-size:15px;font-variant-numeric:tabular-nums;font-weight:550}
+.new .mval span{color:#4E535A;font-weight:400;font-size:12.5px}
+.new .track{height:2px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden}
+.new .track i{display:block;height:100%;border-radius:999px}
+
+/* card: raggio grande, nessun bordo, superficie appena staccata */
+.new .card{background:#101114;border-radius:24px;padding:22px;margin-bottom:12px}
+.new .card.tight{padding:20px}
+.new .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.new .metric{font-size:34px;font-weight:600;letter-spacing:-.032em;line-height:1;
+             font-variant-numeric:tabular-nums;margin-top:9px}
+.new .metric .u{font-size:13px;color:#63686F;font-weight:450;margin-left:4px;letter-spacing:0}
+.new .mlab{font-size:12.5px;color:#63686F}
+.new .delta{font-size:12.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+
+/* esercizi: lista arieggiata, nessuna cornice */
+.new .ex{padding:19px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.new .ex:last-child{border-bottom:none}
+.new .exhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.new .exn{font-size:17px;font-weight:550;letter-spacing:-.015em}
+.new .exmeta{font-size:12.5px;color:#4E535A;font-variant-numeric:tabular-nums;white-space:nowrap}
+.new .sets{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
+.new .set{font-size:13px;font-variant-numeric:tabular-nums;padding:7px 12px;border-radius:11px;
+          background:#141519;color:#9AA0A8;letter-spacing:-.01em}
+.new .set.done{background:rgba(255,255,255,.035);color:#5B6069}
+.new .set.now{background:var(--lime);color:#0B0C0D;font-weight:650}
+
+/* anello sottile */
+.new .ring{display:block}
+.new .todo{display:flex;align-items:center;gap:14px}
+
+.new .nav{display:flex;justify-content:space-between;padding:22px 6px 0;margin-top:26px;
+          border-top:1px solid rgba(255,255,255,.05)}
+.new .nv{display:flex;flex-direction:column;align-items:center;gap:7px;
+         font-size:10.5px;color:#4E535A;letter-spacing:.01em}
+.new .nv.on{color:#F2F3F5}
+.new .nv svg{opacity:.85}
+
+/* ═══ ANALISI ══════════════════════════════════════════════════════════════ */
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;
+      background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.diag>div{background:var(--panel);padding:20px}
+.diag h3{margin-bottom:8px}
+.diag .small{font-size:13px}
+.bad{color:var(--rose)}
+.good{color:var(--lime)}
+
+.tokens{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tok{background:var(--panel);border-radius:16px;padding:18px;display:flex;
+     flex-direction:column;gap:9px}
+.tok .k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--pt3)}
+.sw{display:flex;gap:7px;flex-wrap:wrap}
+.sw i{width:34px;height:34px;border-radius:9px;display:block;border:1px solid var(--line)}
+
+.note{border-left:2px solid var(--lime);padding-left:18px;display:flex;
+      flex-direction:column;gap:9px}
+
+footer{margin-top:70px;padding-top:24px;border-top:1px solid var(--line);
+       color:var(--pt3);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">S&amp;C · proposta di ridisegno</p>
+  <h1>Meno interfaccia,<br>più informazione.</h1>
+  <p class="lede">
+    L'app di oggi non è brutta: è <em>densa</em>. Ogni dato vive in una scatola
+    con un bordo, ogni etichetta grida in maiuscolo, e l'accento è su tutto —
+    quindi su niente. La proposta toglie, non aggiunge.
+  </p>
+  <div class="switch" role="group" aria-label="Confronta le versioni">
+    <button id="bPrima" aria-pressed="false">Oggi</button>
+    <button id="bDopo" aria-pressed="true">Proposta</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══ LE TRE SCHERMATE ═══ -->
+  <section>
+    <div class="sechead">
+      <p class="eyebrow">Le tre schermate che apri ogni giorno</p>
+      <h2>Stesse funzioni, stesso contenuto</h2>
+      <p class="small">Non ho tolto un dato. Ho tolto i contenitori attorno ai dati.</p>
+    </div>
+
+    <div class="screens">
+
+      <!-- ── SCHERMATA 1: ALLENAMENTO ─────────────────────────────────── -->
+      <div class="slot">
+        <div class="phone"><div class="viewport"><div class="scroll">
+
+          <div class="v-prima"><div class="old">
+            <div class="h">Martedì 4</div>
+            <div class="sub">Settimana 3 · Forza — Inferiore</div>
+            <div class="card">
+              <div class="lab">Sessione di oggi</div>
+              <div class="row" style="margin-bottom:10px">
+                <div><div class="mini">ESERCIZI</div><div class="val" style="color:#CFEF32">5</div></div>
+                <div><div class="mini">SERIE</div><div class="val" style="color:#CFEF32">18</div></div>
+                <div><div class="mini">VOLUME</div><div class="val" style="color:#CFEF32">7420</div></div>
+                <div><div class="mini">DURATA</div><div class="val" style="color:#CFEF32">65'</div></div>
+              </div>
+              <div class="ex">
+                <div class="exn">Squat</div>
+                <div class="exs">4 × 5 @ 82,5 kg · RIR 2</div>
+                <div><span class="set">82,5 × 5</span><span class="set">82,5 × 5</span><span class="set">82,5 × 5</span><span class="set">82,5 × 5</span></div>
+              </div>
+              <div class="ex">
+                <div class="exn">Stacco rumeno</div>
+                <div class="exs">3 × 8 @ 90 kg · RIR 2</div>
+                <div><span class="set">90 × 8</span><span class="set">90 × 8</span><span class="set">90 × 8</span></div>
+              </div>
+              <div class="ex">
+                <div class="exn">Affondi bulgari</div>
+                <div class="exs">3 × 10 @ 24 kg · RIR 1</div>
+                <div><span class="set">24 × 10</span><span class="set">24 × 10</span><span class="set">24 × 10</span></div>
+              </div>
+              <div class="ex">
+                <div class="exn">Leg curl</div>
+                <div class="exs">3 × 12 @ 45 kg</div>
+                <div><span class="set">45 × 12</span><span class="set">45 × 12</span><span class="set">45 × 12</span></div>
+              </div>
+            </div>
+          </div></div>
+
+          <div class="v-dopo"><div class="new">
+            <div class="top">
+              <div>
+                <div class="day">Martedì 4 agosto · Settimana 3</div>
+                <div class="ttl">Forza — Inferiore</div>
+              </div>
+              <div class="avatar"></div>
+            </div>
+
+            <div class="todo">
+              <svg class="ring" width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+                <circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="3"/>
+                <circle cx="29" cy="29" r="25" fill="none" stroke="#CFEF32" stroke-width="3"
+                        stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="96"
+                        transform="rotate(-90 29 29)"/>
+              </svg>
+              <div>
+                <div style="font-size:26px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums">7 <span style="color:#4E535A;font-weight:400">/ 18</span></div>
+                <div style="font-size:13px;color:#63686F;margin-top:2px">serie completate</div>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="ex">
+              <div class="exhead"><span class="exn">Squat</span><span class="exmeta">82,5 kg · RIR 2</span></div>
+              <div class="sets">
+                <span class="set done">5</span><span class="set done">5</span>
+                <span class="set now">5</span><span class="set">5</span>
+              </div>
+            </div>
+            <div class="ex">
+              <div class="exhead"><span class="exn">Stacco rumeno</span><span class="exmeta">90 kg · RIR 2</span></div>
+              <div class="sets"><span class="set">8</span><span class="set">8</span><span class="set">8</span></div>
+            </div>
+            <div class="ex">
+              <div class="exhead"><span class="exn">Affondi bulgari</span><span class="exmeta">24 kg · RIR 1</span></div>
+              <div class="sets"><span class="set">10</span><span class="set">10</span><span class="set">10</span></div>
+            </div>
+            <div class="ex">
+              <div class="exhead"><span class="exn">Leg curl</span><span class="exmeta">45 kg</span></div>
+              <div class="sets"><span class="set">12</span><span class="set">12</span><span class="set">12</span></div>
+            </div>
+
+            <div class="nav">
+              <div class="nv on"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Oggi</div>
+              <div class="nv"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M5 8h14"/></svg>Cibo</div>
+              <div class="nv"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 4 7-9"/></svg>Progressi</div>
+              <div class="nv"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.4-4 12.6-4 14 0"/></svg>Profilo</div>
+            </div>
+          </div></div>
+
+        </div></div></div>
+        <p class="caption">Allenamento del giorno</p>
+      </div>
+
+      <!-- ── SCHERMATA 2: NUTRIZIONE ──────────────────────────────────── -->
+      <div class="slot">
+        <div class="phone"><div class="viewport"><div class="scroll">
+
+          <div class="v-prima"><div class="old">
+            <div class="h">Nutrizione</div>
+            <div class="sub">Diario dei pasti e obiettivi calorici. Tutto offline.</div>
+            <div class="tabs"><div class="tab on">Oggi</div><div class="tab">Cibi</div><div class="tab">Progressi</div></div>
+            <div class="card">
+              <div class="lab">Riepilogo di oggi</div>
+              <div class="big">1 710<span style="font-size:13px;color:#5f5e5a"> / 2 350 kcal</span></div>
+              <div class="bar" style="margin:9px 0 13px"><i style="width:73%;background:#CFEF32"></i></div>
+              <div class="row">
+                <div><div class="mini">CARB</div><div class="val" style="color:#58A6FF">140<span style="font-size:10px;color:#5f5e5a">/240</span></div><div class="bar"><i style="width:58%;background:#58A6FF"></i></div></div>
+                <div><div class="mini">PROT</div><div class="val" style="color:#B47FE0">118<span style="font-size:10px;color:#5f5e5a">/185</span></div><div class="bar"><i style="width:64%;background:#B47FE0"></i></div></div>
+                <div><div class="mini">GRAS</div><div class="val" style="color:#F0883E">48<span style="font-size:10px;color:#5f5e5a">/72</span></div><div class="bar"><i style="width:67%;background:#F0883E"></i></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="lab">Colazione</div>
+              <div class="ex" style="border:none;padding-top:0">
+                <div class="exn">Avena e albumi</div><div class="exs">1 porzione · 480 kcal</div>
+              </div>
+              <div class="ex"><div class="exn">Caffè</div><div class="exs">1 tazza · 5 kcal</div></div>
+            </div>
+            <div class="card">
+              <div class="lab">Pranzo</div>
+              <div class="ex" style="border:none;padding-top:0">
+                <div class="exn">Riso e pollo</div><div class="exs">1 porzione · 690 kcal</div>
+              </div>
+            </div>
+          </div></div>
+
+          <div class="v-dopo"><div class="new">
+            <div class="top">
+              <div>
+                <div class="day">Martedì 4 agosto</div>
+                <div class="ttl">Nutrizione</div>
+              </div>
+              <div class="avatar"></div>
+            </div>
+
+            <div class="hero">640<span class="u">kcal</span></div>
+            <div class="heroLab">rimanenti su 2 350</div>
+
+            <div style="height:2px;background:rgba(255,255,255,.07);border-radius:999px;margin-top:22px;overflow:hidden">
+              <div style="width:73%;height:100%;background:var(--lime);border-radius:999px"></div>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="blk">
+              <div class="kicker">Macronutrienti</div>
+              <div class="macro">
+                <div class="mrow">
+                  <div class="mtop"><span class="mname">Proteine</span><span class="mval">118 <span>/ 185 g</span></span></div>
+                  <div class="track"><i style="width:64%;background:#5B8DFF"></i></div>
+                </div>
+                <div class="mrow">
+                  <div class="mtop"><span class="mname">Carboidrati</span><span class="mval">140 <span>/ 240 g</span></span></div>
+                  <div class="track"><i style="width:58%;background:#10A183"></i></div>
+                </div>
+                <div class="mrow">
+                  <div class="mtop"><span class="mname">Grassi</span><span class="mval">48 <span>/ 72 g</span></span></div>
+                  <div class="track"><i style="width:67%;background:#D9713C"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="blk">
+              <div class="kicker">Oggi</div>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+                  <div><div style="font-size:15px;font-weight:500">Avena e albumi</div>
+                       <div style="font-size:12.5px;color:#4E535A;margin-top:2px">Colazione</div></div>
+                  <div style="font-size:15px;color:#9AA0A8;font-variant-numeric:tabular-nums">480</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+                  <div><div style="font-size:15px;font-weight:500">Riso e pollo</div>
+                       <div style="font-size:12.5px;color:#4E535A;margin-top:2px">Pranzo</div></div>
+                  <div style="font-size:15px;color:#9AA0A8;font-variant-numeric:tabular-nums">690</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:13px 0">
+                  <div><div style="font-size:15px;font-weight:500">Pesce e verdure</div>
+                       <div style="font-size:12.5px;color:#4E535A;margin-top:2px">Cena</div></div>
+                  <div style="font-size:15px;color:#9AA0A8;font-variant-numeric:tabular-nums">540</div>
+                </div>
+              </div>
+            </div>
+          </div></div>
+
+        </div></div></div>
+        <p class="caption">Nutrizione — oggi</p>
+      </div>
+
+      <!-- ── SCHERMATA 3: PROGRESSI ───────────────────────────────────── -->
+      <div class="slot">
+        <div class="phone"><div class="viewport"><div class="scroll">
+
+          <div class="v-prima"><div class="old">
+            <div class="h">Progressi</div>
+            <div class="sub">Andamento di forza, peso e composizione.</div>
+            <div class="card">
+              <div class="lab">Dispendio reale stimato</div>
+              <div class="big">2 571<span style="font-size:13px;color:#5f5e5a"> kcal</span></div>
+              <div class="bar" style="margin-top:10px"><i style="width:77%;background:#3FB950"></i></div>
+              <div class="row" style="margin-top:12px">
+                <div><div class="mini">PESO TEND.</div><div class="val" style="color:#CFEF32">81,2</div></div>
+                <div><div class="mini">VARIAZIONE</div><div class="val" style="color:#58A6FF">−0,5</div></div>
+                <div><div class="mini">FASE</div><div class="val" style="color:#58A6FF;font-size:13px">Defin.</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="lab">Massimali stimati</div>
+              <div class="row">
+                <div><div class="mini">SQUAT</div><div class="val" style="color:#CFEF32">142</div></div>
+                <div><div class="mini">PANCA</div><div class="val" style="color:#58A6FF">98</div></div>
+                <div><div class="mini">STACCO</div><div class="val" style="color:#3FB950">176</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="lab">Volume settimanale</div>
+              <div class="big" style="font-size:22px">24 800<span style="font-size:12px;color:#5f5e5a"> kg</span></div>
+            </div>
+          </div></div>
+
+          <div class="v-dopo"><div class="new">
+            <div class="top">
+              <div>
+                <div class="day">Ultimi 90 giorni</div>
+                <div class="ttl">Progressi</div>
+              </div>
+              <div class="avatar"></div>
+            </div>
+
+            <div class="hero">81,2<span class="u">kg</span></div>
+            <div class="heroLab">peso tendenziale · −0,5 kg a settimana</div>
+
+            <svg viewBox="0 0 320 96" width="100%" height="96" style="margin-top:20px;display:block" aria-hidden="true">
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#CFEF32" stop-opacity=".18"/>
+                <stop offset="100%" stop-color="#CFEF32" stop-opacity="0"/>
+              </linearGradient></defs>
+              <path d="M0,14 C40,17 70,26 110,36 C150,46 190,58 240,70 C270,77 300,82 320,84 L320,96 L0,96 Z" fill="url(#g1)"/>
+              <path d="M0,14 C40,17 70,26 110,36 C150,46 190,58 240,70 C270,77 300,82 320,84"
+                    fill="none" stroke="#CFEF32" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="320" cy="84" r="8" fill="#CFEF32" opacity=".16"/>
+              <circle cx="320" cy="84" r="3.6" fill="#CFEF32" stroke="#08090A" stroke-width="2"/>
+            </svg>
+
+            <div class="sep"></div>
+
+            <div class="blk">
+              <div class="kicker">Massimali stimati</div>
+              <div style="display:flex;flex-direction:column;gap:0">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+                  <span style="font-size:15.5px;font-weight:500">Squat</span>
+                  <span><span style="font-size:24px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums">142</span><span style="font-size:12.5px;color:#4E535A;margin-left:5px">kg</span>
+                  <span style="font-size:12.5px;color:#CFEF32;margin-left:10px">+4</span></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+                  <span style="font-size:15.5px;font-weight:500">Stacco</span>
+                  <span><span style="font-size:24px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums">176</span><span style="font-size:12.5px;color:#4E535A;margin-left:5px">kg</span>
+                  <span style="font-size:12.5px;color:#CFEF32;margin-left:10px">+6</span></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;padding:15px 0">
+                  <span style="font-size:15.5px;font-weight:500">Panca</span>
+                  <span><span style="font-size:24px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums">98</span><span style="font-size:12.5px;color:#4E535A;margin-left:5px">kg</span>
+                  <span style="font-size:12.5px;color:#4E535A;margin-left:10px">=</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pair">
+              <div class="card tight">
+                <div class="mlab">Dispendio</div>
+                <div class="metric">2 571<span class="u">kcal</span></div>
+                <div class="delta" style="color:#4E535A">confidenza 77%</div>
+              </div>
+              <div class="card tight">
+                <div class="mlab">Volume</div>
+                <div class="metric">24,8<span class="u">t</span></div>
+                <div class="delta" style="color:#CFEF32">+8% vs media</div>
+              </div>
+            </div>
+          </div></div>
+
+        </div></div></div>
+        <p class="caption">Progressi</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ ANALISI ═══ -->
+  <section>
+    <div class="sechead">
+      <p class="eyebrow">Cosa non funziona, e perché</p>
+      <h2>Quattro problemi, non di gusto</h2>
+    </div>
+    <div class="diag">
+      <div>
+        <h3 class="bad">L'accento è ovunque</h3>
+        <p class="small">Il lime marca titoli, numeri, bordi attivi, barre. Quando tutto è
+        evidenziato non lo è niente, e l'occhio non sa dove cadere.</p>
+        <p class="small" style="margin-top:9px"><b class="good">→</b> Il lime compare
+        al massimo due volte per schermata: sulla cosa da fare adesso e sul dato che
+        è cambiato.</p>
+      </div>
+      <div>
+        <h3 class="bad">Ogni dato ha una scatola</h3>
+        <p class="small">Card dentro card, ognuna con bordo a un pixel. I bordi sommano
+        rumore e mangiano larghezza: su 375 px se ne perdono quasi 30 solo di cornici.</p>
+        <p class="small" style="margin-top:9px"><b class="good">→</b> Nessun bordo. La
+        gerarchia la fanno lo spazio e il peso del carattere.</p>
+      </div>
+      <div>
+        <h3 class="bad">Le etichette gridano</h3>
+        <p class="small">Testo a 9-10 px, maiuscolo, spaziato, in grassetto. È il registro
+        di un pannello industriale: si legge male ed è il dettaglio che più fa
+        "Android 2018".</p>
+        <p class="small" style="margin-top:9px"><b class="good">→</b> Tondo a 13 px,
+        grigio discreto. Il maiuscoletto resta solo per i titoli di sezione.</p>
+      </div>
+      <div>
+        <h3 class="bad">Tutti i numeri hanno la stessa voce</h3>
+        <p class="small">Quattro valori affiancati a 17 px: il totale calorie pesa quanto
+        la durata della seduta. La schermata non dice qual è la cosa importante.</p>
+        <p class="small" style="margin-top:9px"><b class="good">→</b> Un numero eroe a
+        76 px per schermata. Tutto il resto scende di due gradini.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TOKEN ═══ -->
+  <section>
+    <div class="sechead">
+      <p class="eyebrow">Le fondamenta</p>
+      <h2>Cosa cambia in <span class="mono">tokens.js</span></h2>
+      <p class="small">Queste sono le uniche modifiche che toccano tutta l'app. Le
+      schermate qui sopra sono conseguenze, non eccezioni.</p>
+    </div>
+    <div class="tokens">
+      <div class="tok">
+        <span class="k">Superfici</span>
+        <div class="sw">
+          <i style="background:#08090A"></i><i style="background:#101114"></i>
+          <i style="background:#17181C"></i><i style="background:#1F2126"></i>
+        </div>
+        <p class="small"><span class="mono">#0A0A0B → #08090A</span>. Fondo più profondo,
+        card più staccate. Su OLED il nero quasi puro fa sparire i bordi dello schermo.</p>
+      </div>
+      <div class="tok">
+        <span class="k">Testo</span>
+        <div class="sw">
+          <i style="background:#F2F3F5"></i><i style="background:#9AA0A8"></i>
+          <i style="background:#63686F"></i><i style="background:#4E535A"></i>
+        </div>
+        <p class="small">Quattro livelli invece di tre. Il quarto serve alle unità di
+        misura e ai metadati, che oggi rubano attenzione.</p>
+      </div>
+      <div class="tok">
+        <span class="k">Accento</span>
+        <div class="sw">
+          <i style="background:#CFEF32"></i><i style="background:#5B8DFF"></i>
+          <i style="background:#10A183"></i><i style="background:#D9713C"></i>
+        </div>
+        <p class="small">Il lime resta la firma, ma cambia frequenza: da colore di sfondo
+        a segnale. Gli altri tre sono per i dati, già verificati per il daltonismo.</p>
+      </div>
+      <div class="tok">
+        <span class="k">Raggi e bordi</span>
+        <p class="small"><span class="mono">14 px → 24 px</span> sulle card, pastiglie a
+        999. I bordi a 1 px spariscono quasi ovunque; restano come linea capillare al
+        6% solo fra le righe di un elenco.</p>
+      </div>
+      <div class="tok">
+        <span class="k">Tipografia</span>
+        <p class="small">Oswald resta <b>solo</b> per il logo. Numeri e testo passano al
+        carattere di sistema con crenatura stretta: è quello che separa un'app premium
+        da una sportiva.</p>
+      </div>
+      <div class="tok">
+        <span class="k">Spazio</span>
+        <p class="small">Margine schermo <span class="mono">14 → 22 px</span>, respiro fra
+        blocchi <span class="mono">11 → 30 px</span>. È la voce che da sola cambia di più
+        la percezione.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ DISSENSO ═══ -->
+  <section>
+    <div class="sechead">
+      <p class="eyebrow">Dove mi allontano dal brief</p>
+      <h2>Una cosa che non farei</h2>
+    </div>
+    <div class="note">
+      <p class="small">
+        «Grandi numeri e testo secondario molto discreto» funziona su Whoop e Oura perché
+        quelle app si <b>consultano</b>, da fermi. La scheda del giorno invece si
+        <b>usa</b>: in palestra, in piedi, con le mani sudate, fra una serie e l'altra.
+      </p>
+      <p class="small">
+        Lì il lusso non è l'aria: è il bersaglio grosso e il colpo d'occhio. Per questo
+        nel primo telefono le serie restano pastiglie da toccare — larghe, distanziate,
+        con quella in corso in lime — invece di diventare testo elegante e piccolo. È
+        l'unica schermata dove ho tenuto la densità, e l'ho fatto apposta.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Mockup a larghezza reale (390 px). I dati mostrati sono di esempio.
+  Il carattere è quello di sistema — su iPhone diventa SF Pro, che è
+  esattamente la resa prevista.</p>
+</footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const bPrima = document.getElementById('bPrima');
+  const bDopo = document.getElementById('bDopo');
+
+  function set(v) {
+    root.setAttribute('data-v', v);
+    bPrima.setAttribute('aria-pressed', String(v === 'prima'));
+    bDopo.setAttribute('aria-pressed', String(v === 'dopo'));
+  }
+  bPrima.addEventListener('click', () => set('prima'));
+  bDopo.addEventListener('click', () => set('dopo'));
+  set('dopo');
+})();
+</script>

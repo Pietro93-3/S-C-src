@@ -1,14 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import PowerbuildingAppRoot from './App.jsx';
+import { vaiA } from './testUtils/naviga.js';
 
 beforeEach(() => { cleanup(); localStorage.clear(); });
-const openProgressi = (getByText, container) => {
-  // Progressi non è più nel drawer: si apre dai pulsanti di sezione del diario.
-  const panel = container.querySelector('[data-current-panel="true"]') || container;
-  const btn = [...panel.querySelectorAll('button')].find(b => b.textContent.trim() === 'Progressi');
-  fireEvent.click(btn);
-};
+// Progressi sta nella barra fissa in basso, non più nel piede del diario:
+// vaiA sa dove cercarlo (e sa aprire il foglio "Altro" per ciò che ci sta dietro).
+const openProgressi = (getByText, container) => vaiA(container, 'Progressi');
 const noCrash = (html) => {
   expect(html).not.toContain('Qualcosa è andato storto');
   expect(html).not.toContain('is not defined');

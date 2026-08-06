@@ -3,6 +3,7 @@ import { AppErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { LastTimeModal, ExNoteModal } from "./components/Modals.jsx";
 import { NuovoProtocolloView } from "./components/OnboardingView.jsx";
 import { BottomNav } from "./views/BottomNav.jsx";
+import { BarraSezioni } from "./components/BarraSezioni.jsx";
 import { StorageWarningBanner } from "./components/StorageWarningBanner.jsx";
 import { IconTrash } from "./components/icons.jsx";
 import { SetPopup } from "./components/SetPopup.jsx";
@@ -201,6 +202,11 @@ function PowerbuildingApp({ storagePrefix }) {
     setLastTimeView,
   } = appState;
 
+  // Foglio "Altro" della barra in basso. Sta qui e non dentro BarraSezioni
+  // perché il tasto indietro di Android lo deve poter chiudere, e il guardiano
+  // della cronologia (sotto) conosce solo gli stati dichiarati in questo file.
+  const [menuAltro, setMenuAltro] = useState(false);
+
   // ── Android back-button / swipe-back handler ──────────────────────────────
   // Strategy: keep exactly one "guard" history entry while inside any sub-view.
   // On popstate (back gesture), call the active handler or go to calendar.
@@ -215,9 +221,11 @@ function PowerbuildingApp({ storagePrefix }) {
   // Keep defaultBackRef current (runs after every relevant state change)
   useEffect(() => {
     overlayOpenRef.current = !!(showOperatorSetup || showZuluSetup || showSchemaSetup || showBackup
-      || exPicker || copyFrom || cardioModal || exNote || lastTimeView);
+      || exPicker || copyFrom || cardioModal || exNote || lastTimeView || menuAltro);
     // I più esterni per primi: se due sono aperti, indietro chiude quello sopra.
-    if (exPicker) {
+    if (menuAltro) {
+      defaultBackRef.current = () => { setMenuAltro(false); return true; };
+    } else if (exPicker) {
       defaultBackRef.current = () => { setExPicker(null); return true; };
     } else if (cardioModal) {
       defaultBackRef.current = () => { setCardioModal(null); return true; };
@@ -241,12 +249,12 @@ function PowerbuildingApp({ storagePrefix }) {
       defaultBackRef.current = null;
     }
   }, [view, showOperatorSetup, showZuluSetup, showSchemaSetup, showBackup,
-      exPicker, copyFrom, cardioModal, exNote, lastTimeView]);
+      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro]);
 
   // Push ONE guard entry when entering any sub-view; reset when returning to root
   useEffect(() => {
     const inSub = view !== "calendar" || showOperatorSetup || showZuluSetup || !!showSchemaSetup || showBackup
-      || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView;
+      || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView || menuAltro;
     if (inSub && !guardPushedRef.current) {
       history.pushState({ sc_guard: true }, "");
       guardPushedRef.current = true;
@@ -254,7 +262,7 @@ function PowerbuildingApp({ storagePrefix }) {
       guardPushedRef.current = false;
     }
   }, [view, showOperatorSetup, showZuluSetup, showSchemaSetup, showBackup,
-      exPicker, copyFrom, cardioModal, exNote, lastTimeView]);
+      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro]);
 
   // Stable popstate listener — reads refs, never re-registered
   useEffect(() => {
@@ -312,7 +320,10 @@ function PowerbuildingApp({ storagePrefix }) {
       // Fondo del linguaggio 2026: due tacche piu' profondo del precedente
       // #0A0A0B. Su OLED il nero quasi puro fa sparire il bordo dello schermo,
       // e le card sembrano sospese invece che appoggiate.
-      minHeight: "100vh", background: "#08090A", color: "#ddd",
+      // border-box non e" cosmetico: senza, minHeight 100vh NON comprende il
+      // padding in alto, il contenitore diventa 100vh + altezza della testata e
+      // il documento scorre di 44px sotto la barra delle sezioni.
+      minHeight: "100vh", boxSizing: "border-box", background: "#08090A", color: "#ddd",
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
       maxWidth: 480, margin: "0 auto",
       // La vista calendario è a tutto schermo (100dvh) con scroll interno: il
@@ -326,7 +337,7 @@ function PowerbuildingApp({ storagePrefix }) {
       // la percezione di qualità. Le altre viste seguiranno.
       padding: view === "calendar"
         ? "var(--topbar-h) 16px 0"
-        : `calc(env(safe-area-inset-top, 0px) + 8px) ${view === "dashboard" || view === "nutrizione" ? 22 : 16}px calc(16px + env(safe-area-inset-bottom, 0px))`,
+        : `calc(env(safe-area-inset-top, 0px) + 8px) ${view === "dashboard" || view === "nutrizione" ? 22 : 16}px calc(16px + var(--navbar-h))`,
       // Le viste che si comportano come il diario (intestazione ferma, contenuto
       // che scorre dentro) hanno bisogno di un'altezza definita da cui partire:
       // con box-sizing border-box il padding qui sopra è già compreso, così il
@@ -375,6 +386,7 @@ function PowerbuildingApp({ storagePrefix }) {
 
 
       <BottomNav />
+      <BarraSezioni menuAltro={menuAltro} setMenuAltro={setMenuAltro} />
 
       <SetPopup />
       <SelettoreEsercizi />
