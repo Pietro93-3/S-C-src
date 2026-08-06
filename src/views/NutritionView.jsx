@@ -30,7 +30,6 @@ import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { RiepilogoGiorno } from "../components/NutriRiepilogo.jsx";
 import { BarraGiorni } from "../components/NutriBarraGiorni.jsx";
 import { CardOpzione, AzioneFissa, ImpattoObiettivi } from "../components/NutriPrimitive.jsx";
-import { DashboardNutrizione } from "../components/NutriDashboard.jsx";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -455,7 +454,9 @@ export function NutritionView() {
   // "cibi" non esiste più: chi ce l'aveva salvata in localStorage finirebbe su
   // Obiettivi senza capire perché.
   const [tab, setTab] = useState(() => {
-    try { const t = localStorage.getItem("pb_nutri_tab"); return !t || t === "cibi" ? "oggi" : t; }
+    // "cibi" e "oggi" non esistono più: chi le aveva salvate finirebbe su una
+    // schermata che non c'è, cioè su Obiettivi, senza capire perché.
+    try { const t = localStorage.getItem("pb_nutri_tab"); return !t || t === "cibi" || t === "oggi" ? "diario" : t; }
     catch { return "oggi"; }
   });
   const cambiaTab = t => { setTab(t); try { localStorage.setItem("pb_nutri_tab", t); } catch { /* no-op */ } };
@@ -463,8 +464,6 @@ export function NutritionView() {
   const sottoProgressi = ["strategia", "approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab) ? tab : null;
   const [addPasto, setAddPasto] = useState(null);
   const [editQta, setEditQta] = useState(null);
-  // Punto di vista del cruscotto: consumato o rimanente.
-  const [vistaCruscotto, setVistaCruscotto] = useState("consumato");
 
   // Il diario alimentare ha una sua navigazione, indipendente dal giorno scelto
   // nel calendario degli allenamenti: si correggono i giorni passati senza
@@ -518,20 +517,6 @@ export function NutritionView() {
     [stimaDispendio, nutriGoals, tdee, ritmoPctSett, profile]
   );
 
-  // Totali per giorno della settimana mostrata: servono al riepilogo a colonne.
-  const lunediSettimana = useMemo(() => {
-    const d = new Date(dkey + "T00:00:00");
-    return shiftKey(dkey, -((d.getDay() + 6) % 7));
-  }, [dkey]);
-
-  const totaliSettimana = useMemo(() => {
-    const out = {};
-    for (let i = 0; i < 7; i++) {
-      const k = shiftKey(lunediSettimana, i);
-      out[k] = totaliVoci(foodLog[k] || []);
-    }
-    return out;
-  }, [lunediSettimana, foodLog]);
 
   const salvaObiettivi = (patch) => setNutriGoals({ ...g, ...patch });
   const usaConsigliati = () => setNutriGoals({ kcal: tdee, ...auto, bonusAllenamento: g.bonusAllenamento || 0 });
@@ -559,7 +544,7 @@ export function NutritionView() {
             Storico e Obiettivi vivono dentro Progressi, dove si aprono di rado. */}
         {/* Niente scheda "Cibi": la libreria degli alimenti si raggiunge dal
             diario, nel momento in cui serve davvero — quando stai aggiungendo. */}
-        {[{ id: "oggi", label: "Oggi" }, { id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
+        {[{ id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
           const sel = tab === t.id || (t.id === "progressi" && ["strategia", "approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab));
           return (
             <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "strategia") : t.id)}
@@ -596,27 +581,7 @@ export function NutritionView() {
           verticale vive invece dentro la pagina del carosello. */}
       <div className={tab === "diario" ? "pb-giorni-wrap" : "pb-screen-scroll"}>
 
-      {tab === "oggi" ? (
-        // Il cruscotto: si consulta. Il diario, che si usa, sta nella scheda
-        // accanto — sono due gesti diversi e mescolarli obbliga a scorrere
-        // sotto il diario ogni volta che vuoi solo un numero.
-        <DashboardNutrizione
-          lunedi={lunediSettimana}
-          dkey={dkey}
-          oggiKey={todayKeyNow()}
-          totaliPerGiorno={totaliSettimana}
-          target={kcalTarget}
-          targetMacro={target}
-          vista={vistaCruscotto}
-          onVista={setVistaCruscotto}
-          dispendio={reale}
-          bwLog={bwLog}
-          waistLog={waistLog}
-          foodLog={foodLog}
-          sessions={sessions}
-          onVai={cambiaTab}
-        />
-      ) : tab === "diario" ? (
+      {tab === "diario" ? (
         <>
           {/* La settimana come sette pastiglie: il salto a un altro giorno è
               sempre un tocco solo, e i pallini dicono quali hai registrato. */}
