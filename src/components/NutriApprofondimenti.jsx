@@ -122,7 +122,7 @@ export function ApprofondimentiTab({ stima, foodLog, bwLog, oggiKey, ritmoPctSet
         <CardGrande titolo="Bilancio energetico" periodo="Ultimi 7 giorni"
           valore={bilancio != null ? (bilancio > 0 ? `+${bilancio}` : String(bilancio)) : "—"}
           unita={bilancio != null ? (bilancio > 0 ? "kcal surplus" : "kcal deficit") : ""}
-          onClick={() => onVai("analisi")}>
+          onClick={() => onVai("bilancio")}>
           <Tratteggio colore={C_BIL} />
         </CardGrande>
 
