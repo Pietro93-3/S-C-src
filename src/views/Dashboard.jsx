@@ -42,9 +42,11 @@ function EmptyHint({ children }) {
 
 // Titolo di sezione. Il maiuscoletto sopravvive solo qui, dove serve a separare
 // senza disegnare una riga: la riga orizzontale è sparita, la fa lo spazio.
+// Titolo di sezione come in Nutrizione: tondo e grande, non maiuscoletto.
 function SectionHeader({ label }) {
   return (
-    <div style={{ ...typeUi.kicker, color: ui.t4, margin: `${spaceUi.block}px 0 ${spaceUi.row}px` }}>
+    <div style={{ fontSize: 19, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em",
+      margin: `${spaceUi.block}px 0 ${spaceUi.row}px` }}>
       {label}
     </div>
   );
@@ -656,11 +658,19 @@ export function Dashboard() {
   return (
     <div style={{ padding: "0 0 24px" }}>
 
+      {/* Intestazione come in Nutrizione: titolo grande in maiuscolo. */}
+      <div style={{
+        fontSize: 30, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1,
+        textTransform: "uppercase", color: ui.t1, marginBottom: spaceUi.row,
+      }}>
+        Progressi
+      </div>
+
       {/* BILANCIO OPERATOR — card prioritaria, annuncio fine ciclo */}
       {bilancio && (
         <div style={{ ...CARD, border: "1px solid rgba(207,240,50,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ fontSize: 12.5, fontWeight: 800, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.8 }}>Bilancio Titano 3</span>
+            <span style={{ fontSize: 17, fontWeight: 650, color: "#CFEF32", letterSpacing: "-0.015em" }}>Bilancio Titano 3</span>
             <span style={{ fontSize: 12, color: "#5f5e5a" }}>
               {bilancio.settimane} sett. · {(() => { const [, mm, dd] = bilancio.lastDate.split("-"); return `${Number(dd)}/${Number(mm)}`; })()}
             </span>
@@ -882,7 +892,7 @@ export function Dashboard() {
           calcolo disegnato due volte. */}
       {trend.growing.length > 0 && (
         <div style={CARD}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#3FB950", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10, display: "flex", alignItems: "center", gap: 5 }}>
+          <div style={{ fontSize: 17, fontWeight: 650, color: "#3FB950", letterSpacing: "-0.015em", marginBottom: 10, display: "flex", alignItems: "center", gap: 5 }}>
             <IconTrendUp size={12} color="#3FB950" /> In crescita
           </div>
           {trend.growing.map(g => (
@@ -1099,7 +1109,7 @@ export function Dashboard() {
         {relStrength && (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-              <span style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8 }}>Forza relativa</span>
+              <span style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em" }}>Forza relativa</span>
               <span style={{ fontSize: 12, color: "#5f5e5a" }}>÷ {relStrength.bwNow} kg</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
@@ -1175,7 +1185,7 @@ export function Dashboard() {
 
         return (
           <div style={CARD}>
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>
+            <div style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em", marginBottom: 10 }}>
               Peso corporeo vs forza relativa
             </div>
             <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }} preserveAspectRatio="none">
@@ -1273,7 +1283,7 @@ export function Dashboard() {
       {/* Minuti per settimana, ultime 8 */}
       {cardioSett.some(s => s.minuti > 0) && (
         <div style={CARD}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 12 }}>
+          <div style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em", marginBottom: 12 }}>
             Minuti per settimana
           </div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 5, height: 70 }}>
@@ -1293,7 +1303,7 @@ export function Dashboard() {
       {/* Per tipo di attività */}
       {Object.keys(cardio28.perTipo).length > 0 && (
         <div style={CARD}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>
+          <div style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em", marginBottom: 10 }}>
             Per attività · ultime 4 settimane
           </div>
           {Object.entries(cardio28.perTipo).sort((a, b) => b[1].minuti - a[1].minuti).map(([id, t]) => (
@@ -1312,7 +1322,7 @@ export function Dashboard() {
       {running && (
         <div style={CARD}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
-            <span style={{ fontSize: 12.5, fontWeight: 800, color: "#58A6FF", textTransform: "uppercase", letterSpacing: 0.8 }}>Corsa</span>
+            <span style={{ fontSize: 17, fontWeight: 650, color: "#58A6FF", letterSpacing: "-0.015em" }}>Corsa</span>
             <span style={{ fontSize: 12.5, fontWeight: 800, color: running.level.colore, border: `1px solid ${running.level.colore}`, borderRadius: 6, padding: "2px 8px" }}>{running.level.label}</span>
           </div>
 
@@ -1324,14 +1334,14 @@ export function Dashboard() {
 
           {running.speedSeries.length >= 2 && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "#71717A", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: ui.t3, marginBottom: 5 }}>
                 <span>Trend velocità</span><span>{fmtPace(running.recentPace)} /km ultima</span>
               </div>
               <Sparkline values={running.speedSeries} color="#58A6FF" height={40} />
             </div>
           )}
 
-          <div style={{ fontSize: 11.5, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: "#71717A", letterSpacing: "-0.01em", marginBottom: 4 }}>
             Proiezioni di gara <span style={{ color: "#5f5e5a", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>· dalla miglior prova</span>
           </div>
           <div style={{ background: "#101418", borderRadius: 8, overflow: "hidden" }}>
@@ -1351,11 +1361,11 @@ export function Dashboard() {
       {/* Condizionamento HIC / SE */}
       {(condStats.hic.sessioni > 0 || condStats.se.sessioni > 0) && (
         <div style={CARD}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 12 }}>Condizionamento</div>
+          <div style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em", marginBottom: 12 }}>Condizionamento</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             {/* HIC */}
             <div style={{ background: "#0A0A0B", borderRadius: 10, padding: 12 }}>
-              <div style={{ fontSize: 11.5, fontWeight: 800, color: sectionColor.hic, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>HIC</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: sectionColor.hic, letterSpacing: "-0.01em", marginBottom: 8 }}>HIC</div>
               <div style={{ fontSize: 24, fontWeight: 900, color: sectionColor.hic, ...tabularNums, lineHeight: 1 }}>{condStats.hic.sessioni}</div>
               <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 3 }}>sessioni</div>
               {Object.keys(condStats.hic.perCategoria).length > 0 && (
@@ -1370,7 +1380,7 @@ export function Dashboard() {
             </div>
             {/* SE */}
             <div style={{ background: "#0A0A0B", borderRadius: 10, padding: 12 }}>
-              <div style={{ fontSize: 11.5, fontWeight: 800, color: sectionColor.se, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>SE</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: sectionColor.se, letterSpacing: "-0.01em", marginBottom: 8 }}>SE</div>
               <div style={{ fontSize: 24, fontWeight: 900, color: sectionColor.se, ...tabularNums, lineHeight: 1 }}>{condStats.se.sessioni}</div>
               <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 3 }}>sessioni</div>
               {condStats.se.circuiti > 0 && (

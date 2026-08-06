@@ -94,7 +94,7 @@ function CardProtocolloAttivo({ p, sessions, onDiario, onGestisci }) {
     <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14, padding: "15px 16px" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 3 }}>
         <span style={{ fontSize: 16, fontWeight: 800, color: "#fff", lineHeight: 1.25, flex: 1 }}>{p.nome}</span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10, fontWeight: 700, color: stato.colore, letterSpacing: 0.4, textTransform: "uppercase", flexShrink: 0 }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, color: stato.colore, letterSpacing: 0, flexShrink: 0 }}>
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: stato.colore }} />
           {stato.label}
         </span>
@@ -363,7 +363,7 @@ export function NuovoProtocolloView({
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {catalogoIbridi.map(g => (
         <div key={g.gruppo}>
-          <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", letterSpacing: 0.6, textTransform: "uppercase", marginBottom: 6 }}>{g.gruppo}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: "#9AA0A8", letterSpacing: "-0.01em", marginBottom: 6 }}>{g.gruppo}</div>
           <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 12, overflow: "hidden" }}>
             {g.voci.map((t, i) => (
               <button key={t.nome} onClick={t.action}
@@ -410,7 +410,7 @@ export function NuovoProtocolloView({
     return (
       <div style={{ padding: "20px 16px", maxWidth: 480, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
-          <span style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 1 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 550, color: "#63686F", letterSpacing: 0 }}>
             {attivi.length === 1 ? "Protocollo in corso" : "Protocolli in corso"}
           </span>
           {attivi.length > 1 && (
@@ -466,7 +466,7 @@ export function NuovoProtocolloView({
         <div style={{ marginTop: 22, borderTop: "1px solid #1F1F23", paddingTop: 14 }}>
           <button onClick={() => setCatalogoAperto(o => !o)}
             style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit" }}>
-            <span style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 1 }}>
+            <span style={{ fontSize: 12.5, fontWeight: 550, color: "#63686F", letterSpacing: 0 }}>
               Gli altri protocolli
             </span>
             <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#5f5e5a" }}>
@@ -495,10 +495,10 @@ export function NuovoProtocolloView({
       {/* ── Step tipo: profilo + scelta protocollo ── */}
       {step === "tipo" && (
         <div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 23, fontWeight: 600, letterSpacing: 0.3, color: "#CFEF32", marginBottom: 4 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1.05, textTransform: "uppercase", color: "#F2F3F5", marginBottom: 10 }}>
             {categoria === "ibridi" ? "Protocolli ibridi" : "Che tipo di protocollo?"}
           </div>
-          <div style={{ fontSize: 13, color: "#A1A1AA", marginBottom: 18, lineHeight: 1.6 }}>
+          <div style={{ fontSize: 14, color: "#9AA0A8", marginBottom: 24, lineHeight: 1.6 }}>
             {categoria === "ibridi" ? "Forza + condizionamento · 2–6 giorni/sett" : "Scegli il percorso. Potrai cambiarlo in futuro."}
           </div>
 
@@ -506,16 +506,16 @@ export function NuovoProtocolloView({
           <>
           {/* Profilo inline */}
           <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14, padding: "16px 16px 14px", marginBottom: 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>Il tuo profilo</div>
+            <div style={{ fontSize: 17, fontWeight: 650, color: "#F2F3F5", letterSpacing: "-0.015em", marginBottom: 14 }}>Il tuo profilo</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
               <div>
-                <div style={{ fontSize: 10, color: "#71717A", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>Età</div>
+                <div style={{ fontSize: 12.5, color: "#9AA0A8", marginBottom: 6 }}>Età</div>
                 <input type="number" inputMode="numeric" placeholder="30" value={eta}
                   onChange={e => { setEta(e.target.value); const v = Number(e.target.value); if (v >= 10 && v <= 100) setProfile(p => ({ ...p, age: v })); }}
                   style={{ ...inputStyle, padding: "9px 10px", fontSize: 16 }} />
               </div>
               <div>
-                <div style={{ fontSize: 10, color: "#71717A", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>Sesso</div>
+                <div style={{ fontSize: 12.5, color: "#9AA0A8", marginBottom: 6 }}>Sesso</div>
                 <div style={{ display: "flex", gap: 5 }}>
                   {["M","F"].map(s => (
                     <button key={s} onClick={() => { setSesso(s); setProfile(p => ({ ...p, sex: s })); }}
@@ -526,7 +526,7 @@ export function NuovoProtocolloView({
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 10, color: "#71717A", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>Peso (kg)</div>
+                <div style={{ fontSize: 12.5, color: "#9AA0A8", marginBottom: 6 }}>Peso (kg)</div>
                 <input type="number" inputMode="decimal" placeholder="80" value={peso}
                   onChange={e => { setPeso(e.target.value); const v = Number(e.target.value); if (v >= 20 && v <= 350) setProfile(p => ({ ...p, weight: v })); }}
                   style={{ ...inputStyle, padding: "9px 10px", fontSize: 16 }} />
@@ -579,17 +579,17 @@ export function NuovoProtocolloView({
             };
             // Etichette di gruppo neutre: il colore vive solo nei pallini di famiglia e nel lime dell'attivo
             const gruppoLabel = (testo) => (
-              <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", letterSpacing: 0.6, textTransform: "uppercase", margin: "0 0 6px 2px" }}>{testo}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: "#9AA0A8", letterSpacing: "-0.01em", margin: "0 0 6px 2px" }}>{testo}</div>
             );
             const cardProto = (t, compatta = false) => (
               <button key={t.nome} onClick={t.action}
-                style={{ textAlign: "left", background: "#0d0d0f", border: `1px solid ${t.state ? "rgba(207,240,50,0.45)" : "#2A2A2E"}`, borderRadius: 12, padding: compatta ? "10px 12px" : "14px 12px", cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", gap: compatta ? 3 : 6 }}>
+                style={{ textAlign: "left", background: "#101114", border: t.state ? "1.5px solid #CFEF32" : "1.5px solid transparent", borderRadius: 20, padding: compatta ? "14px 15px" : "17px 16px", cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", gap: compatta ? 5 : 8 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 7, width: "100%" }}>
                   <span style={{ width: 7, height: 7, borderRadius: "50%", flexShrink: 0, background: famOf(t.nome) }} />
-                  <div style={{ fontSize: compatta ? 13 : 14, fontWeight: 700, color: "#ededed" }}>{t.nome}</div>
-                  {t.state && <span style={{ fontSize: 8, fontWeight: 700, color: "#CFEF32", border: "1px solid rgba(207,240,50,0.4)", borderRadius: 8, padding: "1px 6px", marginLeft: "auto" }}>ATTIVO</span>}
+                  <div style={{ fontSize: compatta ? 14.5 : 16, fontWeight: 650, color: "#F2F3F5", letterSpacing: "-0.015em" }}>{t.nome}</div>
+                  {t.state && <span style={{ fontSize: 10.5, fontWeight: 650, color: "#CFEF32", background: "rgba(207,240,50,0.14)", border: "none", borderRadius: 999, padding: "3px 9px", marginLeft: "auto" }}>Attivo</span>}
                 </div>
-                <div style={{ fontSize: compatta ? 10 : 11, color: "#A1A1AA", lineHeight: 1.3 }}>{t.desc}</div>
+                <div style={{ fontSize: compatta ? 12 : 12.5, color: "#9AA0A8", lineHeight: 1.5 }}>{t.desc}</div>
                 {!compatta && (
                   <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 3, width: "100%" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#71717A" }}>
@@ -647,12 +647,12 @@ export function NuovoProtocolloView({
           const [durata] = (p.durataTxt || "").split(" · ");
           return (
             <button key={base} onClick={() => scegliClassico(base)}
-              style={{ textAlign: "left", background: "#0d0d0f", border: "1px solid #2A2A2E", borderRadius: 12, padding: "14px 12px", cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", gap: 6 }}>
+              style={{ textAlign: "left", background: "#101114", border: "none", borderRadius: 20, padding: "17px 16px", cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 7, width: "100%" }}>
                 <span style={{ width: 7, height: 7, borderRadius: "50%", flexShrink: 0, background: colore }} />
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#ededed", lineHeight: 1.25 }}>{nomeFamiglia(p)}</div>
+                <div style={{ fontSize: 16, fontWeight: 650, color: "#F2F3F5", lineHeight: 1.25, letterSpacing: "-0.015em" }}>{nomeFamiglia(p)}</div>
               </div>
-              <div style={{ fontSize: 11, color: "#A1A1AA", lineHeight: 1.3 }}>{p.obiettivo}</div>
+              <div style={{ fontSize: 12.5, color: "#9AA0A8", lineHeight: 1.5 }}>{p.obiettivo}</div>
               <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 3, width: "100%" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#71717A" }}>
                   <span>Giorni/sett</span><span style={{ color: "#aaa", fontWeight: 700 }}>{opz.join(" o ")}</span>
@@ -667,7 +667,7 @@ export function NuovoProtocolloView({
         };
         return (
         <div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 23, fontWeight: 600, letterSpacing: 0.3, color: "#CFEF32", marginBottom: 4 }}>Protocolli classici</div>
+          <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1.05, textTransform: "uppercase", color: "#F2F3F5", marginBottom: 10 }}>Protocolli classici</div>
           <div style={{ fontSize: 13, color: "#A1A1AA", marginBottom: 16, lineHeight: 1.6 }}>
             Fasi progressive · 3-4 giorni/sett
           </div>
@@ -684,7 +684,7 @@ export function NuovoProtocolloView({
             const colore = FASE_COLORE[fase] || "#A1A1AA";
             return (
               <div key={fase}>
-                <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", letterSpacing: 0.6, textTransform: "uppercase", margin: "0 0 6px 2px" }}>{fase}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#9AA0A8", letterSpacing: "-0.01em", margin: "0 0 6px 2px" }}>{fase}</div>
                 <div style={{ display: "grid", gridTemplateColumns: gruppo.length === 1 ? "1fr" : "1fr 1fr", gap: 8, marginBottom: 14 }}>
                   {gruppo.map((p) => cardClassico(p, colore))}
                 </div>
@@ -702,7 +702,7 @@ export function NuovoProtocolloView({
       {/* ── Step 2: giorni (con WeekPicker visuale) ── */}
       {step === 2 && proto && (
         <div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 23, fontWeight: 600, letterSpacing: 0.3, color: "#CFEF32", marginBottom: 4 }}>{proto.nome}</div>
+          <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1.05, textTransform: "uppercase", color: "#F2F3F5", marginBottom: 10 }}>{proto.nome}</div>
           <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 18, lineHeight: 1.5 }}>{proto.descrizione}</div>
 
           {opzioniGiorni(protocolloSceltoId || "2").length > 1 && (
