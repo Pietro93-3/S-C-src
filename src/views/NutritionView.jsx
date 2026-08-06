@@ -7,6 +7,8 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { IconPlus, IconClose, IconChevron, IconBarcode } from "../components/icons.jsx";
 import { BarcodeScanner, ProdottoTrovato } from "../components/BarcodeScanner.jsx";
 import { RicettaModal } from "../components/NutriCibi.jsx";
+import { ApprofondimentiTab } from "../components/NutriApprofondimenti.jsx";
+import { stimaAdattiva } from "../lib/tdeeAdattivo.js";
 import { AnalisiTab } from "../components/NutriAnalisi.jsx";
 import { DispendioTab } from "../components/NutriDispendio.jsx";
 import { FaseNutrizionale } from "../components/NutriFasi.jsx";
@@ -453,7 +455,7 @@ export function NutritionView() {
   });
   const cambiaTab = t => { setTab(t); try { localStorage.setItem("pb_nutri_tab", t); } catch { /* no-op */ } };
   // Tornando su Progressi si riapre l'ultima sottosezione usata
-  const sottoProgressi = ["dispendio", "analisi", "obiettivi"].includes(tab) ? tab : null;
+  const sottoProgressi = ["approfondimenti", "dispendio", "analisi", "obiettivi"].includes(tab) ? tab : null;
   const [addPasto, setAddPasto] = useState(null);
   const [editQta, setEditQta] = useState(null);
   // Punto di vista del cruscotto: consumato o rimanente.
@@ -492,6 +494,13 @@ export function NutritionView() {
   // traducono in tassi prudenti — mezzo punto percentuale a settimana in
   // definizione preserva la massa magra, un quarto in massa limita il grasso.
   const ritmoPctSett = { perdere: -0.5, aumentare: 0.25 }[profile?.obiettivoPeso] || 0;
+
+  // Stima adattiva del dispendio: la calcola la vista, così Approfondimenti e
+  // Dispendio mostrano lo stesso numero invece di ricalcolarlo ognuno per sé.
+  const stimaDispendio = useMemo(
+    () => stimaAdattiva({ foodLog, bwLog, profile, oggiKey: todayKeyNow() }),
+    [foodLog, bwLog, profile, todayKeyNow]
+  );
 
   // Totali per giorno della settimana mostrata: servono al riepilogo a colonne.
   const lunediSettimana = useMemo(() => {
@@ -535,9 +544,9 @@ export function NutritionView() {
         {/* Niente scheda "Cibi": la libreria degli alimenti si raggiunge dal
             diario, nel momento in cui serve davvero — quando stai aggiungendo. */}
         {[{ id: "oggi", label: "Oggi" }, { id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
-          const sel = tab === t.id || (t.id === "progressi" && ["dispendio", "analisi", "obiettivi"].includes(tab));
+          const sel = tab === t.id || (t.id === "progressi" && ["approfondimenti", "dispendio", "analisi", "obiettivi"].includes(tab));
           return (
-            <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "dispendio") : t.id)}
+            <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "approfondimenti") : t.id)}
               style={{ flex: 1, padding: "9px 0", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.card2 : "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 650 : 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", boxShadow: sel ? "0 1px 3px rgba(0,0,0,0.45)" : "none", transition: "background 180ms ease-out, color 180ms ease-out" }}>
               {t.label}
             </button>
@@ -546,11 +555,11 @@ export function NutritionView() {
       </div>
 
       {/* Sottosezioni di Progressi */}
-      {["dispendio", "analisi", "obiettivi"].includes(tab) && (
+      {["approfondimenti", "dispendio", "analisi", "obiettivi"].includes(tab) && (
         <div style={{ display: "flex", gap: 14, marginBottom: spaceUi.row, paddingLeft: 2 }}>
           {/* Sottosezioni come voci di testo, non come seconda fila di pulsanti:
               due file di pillole in cima erano il rumore piu' evidente. */}
-          {[["dispendio", "Dispendio"], ["analisi", "Analisi"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
+          {[["approfondimenti", "Tutti"], ["dispendio", "Dispendio"], ["analisi", "Analisi"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
             const sel = tab === id;
             return (
               <button key={id} onClick={() => cambiaTab(id)}
@@ -743,6 +752,9 @@ export function NutritionView() {
 
           </SwipeGiorni>
         </>
+      ) : tab === "approfondimenti" ? (
+        <ApprofondimentiTab stima={stimaDispendio} foodLog={foodLog} bwLog={bwLog}
+          oggiKey={todayKeyNow()} ritmoPctSett={ritmoPctSett} onVai={cambiaTab} />
       ) : tab === "dispendio" ? (
         <DispendioTab foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
           obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} waistLog={waistLog} />

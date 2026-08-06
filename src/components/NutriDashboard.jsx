@@ -244,7 +244,7 @@ export function DashboardNutrizione({
         />
       </Sezione>
 
-      <Sezione titolo="Approfondimenti" azione="Vedi tutto" onAzione={() => onVai("dispendio")}>
+      <Sezione titolo="Approfondimenti" azione="Vedi tutto" onAzione={() => onVai("approfondimenti")}>
         <div style={griglia2}>
           <Card titolo="Dispendio" periodo="Stimato oggi"
             valore={dispendio?.pronto ? r0(dispendio.kcalStimate) : "—"}
