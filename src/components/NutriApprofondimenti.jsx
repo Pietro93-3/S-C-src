@@ -115,7 +115,7 @@ export function ApprofondimentiTab({ stima, foodLog, bwLog, oggiKey, ritmoPctSet
 
         <CardGrande titolo="Peso tendenziale" periodo="Ultimi 7 giorni"
           valore={stima?.pronto ? r1(stima.pesoTrend) : "—"} unita="kg"
-          onClick={() => onVai("dispendio")}>
+          onClick={() => onVai("peso")}>
           <Linea valori={seriePeso} colore={C_PESO} punti />
         </CardGrande>
 

@@ -86,7 +86,7 @@ function Confidenza({ valore }) {
 }
 
 // ─── Selettore di periodo ─────────────────────────────────────────────────────
-function Periodo({ valore, onChange, opzioni }) {
+export function Periodo({ valore, onChange, opzioni }) {
   return (
     <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: 999, padding: 3 }}>
       {opzioni.map(([v, label]) => {
