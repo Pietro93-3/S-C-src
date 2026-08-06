@@ -9,7 +9,7 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { getTimerSession, setTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
 import { loadLS, saveLS } from "../lib/storage.js";
 import { IconPlay } from "../components/icons.jsx";
-import { sectionColor } from "../lib/tokens.js";
+import { sectionColor, ui } from "../lib/tokens.js";
 import { sbloccaAudio, beep, volumeTimer, impostaVolumeTimer, provaSuono } from "../lib/suonoTimer.js";
 import { giriDaIstanti, statisticheGiri, letturaDeriva, fmtGiro } from "../lib/giri.js";
 
@@ -34,7 +34,7 @@ function PickerModal({ title, options, value, onPick, onClose, colore, custom })
   // Tempo personalizzato: minuti (custom="min") oppure minuti+secondi (custom="sec")
   const [cMin, setCMin] = useState("");
   const [cSec, setCSec] = useState("");
-  const inputStyle = { width: 58, background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 10, color: "#fff", fontSize: 17, fontWeight: 800, padding: "9px 8px", textAlign: "center", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" };
+  const inputStyle = { width: 62, background: ui.inset, border: "none", borderRadius: 12, color: ui.t1, fontSize: 17, fontWeight: 650, padding: "9px 8px", textAlign: "center", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" };
   const confermaCustom = () => {
     // "1.30" o "1,30" nel campo minuti = 1 minuto e 30 secondi (notazione orologio)
     const raw = String(cMin).trim().replace(",", ".");
@@ -53,22 +53,22 @@ function PickerModal({ title, options, value, onPick, onClose, colore, custom })
     <div onClick={onClose}
       style={{ position: "fixed", inset: 0, zIndex: 1200, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div onClick={e => e.stopPropagation()}
-        style={{ background: "#141416", border: "1px solid #3A3A40", borderRadius: 18, width: "100%", maxWidth: 320, maxHeight: "70vh", display: "flex", flexDirection: "column", overflow: "clip" }}>
-        <div style={{ padding: "14px 16px 8px", fontSize: 11, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.8, textAlign: "center" }}>{title}</div>
+        style={{ background: ui.card2, border: "none", borderRadius: 24, boxShadow: "0 20px 60px rgba(0,0,0,0.6)", width: "100%", maxWidth: 320, maxHeight: "70vh", display: "flex", flexDirection: "column", overflow: "clip" }}>
+        <div style={{ padding: "18px 18px 10px", fontSize: 15, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em", textAlign: "center" }}>{title}</div>
         <div style={{ overflowY: "auto", flex: 1, padding: "4px 10px" }}>
           {options.map(o => {
             const sel = o.v === value;
             return (
               <button key={o.v} ref={sel ? selRef : null} onClick={() => onPick(o.v)}
-                style={{ display: "block", width: "100%", padding: "11px 12px", background: sel ? `${colore}14` : "transparent", border: "none", borderRadius: 10, color: sel ? colore : "#999", fontSize: sel ? 17 : 14.5, fontWeight: sel ? 900 : 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center", fontVariantNumeric: "tabular-nums", transition: "all 120ms ease" }}>
+                style={{ display: "block", width: "100%", padding: "11px 12px", background: sel ? `${colore}14` : "transparent", border: "none", borderRadius: 12, color: sel ? colore : ui.t2, fontSize: sel ? 18 : 15, fontWeight: sel ? 700 : 450, cursor: "pointer", fontFamily: "inherit", textAlign: "center", fontVariantNumeric: "tabular-nums", transition: "all 120ms ease" }}>
                 {o.label}
               </button>
             );
           })}
         </div>
         {custom && (
-          <div style={{ borderTop: "1px solid #2A2A2E", padding: "10px 12px 2px" }}>
-            <div style={{ fontSize: 10.5, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, textAlign: "center", marginBottom: 8 }}>Tempo personalizzato</div>
+          <div style={{ borderTop: `1px solid ${ui.hairline}`, padding: "12px 14px 4px" }}>
+            <div style={{ fontSize: 13, fontWeight: 550, color: ui.t2, textAlign: "center", marginBottom: 10 }}>Tempo personalizzato</div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
               <input type="number" inputMode="numeric" min={0} placeholder="min" value={cMin}
                 onChange={e => setCMin(e.target.value)}
@@ -82,14 +82,14 @@ function PickerModal({ title, options, value, onPick, onClose, colore, custom })
                 </>
               )}
               <button onClick={confermaCustom}
-                style={{ padding: "9px 14px", background: "transparent", border: `1px solid ${colore}`, borderRadius: 10, color: colore, fontWeight: 900, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ padding: "10px 16px", background: `${colore}1F`, border: "none", borderRadius: 12, color: colore, fontWeight: 650, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
                 Usa
               </button>
             </div>
           </div>
         )}
         <button onClick={onClose}
-          style={{ margin: 10, padding: "12px", background: colore, border: "none", borderRadius: 12, color: "#0A0A0B", fontWeight: 900, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ margin: 12, padding: "14px", background: colore, border: "none", borderRadius: 14, color: "#0A0A0B", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
           OK
         </button>
       </div>
@@ -113,11 +113,11 @@ function VolumeTimer() {
         onPointerUp={() => provaSuono()}
         aria-label="Volume dei segnali acustici"
         style={{ flex: 1, accentColor: "#CFEF32", minWidth: 0 }} />
-      <span style={{ fontSize: 11.5, color: pct === 0 ? "#F0883E" : "#A1A1AA", width: 42, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+      <span style={{ fontSize: 12.5, color: pct === 0 ? "#F0883E" : ui.t2, width: 42, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
         {pct === 0 ? "muto" : `${pct}%`}
       </span>
       <button type="button" onClick={provaSuono}
-        style={{ background: "transparent", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", fontSize: 11.5, padding: "5px 10px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
+        style={{ background: ui.inset, border: "none", borderRadius: 10, color: ui.t2, fontSize: 12.5, padding: "6px 11px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
         Prova
       </button>
     </div>
@@ -134,22 +134,22 @@ function ResocontoGiri({ giri, colore }) {
   const maxDurata = Math.max(...giri.map(g => g.durata), 1);
 
   return (
-    <div style={{ marginTop: 14, background: "#0A0A0B", border: "1px solid #1E1E22", borderRadius: 12, padding: "12px 13px", textAlign: "left" }}>
+    <div style={{ marginTop: 16, background: ui.inset, border: "none", borderRadius: 14, padding: "14px 15px", textAlign: "left" }}>
       <div style={{ display: "flex", alignItems: "baseline", marginBottom: 10 }}>
-        <span style={{ fontSize: 10.5, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.8 }}>Tempi per giro</span>
-        <span style={{ marginLeft: "auto", fontSize: 11, color: "#71717A" }}>media {fmtGiro(s.media)}</span>
+        <span style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1, letterSpacing: "-0.01em" }}>Tempi per giro</span>
+        <span style={{ marginLeft: "auto", fontSize: 12.5, color: ui.t3 }}>media {fmtGiro(s.media)}</span>
       </div>
 
       {giri.map(g => (
         <div key={g.n} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
-          <span style={{ fontSize: 11, color: "#5f5e5a", width: 18, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{g.n}</span>
-          <div style={{ flex: 1, height: 6, background: "#141416", borderRadius: 3, overflow: "clip" }}>
+          <span style={{ fontSize: 12.5, color: ui.t3, width: 18, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{g.n}</span>
+          <div style={{ flex: 1, height: 6, background: "rgba(255,255,255,0.07)", borderRadius: 3, overflow: "clip" }}>
             <div style={{
               width: `${(g.durata / maxDurata) * 100}%`, height: "100%", borderRadius: 3,
               background: !g.completo ? "#2A2A2E" : g.n === s.migliore.n ? "#3FB950" : g.n === s.peggiore.n ? "#F0883E" : colore,
             }} />
           </div>
-          <span style={{ fontSize: 11.5, color: g.completo ? "#ddd" : "#5f5e5a", width: 46, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ fontSize: 12.5, color: g.completo ? ui.t1 : ui.t3, width: 46, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
             {fmtGiro(g.durata)}
           </span>
         </div>
@@ -159,9 +159,9 @@ function ResocontoGiri({ giri, colore }) {
         <span style={{ color: "#3FB950" }}>più veloce: giro {s.migliore.n} · {fmtGiro(s.migliore.durata)}</span>
         <span style={{ color: "#F0883E" }}>più lento: giro {s.peggiore.n} · {fmtGiro(s.peggiore.durata)}</span>
       </div>
-      {deriva && <div style={{ fontSize: 11.5, color: deriva.colore, marginTop: 5 }}>{deriva.testo}</div>}
+      {deriva && <div style={{ fontSize: 12.5, color: deriva.colore, marginTop: 5 }}>{deriva.testo}</div>}
       {giri.some(g => !g.completo) && (
-        <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 5 }}>L'ultimo giro non è stato completato: resta fuori dalle medie.</div>
+        <div style={{ fontSize: 12, color: ui.t3, marginTop: 5 }}>L'ultimo giro non è stato completato: resta fuori dalle medie.</div>
       )}
     </div>
   );
@@ -170,9 +170,9 @@ function ResocontoGiri({ giri, colore }) {
 function ValueRow({ label, display, onTap, colore, piccolo }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, margin: piccolo ? "6px 0" : "12px 0" }}>
-      <span style={{ fontSize: piccolo ? 15 : 24, fontWeight: 700, color: piccolo ? "#71717A" : "#e8e8e8", minWidth: 105, textAlign: "right" }}>{label}</span>
+      <span style={{ fontSize: piccolo ? 15 : 24, fontWeight: 600, color: piccolo ? ui.t2 : ui.t1, letterSpacing: "-0.02em", minWidth: 105, textAlign: "right" }}>{label}</span>
       <button onClick={onTap}
-        style={{ minWidth: piccolo ? 78 : 116, padding: piccolo ? "9px 14px" : "13px 18px", background: "transparent", border: `2px solid ${colore}`, borderRadius: 16, color: "#fff", fontSize: piccolo ? 18 : 30, fontWeight: 900, fontVariantNumeric: "tabular-nums", cursor: "pointer", fontFamily: "inherit", lineHeight: 1.1 }}>
+        style={{ minWidth: piccolo ? 82 : 122, padding: piccolo ? "10px 15px" : "14px 20px", background: `${colore}1F`, border: "none", borderRadius: 16, color: ui.t1, fontSize: piccolo ? 18 : 30, fontWeight: 700, fontVariantNumeric: "tabular-nums", cursor: "pointer", fontFamily: "inherit", lineHeight: 1.1 }}>
         {display}
       </button>
     </div>
@@ -537,9 +537,9 @@ function RunningTimer({ session, onExit, onSave }) {
       setTimerSession(s => ({ ...s, startTs: Date.now() + Math.min(s.cfg.prepSec ?? PREP_SEC, 10) * 1000 }));
     };
     return (
-      <div style={{ background: "#0A0A0B", border: "1px solid #2A2A2E", borderRadius: 16, padding: "20px 16px", textAlign: "center" }}>
+      <div style={{ background: ui.card, border: "none", borderRadius: 24, padding: "22px 18px", textAlign: "center" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
-          <span style={{ flex: 1, textAlign: "left", fontSize: 11, fontWeight: 800, color: def.colore, textTransform: "uppercase", letterSpacing: 0.8 }}>{def.label}</span>
+          <span style={{ flex: 1, textAlign: "left", fontSize: 12.5, fontWeight: 650, color: def.colore, letterSpacing: 0 }}>{def.label}</span>
           <button onClick={onExit} aria-label="Chiudi timer"
             style={{ background: "none", border: "none", color: "#71717A", fontSize: 15, cursor: "pointer", padding: "2px 4px" }}>✕</button>
         </div>
@@ -555,7 +555,7 @@ function RunningTimer({ session, onExit, onSave }) {
           Tempo totale: <span style={{ color: "#e8e8e8", fontWeight: 700 }}>0:00</span>
         </div>
         {esercizi?.length > 0 && (
-          <div style={{ marginTop: 14, background: "#141416", border: "1px solid #2A2A2E", borderRadius: 12, padding: "10px 12px", textAlign: "left" }}>
+          <div style={{ marginTop: 16, background: ui.inset, border: "none", borderRadius: 14, padding: "13px 14px", textAlign: "left" }}>
             {esercizi.map((e, i) => (
               <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13.5 }}>
                 <span style={{ fontWeight: 800, color: def.colore, minWidth: 32, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{e.reps ? `${e.reps}×` : "·"}</span>
@@ -565,7 +565,7 @@ function RunningTimer({ session, onExit, onSave }) {
           </div>
         )}
         {prepSec > 0 && (
-          <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 12 }}>al tap partono {prepSec}" di preparazione</div>
+          <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 12 }}>al tap partono {prepSec}" di preparazione</div>
         )}
       </div>
     );
@@ -583,9 +583,9 @@ function RunningTimer({ session, onExit, onSave }) {
   const showPauseResume = !done && fermato == null;
 
   return (
-    <div style={{ background: "#0A0A0B", border: `1px solid ${running ? colore + "55" : "#2A2A2E"}`, borderRadius: 16, padding: "20px 16px", textAlign: "center", transition: "border-color 300ms ease" }}>
+    <div style={{ background: ui.card, border: "none", borderRadius: 24, padding: "22px 18px", textAlign: "center", boxShadow: running ? `0 0 0 1px ${colore}33, 0 10px 40px ${colore}14` : "none", transition: "box-shadow 300ms ease" }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
-        <span style={{ flex: 1, textAlign: "left", fontSize: 11, fontWeight: 800, color: colore, textTransform: "uppercase", letterSpacing: 0.8 }}>{sub}</span>
+        <span style={{ flex: 1, textAlign: "left", fontSize: 12.5, fontWeight: 650, color: colore, letterSpacing: 0 }}>{sub}</span>
         <button onClick={onExit} aria-label="Chiudi timer"
           style={{ background: "none", border: "none", color: "#71717A", fontSize: 15, cursor: "pointer", padding: "2px 4px" }}>✕</button>
       </div>
@@ -617,13 +617,13 @@ function RunningTimer({ session, onExit, onSave }) {
         </>
       ) : (
         <>
-          <div style={{ fontSize: 13, fontWeight: 800, color: inPrep ? "#F0883E" : done ? "#3FB950" : "#A1A1AA", textTransform: "uppercase", letterSpacing: 1, margin: "14px 0 6px" }}>{label}</div>
+          <div style={{ fontSize: 14, fontWeight: 650, color: inPrep ? "#F0883E" : done ? "#3FB950" : ui.t2, letterSpacing: "-0.01em", margin: "14px 0 6px" }}>{label}</div>
           <div style={{ fontFamily: "var(--font-display)", fontSize: 92, fontWeight: 600, color: done ? "#3FB950" : running ? colore : "#e8e8e8", fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
             {display}
           </div>
 
           {frac !== null && (
-            <div style={{ height: 5, background: "#1E1E22", borderRadius: 3, marginTop: 18, overflow: "clip" }}>
+            <div style={{ height: 5, background: "rgba(255,255,255,0.07)", borderRadius: 3, marginTop: 18, overflow: "clip" }}>
               <div style={{ height: "100%", width: `${frac * 100}%`, background: inPrep ? "#F0883E" : done ? "#3FB950" : colore, borderRadius: 3, transition: "width 300ms linear" }} />
             </div>
           )}
@@ -640,12 +640,12 @@ function RunningTimer({ session, onExit, onSave }) {
         const cur = esercizi[idx];
         const next = esercizi[(idx + 1) % esercizi.length];
         return (
-          <div style={{ marginTop: 14, background: `${def.colore}10`, border: `1px solid ${def.colore}44`, borderRadius: 12, padding: "12px 10px" }}>
+          <div style={{ marginTop: 16, background: `${def.colore}14`, border: "none", borderRadius: 14, padding: "14px 12px" }}>
             <div style={{ fontSize: 22, fontWeight: 900, color: def.colore }}>
               {cur.reps ? `${cur.reps} × ` : ""}{cur.nome}
             </div>
             {esercizi.length > 1 && (
-              <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: ui.t2, marginTop: 4 }}>
                 prossimo: {next.reps ? `${next.reps} × ` : ""}{next.nome}
               </div>
             )}
@@ -655,7 +655,7 @@ function RunningTimer({ session, onExit, onSave }) {
 
       {/* Altri modi con esercizi: lista fissa del round sotto il cronometro */}
       {mode !== "emom" && esercizi?.length > 0 && !inPrep && (
-        <div style={{ marginTop: 14, background: "#141416", border: "1px solid #2A2A2E", borderRadius: 12, padding: "10px 12px", textAlign: "left" }}>
+        <div style={{ marginTop: 16, background: ui.inset, border: "none", borderRadius: 14, padding: "13px 14px", textAlign: "left" }}>
           {esercizi.map((e, i) => (
             <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13.5 }}>
               <span style={{ fontWeight: 800, color: def.colore, minWidth: 32, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{e.reps ? `${e.reps}×` : "·"}</span>
@@ -668,12 +668,12 @@ function RunningTimer({ session, onExit, onSave }) {
       {/* Tap round per AMRAP / FOR TIME */}
       {(mode === "amrap" || mode === "fortime") && !inPrep && (
         <button onClick={() => conRound && running && setTimerSession(s => ({ ...s, marks: [...s.marks, t] }))} disabled={!conRound || !running}
-          style={{ width: "100%", marginTop: 16, padding: "16px 10px", background: conRound && running ? `${def.colore}14` : "#141416", border: `1px dashed ${conRound && running ? def.colore + "88" : "#2A2A2E"}`, borderRadius: 14, cursor: conRound && running ? "pointer" : "default", fontFamily: "inherit" }}>
+          style={{ width: "100%", marginTop: 16, padding: "16px 10px", background: conRound && running ? `${def.colore}1F` : ui.inset, border: `1px dashed ${conRound && running ? def.colore + "88" : "#2A2A2E"}`, borderRadius: 14, cursor: conRound && running ? "pointer" : "default", fontFamily: "inherit" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
             <span style={{ fontSize: 40, fontWeight: 900, color: conRound && running ? def.colore : "#71717A", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{marks.length}</span>
             <span style={{ textAlign: "left" }}>
-              <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: conRound && running ? "#ddd" : "#71717A", textTransform: "uppercase", letterSpacing: 0.5 }}>+ Round</span>
-              <span style={{ display: "block", fontSize: 11, color: "#5f5e5a", marginTop: 1 }}>
+              <span style={{ display: "block", fontSize: 14.5, fontWeight: 650, color: conRound && running ? ui.t1 : ui.t3, letterSpacing: "-0.01em" }}>+ Round</span>
+              <span style={{ display: "block", fontSize: 12.5, color: ui.t3, marginTop: 1 }}>
                 {lastSplit !== null ? `ultimo giro: ${fmt(lastSplit)}` : "tocca a ogni giro completato"}
               </span>
             </span>
@@ -684,24 +684,24 @@ function RunningTimer({ session, onExit, onSave }) {
       <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
         {showTraguardo && (
           <button onClick={() => setTimerSession(s => ({ ...s, fermato: t }))}
-            style={{ flex: 2, background: "#3FB950", color: "#0A0A0B", border: "none", borderRadius: 12, padding: "14px", fontWeight: 900, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flex: 2, background: "#3FB950", color: "#0A0A0B", border: "none", borderRadius: 14, padding: "16px", fontWeight: 700, fontSize: 15.5, cursor: "pointer", fontFamily: "inherit" }}>
             ⏹ Traguardo!
           </button>
         )}
         {showFermato && (
           <button onClick={() => setTimerSession(s => ({ ...s, fermato: t }))}
-            style={{ flex: 2, background: "#F85149", color: "#fff", border: "none", borderRadius: 12, padding: "14px", fontWeight: 900, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flex: 2, background: "#F85149", color: "#fff", border: "none", borderRadius: 14, padding: "16px", fontWeight: 700, fontSize: 15.5, cursor: "pointer", fontFamily: "inherit" }}>
             ✕ Fermato
           </button>
         )}
         {showPauseResume && (
           <button onClick={() => { running ? pausa() : riprendi(); sbloccaAudio(); }}
-            style={{ flex: (showTraguardo || showFermato) ? 1 : 2, background: running ? "#2A2A2E" : colore, color: running ? "#aaa" : "#0A0A0B", border: "none", borderRadius: 12, padding: "14px", fontWeight: 900, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flex: (showTraguardo || showFermato) ? 1 : 2, background: running ? ui.card2 : colore, color: running ? ui.t1 : "#0A0A0B", border: "none", borderRadius: 14, padding: "16px", fontWeight: 700, fontSize: 15.5, cursor: "pointer", fontFamily: "inherit" }}>
             {running ? "⏸ Pausa" : "▶ Riprendi"}
           </button>
         )}
         <button onClick={restart}
-          style={{ flex: 1, background: "transparent", color: "#71717A", border: "1px solid #3A3A40", borderRadius: 12, padding: "14px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ flex: 1, background: ui.card2, color: ui.t2, border: "none", borderRadius: 14, padding: "16px", fontWeight: 600, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" }}>
           ↺
         </button>
       </div>
@@ -746,7 +746,7 @@ function RunningTimer({ session, onExit, onSave }) {
                 giri: giriDaIstanti(marks, fermato != null ? fermato : t),
               });
             }}
-              style={{ width: "100%", marginTop: 12, background: "#3FB950", color: "#0A0A0B", border: "none", borderRadius: 12, padding: "14px", fontWeight: 900, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ width: "100%", marginTop: 12, background: "#3FB950", color: "#0A0A0B", border: "none", borderRadius: 14, padding: "16px", fontWeight: 700, fontSize: 15.5, cursor: "pointer", fontFamily: "inherit" }}>
               {session.wod ? `Salva risultato · ${session.wod.nome}` : "Salva nel diario"}
             </button>
           )}
@@ -754,7 +754,7 @@ function RunningTimer({ session, onExit, onSave }) {
       )}
 
       {running && (
-        <div style={{ marginTop: 12, fontSize: 11, color: "#5f5e5a" }}>
+        <div style={{ marginTop: 12, fontSize: 12.5, color: ui.t3 }}>
           Il timer continua anche se cambi schermata o esci dall'app
         </div>
       )}
@@ -885,18 +885,19 @@ export function TimerView() {
     <div style={{ padding: "16px 0 24px" }}>
       {session ? (
         <>
-          <div style={{ fontSize: 20, fontWeight: 800, color: "#fff", marginBottom: 12 }}>Timer</div>
+          <div style={{ fontSize: 30, fontWeight: 800, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 18 }}>Timer</div>
           <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} />
         </>
       ) : (
         <>
+          <div style={{ fontSize: 30, fontWeight: 800, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 20 }}>Timer</div>
           {/* Selettore modalità — 2 righe da 3 */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 22 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 24 }}>
             {MODI.map(m => {
               const sel = mode === m.id;
               return (
                 <button key={m.id} onClick={() => setMode(m.id)}
-                  style={{ flex: "1 0 calc(33.33% - 6px)", padding: "10px 2px", borderRadius: 10, border: `1px solid ${sel ? m.colore : "#26262B"}`, background: sel ? `${m.colore}14` : "#1A1A1E", color: sel ? m.colore : "#777", fontWeight: 800, fontSize: 10.5, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.2, transition: "all 150ms ease" }}>
+                  style={{ flex: "1 0 calc(33.33% - 7px)", padding: "13px 2px", borderRadius: 14, border: "none", background: sel ? `${m.colore}22` : ui.card, color: sel ? m.colore : ui.t2, fontWeight: 650, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0, transition: "all 150ms ease" }}>
                   {m.label}
                 </button>
               );
@@ -905,10 +906,10 @@ export function TimerView() {
 
           {/* Titolo grande + frase descrittiva */}
           <div style={{ textAlign: "center", marginBottom: 20 }}>
-            <div style={{ fontSize: 40, fontWeight: 900, color: "#fff", letterSpacing: -1, lineHeight: 1 }}>
+            <div style={{ fontSize: 40, fontWeight: 700, color: ui.t1, letterSpacing: "-0.035em", lineHeight: 1 }}>
               {mode === "amrap" && (cfg.amrapExtra || []).length > 0 ? `${(cfg.amrapExtra || []).length + 1} x ${def.label}` : def.label}
             </div>
-            <div style={{ fontSize: 15, color: "#A1A1AA", marginTop: 8, lineHeight: 1.4, padding: "0 20px" }}>{frase}</div>
+            <div style={{ fontSize: 14.5, color: ui.t2, marginTop: 10, lineHeight: 1.5, padding: "0 20px" }}>{frase}</div>
           </div>
 
           {/* Valori grandi tappabili */}
@@ -918,7 +919,7 @@ export function TimerView() {
                 <ValueRow label="Durata" display={fmt(cfg.amrapMin * 60)} onTap={() => setPicker("amrapMin")} colore={def.colore} />
                 {/* Blocchi AMRAP aggiuntivi: ognuno con il proprio riposo e la propria durata */}
                 {(cfg.amrapExtra || []).map((b, i) => (
-                  <div key={i} style={{ marginTop: 12, border: "1px solid #2A2A2E", borderRadius: 14, padding: "10px 12px", position: "relative" }}>
+                  <div key={i} style={{ marginTop: 14, background: ui.card, border: "none", borderRadius: 18, padding: "14px 14px", position: "relative" }}>
                     <button onClick={() => up({ amrapExtra: (cfg.amrapExtra || []).filter((_, j) => j !== i) })} aria-label={`Rimuovi ${i + 2}° AMRAP`}
                       style={{ position: "absolute", top: 8, left: 10, background: "none", border: "none", color: "#71717A", fontSize: 16, cursor: "pointer", padding: 2, lineHeight: 1 }}>
                       ✕
@@ -931,11 +932,11 @@ export function TimerView() {
                   </div>
                 ))}
                 <button onClick={() => up({ amrapExtra: [...(cfg.amrapExtra || []), { rest: 120, min: cfg.amrapMin }] })}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed #3A3A40", borderRadius: 12, color: "#71717A", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                   <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi un altro AMRAP
                 </button>
                 {(cfg.amrapExtra || []).length > 0 && (
-                  <div style={{ textAlign: "center", fontSize: 12, color: "#5f5e5a", marginTop: 8 }}>
+                  <div style={{ textAlign: "center", fontSize: 12.5, color: ui.t3, marginTop: 8 }}>
                     totale {fmt(cfg.amrapMin * 60 + (cfg.amrapExtra || []).reduce((s, b) => s + b.rest + b.min * 60, 0))}
                   </div>
                 )}
@@ -946,7 +947,7 @@ export function TimerView() {
                 <ValueRow label="Time cap" display={cfg.capMin > 0 ? fmt(cfg.capMin * 60) : "—"} onTap={() => setPicker("capMin")} colore={def.colore} />
                 {/* Set: hanno senso solo col time cap, che dà la fine del set */}
                 {cfg.capMin > 0 && (cfg.ftSets > 1 ? (
-                  <div style={{ marginTop: 12, border: "1px solid #2A2A2E", borderRadius: 14, padding: "10px 12px", position: "relative" }}>
+                  <div style={{ marginTop: 14, background: ui.card, border: "none", borderRadius: 18, padding: "14px 14px", position: "relative" }}>
                     <button onClick={() => up({ ftSets: 1 })} aria-label="Rimuovi set"
                       style={{ position: "absolute", top: 8, left: 10, background: "none", border: "none", color: "#71717A", fontSize: 16, cursor: "pointer", padding: 2, lineHeight: 1 }}>
                       ✕
@@ -956,7 +957,7 @@ export function TimerView() {
                   </div>
                 ) : (
                   <button onClick={() => up({ ftSets: 2 })}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed #3A3A40", borderRadius: 12, color: "#71717A", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                     <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi set (opzionale)
                   </button>
                 ))}
@@ -971,12 +972,12 @@ export function TimerView() {
                   </div>
                 ) : (
                   <button onClick={() => up({ ftSignal: true })}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, padding: "10px", background: "transparent", border: "1px dashed #3A3A40", borderRadius: 12, color: "#71717A", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                     <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Segnale a intervalli (opzionale)
                   </button>
                 )}
                 {cfg.capMin > 0 && cfg.ftSets > 1 && (
-                  <div style={{ textAlign: "center", fontSize: 12, color: "#5f5e5a", marginTop: 8 }}>
+                  <div style={{ textAlign: "center", fontSize: 12.5, color: ui.t3, marginTop: 8 }}>
                     totale {fmt(cfg.ftSets * cfg.capMin * 60 + (cfg.ftSets - 1) * cfg.ftSetRest)}
                   </div>
                 )}
@@ -986,10 +987,10 @@ export function TimerView() {
               <>
                 <ValueRow label="Ogni" display={fmt(cfg.emomIntSec)} onTap={() => setPicker("emomInt")} colore={def.colore} />
                 <ValueRow label="per" display={fmt(cfg.emomRounds * cfg.emomIntSec)} onTap={() => setPicker("emomTot")} colore={def.colore} />
-                <div style={{ textAlign: "center", fontSize: 12, color: "#5f5e5a", marginTop: 2 }}>= {cfg.emomRounds} round</div>
+                <div style={{ textAlign: "center", fontSize: 12.5, color: ui.t3, marginTop: 2 }}>= {cfg.emomRounds} round</div>
                 {/* Set opzionale: ripete il blocco di round con un riposo in mezzo */}
                 {cfg.emomSets > 1 ? (
-                  <div style={{ marginTop: 12, border: "1px solid #2A2A2E", borderRadius: 14, padding: "10px 12px", position: "relative" }}>
+                  <div style={{ marginTop: 14, background: ui.card, border: "none", borderRadius: 18, padding: "14px 14px", position: "relative" }}>
                     <button onClick={() => up({ emomSets: 1 })} aria-label="Rimuovi set"
                       style={{ position: "absolute", top: 8, left: 10, background: "none", border: "none", color: "#71717A", fontSize: 16, cursor: "pointer", padding: 2, lineHeight: 1 }}>
                       ✕
@@ -999,12 +1000,12 @@ export function TimerView() {
                   </div>
                 ) : (
                   <button onClick={() => up({ emomSets: 2 })}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed #3A3A40", borderRadius: 12, color: "#71717A", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                     <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi set (opzionale)
                   </button>
                 )}
                 {cfg.emomSets > 1 && (
-                  <div style={{ textAlign: "center", fontSize: 12, color: "#5f5e5a", marginTop: 8 }}>
+                  <div style={{ textAlign: "center", fontSize: 12.5, color: ui.t3, marginTop: 8 }}>
                     totale {fmt(cfg.emomSets * cfg.emomRounds * cfg.emomIntSec + (cfg.emomSets - 1) * cfg.emomSetRest)}
                   </div>
                 )}
@@ -1017,7 +1018,7 @@ export function TimerView() {
                 <ValueRow label="Riposo" display={fmtSecLbl(cfg.tabRestSec)} onTap={() => setPicker("tabRest")} colore={def.colore} />
                 {/* Set opzionale */}
                 {cfg.tabSets > 1 ? (
-                  <div style={{ marginTop: 12, border: "1px solid #2A2A2E", borderRadius: 14, padding: "10px 12px", position: "relative" }}>
+                  <div style={{ marginTop: 14, background: ui.card, border: "none", borderRadius: 18, padding: "14px 14px", position: "relative" }}>
                     <button onClick={() => up({ tabSets: 1 })} aria-label="Rimuovi set"
                       style={{ position: "absolute", top: 8, left: 10, background: "none", border: "none", color: "#71717A", fontSize: 16, cursor: "pointer", padding: 2, lineHeight: 1 }}>
                       ✕
@@ -1027,11 +1028,11 @@ export function TimerView() {
                   </div>
                 ) : (
                   <button onClick={() => up({ tabSets: 2 })}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed #3A3A40", borderRadius: 12, color: "#71717A", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                     <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi set (opzionale)
                   </button>
                 )}
-                <div style={{ textAlign: "center", fontSize: 12, color: "#5f5e5a", marginTop: 8 }}>
+                <div style={{ textAlign: "center", fontSize: 12.5, color: ui.t3, marginTop: 8 }}>
                   totale {fmt(cfg.tabSets > 1
                     ? cfg.tabSets * cfg.tabRounds * (cfg.tabWorkSec + cfg.tabRestSec) + (cfg.tabSets - 1) * cfg.tabSetRest
                     : cfg.tabRounds * (cfg.tabWorkSec + cfg.tabRestSec))}
@@ -1042,14 +1043,14 @@ export function TimerView() {
               <>
                 <ValueRow label="Ogni" display={fmtSec(cfg.dbIntSec)} onTap={() => setPicker("dbInt")} colore={def.colore} />
                 <ValueRow label="Inizia da" display={`${cfg.dbStartRep} rep`} onTap={() => setPicker("dbStart")} colore={def.colore} />
-                <div style={{ textAlign: "center", fontSize: 12, color: "#5f5e5a", marginTop: 2 }}>+1 rep ogni intervallo · vai finché ce la fai</div>
+                <div style={{ textAlign: "center", fontSize: 12.5, color: ui.t3, marginTop: 2 }}>+1 rep ogni intervallo · vai finché ce la fai</div>
               </>
             )}
           </div>
 
           {/* Esercizi del round — opzionali, entrano nel diario col risultato */}
-          <div style={{ borderTop: "1px solid #1E1E22", marginTop: 14, paddingTop: 12 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 8 }}>
+          <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 12 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em", marginBottom: 10 }}>
               Esercizi {mode === "emom" ? "(uno per round, a rotazione)" : "del round"} — opzionale
             </div>
             {esercizi.map((e, i) => (
@@ -1065,27 +1066,27 @@ export function TimerView() {
             <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
               <input type="number" inputMode="numeric" placeholder="reps" value={exReps}
                 onChange={e => setExReps(e.target.value)}
-                style={{ width: 64, background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box" }} />
+                style={{ width: 64, background: ui.inset, border: "none", borderRadius: 12, color: ui.t1, fontSize: 16, padding: "11px 12px", fontFamily: "inherit", boxSizing: "border-box" }} />
               <input type="text" placeholder="es. Trazioni" value={exNome}
                 onChange={e => setExNome(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") addEx(); }}
-                style={{ flex: 1, background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", minWidth: 0 }} />
+                style={{ flex: 1, background: ui.inset, border: "none", borderRadius: 12, color: ui.t1, fontSize: 16, padding: "11px 12px", fontFamily: "inherit", boxSizing: "border-box", minWidth: 0 }} />
               <button onClick={addEx} disabled={!exNome.trim()}
-                style={{ background: exNome.trim() ? `${def.colore}22` : "transparent", border: `1px solid ${exNome.trim() ? def.colore : "#3A3A40"}`, borderRadius: 8, padding: "9px 14px", color: exNome.trim() ? def.colore : "#555", fontWeight: 800, fontSize: 14, cursor: exNome.trim() ? "pointer" : "default", fontFamily: "inherit" }}>+</button>
+                style={{ background: exNome.trim() ? `${def.colore}22` : ui.inset, border: "none", borderRadius: 12, padding: "11px 15px", color: exNome.trim() ? def.colore : "#555", fontWeight: 800, fontSize: 14, cursor: exNome.trim() ? "pointer" : "default", fontFamily: "inherit" }}>+</button>
             </div>
           </div>
 
           {/* Preparazione — riga piccola */}
-          <div style={{ borderTop: "1px solid #1E1E22", marginTop: 14, paddingTop: 8 }}>
+          <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 8 }}>
             <ValueRow label="Preparazione" display={prep === 0 ? "—" : `${prep}"`} onTap={() => setPicker("prep")} colore="#3A3A40" piccolo />
             <VolumeTimer />
           </div>
 
           <button onClick={avvia}
-            style={{ width: "100%", marginTop: 18, background: def.colore, color: "#0A0A0B", border: "none", borderRadius: 26, padding: "16px", fontWeight: 900, fontSize: 15, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.5, textTransform: "uppercase" }}>
+            style={{ width: "100%", marginTop: 20, background: def.colore, color: "#0A0A0B", border: "none", borderRadius: 16, padding: "17px", fontWeight: 700, fontSize: 15.5, letterSpacing: "-0.01em", cursor: "pointer", fontFamily: "inherit" }}>
             Avvia il timer
           </button>
-          <div style={{ fontSize: 11, color: "#5f5e5a", textAlign: "center", marginTop: 8 }}>
+          <div style={{ fontSize: 12.5, color: ui.t3, textAlign: "center", marginTop: 8 }}>
             Dopo l'avvio: ▶ tocca per iniziare{prep > 0 ? ` · poi ${prep}" di preparazione` : ""} · beep sugli ultimi 3 secondi
           </div>
         </>

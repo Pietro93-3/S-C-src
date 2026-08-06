@@ -17,14 +17,11 @@ import {
   ULF_G1, ULF_G3, ULF_G5, PRO_GIORNI,
 } from "../data/operator.js";
 import { generaSessioniOperator } from "../lib/scheduleOperator.js";
+import { btnGhost, btnPrimary, card, inputStyle, sectionLabel, titoloPasso } from "../lib/stiliSetup.js";
+import { ui } from "../lib/tokens.js";
 
 const GIORNI_NOMI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 
-const card = { background: "#1C1C1F", borderRadius: 14, padding: 14, border: "1px solid #2A2A2E", marginBottom: 12 };
-const btnPrimary = { width: "100%", background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "14px", fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: "inherit", marginTop: 4 };
-const btnGhost = { background: "transparent", color: "#888", border: "none", padding: "11px 0", cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "inherit" };
-const inputStyle = { background: "#141416", border: "1px solid #3A3A40", borderRadius: 8, padding: "9px 11px", color: "#fff", fontSize: 14, fontFamily: "inherit", outline: "none" };
-const sectionLabel = { fontSize: 12, color: "#A1A1AA", marginBottom: 8, fontWeight: 600 };
 
 function pickProgTable(variante, durata) {
   if (variante === "av_step1") return durata === 3 ? OPERATOR_AV1_3W : OPERATOR_AV1_6W;
@@ -45,15 +42,15 @@ function ProgTable({ variante, durata }) {
   const headers = isIV ? ["Sett.", "G1 / G5 (pesante)", "G3 (leggero)"] : isPRO ? ["Sett.", "Secondari reps", "%"] : ["Sett.", "Reps", "%"];
 
   return (
-    <div style={{ background: "#141416", borderRadius: 10, overflow: "hidden", marginBottom: 16 }}>
-      <div style={{ display: "grid", gridTemplateColumns: cols, borderBottom: "1px solid #2A2A2E" }}>
+    <div style={{ background: ui.inset, borderRadius: 14, overflow: "hidden", marginBottom: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: cols, borderBottom: `1px solid ${ui.hairline}` }}>
         {headers.map(h => (
-          <div key={h} style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, padding: "8px 12px" }}>{h}</div>
+          <div key={h} style={{ fontSize: 12, fontWeight: 600, color: ui.t3, letterSpacing: 0, padding: "8px 12px" }}>{h}</div>
         ))}
       </div>
       {prog.slice(1).map((p, i) => (
         <div key={i} style={{ display: "grid", gridTemplateColumns: cols, borderBottom: i < prog.length - 2 ? "1px solid #1e1e22" : "none" }}>
-          <div style={{ fontSize: 13, color: "#ddd", padding: "9px 12px" }}>{i + 1}</div>
+          <div style={{ fontSize: 14, color: ui.t1, padding: "9px 12px" }}>{i + 1}</div>
           {isIV ? (
             <>
               <div style={{ fontSize: 12.5, color: p ? "#CFEF32" : "#71717A", fontWeight: p ? 700 : 400, padding: "9px 12px", fontVariantNumeric: "tabular-nums" }}>
@@ -65,7 +62,7 @@ function ProgTable({ variante, durata }) {
             </>
           ) : (
             <>
-              <div style={{ fontSize: 13, color: "#ddd", padding: "9px 12px", fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ fontSize: 14, color: ui.t1, padding: "9px 12px", fontVariantNumeric: "tabular-nums" }}>
                 {p ? (p.rangeLabel ? `${p.rangeLabel} serie × ${p.reps}` : p.reps) : "—"}
               </div>
               <div style={{ fontSize: 13, color: p ? "#CFEF32" : "#71717A", fontWeight: p ? 700 : 400, padding: "9px 12px", fontVariantNumeric: "tabular-nums" }}>
@@ -121,7 +118,7 @@ function SlotPicker({ label, options, value, onChange }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {options.map(ex => (
           <button key={ex.lift} onClick={() => onChange(ex)}
-            style={{ textAlign: "left", padding: "10px 14px", borderRadius: 8, border: `1px solid ${value?.lift === ex.lift ? "#CFEF32" : "#3A3A40"}`, background: value?.lift === ex.lift ? "rgba(207,240,50,0.08)" : "#141416", cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ textAlign: "left", padding: "10px 14px", borderRadius: 12, border: `1.5px solid ${value?.lift === ex.lift ? "#CFEF32" : "transparent"}`, background: value?.lift === ex.lift ? "rgba(207,240,50,0.08)" : "#141416", cursor: "pointer", fontFamily: "inherit" }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: value?.lift === ex.lift ? "#CFEF32" : "#ddd" }}>{ex.nome}</span>
           </button>
         ))}
@@ -157,20 +154,20 @@ function OperatorGestione({ onClose }) {
 
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 1, marginBottom: 14 }}>Protocollo attivo</div>
-      <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14, padding: "18px 18px" }}>
+      <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em", marginBottom: 12 }}>Protocollo attivo</div>
+      <div style={{ background: ui.card, border: "none", borderRadius: 20, padding: 20 }}>
         <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 3 }}>{varLabel}</div>
         {diff < 0
           ? <div style={{ fontSize: 13, color: "#58A6FF" }}>Inizia il {operatorState.startDate}</div>
           : <div style={{ fontSize: 13, color: "#A1A1AA" }}>Settimana <span style={{ color: "#CFEF32", fontWeight: 700 }}>{settimana}</span> di {totSett}</div>}
         <div style={{ margin: "14px 0" }}>
-          <div style={{ height: 4, background: "#242428", borderRadius: 2, overflow: "hidden" }}>
+          <div style={{ height: 5, background: "rgba(255,255,255,0.07)", borderRadius: 3, overflow: "hidden" }}>
             <div style={{ width: `${pct}%`, height: "100%", background: "#CFEF32", borderRadius: 2 }} />
           </div>
-          <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
+          <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
         </div>
         <button onClick={() => { setView("calendar"); onClose(); }}
-          style={{ width: "100%", background: "#CFEF32", color: "#1a1a00", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ width: "100%", background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
           Vai al diario
         </button>
       </div>
@@ -305,12 +302,12 @@ export function OperatorSetupView({ onClose }) {
   // ── Step 0: intro + variante + durata + manipolazione + progressione ──
   if (step === 0) return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Protocollo</div>
-      <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", letterSpacing: -0.5, marginBottom: 2 }}>TITANO 3</div>
-      <div style={{ fontSize: 13, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#CFEF32", marginBottom: 9 }}>Protocollo</div>
+      <div style={{ fontSize: 28, fontWeight: 800, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 9 }}>TITANO 3</div>
+      <div style={{ fontSize: 14, color: ui.t2, marginBottom: 22, lineHeight: 1.55 }}>
         Aumento della forza · 3 giorni/sett · Standard / VR / IV / SIT / PRO
       </div>
-      <div style={{ fontSize: 13, color: "#A1A1AA", marginBottom: 16, lineHeight: 1.6 }}>
+      <div style={{ fontSize: 14, color: ui.t2, marginBottom: 24, lineHeight: 1.6 }}>
         5 settimane di allenamento + 1 di test. Il Titano 3 si affida al minor numero possibile di movimenti per diventare il più forte possibile. Può essere usato insieme ad altri sport.
       </div>
 
@@ -318,14 +315,14 @@ export function OperatorSetupView({ onClose }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
         {VARIANTI.map(v => (
           <button key={v.id} onClick={() => setVariante(v.id)}
-            style={{ padding: "10px", borderRadius: 10, border: `1px solid ${variante === v.id ? "#CFEF32" : "#3A3A40"}`, background: variante === v.id ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+            style={{ padding: "10px", borderRadius: 14, border: `1.5px solid ${variante === v.id ? "#CFEF32" : "transparent"}`, background: variante === v.id ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: variante === v.id ? "#CFEF32" : "#aaa" }}>{v.nome}</div>
-            <div style={{ fontSize: 10, color: "#71717A", marginTop: 2, lineHeight: 1.3 }}>{v.desc}</div>
+            <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2, lineHeight: 1.3 }}>{v.desc}</div>
           </button>
         ))}
       </div>
       {VARIANTI_NOTE[variante] && (
-        <div style={{ background: "#0d0d0f", border: "1px solid #2A2A2E", borderRadius: 8, padding: "10px 14px", marginBottom: 16, fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
+        <div style={{ background: ui.inset, border: "none", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
           {VARIANTI_NOTE[variante]}
         </div>
       )}
@@ -334,9 +331,9 @@ export function OperatorSetupView({ onClose }) {
       <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
         {[{ val: 6, label: "6 settimane", desc: "5 + 1 test" }, { val: 3, label: "3 settimane", desc: "Ciclo breve, senza test" }].map(opt => (
           <button key={opt.val} onClick={() => setDurata(opt.val)}
-            style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${durata === opt.val ? "#CFEF32" : "#3A3A40"}`, background: durata === opt.val ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+            style={{ flex: 1, padding: "12px", borderRadius: 14, border: `1.5px solid ${durata === opt.val ? "#CFEF32" : "transparent"}`, background: durata === opt.val ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: durata === opt.val ? "#CFEF32" : "#aaa" }}>{opt.label}</div>
-            <div style={{ fontSize: 11, color: "#71717A", marginTop: 2 }}>{opt.desc}</div>
+            <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2 }}>{opt.desc}</div>
           </button>
         ))}
       </div>
@@ -351,9 +348,9 @@ export function OperatorSetupView({ onClose }) {
               { id: "desc", label: "Discendenti", desc: "5 → 4 → 3 → 5 → 4 serie" },
             ].map(m => (
               <button key={m.id} onClick={() => setManipSerie(m.id)}
-                style={{ flex: 1, padding: "10px 6px", borderRadius: 10, border: `1px solid ${manipSerie === m.id ? "#CFEF32" : "#3A3A40"}`, background: manipSerie === m.id ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+                style={{ flex: 1, padding: "10px 6px", borderRadius: 14, border: `1.5px solid ${manipSerie === m.id ? "#CFEF32" : "transparent"}`, background: manipSerie === m.id ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: manipSerie === m.id ? "#CFEF32" : "#aaa" }}>{m.label}</div>
-                <div style={{ fontSize: 10, color: "#71717A", marginTop: 2, lineHeight: 1.3 }}>{m.desc}</div>
+                <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2, lineHeight: 1.3 }}>{m.desc}</div>
               </button>
             ))}
           </div>
@@ -369,9 +366,9 @@ export function OperatorSetupView({ onClose }) {
               { val: true, label: "Ipertrofia", desc: "×8-10, ritmo normale" },
             ].map(m => (
               <button key={m.label} onClick={() => setProIpertrofia(m.val)}
-                style={{ flex: 1, padding: "10px 6px", borderRadius: 10, border: `1px solid ${proIpertrofia === m.val ? "#CFEF32" : "#3A3A40"}`, background: proIpertrofia === m.val ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+                style={{ flex: 1, padding: "10px 6px", borderRadius: 14, border: `1.5px solid ${proIpertrofia === m.val ? "#CFEF32" : "transparent"}`, background: proIpertrofia === m.val ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: proIpertrofia === m.val ? "#CFEF32" : "#aaa" }}>{m.label}</div>
-                <div style={{ fontSize: 10, color: "#71717A", marginTop: 2 }}>{m.desc}</div>
+                <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2 }}>{m.desc}</div>
               </button>
             ))}
           </div>
@@ -381,7 +378,7 @@ export function OperatorSetupView({ onClose }) {
       <div style={sectionLabel}>Progressione · serie × reps @ % 1RM</div>
       <ProgTable variante={variante} durata={durata} />
 
-      <div style={{ background: "#0d0d0f", border: "1px solid #2A2A2E", borderRadius: 8, padding: "10px 14px", marginBottom: 16, fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
+      <div style={{ background: ui.inset, border: "none", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
         <span style={{ color: "#A1A1AA", fontWeight: 600 }}>Esecuzione:</span> Riposo 2'–5' o più tra le serie. Gli esercizi possono essere eseguiti uno alla volta, in circuito o a coppie.
         <br /><span style={{ color: "#A1A1AA", fontWeight: 600 }}>Progressione:</span> Ogni 3–6 settimane aggiungi 2,5–5 kg al tuo 1RM e ricalcola i carichi. Test ogni 6–9 settimane.
       </div>
@@ -405,8 +402,8 @@ export function OperatorSetupView({ onClose }) {
     });
     return (
       <div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>SIT — cluster e complementari</div>
-        <div style={{ fontSize: 13, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+        <div style={titoloPasso}>SIT — cluster e complementari</div>
+        <div style={{ fontSize: 14, color: ui.t2, marginBottom: 22, lineHeight: 1.55 }}>
           Principali: progressione a % del 1RM. Complementari: 3-5×8-10 @65→70→75%. Corpo libero: a sensazione.
         </div>
         {giorniSit.map(g => (
@@ -416,7 +413,7 @@ export function OperatorSetupView({ onClose }) {
               <div key={e.nome} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid #242428" }}>
                 <span style={{ flex: 1, fontSize: 12.5, color: "#ddd" }}>{e.nome}</span>
                 <button onClick={() => setSitCluster(p => ({ ...p, [g.key]: p[g.key].map(x => x.nome === e.nome ? { ...x, isMain: !x.isMain } : x) }))}
-                  style={{ background: "transparent", border: `1px solid ${e.isMain ? "#CFEF32" : "#3A3A40"}`, borderRadius: 6, color: e.isMain ? "#CFEF32" : "#666", fontSize: 10, fontWeight: 700, padding: "3px 7px", cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ background: "transparent", border: `1.5px solid ${e.isMain ? "#CFEF32" : "transparent"}`, borderRadius: 10, color: e.isMain ? "#CFEF32" : ui.t3, fontSize: 10, fontWeight: 700, padding: "3px 7px", cursor: "pointer", fontFamily: "inherit" }}>
                   {e.isMain ? "principale" : "complementare"}
                 </button>
                 <button onClick={() => setSitCluster(p => ({ ...p, [g.key]: p[g.key].filter(x => x.nome !== e.nome) }))}
@@ -426,14 +423,14 @@ export function OperatorSetupView({ onClose }) {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
               {[...EX_ATOMS, ...SIT_BW].filter(a => !(sitCluster[g.key] || []).some(e => e.nome === a.nome)).map(a => (
                 <button key={a.nome} onClick={() => toggleEx(g.key, a, !!a.lift)}
-                  style={{ background: "#141416", border: "1px solid #3A3A40", borderRadius: 6, color: "#999", fontSize: 10.5, padding: "3px 7px", cursor: "pointer", fontFamily: "inherit" }}>+ {a.nome}</button>
+                  style={{ background: ui.inset, border: "none", borderRadius: 10, color: ui.t2, fontSize: 12.5, padding: "6px 10px", cursor: "pointer", fontFamily: "inherit" }}>+ {a.nome}</button>
               ))}
             </div>
           </div>
         ))}
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <button onClick={() => setStep(0)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
-          <button onClick={() => setStep(2)} style={{ flex: 1, background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>Avanti →</button>
+          <button onClick={() => setStep(2)} style={{ flex: 1, background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>Avanti →</button>
         </div>
       </div>
     );
@@ -446,8 +443,8 @@ export function OperatorSetupView({ onClose }) {
     ];
     return (
       <div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>PRO — cluster e accessori</div>
-        <div style={{ fontSize: 13, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+        <div style={titoloPasso}>PRO — cluster e accessori</div>
+        <div style={{ fontSize: 14, color: ui.t2, marginBottom: 22, lineHeight: 1.55 }}>
           Primario: ramping fino a 2-3RM. Secondari: {proIpertrofia ? "3–5×8-10" : "3–5×5"} a % ridotte. Accessori: a sensazione.
         </div>
         {giorniPro.map(g => {
@@ -455,14 +452,14 @@ export function OperatorSetupView({ onClose }) {
           return (
             <div key={g.d} style={{ ...card }}>
               <div style={{ fontSize: 12, fontWeight: 800, color: "#CFEF32", marginBottom: 8 }}>{g.nome}</div>
-              <div style={{ fontSize: 10.5, color: "#71717A", marginBottom: 4, fontWeight: 700 }}>PRIMARIO (P)</div>
+              <div style={{ fontSize: 12.5, color: ui.t2, marginBottom: 7, fontWeight: 600 }}>Primario (p)</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 10 }}>
                 {EX_ATOMS.map(a => (
                   <button key={a.nome} onClick={() => setProGiorni(p => ({ ...p, [g.d]: { ...p[g.d], primario: a } }))}
-                    style={{ background: pd.primario?.nome === a.nome ? "rgba(207,240,50,0.12)" : "#141416", border: `1px solid ${pd.primario?.nome === a.nome ? "#CFEF32" : "#3A3A40"}`, borderRadius: 6, color: pd.primario?.nome === a.nome ? "#CFEF32" : "#999", fontSize: 10.5, padding: "3px 7px", cursor: "pointer", fontFamily: "inherit" }}>{a.nome}</button>
+                    style={{ background: pd.primario?.nome === a.nome ? "rgba(255,255,255,0.06)" : ui.inset, border: `1.5px solid ${pd.primario?.nome === a.nome ? "#CFEF32" : "transparent"}`, borderRadius: 10, color: pd.primario?.nome === a.nome ? "#CFEF32" : "#999", fontSize: 10.5, padding: "3px 7px", cursor: "pointer", fontFamily: "inherit" }}>{a.nome}</button>
                 ))}
               </div>
-              <div style={{ fontSize: 10.5, color: "#71717A", marginBottom: 4, fontWeight: 700 }}>SECONDARI (S)</div>
+              <div style={{ fontSize: 12.5, color: ui.t2, marginBottom: 7, fontWeight: 600 }}>Secondari (s)</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 10 }}>
                 {EX_ATOMS.map(a => {
                   const sel = (pd.secondari || []).some(s => s.nome === a.nome);
@@ -471,11 +468,11 @@ export function OperatorSetupView({ onClose }) {
                       const cur = p[g.d].secondari || [];
                       return { ...p, [g.d]: { ...p[g.d], secondari: sel ? cur.filter(s => s.nome !== a.nome) : [...cur, a] } };
                     })}
-                      style={{ background: sel ? "rgba(88,166,255,0.12)" : "#141416", border: `1px solid ${sel ? "#58A6FF" : "#3A3A40"}`, borderRadius: 6, color: sel ? "#58A6FF" : "#999", fontSize: 10.5, padding: "3px 7px", cursor: "pointer", fontFamily: "inherit" }}>{sel ? "✓ " : ""}{a.nome}</button>
+                      style={{ background: sel ? "rgba(255,255,255,0.06)" : ui.inset, border: `1.5px solid ${sel ? "#58A6FF" : "transparent"}`, borderRadius: 10, color: sel ? "#58A6FF" : "#999", fontSize: 10.5, padding: "3px 7px", cursor: "pointer", fontFamily: "inherit" }}>{sel ? "✓ " : ""}{a.nome}</button>
                   );
                 })}
               </div>
-              <div style={{ fontSize: 10.5, color: "#71717A", marginBottom: 4, fontWeight: 700 }}>ACCESSORI</div>
+              <div style={{ fontSize: 12.5, color: ui.t2, marginBottom: 7, fontWeight: 600 }}>Accessori</div>
               <input value={pd.accessori || ""} onChange={e => setProGiorni(p => ({ ...p, [g.d]: { ...p[g.d], accessori: e.target.value } }))}
                 placeholder="Es. Addominali + Trazioni" style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }} />
             </div>
@@ -483,7 +480,7 @@ export function OperatorSetupView({ onClose }) {
         })}
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <button onClick={() => setStep(0)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
-          <button onClick={() => setStep(2)} style={{ flex: 1, background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>Avanti →</button>
+          <button onClick={() => setStep(2)} style={{ flex: 1, background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>Avanti →</button>
         </div>
       </div>
     );
@@ -492,25 +489,25 @@ export function OperatorSetupView({ onClose }) {
   // ── Step 1: cluster (Standard / VR / IV) ──
   if (step === 1) return (
     <div>
-      <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Cluster esercizi</div>
+      <div style={titoloPasso}>Cluster esercizi</div>
       <div style={{ fontSize: 13, color: "#71717A", marginBottom: 20, lineHeight: 1.5 }}>
         Il Titano 3 usa massimo 3 esercizi. Scegli il cluster.
       </div>
 
       {OPERATOR_CLUSTERS.map(c => (
         <button key={c.id} onClick={() => setClusterId(c.id)}
-          style={{ display: "flex", gap: 12, padding: "12px 14px", marginBottom: 8, background: clusterId === c.id ? "rgba(207,240,50,0.08)" : "#1C1C1F", border: `2px solid ${clusterId === c.id ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 12, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "flex-start" }}>
+          style={{ display: "flex", gap: 12, padding: "12px 14px", marginBottom: 8, background: clusterId === c.id ? "rgba(255,255,255,0.05)" : ui.card, border: `1.5px solid ${clusterId === c.id ? "#CFEF32" : "transparent"}`, borderRadius: 14, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "flex-start" }}>
           <div style={{ width: 16, height: 16, borderRadius: "50%", marginTop: 3, flexShrink: 0, border: `2px solid ${clusterId === c.id ? "#CFEF32" : "#444"}`, background: clusterId === c.id ? "#CFEF32" : "transparent" }} />
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "#fff", marginBottom: 2, lineHeight: 1.5 }}>{c.nome}</div>
-            <div style={{ fontSize: 11, color: "#71717A", lineHeight: 1.5 }}>{c.desc}</div>
+            <div style={{ fontSize: 12.5, color: ui.t3, lineHeight: 1.5 }}>{c.desc}</div>
           </div>
         </button>
       ))}
 
       {clusterId === "personalizzato" && (
         <div style={{ ...card, marginTop: 4 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 14 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.accent, letterSpacing: 0, marginBottom: 14 }}>
             Scegli gli esercizi
           </div>
           <SlotPicker label="Spinta" options={SLOT_PRESS} value={customEx.press} onChange={ex => setCustomEx(p => ({ ...p, press: ex }))} />
@@ -526,7 +523,7 @@ export function OperatorSetupView({ onClose }) {
         const g5Names = (c.g5 || []).map(e => e.nome).join(" · ");
         const sameEveryDay = g1Names === g5Names;
         return (
-          <div style={{ background: "#141416", borderRadius: 8, padding: "12px 14px", marginBottom: 16, marginTop: 4 }}>
+          <div style={{ background: ui.inset, borderRadius: 12, padding: "13px 14px", marginBottom: 16, marginTop: 4 }}>
             {sameEveryDay ? (
               <div style={{ fontSize: 12, color: "#A1A1AA", lineHeight: 1.6 }}>
                 <span style={{ color: "#71717A" }}>Ogni giorno: </span>{g1Names}
@@ -548,7 +545,7 @@ export function OperatorSetupView({ onClose }) {
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
         <button onClick={() => setStep(0)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
         <button onClick={() => setStep(2)}
-          style={{ flex: 1, background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ flex: 1, background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
           Avanti →
         </button>
       </div>
@@ -560,7 +557,7 @@ export function OperatorSetupView({ onClose }) {
     const canProceed = giorni.length === 3;
     return (
       <div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Giorni di allenamento</div>
+        <div style={titoloPasso}>Giorni di allenamento</div>
         <div style={{ fontSize: 13, color: "#71717A", marginBottom: 22, lineHeight: 1.5 }}>
           Seleziona 3 giorni a settimana, meglio se non consecutivi. ({giorni.length}/3)
         </div>
@@ -570,7 +567,7 @@ export function OperatorSetupView({ onClose }) {
             const disab = !sel && giorni.length >= 3;
             return (
               <button key={g} onClick={() => !disab && toggleGiorno(i)}
-                style={{ padding: "10px 14px", borderRadius: 8, border: `1px solid ${sel ? "#CFEF32" : "#3A3A40"}`, background: sel ? "rgba(207,240,50,0.15)" : "#242428", color: sel ? "#CFEF32" : disab ? "#3A3A40" : "#aaa", fontWeight: 700, fontSize: 13, cursor: disab ? "default" : "pointer", fontFamily: "inherit" }}>
+                style={{ padding: "10px 14px", borderRadius: 12, border: `1.5px solid ${sel ? "#CFEF32" : "transparent"}`, background: sel ? "rgba(255,255,255,0.06)" : ui.inset, color: sel ? "#CFEF32" : disab ? "#3A3A40" : "#aaa", fontWeight: 700, fontSize: 13, cursor: disab ? "default" : "pointer", fontFamily: "inherit" }}>
                 {g}
               </button>
             );
@@ -580,7 +577,7 @@ export function OperatorSetupView({ onClose }) {
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <button onClick={() => setStep(skipCluster ? 0 : 1)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
           <button onClick={() => setStep(3)} disabled={!canProceed}
-            style={{ flex: 1, background: canProceed ? "#CFEF32" : "#2A2A2E", color: canProceed ? "#242428" : "#555", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
+            style={{ flex: 1, background: canProceed ? ui.accent : ui.card, color: canProceed ? "#1a1a00" : ui.t4, border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
             Avanti →
           </button>
         </div>
@@ -592,13 +589,13 @@ export function OperatorSetupView({ onClose }) {
   const liftFields = getLiftFields();
   return (
     <div>
-      <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Pesi di riferimento</div>
+      <div style={titoloPasso}>Pesi di riferimento</div>
       <div style={{ fontSize: 13, color: "#71717A", marginBottom: 4, lineHeight: 1.5 }}>
         Il massimale (1RM) o il peso che riesci a fare per 3–5 ripetizioni pulite. Serve per calcolare il carico target.
       </div>
       <div style={{ fontSize: 12, color: "#555", marginBottom: 8 }}>Puoi lasciare vuoti: nel diario inserirai i kg a mano.</div>
       {durata === 6 && <div style={{ fontSize: 12, color: "#58A6FF", marginBottom: 16 }}>Ritesta i massimali alla settimana 6 (AMRAP @85%).</div>}
-      {variante === "pro" && <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 14, lineHeight: 1.5 }}>I secondari usano % del 1RM; il primario si allena a ramping fino a 2-3RM, senza calcoli.</div>}
+      {variante === "pro" && <div style={{ fontSize: 13, color: ui.t2, marginBottom: 14, lineHeight: 1.5 }}>I secondari usano % del 1RM; il primario si allena a ramping fino a 2-3RM, senza calcoli.</div>}
 
       <div style={card}>
         {liftFields.map(({ lift, tipo }) => {
@@ -606,16 +603,16 @@ export function OperatorSetupView({ onClose }) {
           if (!meta) return null;
           const isWbw = tipo === "weighted_bodyweight";
           return (
-            <div key={lift} style={{ padding: "9px 0", borderBottom: "1px solid #1e1e22" }}>
+            <div key={lift} style={{ padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{meta.label}{isWbw ? " (1RM totale)" : ""}</span>
+                <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{meta.label}{isWbw ? " (1RM totale)" : ""}</span>
                 <input type="number" inputMode="decimal" value={tm[lift] || ""}
                   onChange={e => setTm(p => ({ ...p, [lift]: e.target.value }))}
                   placeholder="—" style={{ ...inputStyle, width: 64, textAlign: "right" }} />
                 <span style={{ fontSize: 12, color: "#555", width: 20 }}>kg</span>
               </div>
               {isWbw && (
-                <div style={{ fontSize: 10.5, color: "#555", marginTop: 3, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 12, color: ui.t4, marginTop: 3, lineHeight: 1.4 }}>
                   Peso corporeo{bw ? ` (${bw} kg)` : ""} + zavorra massima
                 </div>
               )}

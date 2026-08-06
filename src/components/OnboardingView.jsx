@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { getProtocollo, protocolliPerFase, FASI_ORDINE } from "../data/protocols.js";
 import { dayKey } from "../lib/schedule.js";
 import { useAppContext } from "../store/AppContext.jsx";
-import { sectionColor } from "../lib/tokens.js";
+import { sectionColor, ui } from "../lib/tokens.js";
 import {
   progressoProtocollo, quandoUltima, statoProtocollo,
   TIPI_PROTOCOLLO, appartienePerTipi, appartieneAProtocollo, fineProtocollo,
@@ -57,7 +57,7 @@ function WeekPicker({ selected, max, onChange }) {
               color: sel ? "#CFEF32" : disabled ? "#333" : "#888",
               cursor: disabled ? "default" : "pointer", fontFamily: "inherit",
             }}>
-            <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.3 }}>{g.slice(0, 3)}</span>
+            <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: 0 }}>{g.slice(0, 3)}</span>
             <span style={{
               marginTop: 6, width: 6, height: 6, borderRadius: "50%",
               background: sel ? "#CFEF32" : "transparent",
@@ -112,7 +112,7 @@ function CardProtocolloAttivo({ p, sessions, onDiario, onGestisci }) {
         </div>
         <span style={{ fontSize: 12, fontWeight: 800, color: "#ededed", fontVariantNumeric: "tabular-nums", minWidth: 32, textAlign: "right" }}>{avanz.pct}%</span>
       </div>
-      {meta && <div style={{ fontSize: 10.5, color: "#5f5e5a", marginBottom: 12 }}>{meta}</div>}
+      {meta && <div style={{ fontSize: 12.5, color: ui.t3, marginBottom: 14 }}>{meta}</div>}
 
       <div style={{ display: "flex", gap: 8 }}>
         <button onClick={onDiario}
@@ -371,7 +371,7 @@ export function NuovoProtocolloView({
                 <span style={{ width: 7, height: 7, borderRadius: "50%", flexShrink: 0, background: t.colore || "#5f5e5a" }} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "#ededed" }}>{t.nome}</span>
-                  <span style={{ display: "block", fontSize: 10.5, color: "#71717A", marginTop: 1 }}>{t.durata} · {t.giorni} gg/sett · {t.desc}</span>
+                  <span style={{ display: "block", fontSize: 12.5, color: ui.t3, marginTop: 3 }}>{t.durata} · {t.giorni} gg/sett · {t.desc}</span>
                 </span>
                 {t.state
                   ? <span style={{ fontSize: 8.5, fontWeight: 700, color: "#CFEF32", border: "1px solid rgba(207,240,50,0.4)", borderRadius: 8, padding: "1px 6px", flexShrink: 0 }}>IN CORSO</span>
@@ -414,7 +414,7 @@ export function NuovoProtocolloView({
             {attivi.length === 1 ? "Protocollo in corso" : "Protocolli in corso"}
           </span>
           {attivi.length > 1 && (
-            <span style={{ fontSize: 10, fontWeight: 700, color: "#5f5e5a", marginLeft: "auto" }}>{attivi.length} attivi</span>
+            <span style={{ fontSize: 12.5, fontWeight: 550, color: ui.t3, marginLeft: "auto" }}>{attivi.length} attivi</span>
           )}
         </div>
 
@@ -469,10 +469,10 @@ export function NuovoProtocolloView({
             <span style={{ fontSize: 12.5, fontWeight: 550, color: "#63686F", letterSpacing: 0 }}>
               Gli altri protocolli
             </span>
-            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#5f5e5a" }}>
+            <span style={{ marginLeft: "auto", fontSize: 12.5, color: ui.t3 }}>
               {catalogoAperto ? "nascondi" : "mostra"}
             </span>
-            <span style={{ color: "#5f5e5a", fontSize: 11, transform: catalogoAperto ? "rotate(180deg)" : "none", display: "inline-block" }}>▾</span>
+            <span style={{ color: ui.t3, fontSize: 13, transform: catalogoAperto ? "rotate(180deg)" : "none", display: "inline-block" }}>▾</span>
           </button>
 
           {catalogoAperto && (
@@ -537,12 +537,12 @@ export function NuovoProtocolloView({
           {/* Le tre categorie */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
             <button onClick={() => setCategoria("ibridi")}
-              style={{ textAlign: "left", background: "rgba(207,240,50,0.06)", border: "1px solid rgba(207,240,50,0.4)", borderRadius: 12, padding: "16px 14px", cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ textAlign: "left", background: ui.card, border: "none", borderRadius: 20, padding: "20px 18px", cursor: "pointer", fontFamily: "inherit" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <div style={{ fontSize: 15, fontWeight: 800, color: "#CFEF32" }}>Protocolli ibridi</div>
-                <span style={{ fontSize: 9, fontWeight: 700, color: "#CFEF32", border: "1px solid rgba(207,240,50,0.4)", borderRadius: 8, padding: "1px 7px", marginLeft: "auto" }}>13 PROTOCOLLI</span>
+                <span style={{ fontSize: 11.5, fontWeight: 600, color: "#CFEF32", background: "rgba(207,240,50,0.14)", border: "none", borderRadius: 999, padding: "3px 10px", marginLeft: "auto" }}>13 protocolli</span>
               </div>
-              <div style={{ fontSize: 12, color: "#A1A1AA", lineHeight: 1.5, marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.55, marginTop: 6 }}>
                 Forza + condizionamento: Blocco Base, i Titano, Kratos / Atlante / Ares, Super Programmi, blocchi brevi · 2–6 gg/sett
               </div>
             </button>
@@ -564,8 +564,8 @@ export function NuovoProtocolloView({
           <>
           {/* Percorso consigliato: risponde a "da dove comincio?" */}
           <div style={{ background: "rgba(207,240,50,0.06)", border: "1px solid rgba(207,240,50,0.3)", borderRadius: 10, padding: "10px 12px", marginBottom: 16 }}>
-            <div style={{ fontSize: 10, fontWeight: 800, color: "#a8c22c", letterSpacing: 0.5, marginBottom: 6 }}>PERCORSO CONSIGLIATO</div>
-            <div style={{ fontSize: 11.5, color: "#ddd", lineHeight: 1.6 }}>1. Blocco Base → 2. un Titano → 3. Kratos / Atlante / Ares → 4. Super Programma</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.accent, letterSpacing: "-0.01em", marginBottom: 8 }}>Percorso consigliato</div>
+            <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.6 }}>1. Blocco Base → 2. un Titano → 3. Kratos / Atlante / Ares → 4. Super Programma</div>
           </div>
 
           {(() => {
@@ -592,16 +592,16 @@ export function NuovoProtocolloView({
                 <div style={{ fontSize: compatta ? 12 : 12.5, color: "#9AA0A8", lineHeight: 1.5 }}>{t.desc}</div>
                 {!compatta && (
                   <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 3, width: "100%" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#71717A" }}>
-                      <span>Giorni/sett</span><span style={{ color: "#aaa", fontWeight: 700 }}>{t.giorni}</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: ui.t3 }}>
+                      <span>Giorni/sett</span><span style={{ color: ui.t1, fontWeight: 600 }}>{t.giorni}</span>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#71717A" }}>
-                      <span>Durata</span><span style={{ color: "#aaa", fontWeight: 700 }}>{t.durata}</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: ui.t3 }}>
+                      <span>Durata</span><span style={{ color: ui.t1, fontWeight: 600 }}>{t.durata}</span>
                     </div>
-                    <div style={{ fontSize: 10, color: "#71717A", fontWeight: 600, marginTop: 2 }}>{t.focus}</div>
+                    <div style={{ fontSize: 12.5, color: ui.t3, fontWeight: 550, marginTop: 3 }}>{t.focus}</div>
                   </div>
                 )}
-                {compatta && <div style={{ fontSize: 9.5, color: "#71717A" }}>{t.durata} · {t.giorni} gg/sett</div>}
+                {compatta && <div style={{ fontSize: 12, color: ui.t3 }}>{t.durata} · {t.giorni} gg/sett</div>}
               </button>
             );
             return (
@@ -654,13 +654,13 @@ export function NuovoProtocolloView({
               </div>
               <div style={{ fontSize: 12.5, color: "#9AA0A8", lineHeight: 1.5 }}>{p.obiettivo}</div>
               <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 3, width: "100%" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#71717A" }}>
-                  <span>Giorni/sett</span><span style={{ color: "#aaa", fontWeight: 700 }}>{opz.join(" o ")}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: ui.t3 }}>
+                  <span>Giorni/sett</span><span style={{ color: ui.t1, fontWeight: 600 }}>{opz.join(" o ")}</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#71717A" }}>
-                  <span>Durata</span><span style={{ color: "#aaa", fontWeight: 700 }}>{(durata || "").replace(" settimane", " sett.").replace(" + 1 scarico", " +1 scarico")}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: ui.t3 }}>
+                  <span>Durata</span><span style={{ color: ui.t1, fontWeight: 600 }}>{(durata || "").replace(" settimane", " sett.").replace(" + 1 scarico", " +1 scarico")}</span>
                 </div>
-                <div style={{ fontSize: 10, color: "#71717A", fontWeight: 600, marginTop: 2 }}>{p.livello}</div>
+                <div style={{ fontSize: 12.5, color: ui.t3, fontWeight: 550, marginTop: 3 }}>{p.livello}</div>
               </div>
             </button>
           );
@@ -673,8 +673,8 @@ export function NuovoProtocolloView({
           </div>
 
           <div style={{ background: "rgba(207,240,50,0.06)", border: "1px solid rgba(207,240,50,0.3)", borderRadius: 10, padding: "10px 12px", marginBottom: 16 }}>
-            <div style={{ fontSize: 10, fontWeight: 800, color: "#a8c22c", letterSpacing: 0.5, marginBottom: 6 }}>PERCORSO CONSIGLIATO</div>
-            <div style={{ fontSize: 11.5, color: "#ddd", lineHeight: 1.6 }}>1. Adattamento → 2. Forza → 3. Ipertrofia → 4. Definizione — puoi iniziare da dove preferisci</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.accent, letterSpacing: "-0.01em", marginBottom: 8 }}>Percorso consigliato</div>
+            <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.6 }}>1. Adattamento → 2. Forza → 3. Ipertrofia → 4. Definizione — puoi iniziare da dove preferisci</div>
           </div>
 
           {FASI_ORDINE.map((fase) => {

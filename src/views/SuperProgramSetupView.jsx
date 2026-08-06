@@ -14,16 +14,13 @@ import { MASS_ACCESSORI_CONSIGLIATI } from "../lib/scheduleIpertrofia.js";
 import { KRATOS_TEMPLATES, ATLANTE_TEMPLATES, ARES_TEMPLATES } from "../lib/scheduleKratos.js";
 import { CondSlotPicker } from "../components/CondSlotPicker.jsx";
 import { COND_WORKOUTS } from "../data/conditioning.js";
+import { btnGhost, btnPrimary, card, inputStyle, sectionLabel, titoloPasso } from "../lib/stiliSetup.js";
+import { ui } from "../lib/tokens.js";
 
 const ALL_TPL = [...KRATOS_TEMPLATES, ...ATLANTE_TEMPLATES, ...ARES_TEMPLATES];
 const SP_TEMPLATE = { kratos: "t3_base", atlante: "atl_1", ares: "ares_t4" };
 const GIORNO_LBL = ["Giorno 1", "Giorno 2", "Giorno 3", "Giorno 4", "Giorno 5", "Giorno 6", "Giorno 7"];
 
-const card = { background: "#1C1C1F", borderRadius: 14, padding: 14, border: "1px solid #2A2A2E", marginBottom: 12 };
-const btnPrimary = { width: "100%", background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "14px", fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: "inherit", marginTop: 4 };
-const btnGhost = { background: "transparent", color: "#888", border: "none", padding: "11px 0", cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "inherit" };
-const inputStyle = { background: "#141416", border: "1px solid #3A3A40", borderRadius: 8, padding: "9px 11px", color: "#fff", fontSize: 14, fontFamily: "inherit", outline: "none" };
-const sectionLabel = { fontSize: 12, color: "#A1A1AA", marginBottom: 8, fontWeight: 600 };
 
 function SPGestione({ onClose }) {
   const { spState, setSpState, sessions, setSessions, setView } = useAppContext();
@@ -50,17 +47,17 @@ function SPGestione({ onClose }) {
 
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 1, marginBottom: 14 }}>Super Programma attivo</div>
-      <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14, padding: "18px 18px" }}>
+      <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em", marginBottom: 12 }}>Super Programma attivo</div>
+      <div style={{ background: ui.card, border: "none", borderRadius: 20, padding: 20 }}>
         <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 3 }}>{sp?.nome}</div>
         {diff < 0 ? <div style={{ fontSize: 13, color: "#58A6FF" }}>Inizia il {spState.startDate}</div>
           : <div style={{ fontSize: 13, color: "#A1A1AA" }}>Settimana <span style={{ color: "#CFEF32", fontWeight: 700 }}>{settimana}</span> di {tot}</div>}
         <div style={{ margin: "14px 0" }}>
-          <div style={{ height: 4, background: "#242428", borderRadius: 2, overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: "#CFEF32", borderRadius: 2 }} /></div>
-          <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
+          <div style={{ height: 5, background: "rgba(255,255,255,0.07)", borderRadius: 3, overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: "#CFEF32", borderRadius: 2 }} /></div>
+          <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
         </div>
-        {sp && <div style={{ fontSize: 11.5, color: "#71717A", lineHeight: 1.6, marginBottom: 14 }}>{sp.desc}</div>}
-        <button onClick={() => { setView("calendar"); onClose(); }} style={{ width: "100%", background: "#CFEF32", color: "#1a1a00", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>Vai al diario</button>
+        {sp && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.6, marginBottom: 14 }}>{sp.desc}</div>}
+        <button onClick={() => { setView("calendar"); onClose(); }} style={{ width: "100%", background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>Vai al diario</button>
       </div>
       <SospendiRiprendi state={spState} setState={setSpState} tipi={SP_TIPI} />
       <div style={{ marginTop: 16 }}>
@@ -128,7 +125,7 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
   // ── Step 1: variante + 1RM + start ──
   if (step === 1) return (
     <div>
-      <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>{sp.nome}</div>
+      <div style={titoloPasso}>{sp.nome}</div>
       <div style={{ fontSize: 12.5, color: "#71717A", marginBottom: 16, lineHeight: 1.6 }}>{sp.desc}</div>
 
       {variants.length > 1 && (
@@ -137,7 +134,7 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
             {variants.map(([id, label]) => (
               <button key={id} onClick={() => setVariant(id)}
-                style={{ padding: "9px 14px", borderRadius: 10, border: `1px solid ${activeVariant === id ? "#CFEF32" : "#3A3A40"}`, background: activeVariant === id ? "rgba(207,240,50,0.12)" : "#242428", color: activeVariant === id ? "#CFEF32" : "#aaa", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ padding: "9px 14px", borderRadius: 14, border: `1.5px solid ${activeVariant === id ? "#CFEF32" : "transparent"}`, background: activeVariant === id ? "rgba(255,255,255,0.05)" : ui.card, color: activeVariant === id ? "#CFEF32" : "#aaa", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
                 {label}
               </button>
             ))}
@@ -148,8 +145,8 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
       <div style={sectionLabel}>Cluster fase forza</div>
       {clusterOpts.map((c, i) => (
         <button key={i} onClick={() => setClusterIdx(i)}
-          style={{ display: "flex", gap: 10, padding: "10px 12px", marginBottom: 6, background: clusterIdx === i ? "rgba(207,240,50,0.08)" : "#1C1C1F", border: `2px solid ${clusterIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
-          <div style={{ width: 13, height: 13, borderRadius: "50%", flexShrink: 0, border: `2px solid ${clusterIdx === i ? "#CFEF32" : "#444"}`, background: clusterIdx === i ? "#CFEF32" : "transparent" }} />
+          style={{ display: "flex", gap: 10, padding: "10px 12px", marginBottom: 6, background: clusterIdx === i ? "rgba(255,255,255,0.05)" : ui.card, border: `2px solid ${clusterIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
+          <div style={{ width: 13, height: 13, borderRadius: "50%", flexShrink: 0, border: `2px solid ${clusterIdx === i ? "#CFEF32" : ui.t4}`, background: clusterIdx === i ? "#CFEF32" : "transparent" }} />
           <div style={{ fontSize: 12, fontWeight: 700, color: "#ddd", lineHeight: 1.4 }}>{c.label}</div>
         </button>
       ))}
@@ -159,9 +156,9 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
           <div style={{ ...sectionLabel, marginTop: 14 }}>Blocco Base · cluster FR</div>
           {bbClusters.map((c, i) => (
             <button key={i} onClick={() => setBbIdx(i)}
-              style={{ display: "flex", gap: 10, padding: "9px 12px", marginBottom: 5, background: bbIdx === i ? "rgba(207,240,50,0.08)" : "#1C1C1F", border: `2px solid ${bbIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
-              <div style={{ width: 12, height: 12, borderRadius: "50%", flexShrink: 0, border: `2px solid ${bbIdx === i ? "#CFEF32" : "#444"}`, background: bbIdx === i ? "#CFEF32" : "transparent" }} />
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: "#ddd" }}>{c.join(" / ")}</div>
+              style={{ display: "flex", gap: 10, padding: "9px 12px", marginBottom: 5, background: bbIdx === i ? "rgba(255,255,255,0.05)" : ui.card, border: `2px solid ${bbIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
+              <div style={{ width: 12, height: 12, borderRadius: "50%", flexShrink: 0, border: `2px solid ${bbIdx === i ? "#CFEF32" : ui.t4}`, background: bbIdx === i ? "#CFEF32" : "transparent" }} />
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.join(" / ")}</div>
             </button>
           ))}
           <div style={{ ...sectionLabel, marginTop: 10 }}>Blocco Base · CBI (giorni 2·4·6)</div>
@@ -174,9 +171,9 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
           <div style={{ ...sectionLabel, marginTop: 14 }}>Ipertrofia · cluster Mass</div>
           {massClusters.map((c, i) => (
             <button key={i} onClick={() => setMassIdx(i)}
-              style={{ display: "flex", gap: 10, padding: "9px 12px", marginBottom: 5, background: massIdx === i ? "rgba(207,240,50,0.08)" : "#1C1C1F", border: `2px solid ${massIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
-              <div style={{ width: 12, height: 12, borderRadius: "50%", flexShrink: 0, border: `2px solid ${massIdx === i ? "#CFEF32" : "#444"}`, background: massIdx === i ? "#CFEF32" : "transparent" }} />
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: "#ddd" }}>{c.join(" / ")}</div>
+              style={{ display: "flex", gap: 10, padding: "9px 12px", marginBottom: 5, background: massIdx === i ? "rgba(255,255,255,0.05)" : ui.card, border: `2px solid ${massIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
+              <div style={{ width: 12, height: 12, borderRadius: "50%", flexShrink: 0, border: `2px solid ${massIdx === i ? "#CFEF32" : ui.t4}`, background: massIdx === i ? "#CFEF32" : "transparent" }} />
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.join(" / ")}</div>
             </button>
           ))}
           <div style={{ ...sectionLabel, marginTop: 10 }}>Ipertrofia · accessori (G6)</div>
@@ -186,7 +183,7 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
                 const sel = massAccessori.includes(a);
                 return (
                   <button key={a} onClick={() => setMassAccessori(p => sel ? p.filter(x => x !== a) : [...p, a])}
-                    style={{ background: sel ? "rgba(207,240,50,0.12)" : "#141416", border: `1px solid ${sel ? "#CFEF32" : "#3A3A40"}`, borderRadius: 6, color: sel ? "#CFEF32" : "#999", fontSize: 11, padding: "4px 8px", cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ background: sel ? "rgba(255,255,255,0.06)" : ui.inset, border: `1.5px solid ${sel ? "#CFEF32" : "transparent"}`, borderRadius: 10, color: sel ? "#CFEF32" : "#999", fontSize: 11, padding: "4px 8px", cursor: "pointer", fontFamily: "inherit" }}>
                     {sel ? "✓ " : "+ "}{a}
                   </button>
                 );
@@ -197,7 +194,7 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
       )}
 
       <div style={{ ...sectionLabel, marginTop: 14 }}>Fase forza · sessioni di condizionamento</div>
-      <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: ui.t2, marginBottom: 10, lineHeight: 1.5 }}>
         Resta il consigliato; puoi sostituirlo con un altro workout della libreria.
       </div>
       {(tpl?.cond || []).map(c => {
@@ -217,11 +214,11 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
       })}
 
       <div style={{ ...sectionLabel, marginTop: 14 }}>Massimali (1RM) · facoltativi</div>
-      <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 8, lineHeight: 1.5 }}>Usa il carico di riferimento degli ultimi 30 giorni. Zavorrati: 1RM totale (corpo + zavorra).</div>
+      <div style={{ fontSize: 13, color: ui.t2, marginBottom: 8, lineHeight: 1.5 }}>Usa il carico di riferimento degli ultimi 30 giorni. Zavorrati: 1RM totale (corpo + zavorra).</div>
       <div style={card}>
         {esercizi.map(nome => (
-          <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #1e1e22" }}>
-            <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{nome}</span>
+          <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
             <input type="number" inputMode="decimal" value={riferimenti[nome] || ""} onChange={e => setRiferimenti(p => ({ ...p, [nome]: e.target.value }))} placeholder="—" style={{ ...inputStyle, width: 64, textAlign: "right" }} />
             <span style={{ fontSize: 12, color: "#555", width: 20 }}>kg</span>
           </div>
@@ -231,13 +228,13 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
       <div style={sectionLabel}>Inizio settimana (Giorno 1)</div>
       <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
         {[{ val: 0, label: "Lunedì" }, { val: 1, label: "Martedì" }].map(o => (
-          <button key={o.val} onClick={() => setStartDow(o.val)} style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${startDow === o.val ? "#CFEF32" : "#3A3A40"}`, background: startDow === o.val ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+          <button key={o.val} onClick={() => setStartDow(o.val)} style={{ flex: 1, padding: "12px", borderRadius: 14, border: `1.5px solid ${startDow === o.val ? "#CFEF32" : "transparent"}`, background: startDow === o.val ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: startDow === o.val ? "#CFEF32" : "#aaa" }}>{o.label}</div>
           </button>
         ))}
       </div>
 
-      <div style={{ background: "#0d0d0f", border: "1px solid #2A2A2E", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 11.5, color: "#71717A", lineHeight: 1.6 }}>
+      <div style={{ background: ui.inset, border: "none", borderRadius: 12, padding: "12px 14px", marginBottom: 14, fontSize: 13, color: ui.t2, lineHeight: 1.6 }}>
         Test AMRAP @85% a fine di ogni blocco da 6 settimane. Progressione forzata: +2,5-5 kg ai 1RM tra i blocchi.
       </div>
 
@@ -250,23 +247,23 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
   const famColor = { kratos: "#2DD4BF", atlante: "#58A6FF", ares: "#F85149" };
   return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Protocollo</div>
-      <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", letterSpacing: -0.5, marginBottom: 2 }}>SUPER PROGRAMMI</div>
-      <div style={{ fontSize: 13, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#CFEF32", marginBottom: 9 }}>Protocollo</div>
+      <div style={{ fontSize: 28, fontWeight: 800, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 9 }}>SUPER PROGRAMMI</div>
+      <div style={{ fontSize: 14, color: ui.t2, marginBottom: 22, lineHeight: 1.55 }}>
         Programmi periodizzati completi (12-36 sett) che concatenano più blocchi in sequenza.
       </div>
 
       {["kratos", "atlante", "ares"].map(fam => (
         <div key={fam} style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: famColor[fam], textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 6 }}>{fam}</div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: famColor[fam], letterSpacing: 0, marginBottom: 7 }}>{fam}</div>
           {SP_PROGRAMS.filter(s => s.family === fam).map(s => (
             <button key={s.id} onClick={() => { setSpId(s.id); setVariant(null); }}
-              style={{ display: "block", width: "100%", textAlign: "left", padding: "11px 14px", marginBottom: 6, background: spId === s.id ? "rgba(207,240,50,0.08)" : "#1C1C1F", border: `2px solid ${spId === s.id ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 12, cursor: "pointer", fontFamily: "inherit", boxSizing: "border-box" }}>
+              style={{ display: "block", width: "100%", textAlign: "left", padding: "11px 14px", marginBottom: 6, background: spId === s.id ? "rgba(255,255,255,0.05)" : ui.card, border: `1.5px solid ${spId === s.id ? "#CFEF32" : "transparent"}`, borderRadius: 14, cursor: "pointer", fontFamily: "inherit", boxSizing: "border-box" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <span style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{s.nome}</span>
-                <span style={{ fontSize: 11, color: "#71717A", fontWeight: 700 }}>{s.weeks} sett.</span>
+                <span style={{ fontSize: 12.5, color: ui.t3, fontWeight: 700 }}>{s.weeks} sett.</span>
               </div>
-              <div style={{ fontSize: 11.5, color: "#888", marginTop: 3, lineHeight: 1.4 }}>{s.desc}</div>
+              <div style={{ fontSize: 13, color: ui.t2, marginTop: 3, lineHeight: 1.4 }}>{s.desc}</div>
             </button>
           ))}
         </div>

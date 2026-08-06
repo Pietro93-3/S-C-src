@@ -10,14 +10,11 @@ import { avanzamentoProtocollo, etichettaAvanzamento, TIPI_PROTOCOLLO } from "..
 import { ZULU_CLUSTER_PREDEFINITI, T4_PRO_COMPL_DEFAULT } from "../data/zulu.js";
 import { generaSessioniZulu } from "../lib/scheduleZulu.js";
 import { ClusterPicker } from "../components/ClusterPicker.jsx";
+import { btnGhost, btnPrimary, card, inputStyle, sectionLabel, titoloPasso } from "../lib/stiliSetup.js";
+import { ui } from "../lib/tokens.js";
 
 const GIORNI_NOMI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 
-const card = { background: "#1C1C1F", borderRadius: 14, padding: 14, border: "1px solid #2A2A2E", marginBottom: 12 };
-const sectionLabel = { fontSize: 10, fontWeight: 700, color: "#71717A", letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 8, display: "block" };
-const btnPrimary = { width: "100%", background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "14px", fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: "inherit", marginTop: 4 };
-const btnGhost = { background: "transparent", color: "#888", border: "none", padding: "11px 0", cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "inherit" };
-const inputStyle = { background: "#141416", border: "1px solid #3A3A40", borderRadius: 8, padding: "9px 11px", color: "#fff", fontSize: 14, fontFamily: "inherit", outline: "none" };
 
 const VARIANTI_T4 = [
   {
@@ -47,7 +44,7 @@ const VARIANTI_T4 = [
 function AddList({ label, colore = "#CFEF32", esercizi, onChange, placeholder = "Cerca o aggiungi esercizio..." }) {
   return (
     <div style={{ marginBottom: 10 }}>
-      <div style={{ fontSize: 10, fontWeight: 700, color: colore, letterSpacing: 0.7, textTransform: "uppercase", marginBottom: 6 }}>{label}</div>
+      <div style={{ fontSize: 12.5, fontWeight: 600, color: colore, letterSpacing: 0, marginBottom: 7 }}>{label}</div>
       <ClusterPicker esercizi={esercizi} onChange={onChange} accent={colore} placeholder={placeholder} maxH={170} />
     </div>
   );
@@ -83,10 +80,10 @@ function ZuluGestione({ onClose }) {
 
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 1, marginBottom: 14 }}>
+      <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em", marginBottom: 12 }}>
         Protocollo attivo
       </div>
-      <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14, padding: "18px 18px" }}>
+      <div style={{ background: ui.card, border: "none", borderRadius: 20, padding: 20 }}>
         <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 3 }}>{varLabel}</div>
         {nonIniziato ? (
           <div style={{ fontSize: 13, color: "#58A6FF" }}>Inizia il {startDate}</div>
@@ -97,25 +94,25 @@ function ZuluGestione({ onClose }) {
         )}
 
         <div style={{ margin: "14px 0" }}>
-          <div style={{ height: 4, background: "#242428", borderRadius: 2, overflow: "hidden" }}>
+          <div style={{ height: 5, background: "rgba(255,255,255,0.07)", borderRadius: 3, overflow: "hidden" }}>
             <div style={{ width: `${pct}%`, height: "100%", background: "#CFEF32", borderRadius: 2 }} />
           </div>
-          <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
+          <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
         </div>
 
         {variante !== "pro" && (
           <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
             {[{ label: "SESSIONE A", colore: "#58A6FF", lista: sessioneA }, { label: "SESSIONE B", colore: "#F472B6", lista: sessioneB }].map(({ label, colore, lista }) => (
-              <div key={label} style={{ flex: 1, background: "#0d0d0f", borderRadius: 10, padding: "10px 12px" }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: colore, letterSpacing: 0.7, marginBottom: 5 }}>{label}</div>
-                {lista.map(e => <div key={e} style={{ fontSize: 11, color: "#bbb", marginBottom: 2 }}>{e}</div>)}
+              <div key={label} style={{ flex: 1, background: ui.inset, borderRadius: 12, padding: "12px 14px" }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: colore, letterSpacing: 0, marginBottom: 7 }}>{label}</div>
+                {lista.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
               </div>
             ))}
           </div>
         )}
 
         <button onClick={() => { setView("calendar"); onClose(); }}
-          style={{ width: "100%", background: "#CFEF32", color: "#1a1a00", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ width: "100%", background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
           Vai al diario
         </button>
       </div>
@@ -235,9 +232,9 @@ export function ZuluSetupView({ onClose }) {
   // ── Step 0: intro + variante + durata ──
   if (step === 0) return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Protocollo</div>
-      <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", letterSpacing: -0.5, marginBottom: 2 }}>TITANO 4</div>
-      <div style={{ fontSize: 13, color: "#71717A", marginBottom: 14, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#CFEF32", marginBottom: 9 }}>Protocollo</div>
+      <div style={{ fontSize: 28, fontWeight: 800, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 9 }}>TITANO 4</div>
+      <div style={{ fontSize: 14, color: ui.t2, marginBottom: 22, lineHeight: 1.55 }}>
         Forza/ipertrofia · 4 sessioni/settimana (A×2 + B×2)
       </div>
       <div style={{ fontSize: 12.5, color: "#71717A", marginBottom: 18, lineHeight: 1.6 }}>
@@ -249,7 +246,7 @@ export function ZuluSetupView({ onClose }) {
         <button key={v.id} onClick={() => setVariante(v.id)}
           style={{
             display: "flex", gap: 12, padding: "14px", marginBottom: 10,
-            background: variante === v.id ? "rgba(207,240,50,0.08)" : "#1C1C1F",
+            background: variante === v.id ? "rgba(255,255,255,0.05)" : ui.card,
             border: `2px solid ${variante === v.id ? "#CFEF32" : "#2A2A2E"}`,
             borderRadius: 12, cursor: "pointer", textAlign: "left",
             width: "100%", fontFamily: "inherit", boxSizing: "border-box",
@@ -264,7 +261,7 @@ export function ZuluSetupView({ onClose }) {
             {v.punti.map(p => (
               <div key={p} style={{ fontSize: 12, color: "#888", marginBottom: 2 }}>· {p}</div>
             ))}
-            <div style={{ fontSize: 10.5, color: "#555", marginTop: 7, fontFamily: "monospace", lineHeight: 1.6, whiteSpace: "pre-line" }}>{v.schema}</div>
+            <div style={{ fontSize: 12, color: ui.t4, marginTop: 7, fontFamily: "monospace", lineHeight: 1.6, whiteSpace: "pre-line" }}>{v.schema}</div>
           </div>
         </button>
       ))}
@@ -273,13 +270,13 @@ export function ZuluSetupView({ onClose }) {
       <div style={{ display: "flex", gap: 10, marginBottom: 8 }}>
         {[{ val: 6, label: "6 settimane", desc: "5 + 1 test" }, { val: 3, label: "3 settimane", desc: "Senza test" }].map(opt => (
           <button key={opt.val} onClick={() => setDurata(opt.val)}
-            style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${durata === opt.val ? "#CFEF32" : "#3A3A40"}`, background: durata === opt.val ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+            style={{ flex: 1, padding: "12px", borderRadius: 14, border: `1.5px solid ${durata === opt.val ? "#CFEF32" : "transparent"}`, background: durata === opt.val ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: durata === opt.val ? "#CFEF32" : "#aaa" }}>{opt.label}</div>
-            <div style={{ fontSize: 11, color: "#71717A", marginTop: 2 }}>{opt.desc}</div>
+            <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2 }}>{opt.desc}</div>
           </button>
         ))}
       </div>
-      <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: ui.t2, marginBottom: 16, lineHeight: 1.5 }}>
         {durata === 3
           ? "Blocco breve, utile nei cicli periodizzati. Nei blocchi da 3 settimane non si eseguono i test."
           : "Settimana 6: test dei massimali, un sollevamento per giornata."}
@@ -294,13 +291,13 @@ export function ZuluSetupView({ onClose }) {
               { val: true, label: "Opzione 8/5/3", desc: "8 reps fisse" },
             ].map(o => (
               <button key={String(o.val)} onClick={() => setReps853(o.val)}
-                style={{ flex: 1, padding: "10px 6px", borderRadius: 10, border: `1px solid ${reps853 === o.val ? "#CFEF32" : "#3A3A40"}`, background: reps853 === o.val ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+                style={{ flex: 1, padding: "10px 6px", borderRadius: 14, border: `1.5px solid ${reps853 === o.val ? "#CFEF32" : "transparent"}`, background: reps853 === o.val ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: reps853 === o.val ? "#CFEF32" : "#aaa" }}>{o.label}</div>
-                <div style={{ fontSize: 10, color: "#71717A", marginTop: 2 }}>{o.desc}</div>
+                <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2 }}>{o.desc}</div>
               </button>
             ))}
           </div>
-          <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: ui.t2, marginBottom: 16, lineHeight: 1.5 }}>
             Con l'opzione 8/5/3 le settimane 1 e 4 usano serie da 8 ripetizioni per massimizzare l'ipertrofia e la costruzione della base di forza (poi 5 reps nelle sett. 2 e 5, 3 reps nella 3).
           </div>
         </>
@@ -316,9 +313,9 @@ export function ZuluSetupView({ onClose }) {
               { id: "desc", label: "Discendenti", desc: "5→4→3→5→4" },
             ].map(m => (
               <button key={m.id} onClick={() => setManipSerie(m.id)}
-                style={{ flex: 1, padding: "10px 4px", borderRadius: 10, border: `1px solid ${manipSerie === m.id ? "#CFEF32" : "#3A3A40"}`, background: manipSerie === m.id ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+                style={{ flex: 1, padding: "10px 4px", borderRadius: 14, border: `1.5px solid ${manipSerie === m.id ? "#CFEF32" : "transparent"}`, background: manipSerie === m.id ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: manipSerie === m.id ? "#CFEF32" : "#aaa" }}>{m.label}</div>
-                <div style={{ fontSize: 10, color: "#71717A", marginTop: 2 }}>{m.desc}</div>
+                <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2 }}>{m.desc}</div>
               </button>
             ))}
           </div>
@@ -340,7 +337,7 @@ export function ZuluSetupView({ onClose }) {
     };
     return (
       <div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>PRO — configurazione</div>
+        <div style={titoloPasso}>PRO — configurazione</div>
         <div style={{ fontSize: 13, color: "#71717A", marginBottom: 18, lineHeight: 1.5 }}>
           Ogni sessione: primario a ramping 2-3RM + un secondario 3-5×8-10 + complementari.
         </div>
@@ -349,7 +346,7 @@ export function ZuluSetupView({ onClose }) {
         <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
           {["Trazioni zavorrate", "Rematore bilanciere"].map(p => (
             <button key={p} onClick={() => setPullEx(p)}
-              style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${pullEx === p ? "#CFEF32" : "#3A3A40"}`, background: pullEx === p ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+              style={{ flex: 1, padding: "12px", borderRadius: 14, border: `1.5px solid ${pullEx === p ? "#CFEF32" : "transparent"}`, background: pullEx === p ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: pullEx === p ? "#CFEF32" : "#aaa" }}>{p}</div>
             </button>
           ))}
@@ -358,11 +355,11 @@ export function ZuluSetupView({ onClose }) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
           <span style={{ ...sectionLabel, marginBottom: 0 }}>Complementari (facoltativi)</span>
           <button onClick={setDefaults}
-            style={{ background: "transparent", border: "1px solid rgba(207,240,50,0.4)", borderRadius: 8, color: "#CFEF32", fontSize: 11, fontWeight: 700, padding: "5px 10px", cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ background: "transparent", border: "none", background: "rgba(207,240,50,0.14)", borderRadius: 10, color: "#CFEF32", fontSize: 12.5, fontWeight: 600, padding: "5px 10px", cursor: "pointer", fontFamily: "inherit" }}>
             Usa consigliati
           </button>
         </div>
-        <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 10, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, color: ui.t2, marginBottom: 10, lineHeight: 1.5 }}>
           3-5×8-10 @65→70→75%. Consigliati — A: spinte sopra la testa con manubri, trazioni supine · B: iperestensioni, Ab Triad.
         </div>
         <AddList label="Compl A (giorni A¹ e A²)" colore="#58A6FF" esercizi={complA} onChange={setComplA} />
@@ -371,7 +368,7 @@ export function ZuluSetupView({ onClose }) {
         <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 8 }}>
           <button onClick={() => setStep(0)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
           <button onClick={() => setStep(3)}
-            style={{ flex: 1, background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flex: 1, background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
             Avanti →
           </button>
         </div>
@@ -384,7 +381,7 @@ export function ZuluSetupView({ onClose }) {
     const canProceed = clusterId && esercizi.length >= 2;
     return (
       <div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Cluster esercizi</div>
+        <div style={titoloPasso}>Cluster esercizi</div>
         <div style={{ fontSize: 13, color: "#71717A", marginBottom: 20, lineHeight: 1.5 }}>
           Giorni A (1 e 4) e giorni B (2 e 5). Scegli un cluster o creane uno tuo.
         </div>
@@ -393,7 +390,7 @@ export function ZuluSetupView({ onClose }) {
           <button key={c.id} onClick={() => selectPreset(c)}
             style={{
               display: "flex", gap: 12, padding: "12px 14px", marginBottom: 8,
-              background: clusterId === c.id ? "rgba(207,240,50,0.08)" : "#1C1C1F",
+              background: clusterId === c.id ? "rgba(255,255,255,0.05)" : ui.card,
               border: `2px solid ${clusterId === c.id ? "#CFEF32" : "#2A2A2E"}`,
               borderRadius: 12, cursor: "pointer", textAlign: "left",
               width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "flex-start",
@@ -410,7 +407,7 @@ export function ZuluSetupView({ onClose }) {
               <div style={{ fontSize: 12.5, color: "#ddd", lineHeight: 1.5 }}>
                 <span style={{ color: "#F472B6", fontWeight: 700 }}>B: </span>{c.B.join(" / ")}
               </div>
-              {c.tag && <div style={{ fontSize: 10, color: "#3FB950", fontWeight: 600, marginTop: 3 }}>{c.tag}</div>}
+              {c.tag && <div style={{ fontSize: 12, color: ui.green, fontWeight: 600, marginTop: 3 }}>{c.tag}</div>}
             </div>
           </button>
         ))}
@@ -418,7 +415,7 @@ export function ZuluSetupView({ onClose }) {
         <button onClick={selectCustom}
           style={{
             display: "flex", gap: 12, padding: "12px 14px", marginBottom: clusterId === "custom" ? 6 : 18,
-            background: clusterId === "custom" ? "rgba(207,240,50,0.08)" : "#1C1C1F",
+            background: clusterId === "custom" ? "rgba(255,255,255,0.05)" : ui.card,
             border: `2px ${clusterId === "custom" ? "solid #CFEF32" : "dashed #3A3A40"}`,
             borderRadius: 12, cursor: "pointer", textAlign: "left",
             width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center",
@@ -430,7 +427,7 @@ export function ZuluSetupView({ onClose }) {
           }} />
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>Personalizzato</div>
-            <div style={{ fontSize: 11, color: "#666" }}>Scegli tu gli esercizi</div>
+            <div style={{ fontSize: 12.5, color: ui.t3 }}>Scegli tu gli esercizi</div>
           </div>
         </button>
 
@@ -456,7 +453,7 @@ export function ZuluSetupView({ onClose }) {
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <button onClick={() => setStep(0)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
           <button onClick={() => setStep(2)} disabled={!canProceed}
-            style={{ flex: 1, background: canProceed ? "#CFEF32" : "#2A2A2E", color: canProceed ? "#242428" : "#555", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
+            style={{ flex: 1, background: canProceed ? ui.accent : ui.card, color: canProceed ? "#1a1a00" : ui.t4, border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
             Avanti →
           </button>
         </div>
@@ -469,7 +466,7 @@ export function ZuluSetupView({ onClose }) {
     const canProceed = sessioneA.length >= 1 && sessioneB.length >= 1;
     return (
       <div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Sessioni A / B</div>
+        <div style={titoloPasso}>Sessioni A / B</div>
         <div style={{ fontSize: 13, color: "#71717A", marginBottom: 20, lineHeight: 1.5 }}>
           Ogni settimana allenerai A due volte e B due volte. Assegna ogni esercizio a una sessione.
         </div>
@@ -479,8 +476,8 @@ export function ZuluSetupView({ onClose }) {
             const inA = sessioneA.includes(nome);
             const inB = sessioneB.includes(nome);
             return (
-              <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #1e1e22" }}>
-                <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{nome}</span>
+              <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
+                <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button onClick={() => toggleAB(nome, "A")}
                     style={{ padding: "6px 14px", borderRadius: 8, border: `2px solid ${inA ? "#58A6FF" : "#3A3A40"}`, background: inA ? "rgba(88,166,255,0.12)" : "transparent", color: inA ? "#58A6FF" : "#555", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
@@ -498,17 +495,17 @@ export function ZuluSetupView({ onClose }) {
 
         <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
           {[{ label: "SESSIONE A", colore: "#58A6FF", lista: sessioneA }, { label: "SESSIONE B", colore: "#F472B6", lista: sessioneB }].map(({ label, colore, lista }) => (
-            <div key={label} style={{ flex: 1, background: "#141416", borderRadius: 10, padding: "10px 12px" }}>
-              <div style={{ fontSize: 10, fontWeight: 700, color: colore, letterSpacing: 0.7, marginBottom: 5 }}>{label}</div>
+            <div key={label} style={{ flex: 1, background: ui.inset, borderRadius: 12, padding: "12px 14px" }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: colore, letterSpacing: 0, marginBottom: 7 }}>{label}</div>
               {lista.length === 0
-                ? <div style={{ fontSize: 11, color: "#444" }}>Nessuno</div>
-                : lista.map(e => <div key={e} style={{ fontSize: 11, color: "#bbb", marginBottom: 2 }}>{e}</div>)}
+                ? <div style={{ fontSize: 12.5, color: ui.t4 }}>Nessuno</div>
+                : lista.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
             </div>
           ))}
         </div>
 
         <span style={sectionLabel}>Lavoro complementare (facoltativo)</span>
-        <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 10, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, color: ui.t2, marginBottom: 10, lineHeight: 1.5 }}>
           3-5×8-10 · @65% (sett. 1 e 4) → 70% (2 e 5) → 75% (3 e 6). Concentrati sui punti deboli: bicipiti, presa, addominali o altro. Recupero 2'-3'.
         </div>
         <AddList label="Compl A (giorni A)" colore="#58A6FF" esercizi={complA} onChange={setComplA} />
@@ -517,7 +514,7 @@ export function ZuluSetupView({ onClose }) {
         <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 8 }}>
           <button onClick={() => setStep(1)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
           <button onClick={() => setStep(3)} disabled={!canProceed}
-            style={{ flex: 1, background: canProceed ? "#CFEF32" : "#2A2A2E", color: canProceed ? "#242428" : "#555", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
+            style={{ flex: 1, background: canProceed ? ui.accent : ui.card, color: canProceed ? "#1a1a00" : ui.t4, border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
             Avanti →
           </button>
         </div>
@@ -530,7 +527,7 @@ export function ZuluSetupView({ onClose }) {
     const canProceed = giorni.length === 4;
     return (
       <div>
-        <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Giorni di allenamento</div>
+        <div style={titoloPasso}>Giorni di allenamento</div>
         <div style={{ fontSize: 13, color: "#71717A", marginBottom: 22, lineHeight: 1.5 }}>
           Seleziona 4 giorni a settimana: A¹ · B¹ · A² · B² in ordine. ({giorni.length}/4)
         </div>
@@ -540,7 +537,7 @@ export function ZuluSetupView({ onClose }) {
             const disab = !sel && giorni.length >= 4;
             return (
               <button key={g} onClick={() => !disab && toggleGiorno(i)}
-                style={{ padding: "10px 14px", borderRadius: 8, border: `1px solid ${sel ? "#CFEF32" : "#3A3A40"}`, background: sel ? "rgba(207,240,50,0.15)" : "#242428", color: sel ? "#CFEF32" : disab ? "#3A3A40" : "#aaa", fontWeight: 700, fontSize: 13, cursor: disab ? "default" : "pointer", fontFamily: "inherit" }}>
+                style={{ padding: "10px 14px", borderRadius: 12, border: `1.5px solid ${sel ? "#CFEF32" : "transparent"}`, background: sel ? "rgba(255,255,255,0.06)" : ui.inset, color: sel ? "#CFEF32" : disab ? "#3A3A40" : "#aaa", fontWeight: 700, fontSize: 13, cursor: disab ? "default" : "pointer", fontFamily: "inherit" }}>
                 {g}
               </button>
             );
@@ -550,7 +547,7 @@ export function ZuluSetupView({ onClose }) {
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <button onClick={() => setStep(isPro ? 1 : 2)} style={{ ...btnGhost, flexShrink: 0 }}>← Indietro</button>
           <button onClick={() => setStep(4)} disabled={!canProceed}
-            style={{ flex: 1, background: canProceed ? "#CFEF32" : "#2A2A2E", color: canProceed ? "#242428" : "#555", border: "none", borderRadius: 12, padding: "13px", fontWeight: 800, fontSize: 14, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
+            style={{ flex: 1, background: canProceed ? ui.accent : ui.card, color: canProceed ? "#1a1a00" : ui.t4, border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: canProceed ? "pointer" : "default", fontFamily: "inherit" }}>
             Avanti →
           </button>
         </div>
@@ -562,7 +559,7 @@ export function ZuluSetupView({ onClose }) {
   const allEx = getAllExercises();
   return (
     <div>
-      <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Pesi di riferimento</div>
+      <div style={titoloPasso}>Pesi di riferimento</div>
       <div style={{ fontSize: 13, color: "#71717A", marginBottom: 4, lineHeight: 1.5 }}>
         Il massimale (1RM) o il peso che riesci a fare per 3–5 ripetizioni pulite. Serve per calcolare il carico target.
       </div>
@@ -571,8 +568,8 @@ export function ZuluSetupView({ onClose }) {
 
       <div style={card}>
         {allEx.map(nome => (
-          <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #1e1e22" }}>
-            <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{nome}</span>
+          <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
             <input
               type="number"
               inputMode="decimal"

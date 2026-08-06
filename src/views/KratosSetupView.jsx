@@ -9,6 +9,8 @@ import { avanzamentoProtocollo, etichettaAvanzamento } from "../lib/progressoPro
 import { generaSessioniKratos, KRATOS_TEMPLATES, ATLANTE_TEMPLATES, ARES_TEMPLATES, KRATOS_STRENGTH_EX } from "../lib/scheduleKratos.js";
 import { CondSlotPicker } from "../components/CondSlotPicker.jsx";
 import { COND_WORKOUTS } from "../data/conditioning.js";
+import { btnGhost, btnPrimary, card, inputStyle, sectionLabel, titoloPasso } from "../lib/stiliSetup.js";
+import { ui } from "../lib/tokens.js";
 
 const GIORNO_LBL = ["Giorno 1", "Giorno 2", "Giorno 3", "Giorno 4", "Giorno 5", "Giorno 6", "Giorno 7"];
 
@@ -35,11 +37,6 @@ const PROTO_CFG = {
   },
 };
 
-const card = { background: "#1C1C1F", borderRadius: 14, padding: 14, border: "1px solid #2A2A2E", marginBottom: 12 };
-const btnPrimary = { width: "100%", background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "14px", fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: "inherit", marginTop: 4 };
-const btnGhost = { background: "transparent", color: "#888", border: "none", padding: "11px 0", cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "inherit" };
-const inputStyle = { background: "#141416", border: "1px solid #3A3A40", borderRadius: 8, padding: "9px 11px", color: "#fff", fontSize: 14, fontFamily: "inherit", outline: "none" };
-const sectionLabel = { fontSize: 12, color: "#A1A1AA", marginBottom: 8, fontWeight: 600 };
 
 // tipoHybrid generati per ciascuna base (per la rimozione)
 const BASE_TIPI = {
@@ -76,21 +73,21 @@ function KratosGestione({ onClose, cfg, kratosState, setKratosState }) {
 
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 1, marginBottom: 14 }}>Protocollo attivo</div>
-      <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14, padding: "18px 18px" }}>
+      <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em", marginBottom: 12 }}>Protocollo attivo</div>
+      <div style={{ background: ui.card, border: "none", borderRadius: 20, padding: 20 }}>
         <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 3 }}>{tpl?.nome || cfg.nome}</div>
         {diff < 0
           ? <div style={{ fontSize: 13, color: "#58A6FF" }}>Inizia il {kratosState.startDate}</div>
           : <div style={{ fontSize: 13, color: "#A1A1AA" }}>Settimana <span style={{ color: "#CFEF32", fontWeight: 700 }}>{settimana}</span> di {totSett}</div>}
         <div style={{ margin: "14px 0" }}>
-          <div style={{ height: 4, background: "#242428", borderRadius: 2, overflow: "hidden" }}>
+          <div style={{ height: 5, background: "rgba(255,255,255,0.07)", borderRadius: 3, overflow: "hidden" }}>
             <div style={{ width: `${pct}%`, height: "100%", background: "#CFEF32", borderRadius: 2 }} />
           </div>
-          <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
+          <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 4 }}>{etichettaAvanzamento(avanz)}</div>
         </div>
-        {tpl && <div style={{ fontSize: 11.5, color: "#71717A", lineHeight: 1.7, marginBottom: 14 }}>{tpl.layout}</div>}
+        {tpl && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.7, marginBottom: 14 }}>{tpl.layout}</div>}
         <button onClick={() => { setView("calendar"); onClose(); }}
-          style={{ width: "100%", background: "#CFEF32", color: "#1a1a00", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ width: "100%", background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
           Vai al diario
         </button>
       </div>
@@ -149,22 +146,22 @@ export function KratosSetupView({ onClose, proto = "kratos" }) {
   // ── Step 0: template + durata ──
   if (step === 0) return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Protocollo</div>
-      <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", letterSpacing: -0.5, marginBottom: 2 }}>{cfg.label}</div>
-      <div style={{ fontSize: 13, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#CFEF32", marginBottom: 9 }}>Protocollo</div>
+      <div style={{ fontSize: 28, fontWeight: 800, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 9 }}>{cfg.label}</div>
+      <div style={{ fontSize: 14, color: ui.t2, marginBottom: 22, lineHeight: 1.55 }}>
         {cfg.sub}
       </div>
-      <div style={{ fontSize: 13, color: "#A1A1AA", marginBottom: 16, lineHeight: 1.6 }}>
+      <div style={{ fontSize: 14, color: ui.t2, marginBottom: 24, lineHeight: 1.6 }}>
         {cfg.intro}
       </div>
 
       <div style={sectionLabel}>Template</div>
       {cfg.templates.map(t => (
         <button key={t.id} onClick={() => setTemplateId(t.id)}
-          style={{ display: "block", width: "100%", textAlign: "left", padding: "13px 14px", marginBottom: 8, background: templateId === t.id ? "rgba(207,240,50,0.08)" : "#1C1C1F", border: `2px solid ${templateId === t.id ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 12, cursor: "pointer", fontFamily: "inherit", boxSizing: "border-box" }}>
+          style={{ display: "block", width: "100%", textAlign: "left", padding: "13px 14px", marginBottom: 8, background: templateId === t.id ? "rgba(255,255,255,0.05)" : ui.card, border: `1.5px solid ${templateId === t.id ? "#CFEF32" : "transparent"}`, borderRadius: 14, cursor: "pointer", fontFamily: "inherit", boxSizing: "border-box" }}>
           <div style={{ fontSize: 14, fontWeight: 800, color: "#fff", marginBottom: 3 }}>{t.nome}</div>
           <div style={{ fontSize: 12, color: "#888", marginBottom: 5, lineHeight: 1.4 }}>{t.desc}</div>
-          <div style={{ fontSize: 10.5, color: "#555", fontFamily: "monospace", lineHeight: 1.6 }}>{t.layout}</div>
+          <div style={{ fontSize: 12, color: ui.t4, fontFamily: "monospace", lineHeight: 1.6 }}>{t.layout}</div>
         </button>
       ))}
 
@@ -172,15 +169,15 @@ export function KratosSetupView({ onClose, proto = "kratos" }) {
       <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
         {[{ val: 6, label: "6 settimane", desc: "1 blocco Titano" }, { val: 12, label: "12 settimane", desc: "2 blocchi consecutivi" }].map(o => (
           <button key={o.val} onClick={() => setDurata(o.val)}
-            style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${durata === o.val ? "#CFEF32" : "#3A3A40"}`, background: durata === o.val ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+            style={{ flex: 1, padding: "12px", borderRadius: 14, border: `1.5px solid ${durata === o.val ? "#CFEF32" : "transparent"}`, background: durata === o.val ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: durata === o.val ? "#CFEF32" : "#aaa" }}>{o.label}</div>
-            <div style={{ fontSize: 11, color: "#71717A", marginTop: 2 }}>{o.desc}</div>
+            <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 2 }}>{o.desc}</div>
           </button>
         ))}
       </div>
 
       <div style={{ ...sectionLabel, marginTop: 14 }}>Sessioni di condizionamento</div>
-      <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: ui.t2, marginBottom: 10, lineHeight: 1.5 }}>
         Per ogni giorno resta il workout consigliato; puoi sostituirlo scegliendone un altro dalla libreria.
       </div>
       {tpl.cond.map(c => {
@@ -209,12 +206,12 @@ export function KratosSetupView({ onClose, proto = "kratos" }) {
       <div style={{ display: "flex", gap: 10, marginBottom: 6 }}>
         {[{ val: 0, label: "Lunedì" }, { val: 1, label: "Martedì" }].map(o => (
           <button key={o.val} onClick={() => setStartDow(o.val)}
-            style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${startDow === o.val ? "#CFEF32" : "#3A3A40"}`, background: startDow === o.val ? "rgba(207,240,50,0.12)" : "#242428", cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+            style={{ flex: 1, padding: "12px", borderRadius: 14, border: `1.5px solid ${startDow === o.val ? "#CFEF32" : "transparent"}`, background: startDow === o.val ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: startDow === o.val ? "#CFEF32" : "#aaa" }}>{o.label}</div>
           </button>
         ))}
       </div>
-      <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 16, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: ui.t2, marginBottom: 16, lineHeight: 1.5 }}>
         I giorni del template seguono in ordine dal Giorno 1.
       </div>
 
@@ -227,7 +224,7 @@ export function KratosSetupView({ onClose, proto = "kratos" }) {
   const esercizi = tpl.strengthEx || KRATOS_STRENGTH_EX[tpl.base];
   return (
     <div>
-      <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", marginBottom: 4 }}>Pesi di riferimento</div>
+      <div style={titoloPasso}>Pesi di riferimento</div>
       <div style={{ fontSize: 13, color: "#71717A", marginBottom: 4, lineHeight: 1.5 }}>
         Il massimale (1RM) per calcolare i carichi del blocco {tpl.base === "t2" ? "Titano 2" : tpl.base === "t3" ? "Titano 3" : "Titano 4"}.
       </div>
@@ -235,8 +232,8 @@ export function KratosSetupView({ onClose, proto = "kratos" }) {
 
       <div style={card}>
         {esercizi.map(nome => (
-          <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #1e1e22" }}>
-            <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{nome}</span>
+          <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
             <input type="number" inputMode="decimal" value={riferimenti[nome] || ""}
               onChange={e => setRiferimenti(p => ({ ...p, [nome]: e.target.value }))}
               placeholder="—" style={{ ...inputStyle, width: 64, textAlign: "right" }} />
