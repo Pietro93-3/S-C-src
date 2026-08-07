@@ -497,11 +497,7 @@ export function NutritionView() {
   const auto = macroConsigliati({ kcal: tdee, pesoKg: profile?.weight });
   const g = nutriGoals || { kcal: tdee, ...auto, bonusAllenamento: 0 };
 
-  // Giorno di allenamento: l'obiettivo può salire del bonus impostato
   const allenamentoOggi = !!sessions?.[dkey]?.sessione?.length;
-  const kcalTarget = g.kcal + (allenamentoOggi ? (Number(g.bonusAllenamento) || 0) : 0);
-  const scala = g.kcal > 0 ? kcalTarget / g.kcal : 1;
-  const target = { carb: Math.round(g.carb * scala), prot: Math.round(g.prot * scala), gras: Math.round(g.gras * scala) };
 
   // Fabbisogno reale, ricavato da kcal registrate + andamento del peso
   const finestra = Number(nutriGoals?.finestra) || 21;
@@ -534,6 +530,30 @@ export function NutritionView() {
     [stimaDispendio, nutriGoals, tdee, ritmoPctSett, profile]
   );
 
+
+  // ── IL NUMERO DELLA GIORNATA ────────────────────────────────────────────
+  // Uno solo, e viene dal motore adattivo appena ha abbastanza dati. Il piano
+  // digitato resta la base di partenza e il ripiego finché la stima non è
+  // pronta: e' cosi' che è nato — calcolato dall'app, poi accettato.
+  //
+  // Il consiglio NON si applica da solo. suggerimentoCalorie lo misura sempre
+  // rispetto al piano salvato: scriverlo in automatico farebbe rincorrere alla
+  // stima se stessa, e toglierebbe di mano la decisione. Si vede, si capisce
+  // perché, e si applica con un tocco.
+  const baseKcal = suggerimentoPiano?.cambia ? suggerimentoPiano.target : g.kcal;
+  const kcalTarget = baseKcal + (allenamentoOggi ? (Number(g.bonusAllenamento) || 0) : 0);
+  const scala = g.kcal > 0 ? kcalTarget / g.kcal : 1;
+  const target = { carb: Math.round(g.carb * scala), prot: Math.round(g.prot * scala), gras: Math.round(g.gras * scala) };
+
+  // Applicare il consiglio riscrive il piano: da quel momento il consiglio
+  // torna a zero e il numero grande smette di essere "in attesa".
+  const applicaConsiglio = () => {
+    if (!suggerimentoPiano?.cambia) return;
+    const k = Math.round(suggerimentoPiano.target);
+    const r = g.kcal > 0 ? k / g.kcal : 1;
+    setNutriGoals({ ...g, kcal: k,
+      carb: Math.round(g.carb * r), prot: Math.round(g.prot * r), gras: Math.round(g.gras * r) });
+  };
 
   const salvaObiettivi = (patch) => setNutriGoals({ ...g, ...patch });
   const usaConsigliati = () => setNutriGoals({ kcal: tdee, ...auto, bonusAllenamento: g.bonusAllenamento || 0 });
@@ -609,6 +629,28 @@ export function NutritionView() {
             targetMacro={target}
             giorniRegistrati={foodLog}
           />
+
+          {/* Da dove viene il numero grande. Prima non lo diceva nessuno: il
+              consiglio cambiava dentro una sotto-scheda e l'anello continuava a
+              misurare contro un obiettivo deciso mesi prima. */}
+          {suggerimentoPiano?.cambia && dkey >= todayKeyNow() && (
+            <div style={{ background: ui.card, borderRadius: radiusUi.tight, padding: "14px 15px", marginBottom: spaceUi.gap, display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ width: 3, alignSelf: "stretch", borderRadius: 2, background: ui.accent, flexShrink: 0 }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14.5, fontWeight: 600, color: ui.t1, letterSpacing: "-0.015em" }}>
+                  Da oggi {r0(suggerimentoPiano.target)} kcal
+                  <span style={{ color: ui.t2, fontWeight: 450 }}>
+                    {" "}({suggerimentoPiano.delta > 0 ? "+" : ""}{r0(suggerimentoPiano.delta)})
+                  </span>
+                </div>
+                <div style={{ fontSize: 12.5, color: ui.t2, marginTop: 3, lineHeight: 1.45 }}>{suggerimentoPiano.motivo}</div>
+              </div>
+              <button onClick={applicaConsiglio}
+                style={{ flexShrink: 0, background: "rgba(207,240,50,0.16)", color: ui.accent, border: "none", borderRadius: 12, padding: "10px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                Applica
+              </button>
+            </div>
+          )}
 
           <SwipeGiorni
             dkey={dkey}
