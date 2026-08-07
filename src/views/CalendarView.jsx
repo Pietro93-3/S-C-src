@@ -5,16 +5,18 @@ import { dayKey } from "../lib/schedule.js";
 import { DayPager } from "../components/DayPager.jsx";
 import { getProtocollo } from "../data/protocols.js";
 import { StorageWarningBanner } from "../components/StorageWarningBanner.jsx";
-import { color } from "../lib/tokens.js";
+import { color, ui } from "../lib/tokens.js";
 import { IconActivity, IconCalendar, IconMove, IconTrash } from "../components/icons.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 
 // Cella giorno memoizzata: quando cambia il giorno selezionato si ri-renderizzano
 // solo le 2 celle interessate (vecchia e nuova selezione), mai l'intera griglia.
 // Tutte le props sono primitive così il confronto shallow di memo è affidabile.
-// Linguaggio dei segni sotto il numero: anello vuoto = in programma, pallino
-// pieno = fatto. Il colore distingue solo il tipo (lime = allenamento, blu = test).
-// dotsStr codifica ogni segno come "ring:<colore>" (anello) o "<colore>" (pieno).
+// Linguaggio dei segni sotto il numero: verde = fatto, lime smorzato = in
+// programma, teal = circuito a tempo, rosso = corsa. Erano ANELLO contro PIENO:
+// a 5 px, a braccio teso, l'anello si legge come un pallino un po' più scuro e
+// la distinzione non arriva. Ora la fa il riempimento, che si vede sempre.
+// dotsStr codifica un colore per segno, separati da "|".
 const DayCell = memo(function DayCell({ dkey, d, circleBg, circleBorder, numColor, numWeight, hasDots, dotsStr, onCellClick }) {
   return (
     <div onClick={() => onCellClick(dkey)}
@@ -33,11 +35,9 @@ const DayCell = memo(function DayCell({ dkey, d, circleBg, circleBorder, numColo
         <span style={{ fontSize: 17, fontWeight: numWeight, color: numColor, letterSpacing: -0.3 }}>{d}</span>
       </div>
       {hasDots && (
-        <div style={{ display: "flex", gap: 3, marginTop: 3 }}>
-          {dotsStr.split("|").map((c, di) => c.startsWith("ring:") ? (
-            <span key={di} style={{ width: 5, height: 5, borderRadius: "50%", border: `1px solid ${c.slice(5)}`, boxSizing: "border-box", display: "block", flexShrink: 0 }} />
-          ) : (
-            <span key={di} style={{ width: 5, height: 5, borderRadius: "50%", background: c, display: "block", flexShrink: 0 }} />
+        <div style={{ display: "flex", gap: 3, marginTop: 4 }}>
+          {dotsStr.split("|").map((c, di) => (
+            <span key={di} style={{ width: 6, height: 6, borderRadius: "50%", background: c, display: "block", flexShrink: 0 }} />
           ))}
         </div>
       )}
@@ -45,64 +45,59 @@ const DayCell = memo(function DayCell({ dkey, d, circleBg, circleBorder, numColo
   );
 });
 
-// Striscia settimanale compatta mostrata quando il calendario è collassato:
-// dà contesto (che settimana/giorno sto guardando) e navigazione rapida senza
-// dover riaprire il calendario intero.
+// Striscia settimanale mostrata a calendario chiuso: è quello che si guarda il
+// 95% del tempo, ed era la cosa più stretta di tutta l'app — etichette a 9 px,
+// bersagli da 26 (il minimo comodo è 44), pallini da 5 in cui un ANELLO doveva
+// distinguersi da un PIENO. Quella distinzione a braccio teso non sopravvive:
+// l'anello si legge come un pallino un po' più scuro. Ora la differenza la fa
+// il riempimento — lime al 55% = in programma, verde pieno = fatto.
+//
+// Il mese non c'è più: lo dice la data in testata, che è anche il tasto che
+// apre il calendario. Prima era l'unico posto in cui leggerlo a pannello chiuso.
 function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, onSelect }) {
   const base = new Date((selectedDay || todayKey) + "T00:00:00");
   const monday = new Date(base);
   monday.setDate(base.getDate() - ((base.getDay() + 6) % 7));
-  const labels = ["LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM"];
+  const labels = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"];
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
     return { key: dayKey(d.getFullYear(), d.getMonth(), d.getDate()), n: d.getDate(), label: labels[i] };
   });
-  // Mese di riferimento della settimana (dal giovedì, il giorno "dominante"):
-  // a calendario chiuso è l'unico posto dove si vede in che mese si sta navigando.
-  const giovedi = new Date(monday); giovedi.setDate(monday.getDate() + 3);
-  const mesi = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
-  const meseLabel = `${mesi[giovedi.getMonth()]}${giovedi.getFullYear() !== new Date().getFullYear() ? ` ${giovedi.getFullYear()}` : ""}`;
   return (
-    <div style={{ borderBottom: "1px solid #1e1e22", marginBottom: 4 }}>
-      <div style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.8, padding: "8px 10px 0" }}>
-        {meseLabel}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", padding: "4px 4px 6px" }}>
+    <div style={{ borderBottom: `1px solid ${ui.hairline}`, marginBottom: 4 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", padding: "12px 4px" }}>
         {days.map(({ key, n, label }) => {
           const sess = sessions[key];
           const isSel = key === selectedDay;
           const isToday = key === todayKey;
-          // Giorni futuri sempre "in programma" (anello), mai verdi — vedi griglia mese
+          // Giorni futuri sempre "in programma", mai verdi: i protocolli
+          // precompilano i kg, ma una seduta non ancora arrivata non è svolta.
           const done = key <= todayKey && sess && (
             sess.sessione?.some(e => e.serie?.some(s => Number(s.kg) > 0)) ||
             sess.testCompletato || sess.loggato || sess.notaLibera
           );
           return (
-            <button key={key} onClick={() => onSelect(key)} aria-label={`Giorno ${n}`}
-              style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-              <span style={{ fontSize: 9, fontWeight: 700, color: isSel ? "#a8c22c" : "#71717A", letterSpacing: 0.5 }}>{label}</span>
+            <button key={key} onClick={() => onSelect(key)} aria-label={`Giorno ${n}`} aria-current={isSel ? "date" : undefined}
+              style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
+              <span style={{ fontSize: 12, fontWeight: isSel ? 600 : 450, color: isSel ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{label}</span>
               <span style={{
-                width: 26, height: 26, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 14, fontWeight: isSel || isToday ? 700 : 400,
-                background: isSel ? "#CFEF32" : "transparent",
-                color: isSel ? "#1a1a00" : isToday ? "#CFEF32" : sess ? "#ddd" : "#71717A",
+                width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 16, fontWeight: isSel || isToday ? 600 : 400, letterSpacing: "-0.02em",
+                background: isSel ? ui.accent : "transparent",
+                color: isSel ? "#1a1a00" : isToday ? ui.accent : sess ? ui.t1 : ui.t4,
               }}>{n}</span>
-              {/* Stesso linguaggio della griglia: anello = in programma, pieno = fatto, teal = timer, rosso = cardio */}
-              <span style={{ display: "flex", gap: 3, height: 5 }}>
+              {/* Stesso linguaggio della griglia del mese: verde = fatto, lime
+                  smorzato = in programma, teal = circuito a tempo, rosso = corsa. */}
+              <span style={{ display: "flex", gap: 3, height: 6 }}>
                 {sess && (
-                  <span style={{
-                    width: 5, height: 5, borderRadius: "50%", boxSizing: "border-box",
-                    background: done ? "#3FB950" : "transparent",
-                    border: !done ? "1px solid rgba(207,239,50,0.7)" : "none",
-                    display: "block", flexShrink: 0,
-                  }} />
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: done ? ui.green : "rgba(207,239,50,0.55)", display: "block", flexShrink: 0 }} />
                 )}
                 {(timerWodLog?.[key] || []).length > 0 && (
-                  <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#2DD4BF", display: "block", flexShrink: 0 }} />
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#2DD4BF", display: "block", flexShrink: 0 }} />
                 )}
                 {((cardioLog?.[key] || []).length > 0 || sess?.sessione?.some(e => e.enduranceData)) && (
-                  <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#F85149", display: "block", flexShrink: 0 }} />
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: ui.red, display: "block", flexShrink: 0 }} />
                 )}
               </span>
             </button>
@@ -269,19 +264,19 @@ export function CalendarView() {
       numColor = "#aeaeb2";
     }
 
-    // Segni per giorno: pieno verde = pesi fatti; anello lime = allenamento in
-    // programma; anello blu = test in programma; pieno rosso = cardio loggato.
-    // Pesi e cardio convivono: due pallini affiancati.
+    // Segni per giorno: verde = pesi fatti; lime smorzato = allenamento in
+    // programma; teal = circuito a tempo; rosso = corsa. Pesi e corsa convivono:
+    // due pallini affiancati.
     const isPlanned = isProtocolSess || (sess?.groups?.length > 0 && !isCompleted);
     // Rosso anche per le sessioni aerobiche aggiunte alla scheda (enduranceData):
     // sono giornate di allenamento pur senza serie coi pesi
     const hasCardio = (cardioLog?.[key] || []).length > 0 || !!sess?.sessione?.some(e => e.enduranceData);
     const hasTimerWod = (timerWodLog?.[key] || []).length > 0;
     const dots = [];
-    if (isCompleted) dots.push("#3FB950");
-    else if (sess && isPlanned) dots.push("ring:rgba(207,239,50,0.7)");
+    if (isCompleted) dots.push(ui.green);
+    else if (sess && isPlanned) dots.push("rgba(207,239,50,0.55)");
     if (hasTimerWod) dots.push("#2DD4BF");
-    if (hasCardio) dots.push("#F85149");
+    if (hasCardio) dots.push(ui.red);
     const hasDots = dots.length > 0;
     const dotsStr = dots.join("|");
 
