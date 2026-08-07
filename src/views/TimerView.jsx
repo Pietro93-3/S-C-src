@@ -1097,10 +1097,6 @@ export function TimerView() {
           onPick={v => pk.set(v)} onClose={() => setPicker(null)} />
       )}
 
-      <button onClick={() => { setTimerDkey(null); setView("calendar"); }}
-        style={{ marginTop: 16, background: "none", border: "none", color: "#71717A", fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
-        ← Torna al diario
-      </button>
     </div>
   );
 }

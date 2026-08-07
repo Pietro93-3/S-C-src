@@ -41,7 +41,7 @@ describe('Categoria setter-scope — setLogExpanded e simili', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Progressi');
     noCrash(container.innerHTML);
-    fireEvent.click([...container.querySelectorAll('button')].find(b => /Torna al diario/.test(b.textContent)));
+    vaiA(container, 'Diario');
     noCrash(container.innerHTML);
   });
 });

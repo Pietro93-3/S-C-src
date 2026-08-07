@@ -28,6 +28,7 @@ import { riepilogoSettimana, statoRiposo } from "../lib/settimana.js";
 import { incrocioPesoVita } from "../lib/nutrizione.js";
 import { composizione, ripartizioneVariazione } from "../lib/composizione.js";
 import { giorniPrima, giorniTra } from "../lib/dateKeys.js";
+import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
 
 // Card senza bordo: la separazione la fa il salto di superficie. Ventiquattro
 // riquadri con cornice a un pixel sommavano rumore e mangiavano larghezza.
@@ -373,6 +374,16 @@ export function Dashboard() {
   });
   const cambiaTab = (t) => { setDashTab(t); try { localStorage.setItem("pb_dash_tab", t); } catch { /* no-op */ } };
 
+  // Scorrimento orizzontale fra le schede. L'ordine è quello dei segmenti sulla
+  // barra: trascinando ci si aspetta di finire su quella accanto, non su una a
+  // caso. Senza fine ciclica — arrivati a Corpo non si riparte da Forza.
+  const schedeDash = ["forza", "ipertrofia", "cardio", "corpo"];
+  const swipeDash = useSwipeOrizzontale(
+    () => cambiaTab(scorriScheda(schedeDash, dashTab, -1)),
+    () => cambiaTab(scorriScheda(schedeDash, dashTab, +1)),
+  );
+
+
   const bwSeries = useMemo(() => {
     const points = Object.entries(bwLog || {})
       .map(([date, v]) => ({ date, kg: Number(v?.kg) }))
@@ -644,10 +655,6 @@ export function Dashboard() {
           </div>
         </div>
 
-        <button onClick={() => setView("calendar")}
-          style={{ display: "block", margin: "16px auto 0", background: "none", border: "none", color: "#71717A", fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
-          ← Torna al diario
-        </button>
       </div>
     );
   }
@@ -656,15 +663,10 @@ export function Dashboard() {
   const deltaSign  = hero.delta > 0 ? "+" : "";
 
   return (
-    <div style={{ padding: "0 0 24px" }}>
+    <div style={{ padding: "0 0 24px" }} {...swipeDash}>
 
-      {/* Intestazione come in Nutrizione: titolo grande in maiuscolo. */}
-      <div style={{
-        fontSize: 30, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1,
-        textTransform: "uppercase", color: ui.t1, marginBottom: spaceUi.row,
-      }}>
-        Progressi
-      </div>
+      {/* Niente titolo di pagina: la scheda accesa nella barra in basso dice
+          già dove sei, e ripeterlo in cima costava 46 px di altezza utile. */}
 
       {/* BILANCIO OPERATOR — card prioritaria, annuncio fine ciclo */}
       {bilancio && (
@@ -1398,12 +1400,6 @@ export function Dashboard() {
 
       </>)}
 
-      {/* Ritorno al diario: senza la barra in alto questa è l'unica via d'uscita
-          oltre al gesto indietro del telefono. Le altre viste ce l'hanno già. */}
-      <button onClick={() => setView("calendar")}
-        style={{ marginTop: 8, background: "none", border: "none", color: "#71717A", fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
-        ← Torna al diario
-      </button>
 
     </div>
   );

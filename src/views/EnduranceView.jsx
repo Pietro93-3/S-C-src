@@ -172,10 +172,6 @@ export function EnduranceView() {
         </div>
       ))}
 
-      <button onClick={() => setView("calendar")}
-        style={{ marginTop: 8, background: "none", border: "none", color: "#71717A", fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
-        ← Torna al diario
-      </button>
     </div>
   );
 }

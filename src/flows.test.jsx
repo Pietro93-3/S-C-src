@@ -69,10 +69,9 @@ describe('TASK 5 — flussi utente reali', () => {
 
   it('navigazione completa fra tutte le viste in sequenza', () => {
     const { container } = render(<PowerbuildingAppRoot />);
-    // Fuori dal diario la barra in alto non c'è: ogni vista ha il proprio ritorno.
-    const home = () => fireEvent.click(
-      [...container.querySelectorAll('button')].find(b => /Torna al (diario|calendario)/.test(b.textContent))
-    );
+    // Si torna al diario dalla barra in basso, non da un piede di pagina: la
+    // scheda "Diario" è sempre visibile, senza dover scorrere fino in fondo.
+    const home = () => vaiA(container, 'Diario');
     vaiA(container, 'Progressi'); home();
     vaiA(container, 'Protocolli'); home();
     vaiA(container, 'Progressi');

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { COND_WORKOUTS, COND_CATEGORIE } from "../data/conditioning.js";
+import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
 import { sectionColor, ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { WodPanel } from "../components/ConditioningModal.jsx";
 
@@ -129,18 +130,20 @@ export function ConditioningView() {
   // stesso gesto ("scelgo il lavoro metabolico di oggi"), quindi stessa vista.
   const inWod = tab === "wod";
   const catMeta = COND_CATEGORIE[tab];
+
+  // Scorrimento orizzontale fra le schede: le sigle sono corte e la riga
+  // scorre, quindi la scheda successiva spesso non si vede nemmeno. Trascinare
+  // è il gesto che ci si aspetta quando i contenuti sono affiancati.
+  const schede = [...Object.keys(COND_CATEGORIE), "wod"];
+  const swipe = useSwipeOrizzontale(
+    () => setTab(t => scorriScheda(schede, t, -1)),
+    () => setTab(t => scorriScheda(schede, t, +1)),
+  );
   const accent = TAB_COLORS[tab] || COLORE_WOD;
   const workouts = inWod ? [] : COND_WORKOUTS.filter(w => w.categoria === tab);
 
   return (
-    <div style={{ padding: "16px 0 24px" }}>
-      <div style={{
-        fontSize: 30, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1,
-        textTransform: "uppercase", color: ui.t1, marginBottom: spaceUi.row,
-      }}>
-        Condizionamento
-      </div>
-
+    <div style={{ padding: "16px 0 24px" }} {...swipe}>
       {/* Tab bar */}
       <div style={{ display: "flex", gap: 2, marginBottom: spaceUi.row, overflowX: "auto", background: ui.inset, borderRadius: radiusUi.pill, padding: 3, scrollbarWidth: "none" }}>
         {Object.entries(COND_CATEGORIE).map(([key, meta]) => {
@@ -192,10 +195,6 @@ export function ConditioningView() {
       ))}
       </>)}
 
-      <button onClick={() => setView("calendar")}
-        style={{ marginTop: spaceUi.row, background: "none", border: "none", color: ui.t3, fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
-        ← Torna al diario
-      </button>
     </div>
   );
 }

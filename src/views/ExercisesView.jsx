@@ -272,12 +272,6 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
         ))
       )}
 
-      {!inSelezione && (
-        <button onClick={() => setView("calendar")}
-          style={{ marginTop: 8, background: "none", border: "none", color: "#71717A", fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
-          ← Torna al diario
-        </button>
-      )}
 
       {/* In scelta multipla la conferma resta ancorata in basso: scorrendo una
           libreria lunga il pulsante deve restare a portata di pollice. */}

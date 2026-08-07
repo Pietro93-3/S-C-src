@@ -528,16 +528,8 @@ export function NutritionView() {
     // scorre internamente. Prima scorreva tutta la pagina e l'intestazione se ne
     // andava via con i pasti.
     <div className="pb-screen" style={{ paddingTop: 16 }}>
-      {/* Intestazione: data in alto piccola e spaziata, titolo grande in
-          maiuscolo sotto. La data prima del titolo perché è l'ancora — dice
-          "quale giorno stai guardando" prima di dire "dove sei". */}
-      <div style={{ ...typeUi.kicker, color: ui.t3, marginBottom: 5 }}>{dataEstesa(todayKeyNow())}</div>
-      <div style={{
-        fontSize: 33, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1,
-        textTransform: "uppercase", color: ui.t1, marginBottom: spaceUi.row,
-      }}>
-        Nutrizione
-      </div>
+      {/* Niente intestazione: "dove sei" lo dice la barra in basso, e il giorno
+          lo dice la striscia dei giorni dentro il Diario. */}
 
       <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: radiusUi.pill, padding: 3, marginBottom: spaceUi.row }}>
         {/* Tre tab: cinque non entravano in 375 px e l'ultimo restava tagliato.
@@ -1005,12 +997,6 @@ export function NutritionView() {
           targetKcal={kcalTarget} targetMacro={target} />
       )}
 
-      {/* Dentro lo scroller: in fondo al contenuto, non inchiodato in basso a
-          rubare altezza utile. */}
-      <button onClick={() => setView("calendar")}
-        style={{ marginTop: 12, background: "none", border: "none", color: "#71717A", fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
-        ← Torna al diario
-      </button>
 
       </div>
     </div>
