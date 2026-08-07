@@ -7,7 +7,6 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { IconPlus, IconClose, IconChevron, IconBarcode } from "../components/icons.jsx";
 import { BarcodeScanner, ProdottoTrovato } from "../components/BarcodeScanner.jsx";
 import { RicettaModal } from "../components/NutriCibi.jsx";
-import { ApprofondimentiTab } from "../components/NutriApprofondimenti.jsx";
 import { PesoTab } from "../components/NutriPeso.jsx";
 import { BilancioTab } from "../components/NutriBilancio.jsx";
 import { ObiettivoProgressoTab } from "../components/NutriObiettivo.jsx";
@@ -458,12 +457,28 @@ export function NutritionView() {
   const [tab, setTab] = useState(() => {
     // "cibi" e "oggi" non esistono più: chi le aveva salvate finirebbe su una
     // schermata che non c'è, cioè su Obiettivi, senza capire perché.
-    try { const t = localStorage.getItem("pb_nutri_tab"); return !t || t === "cibi" || t === "oggi" ? "diario" : t; }
+    try {
+      const t = localStorage.getItem("pb_nutri_tab");
+      if (!t || t === "cibi" || t === "oggi") return "diario";
+      // Le otto vecchie confluiscono nelle tre nuove: chi si e' fermato su una
+      // di quelle riparte da dove il suo contenuto e' finito.
+      const MIGRA = { strategia: "quanto", obiettivi: "quanto", approfondimenti: "quanto",
+                      peso: "comeva", progresso: "comeva",
+                      dispendio: "perche", bilancio: "perche", analisi: "perche" };
+      return MIGRA[t] || t;
+    }
     catch { return "oggi"; }
   });
   const cambiaTab = t => { setTab(t); try { localStorage.setItem("pb_nutri_tab", t); } catch { /* no-op */ } };
   // Tornando su Progressi si riapre l'ultima sottosezione usata
-  const sottoProgressi = ["strategia", "approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab) ? tab : null;
+  // Tre schede al posto di otto, raggruppate per DOMANDA e non per argomento:
+  // "quanto mangio", "come va", "perché quel numero". Otto categorie di analisi
+  // erano un archivio, non una risposta — e "Tutti", una scheda che elencava le
+  // altre schede, era il sintomo che fossero troppe.
+  //
+  // Tre entrano affiancate in 375 px senza scorrere: sparisce tutta la classe
+  // di problemi della barra che scorre e della voce attiva fuori dallo schermo.
+  const sottoProgressi = ["quanto", "comeva", "perche"].includes(tab) ? tab : null;
   const [addPasto, setAddPasto] = useState(null);
   const [editQta, setEditQta] = useState(null);
 
@@ -482,7 +497,7 @@ export function NutritionView() {
   // Scorrimento orizzontale fra le sotto-schede di Progressi. La riga scorre e
   // taglia le ultime voci: senza trascinamento, "Obiettivi" si raggiunge solo
   // scorrendo la barra a mano.
-  const SOTTO_PROGRESSI = ["strategia", "approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"];
+  const SOTTO_PROGRESSI = ["quanto", "comeva", "perche"];
   const swipeSotto = useSwipeOrizzontale(
     () => cambiaTab(scorriScheda(SOTTO_PROGRESSI, tab, -1)),
     () => cambiaTab(scorriScheda(SOTTO_PROGRESSI, tab, +1)),
@@ -579,7 +594,7 @@ export function NutritionView() {
         {/* Niente scheda "Cibi": la libreria degli alimenti si raggiunge dal
             diario, nel momento in cui serve davvero — quando stai aggiungendo. */}
         {[{ id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
-          const sel = tab === t.id || (t.id === "progressi" && ["strategia", "approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab));
+          const sel = tab === t.id || (t.id === "progressi" && ["quanto", "comeva", "perche"].includes(tab));
           return (
             <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "strategia") : t.id)}
               style={{ flex: 1, padding: "9px 0", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.card2 : "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 650 : 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", boxShadow: sel ? "0 1px 3px rgba(0,0,0,0.45)" : "none", transition: "background 180ms ease-out, color 180ms ease-out" }}>
@@ -590,16 +605,13 @@ export function NutritionView() {
       </div>
 
       {/* Sottosezioni di Progressi */}
-      {["strategia", "approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"].includes(tab) && (
+      {["quanto", "comeva", "perche"].includes(tab) && (
         // Sette voci non entrano in 375 px: la riga scorre invece di tagliare
         // l'ultima. La sbavatura a destra fa capire che continua.
-        <div style={{ display: "flex", gap: 14, marginBottom: spaceUi.row, paddingLeft: 2,
-          overflowX: "auto", scrollbarWidth: "none", WebkitOverflowScrolling: "touch",
-          maskImage: "linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%)" }}>
+        <div style={{ display: "flex", gap: 18, marginBottom: spaceUi.row, paddingLeft: 2 }}>
           {/* Sottosezioni come voci di testo, non come seconda fila di pulsanti:
               due file di pillole in cima erano il rumore piu' evidente. */}
-          {[["strategia", "Strategia"], ["approfondimenti", "Tutti"], ["dispendio", "Dispendio"], ["peso", "Peso"], ["bilancio", "Bilancio"], ["progresso", "Progresso"], ["analisi", "Analisi"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
+          {[["quanto", "Quanto mangio"], ["comeva", "Come va"], ["perche", "Perché"]].map(([id, label]) => {
             const sel = tab === id;
             return (
               <button key={id} onClick={() => cambiaTab(id)}
@@ -806,7 +818,9 @@ export function NutritionView() {
 
           </SwipeGiorni>
         </>
-      ) : tab === "strategia" ? (
+      ) : tab === "quanto" ? (
+        /* LA RISPOSTA: il numero di oggi e come cambiarlo. Le impostazioni del
+           piano restano in fondo, dove si arriva dopo aver letto il verdetto. */
         <StrategiaTab
           stima={stimaDispendio} suggerimento={suggerimentoPiano}
           target={g.kcal} targetMacro={{ prot: g.prot, gras: g.gras, carb: g.carb }}
@@ -814,24 +828,28 @@ export function NutritionView() {
           pesoObiettivo={Number(profile?.pesoObiettivo) || 0}
           dataInizio={profile?.pesoObiettivoDa || null}
           sessions={sessions} oggiKey={todayKeyNow()} onVai={cambiaTab} />
-      ) : tab === "approfondimenti" ? (
-        <ApprofondimentiTab stima={stimaDispendio} foodLog={foodLog} bwLog={bwLog}
-          oggiKey={todayKeyNow()} ritmoPctSett={ritmoPctSett} onVai={cambiaTab} />
-      ) : tab === "peso" ? (
-        <PesoTab stima={stimaDispendio} obiettivoKcal={kcalTarget} onVai={cambiaTab} />
-      ) : tab === "bilancio" ? (
-        <BilancioTab stima={stimaDispendio} foodLog={foodLog} target={kcalTarget} oggiKey={todayKeyNow()} />
-      ) : tab === "progresso" ? (
-        <ObiettivoProgressoTab stima={stimaDispendio} bwLog={bwLog}
-          pesoObiettivo={Number(profile?.pesoObiettivo) || 0}
-          dataInizio={profile?.pesoObiettivoDa || null}
-          oggiKey={todayKeyNow()} onVai={cambiaTab} />
-      ) : tab === "dispendio" ? (
-        <DispendioTab foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
-          obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} waistLog={waistLog} />
-      ) : tab === "analisi" ? (
-        <AnalisiTab foodLog={foodLog} bwLog={bwLog} sessions={sessions} todayKeyNow={todayKeyNow}
-          obiettivoKcal={g.kcal} obiettivoProt={g.prot} waistLog={waistLog} profile={profile} />
+      ) : tab === "comeva" ? (
+        /* L'ANDAMENTO: prima il peso di tendenza e la velocità reale, poi la
+           proiezione verso l'obiettivo. In quest'ordine perché la seconda non
+           significa niente senza la prima. */
+        <>
+          <PesoTab stima={stimaDispendio} obiettivoKcal={kcalTarget} onVai={cambiaTab} />
+          <ObiettivoProgressoTab stima={stimaDispendio} bwLog={bwLog}
+            pesoObiettivo={Number(profile?.pesoObiettivo) || 0}
+            dataInizio={profile?.pesoObiettivoDa || null}
+            oggiKey={todayKeyNow()} onVai={cambiaTab} />
+        </>
+      ) : tab === "perche" ? (
+        /* IL MOTORE IN CHIARO: si apre quando il numero non convince. Prima il
+           dispendio stimato con la sua confidenza — è la risposta — poi il
+           bilancio che lo giustifica, e in fondo le analisi di dettaglio. */
+        <>
+          <DispendioTab foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
+            obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} waistLog={waistLog} />
+          <BilancioTab stima={stimaDispendio} foodLog={foodLog} target={kcalTarget} oggiKey={todayKeyNow()} />
+          <AnalisiTab foodLog={foodLog} bwLog={bwLog} sessions={sessions} todayKeyNow={todayKeyNow}
+            obiettivoKcal={g.kcal} obiettivoProt={g.prot} waistLog={waistLog} profile={profile} />
+        </>
       ) : (
         <>
           {/* Dati per il calcolo */}
