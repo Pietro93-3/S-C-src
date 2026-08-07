@@ -13,7 +13,7 @@
 // il gesto a chi sta semplicemente scorrendo la pagina in verticale storto.
 import { useRef } from "react";
 
-export function useSwipeOrizzontale(onPrecedente, onSuccessivo, { soglia = 50 } = {}) {
+export function useSwipeOrizzontale(onPrecedente, onSuccessivo, { soglia = 50, deciso = 110 } = {}) {
   const partenza = useRef(null);
   return {
     onTouchStart: (e) => {
@@ -28,7 +28,10 @@ export function useSwipeOrizzontale(onPrecedente, onSuccessivo, { soglia = 50 } 
       if (!t) return;
       const dx = t.clientX - p.x;
       const dy = t.clientY - p.y;
-      if (Math.abs(dx) > soglia && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      // Oltre `deciso` px in orizzontale non serve piu' confrontarsi col
+      // verticale: nessuno trascina mezzo schermo di lato per sbaglio.
+      const orizzontale = Math.abs(dx) > Math.abs(dy) * 1.5 || Math.abs(dx) > deciso;
+      if (Math.abs(dx) > soglia && orizzontale) {
         if (dx < 0) onSuccessivo(); else onPrecedente();
       }
     },

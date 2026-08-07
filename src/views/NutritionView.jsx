@@ -31,6 +31,7 @@ import { RiepilogoGiorno } from "../components/NutriRiepilogo.jsx";
 import { BarraGiorni } from "../components/NutriBarraGiorni.jsx";
 import { CardOpzione, AzioneFissa, ImpattoObiettivi } from "../components/NutriPrimitive.jsx";
 import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
+import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -473,6 +474,10 @@ export function NutritionView() {
   const dkey = giornoDiario || todayKeyNow();
   // Il diario arriva fino a domani: si prepara la giornata la sera prima.
   const domaniKey = shiftKey(todayKeyNow(), 1);
+  // Da quale giorno copiare: il calendario mostra un pallino sotto i giorni che
+  // hanno qualcosa dentro, così si vede da dove vale la pena copiare invece di
+  // tirare a indovinare una data.
+  const [copiaDa, setCopiaDa] = useState(false);
 
   // Scorrimento orizzontale fra le sotto-schede di Progressi. La riga scorre e
   // taglia le ultime voci: senza trascinamento, "Obiettivi" si raggiunge solo
@@ -540,6 +545,11 @@ export function NutritionView() {
     // scorre internamente. Prima scorreva tutta la pagina e l'intestazione se ne
     // andava via con i pasti.
     <div className="pb-screen" style={{ paddingTop: 16 }}>
+      {copiaDa && (
+        <CalendarioScelta dkey={dkey} oggiKey={todayKeyNow()} maxKey={domaniKey} registrati={foodLog}
+          onScegli={k => { if (k !== dkey) copiaGiornoCibo(k, dkey); setCopiaDa(false); }}
+          onChiudi={() => setCopiaDa(false)} />
+      )}
       {/* Niente intestazione: "dove sei" lo dice la barra in basso, e il giorno
           lo dice la striscia dei giorni dentro il Diario. */}
 
@@ -574,7 +584,7 @@ export function NutritionView() {
             return (
               <button key={id} onClick={() => cambiaTab(id)}
                 ref={el => { if (el && sel) el.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }}
-                style={{ padding: "4px 0", border: "none", background: "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 600 : 450, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", borderBottom: `1.5px solid ${sel ? ui.accent : "transparent"}`, transition: "color 180ms ease-out" }}>
+                style={{ padding: "4px 0", border: "none", background: "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 600 : 450, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0, borderBottom: `1.5px solid ${sel ? ui.accent : "transparent"}`, transition: "color 180ms ease-out" }}>
                 {label}
               </button>
             );
@@ -605,7 +615,9 @@ export function NutritionView() {
             puoAvanzare={dkey < domaniKey}
             onCambia={(dir) => {
               const nuovo = shiftKey(dkey, dir);
-              if (nuovo > domaniKey) return;
+              // Oltre domani non si va: senza questo la traccia resterebbe parcheggiata
+              // sulla pagina di destra, e il giorno dopo non tornerebbe piu' indietro.
+              if (nuovo > domaniKey) { setGiornoDiario(g => g); return; }
               setGiornoDiario(nuovo === todayKeyNow() ? null : nuovo);
             }}
             anteprima={(dir) => {
@@ -664,12 +676,9 @@ export function NutritionView() {
                     Ripeti ieri · {nIeri} {nIeri === 1 ? "alimento" : "alimenti"}
                   </button>
                 )}
-                <label style={{ ...stile, position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <button onClick={() => setCopiaDa(true)} style={stile}>
                   Copia da un altro giorno
-                  <input type="date" max={dkey} onChange={e => { if (e.target.value && e.target.value !== dkey) copiaGiornoCibo(e.target.value, dkey); }}
-                    aria-label="Copia gli alimenti da un altro giorno"
-                    style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", border: "none", padding: 0, cursor: "pointer" }} />
-                </label>
+                </button>
               </div>
             );
           })()}
