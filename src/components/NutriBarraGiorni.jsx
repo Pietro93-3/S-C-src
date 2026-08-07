@@ -1,3 +1,4 @@
+import { useState } from "react";
 // ─── BARRA DEI GIORNI ─────────────────────────────────────────────────────────
 // La settimana come sette pastiglie, con sotto le quattro barre di calorie e
 // macro del giorno scelto.
@@ -10,6 +11,7 @@
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { giorniPrima, giorniTra } from "../lib/dateKeys.js";
 import { r0 } from "../lib/nutrizione.js";
+import { CalendarioScelta } from "./CalendarioScelta.jsx";
 
 const INIZIALI = ["L", "M", "M", "G", "V", "S", "D"];
 const C_KCAL = "#CFEF32", C_PROT = "#5B8DFF", C_CARB = "#10A183", C_GRAS = "#D9713C";
@@ -62,24 +64,27 @@ export function BarraGiorni({
   // Domani è raggiungibile: si prepara la giornata la sera prima. Oltre no —
   // un diario alimentare compilato in anticipo smette di essere un registro.
   const maxData = giorniPrima(oggiKey, -1);
+  const [calendario, setCalendario] = useState(false);
   const puoAvanti = settimanaSucc <= maxData;
   const nomeMese = new Date(lunedi + "T00:00:00").toLocaleDateString("it-IT", { month: "long", year: "numeric" });
 
   return (
     <div style={{ marginBottom: spaceUi.gap }}>
+      {calendario && (
+        <CalendarioScelta dkey={dkey} oggiKey={oggiKey} maxKey={maxData} registrati={giorniRegistrati}
+          onScegli={k => { onScegli(k); setCalendario(false); }} onChiudi={() => setCalendario(false)} />
+      )}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
         <button onClick={() => onScegli(settimanaPrec)} aria-label="Settimana precedente"
           style={{ width: 32, height: 32, borderRadius: 999, border: "none", background: ui.card2, color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 15, flexShrink: 0 }}>‹</button>
         {/* Il mese apre il calendario: saltare a un giorno di due mesi fa con le
             frecce voleva otto tocchi. Il campo data nativo è quello che il
             telefono sa già mostrare, e non c'è una griglia da mantenere. */}
-        <label style={{ flex: 1, textAlign: "center", ...typeUi.label, color: ui.t2, textTransform: "capitalize", cursor: "pointer", position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+        <button onClick={() => setCalendario(true)} aria-label="Scegli il giorno" aria-expanded={calendario}
+          style={{ flex: 1, textAlign: "center", ...typeUi.label, color: ui.t2, textTransform: "capitalize", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
           {nomeMese}
           <span aria-hidden="true" style={{ color: ui.t3, fontSize: 11 }}>▾</span>
-          <input type="date" value={dkey} max={maxData} onChange={e => e.target.value && onScegli(e.target.value)}
-            aria-label="Scegli il giorno"
-            style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", border: "none", padding: 0, cursor: "pointer" }} />
-        </label>
+        </button>
         <button onClick={() => puoAvanti && onScegli(settimanaSucc > maxData ? maxData : settimanaSucc)}
           disabled={!puoAvanti} aria-label="Settimana successiva"
           style={{ width: 32, height: 32, borderRadius: 999, border: "none", background: ui.card2, color: puoAvanti ? ui.t2 : ui.t4, cursor: puoAvanti ? "pointer" : "default", fontFamily: "inherit", fontSize: 15, flexShrink: 0 }}>›</button>
@@ -134,9 +139,9 @@ export function BarraGiorni({
       {/* quattro barre del giorno scelto */}
       <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
         <Riga sigla="kcal" valore={totali.kcal} target={target} colore={C_KCAL} rimanente={rimanente} />
+        <Riga sigla="C" valore={totali.carb} target={targetMacro.carb} colore={C_CARB} rimanente={rimanente} />
         <Riga sigla="P" valore={totali.prot} target={targetMacro.prot} colore={C_PROT} rimanente={rimanente} />
         <Riga sigla="G" valore={totali.gras} target={targetMacro.gras} colore={C_GRAS} rimanente={rimanente} />
-        <Riga sigla="C" valore={totali.carb} target={targetMacro.carb} colore={C_CARB} rimanente={rimanente} />
       </div>
 
       {dkey !== oggiKey && (

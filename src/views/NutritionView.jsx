@@ -565,14 +565,15 @@ export function NutritionView() {
         // l'ultima. La sbavatura a destra fa capire che continua.
         <div style={{ display: "flex", gap: 14, marginBottom: spaceUi.row, paddingLeft: 2,
           overflowX: "auto", scrollbarWidth: "none", WebkitOverflowScrolling: "touch",
-          maskImage: "linear-gradient(90deg, #000 88%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(90deg, #000 88%, transparent 100%)" }}>
+          maskImage: "linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%)" }}>
           {/* Sottosezioni come voci di testo, non come seconda fila di pulsanti:
               due file di pillole in cima erano il rumore piu' evidente. */}
           {[["strategia", "Strategia"], ["approfondimenti", "Tutti"], ["dispendio", "Dispendio"], ["peso", "Peso"], ["bilancio", "Bilancio"], ["progresso", "Progresso"], ["analisi", "Analisi"], ["obiettivi", "Obiettivi"]].map(([id, label]) => {
             const sel = tab === id;
             return (
               <button key={id} onClick={() => cambiaTab(id)}
+                ref={el => { if (el && sel) el.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }}
                 style={{ padding: "4px 0", border: "none", background: "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 600 : 450, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", borderBottom: `1.5px solid ${sel ? ui.accent : "transparent"}`, transition: "color 180ms ease-out" }}>
                 {label}
               </button>

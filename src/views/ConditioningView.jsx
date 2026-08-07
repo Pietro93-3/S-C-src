@@ -134,7 +134,7 @@ export function ConditioningView() {
   // Scorrimento orizzontale fra le schede: le sigle sono corte e la riga
   // scorre, quindi la scheda successiva spesso non si vede nemmeno. Trascinare
   // è il gesto che ci si aspetta quando i contenuti sono affiancati.
-  const schede = [...Object.keys(COND_CATEGORIE), "wod"];
+  const schede = ["cbi", "cai", "wc", "power", "finisher", "wod"];
   const swipe = useSwipeOrizzontale(
     () => setTab(t => scorriScheda(schede, t, -1)),
     () => setTab(t => scorriScheda(schede, t, +1)),
