@@ -589,9 +589,28 @@ function RunningTimer({ session, onExit, onSave }) {
             ))}
           </div>
         )}
-        {prepSec > 0 && (
-          <div style={{ fontSize: 12.5, color: ui.t3, marginTop: 12 }}>al tap partono {prepSec}" di preparazione</div>
-        )}
+        {/* Preparazione e volume anche qui: da un circuito questa è l'unica
+            schermata che si vede prima di partire. */}
+        <div style={{ marginTop: 16, borderTop: `1px solid ${ui.hairline}`, paddingTop: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "2px 0 8px" }}>
+            <span style={{ fontSize: 12.5, color: ui.t3, flexShrink: 0 }}>Preparazione</span>
+            <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
+              {[0, 3, 5, 10].map(sec => {
+                const sel = prepSec === sec;
+                return (
+                  <button key={sec} type="button"
+                    onClick={() => setTimerSession(st => ({ ...st, cfg: { ...st.cfg, prepSec: sec } }))}
+                    style={{ background: sel ? `${def.colore}22` : ui.inset, border: "none", borderRadius: 10,
+                      color: sel ? def.colore : ui.t2, fontSize: 12.5, fontWeight: sel ? 650 : 500,
+                      padding: "7px 11px", cursor: "pointer", fontFamily: "inherit" }}>
+                    {sec === 0 ? "subito" : `${sec}"`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <VolumeTimer />
+        </div>
       </div>
     );
   }
