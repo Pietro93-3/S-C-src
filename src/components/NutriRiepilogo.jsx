@@ -170,8 +170,8 @@ export function RiepilogoGiorno({
 
       {/* macro */}
       <div style={{ display: "flex", gap: 14, marginTop: 22 }}>
-        <Macro nome="Proteine" valore={macro.prot} target={targetMacro.prot} colore={C_PROT} mostraRimanente={rimanente} />
         <Macro nome="Carboidrati" valore={macro.carb} target={targetMacro.carb} colore={C_CARB} mostraRimanente={rimanente} />
+        <Macro nome="Proteine" valore={macro.prot} target={targetMacro.prot} colore={C_PROT} mostraRimanente={rimanente} />
         <Macro nome="Grassi" valore={macro.gras} target={targetMacro.gras} colore={C_GRAS} mostraRimanente={rimanente} />
       </div>
 

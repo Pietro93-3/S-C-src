@@ -68,10 +68,22 @@ export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, tod
       // groupOf e non la mappa secca: riconosce anche i nomi liberi (quelli scritti
       // a mano e quelli dei WOD) e toglie i suffissi di tecnica — "Panca (Rest pause)"
       // con la mappa secca non trovava nessun gruppo e spariva dal conteggio.
-      const g = groupOf(ex.nome);
-      const serie = serieAllenanti(ex);
+      // Il nome prima, il gruppo salvato sulla voce come riserva: i circuiti di
+      // condizionamento hanno nomi propri ("AB TRIAD") che nessuna mappa
+      // riconosce, ma portano già scritto il gruppo che allenano.
+      const g = groupOf(ex.nome) || ex.gruppo || null;
+      let serie = serieAllenanti(ex);
+      let dure = serie.filter(eDura).length;
+
+      // Circuito senza serie registrate: si conta un giro dello schema, una
+      // riga per movimento. È una stima per difetto — i giri veri sono 3-5 e
+      // non sono scritti da nessuna parte — ma zero era la risposta sbagliata.
+      if (!serie.length && ex.condData?.schema?.length) {
+        const movimenti = ex.condData.schema.filter(r => !/ripeter|round|giri/i.test(r));
+        if (movimenti.length) serie = movimenti.map(() => ({ reps: 1 }));
+        dure = 0; // nessun modo di sapere quanto vicino al cedimento: non si inventa
+      }
       if (!serie.length) continue;
-      const dure = serie.filter(eDura).length;
 
       // Bersaglio: serie piene, volume e carichi.
       if (g && out[g]) {

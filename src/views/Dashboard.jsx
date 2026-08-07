@@ -370,14 +370,18 @@ export function Dashboard() {
 
   // Tab della schermata: una sezione alla volta, l'ultima scelta viene ricordata
   const [dashTab, setDashTab] = useState(() => {
-    try { return localStorage.getItem("pb_dash_tab") || "forza"; } catch { return "forza"; }
+    try {
+      const salvata = localStorage.getItem("pb_dash_tab");
+      // "corpo" non esiste più: la forza relativa è finita dentro Forza.
+      return !salvata || salvata === "corpo" ? "forza" : salvata;
+    } catch { return "forza"; }
   });
   const cambiaTab = (t) => { setDashTab(t); try { localStorage.setItem("pb_dash_tab", t); } catch { /* no-op */ } };
 
   // Scorrimento orizzontale fra le schede. L'ordine è quello dei segmenti sulla
   // barra: trascinando ci si aspetta di finire su quella accanto, non su una a
   // caso. Senza fine ciclica — arrivati a Corpo non si riparte da Forza.
-  const schedeDash = ["forza", "ipertrofia", "cardio", "corpo"];
+  const schedeDash = ["forza", "ipertrofia", "cardio"];
   const swipeDash = useSwipeOrizzontale(
     () => cambiaTab(scorriScheda(schedeDash, dashTab, -1)),
     () => cambiaTab(scorriScheda(schedeDash, dashTab, +1)),
@@ -722,7 +726,6 @@ export function Dashboard() {
             { id: "forza", label: "Forza" },
             { id: "ipertrofia", label: "Ipertrofia" },
             { id: "cardio", label: "Cardio" },
-            { id: "corpo", label: "Corpo" },
           ].map(t => {
             const sel = dashTab === t.id;
             return (
@@ -889,22 +892,6 @@ export function Dashboard() {
         </details>
       </div>
 
-      {/* Solo la crescita: gli esercizi fermi sono in Ipertrofia, dove la stessa
-          lista dice anche da quante settimane e con quale carico. Era lo stesso
-          calcolo disegnato due volte. */}
-      {trend.growing.length > 0 && (
-        <div style={CARD}>
-          <div style={{ fontSize: 17, fontWeight: 650, color: "#3FB950", letterSpacing: "-0.015em", marginBottom: 10, display: "flex", alignItems: "center", gap: 5 }}>
-            <IconTrendUp size={12} color="#3FB950" /> In crescita
-          </div>
-          {trend.growing.map(g => (
-            <div key={g.nome} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #1C1C1F" }}>
-              <span style={{ fontSize: 13, color: "#ddd" }}>{g.nome}</span>
-              <span style={{ fontSize: 12.5, color: "#3FB950", fontWeight: 700, ...tabularNums }}>+{g.growthPct}%</span>
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Storico per esercizio — tappabile con mini sparkline */}
       {/* Progressione dei massimali sul periodo disponibile (fino a 90 giorni) */}
@@ -938,6 +925,64 @@ export function Dashboard() {
           ))}
         </div>
       )}
+
+      {/* Forza relativa: quanto sollevi per quanto pesi. Sta in Forza e non in
+          una scheda a parte perché è una domanda sulla forza, non sul corpo. */}
+      <div style={CARD}>
+        {relStrength && (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
+              <span style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em" }}>Forza relativa</span>
+              <span style={{ fontSize: 12, color: "#5f5e5a" }}>÷ {relStrength.bwNow} kg</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+              {relStrength.lifts.map(l => (
+                <div key={l.key} style={{ background: "#0A0A0B", borderRadius: 10, padding: "10px 4px", textAlign: "center" }}>
+                  <div style={{ fontSize: 18, fontWeight: 900, color: l.mult > 0 ? l.color : "#444", ...tabularNums }}>
+                    {l.mult > 0 ? `${l.mult}×` : "—"}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 3 }}>
+                    {l.label}{" "}
+                    {l.trend === 1 ? <span style={{ color: "#3FB950" }}>▲</span>
+                      : l.trend === -1 ? <span style={{ color: "#F0883E" }}>▼</span>
+                      : <span style={{ color: "#5f5e5a" }}>▬</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {relStrength.pts && (() => {
+              const series = [
+                { key: "squat", label: "Squat",  color: LIFT_COLORS.squat },
+                { key: "bench", label: "Panca",  color: LIFT_COLORS.bench },
+                { key: "dead",  label: "Stacco", color: LIFT_COLORS.dead },
+              ].filter(s => relStrength.pts.filter(p => p[s.key] > 0).length >= 2);
+              if (series.length === 0) return null;
+              const vals = relStrength.pts.flatMap(p => series.map(s => p[s.key]).filter(v => v > 0));
+              const min = Math.min(...vals), max = Math.max(...vals);
+              const range = max - min || 0.1;
+              const W = 260, H = 70, padT = 6, padB = 6;
+              const x = i => (i / (relStrength.pts.length - 1)) * W;
+              const y = v => H - padB - ((v - min) / range) * (H - padT - padB);
+              return (
+                <>
+                  <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", marginTop: 12 }} preserveAspectRatio="none">
+                    {series.map(s => {
+                      const pts = relStrength.pts
+                        .map((p, i) => (p[s.key] > 0 ? `${x(i).toFixed(1)},${y(p[s.key]).toFixed(1)}` : null))
+                        .filter(Boolean).join(" ");
+                      return <polyline key={s.key} points={pts} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />;
+                    })}
+                  </svg>
+                  <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: 11.5, color: "#71717A" }}>
+                    {series.map(s => <span key={s.key}><span style={{ color: s.color }}>●</span> {s.label}</span>)}
+                    <span style={{ marginLeft: "auto", color: "#5f5e5a" }}>90 giorni</span>
+                  </div>
+                </>
+              );
+            })()}
+          </>
+        )}
+      </div>
 
       </>)}
 
@@ -1003,211 +1048,6 @@ export function Dashboard() {
 
       </>)}
 
-      {/* ════════════════ CORPO ════════════════ */}
-      {dashTab === "corpo" && (<>
-
-      {/* Traiettoria: peso e girovita insieme sulle ultime 12 settimane.
-          L'analisi calorica di questi stessi numeri vive in Nutrizione, dove
-          serve a decidere quanto mangiare: qui interessa solo la direzione. */}
-      {(() => {
-        const conDati = corpoSerie.peso.length >= 2 || corpoSerie.vita.length >= 2;
-        return (
-        <div style={CARD}>
-          <TitoloCard testo={conDati ? "Come sta cambiando il corpo" : "Peso e girovita"}
-            nota={conDati ? `${corpoSerie.settimane || 12} settimane` : null} />
-
-          {corpoSerie.peso.length >= 2 && (
-            <RigaMisura
-              etichetta="Peso"
-              valore={`${corpoSerie.peso[corpoSerie.peso.length - 1].kg} kg`}
-              variazione={`${corpoSerie.deltaPeso > 0 ? "+" : ""}${corpoSerie.deltaPeso} kg${corpoSerie.trendPesoSett != null ? ` · ${corpoSerie.trendPesoSett > 0 ? "+" : ""}${corpoSerie.trendPesoSett}/sett` : ""}`}
-              coloreVariazione={corpoSerie.deltaPeso > 0 ? "#58A6FF" : corpoSerie.deltaPeso < 0 ? "#F0883E" : "#5f5e5a"}
-              valori={corpoSerie.peso.map(p => p.kg)}
-              colore="#58A6FF"
-              minRange={2}
-              bordo={corpoSerie.vita.length >= 2}
-            />
-          )}
-
-          {corpoSerie.vita.length >= 2 ? (
-            <RigaMisura
-              etichetta="Girovita"
-              valore={`${corpoSerie.vita[corpoSerie.vita.length - 1].cm} cm`}
-              variazione={`${corpoSerie.deltaVita > 0 ? "+" : ""}${corpoSerie.deltaVita} cm`}
-              coloreVariazione={corpoSerie.deltaVita > 0 ? "#F0883E" : corpoSerie.deltaVita < 0 ? "#3FB950" : "#5f5e5a"}
-              valori={corpoSerie.vita.map(p => p.cm)}
-              colore="#D2A8FF"
-              minRange={3}
-            />
-          ) : (
-            <div style={{ fontSize: 11.5, color: "#71717A", lineHeight: 1.5, paddingTop: 8 }}>
-              {corpoSerie.peso.length >= 2
-                ? "Il girovita si misura da Nutrizione: con due misure si capisce se il peso sta salendo per i motivi giusti."
-                : "Registra il peso 1–2 volte a settimana: dalla seconda pesata compare l'andamento. Il girovita si misura da Nutrizione."}
-            </div>
-          )}
-
-          {/* Aggiornare il peso sta qui, accanto alla misura che aggiorna. */}
-          <div style={{ marginTop: 12 }}>
-            <BwInput onLog={kg => logBw(today, kg)} alreadyToday={!!bwLog?.[today]} />
-          </div>
-
-          {/* La lettura che conta: le due curve insieme */}
-          {letturaCorpo && (
-            <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10,
-              background: letturaCorpo.esito === "buono" ? "rgba(63,185,80,0.07)" : "rgba(240,136,62,0.07)",
-              border: `1px solid ${letturaCorpo.esito === "buono" ? "rgba(63,185,80,0.3)" : "rgba(240,136,62,0.3)"}` }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: letturaCorpo.esito === "buono" ? "#3FB950" : "#F0883E" }}>
-                {letturaCorpo.titolo}
-              </div>
-              <div style={{ fontSize: 11.5, color: "#bbb", lineHeight: 1.55, marginTop: 3 }}>{letturaCorpo.testo}</div>
-            </div>
-          )}
-
-          {/* Composizione stimata: nessun dato in più da inserire, solo altezza e
-              girovita che ci sono già. Il margine è dichiarato accanto al numero
-              perché una stima presentata come misura sarebbe una bugia. */}
-          {compos?.manca && (
-            <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #1C1C1F" }}>
-              <TitoloCard termine="Composizione stimata" testo="Composizione stimata" nota="da altezza e girovita" />
-              <div style={{ fontSize: 11.5, color: "#71717A", lineHeight: 1.55 }}>{compos.manca}</div>
-            </div>
-          )}
-
-          {compos?.ora && (
-            <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #1C1C1F" }}>
-              <TitoloCard termine="Composizione stimata" testo="Composizione stimata" nota="da altezza e girovita" />
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-                <MetricTile value={`${Math.round(compos.ora.percentuale)}%`} label={`grasso · ±${compos.ora.margine}`} />
-                <MetricTile value={compos.ora.magraKg} unit="kg" label="massa magra" />
-                <MetricTile value={compos.ora.ffmi} label="indice magra" />
-              </div>
-              {compos.ora.livelloFfmi && (
-                <div style={{ fontSize: 12.5, color: "#71717A", marginTop: 6 }}>
-                  Indice di massa magra {compos.ora.ffmi}: {compos.ora.livelloFfmi.label}.
-                </div>
-              )}
-
-              {compos.variazione?.lettura && compos.variazione.lettura.id !== "fermo" && (
-                <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10,
-                  background: compos.variazione.lettura.esito === "buono" ? "rgba(63,185,80,0.07)" : "rgba(240,136,62,0.07)",
-                  border: `1px solid ${compos.variazione.lettura.esito === "buono" ? "rgba(63,185,80,0.3)" : "rgba(240,136,62,0.3)"}` }}>
-                  <div style={{ fontSize: 11.5, color: "#bbb", lineHeight: 1.55 }}>{compos.variazione.lettura.testo}</div>
-                  <div style={{ fontSize: 12, color: "#5f5e5a", marginTop: 5, ...tabularNums }}>
-                    peso {compos.variazione.deltaPeso > 0 ? "+" : ""}{compos.variazione.deltaPeso} kg ·
-                    grasso {compos.variazione.deltaGrasso > 0 ? "+" : ""}{compos.variazione.deltaGrasso} kg ·
-                    magra {compos.variazione.deltaMagra > 0 ? "+" : ""}{compos.variazione.deltaMagra} kg
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-        );
-      })()}
-
-      {/* Forza relativa: quanto sollevi rispetto a quanto pesi. */}
-      <div style={CARD}>
-        {relStrength && (
-          <>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-              <span style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em" }}>Forza relativa</span>
-              <span style={{ fontSize: 12, color: "#5f5e5a" }}>÷ {relStrength.bwNow} kg</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-              {relStrength.lifts.map(l => (
-                <div key={l.key} style={{ background: "#0A0A0B", borderRadius: 10, padding: "10px 4px", textAlign: "center" }}>
-                  <div style={{ fontSize: 18, fontWeight: 900, color: l.mult > 0 ? l.color : "#444", ...tabularNums }}>
-                    {l.mult > 0 ? `${l.mult}×` : "—"}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 3 }}>
-                    {l.label}{" "}
-                    {l.trend === 1 ? <span style={{ color: "#3FB950" }}>▲</span>
-                      : l.trend === -1 ? <span style={{ color: "#F0883E" }}>▼</span>
-                      : <span style={{ color: "#5f5e5a" }}>▬</span>}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {relStrength.pts && (() => {
-              const series = [
-                { key: "squat", label: "Squat",  color: LIFT_COLORS.squat },
-                { key: "bench", label: "Panca",  color: LIFT_COLORS.bench },
-                { key: "dead",  label: "Stacco", color: LIFT_COLORS.dead },
-              ].filter(s => relStrength.pts.filter(p => p[s.key] > 0).length >= 2);
-              if (series.length === 0) return null;
-              const vals = relStrength.pts.flatMap(p => series.map(s => p[s.key]).filter(v => v > 0));
-              const min = Math.min(...vals), max = Math.max(...vals);
-              const range = max - min || 0.1;
-              const W = 260, H = 70, padT = 6, padB = 6;
-              const x = i => (i / (relStrength.pts.length - 1)) * W;
-              const y = v => H - padB - ((v - min) / range) * (H - padT - padB);
-              return (
-                <>
-                  <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", marginTop: 12 }} preserveAspectRatio="none">
-                    {series.map(s => {
-                      const pts = relStrength.pts
-                        .map((p, i) => (p[s.key] > 0 ? `${x(i).toFixed(1)},${y(p[s.key]).toFixed(1)}` : null))
-                        .filter(Boolean).join(" ");
-                      return <polyline key={s.key} points={pts} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />;
-                    })}
-                  </svg>
-                  <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: 11.5, color: "#71717A" }}>
-                    {series.map(s => <span key={s.key}><span style={{ color: s.color }}>●</span> {s.label}</span>)}
-                    <span style={{ marginLeft: "auto", color: "#5f5e5a" }}>90 giorni</span>
-                  </div>
-                </>
-              );
-            })()}
-          </>
-        )}
-      </div>
-
-      {/* Peso corporeo vs forza relativa — grafico dual-axis */}
-      {bwVsStr && bwVsStr.strengthPoints.length >= 2 && (() => {
-        const { bwPoints, strengthPoints } = bwVsStr;
-        const allDates = [...new Set([...bwPoints.map(p => p.date), ...strengthPoints.map(p => p.date)])].sort();
-        if (allDates.length < 2) return null;
-        const W = 280, H = 90, padT = 8, padB = 14, padL = 28, padR = 28;
-        const chartW = W - padL - padR, chartH = H - padT - padB;
-        const xOf = d => padL + ((allDates.indexOf(d)) / (allDates.length - 1)) * chartW;
-
-        const bwVals = bwPoints.map(p => p.kg);
-        const bwMin = Math.min(...bwVals) - 1, bwMax = Math.max(...bwVals) + 1;
-        const bwRange = bwMax - bwMin || 1;
-        const bwY = v => padT + chartH - ((v - bwMin) / bwRange) * chartH;
-
-        const strVals = strengthPoints.map(p => p.total);
-        const strMin = Math.min(...strVals) - 0.1, strMax = Math.max(...strVals) + 0.1;
-        const strRange = strMax - strMin || 0.1;
-        const strY = v => padT + chartH - ((v - strMin) / strRange) * chartH;
-
-        const bwPath = bwPoints.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.date).toFixed(1)},${bwY(p.kg).toFixed(1)}`).join(" ");
-        const strPath = strengthPoints.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.date).toFixed(1)},${strY(p.total).toFixed(1)}`).join(" ");
-
-        return (
-          <div style={CARD}>
-            <div style={{ fontSize: 17, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em", marginBottom: 10 }}>
-              Peso corporeo vs forza relativa
-            </div>
-            <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }} preserveAspectRatio="none">
-              <text x={padL - 2} y={padT + 4} textAnchor="end" fill="#58A6FF" fontSize="7" fontWeight="700">{Math.round(bwMax)}</text>
-              <text x={padL - 2} y={H - padB + 2} textAnchor="end" fill="#58A6FF" fontSize="7" fontWeight="700">{Math.round(bwMin)}</text>
-              <text x={W - padR + 2} y={padT + 4} textAnchor="start" fill="#CFEF32" fontSize="7" fontWeight="700">{strMax.toFixed(1)}×</text>
-              <text x={W - padR + 2} y={H - padB + 2} textAnchor="start" fill="#CFEF32" fontSize="7" fontWeight="700">{strMin.toFixed(1)}×</text>
-              <path d={bwPath} fill="none" stroke="#58A6FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d={strPath} fill="none" stroke="#CFEF32" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <div style={{ display: "flex", gap: 14, marginTop: 6, fontSize: 11.5, color: "#71717A" }}>
-              <span><span style={{ color: "#58A6FF" }}>●</span> Peso (kg)</span>
-              <span><span style={{ color: "#CFEF32" }}>●</span> Forza rel. (tot/BW)</span>
-              <span style={{ marginLeft: "auto", color: "#5f5e5a" }}>6 mesi</span>
-            </div>
-          </div>
-        );
-      })()}
-
-      </>)}
 
       {/* ════════════════ ATTIVITÀ ════════════════ */}
       {dashTab === "cardio" && (<>

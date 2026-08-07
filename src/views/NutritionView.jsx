@@ -30,6 +30,7 @@ import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { RiepilogoGiorno } from "../components/NutriRiepilogo.jsx";
 import { BarraGiorni } from "../components/NutriBarraGiorni.jsx";
 import { CardOpzione, AzioneFissa, ImpattoObiettivi } from "../components/NutriPrimitive.jsx";
+import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -470,6 +471,17 @@ export function NutritionView() {
   // spostare anche la scheda.
   const [giornoDiario, setGiornoDiario] = useState(null);
   const dkey = giornoDiario || todayKeyNow();
+  // Il diario arriva fino a domani: si prepara la giornata la sera prima.
+  const domaniKey = shiftKey(todayKeyNow(), 1);
+
+  // Scorrimento orizzontale fra le sotto-schede di Progressi. La riga scorre e
+  // taglia le ultime voci: senza trascinamento, "Obiettivi" si raggiunge solo
+  // scorrendo la barra a mano.
+  const SOTTO_PROGRESSI = ["strategia", "approfondimenti", "dispendio", "peso", "bilancio", "progresso", "analisi", "obiettivi"];
+  const swipeSotto = useSwipeOrizzontale(
+    () => cambiaTab(scorriScheda(SOTTO_PROGRESSI, tab, -1)),
+    () => cambiaTab(scorriScheda(SOTTO_PROGRESSI, tab, +1)),
+  );
 
   const voci = foodLog[dkey] || [];
   const tot = useMemo(() => totaliVoci(voci), [voci]);
@@ -571,7 +583,7 @@ export function NutritionView() {
 
       {/* Il contenuto scorre qui dentro; per la scheda del giorno lo scroll
           verticale vive invece dentro la pagina del carosello. */}
-      <div className={tab === "diario" ? "pb-giorni-wrap" : "pb-screen-scroll"}>
+      <div className={tab === "diario" ? "pb-giorni-wrap" : "pb-screen-scroll"} {...(sottoProgressi ? swipeSotto : {})}>
 
       {tab === "diario" ? (
         <>
@@ -589,10 +601,11 @@ export function NutritionView() {
 
           <SwipeGiorni
             dkey={dkey}
-            puoAvanzare={dkey < todayKeyNow()}
+            puoAvanzare={dkey < domaniKey}
             onCambia={(dir) => {
               const nuovo = shiftKey(dkey, dir);
-              setGiornoDiario(nuovo >= todayKeyNow() ? null : nuovo);
+              if (nuovo > domaniKey) return;
+              setGiornoDiario(nuovo === todayKeyNow() ? null : nuovo);
             }}
             anteprima={(dir) => {
               const k = shiftKey(dkey, dir);
@@ -636,16 +649,27 @@ export function NutritionView() {
           {/* Altri nutrienti del giorno, se ne hai tracciato qualcuno */}
           <RiepilogoMicro totali={totaliMicro(voci)} sesso={profile?.sex === "F" ? "F" : "M"} />
 
-          {/* Ripeti un giorno già registrato: evita di reinserire tutto */}
+          {/* Ripetere un giorno già registrato invece di reinserire tutto. Il
+              campo data nativo copre qualsiasi giorno; "Ripeti ieri" resta come
+              scorciatoia perché è il caso che capita più spesso. */}
           {voci.length === 0 && (() => {
             const ieri = shiftKey(dkey, -1);
             const nIeri = (foodLog[ieri] || []).filter(v => !v.riepilogo).length;
-            if (!nIeri) return null;
+            const stile = { flex: 1, background: ui.card, border: "none", borderRadius: 14, color: ui.t2, padding: "13px 10px", fontSize: 13, cursor: "pointer", fontFamily: "inherit", textAlign: "center" };
             return (
-              <button onClick={() => copiaGiornoCibo(ieri, dkey)}
-                style={{ width: "100%", marginBottom: 12, background: "transparent", border: "1px solid #2A2A2E", borderRadius: 10, color: "#A1A1AA", padding: "11px", fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
-                Ripeti ieri · {nIeri} {nIeri === 1 ? "alimento" : "alimenti"}
-              </button>
+              <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+                {nIeri > 0 && (
+                  <button onClick={() => copiaGiornoCibo(ieri, dkey)} style={stile}>
+                    Ripeti ieri · {nIeri} {nIeri === 1 ? "alimento" : "alimenti"}
+                  </button>
+                )}
+                <label style={{ ...stile, position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                  Copia da un altro giorno
+                  <input type="date" max={dkey} onChange={e => { if (e.target.value && e.target.value !== dkey) copiaGiornoCibo(e.target.value, dkey); }}
+                    aria-label="Copia gli alimenti da un altro giorno"
+                    style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", border: "none", padding: 0, cursor: "pointer" }} />
+                </label>
+              </div>
             );
           })()}
 

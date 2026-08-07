@@ -59,7 +59,10 @@ export function BarraGiorni({
   // correggere un giorno di due settimane fa non c'era strada.
   const settimanaPrec = giorniPrima(lunedi, 7);
   const settimanaSucc = giorniPrima(lunedi, -7);
-  const puoAvanti = settimanaSucc <= oggiKey;
+  // Domani è raggiungibile: si prepara la giornata la sera prima. Oltre no —
+  // un diario alimentare compilato in anticipo smette di essere un registro.
+  const maxData = giorniPrima(oggiKey, -1);
+  const puoAvanti = settimanaSucc <= maxData;
   const nomeMese = new Date(lunedi + "T00:00:00").toLocaleDateString("it-IT", { month: "long", year: "numeric" });
 
   return (
@@ -67,8 +70,17 @@ export function BarraGiorni({
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
         <button onClick={() => onScegli(settimanaPrec)} aria-label="Settimana precedente"
           style={{ width: 32, height: 32, borderRadius: 999, border: "none", background: ui.card2, color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 15, flexShrink: 0 }}>‹</button>
-        <span style={{ flex: 1, textAlign: "center", ...typeUi.label, color: ui.t2, textTransform: "capitalize" }}>{nomeMese}</span>
-        <button onClick={() => puoAvanti && onScegli(settimanaSucc > oggiKey ? oggiKey : settimanaSucc)}
+        {/* Il mese apre il calendario: saltare a un giorno di due mesi fa con le
+            frecce voleva otto tocchi. Il campo data nativo è quello che il
+            telefono sa già mostrare, e non c'è una griglia da mantenere. */}
+        <label style={{ flex: 1, textAlign: "center", ...typeUi.label, color: ui.t2, textTransform: "capitalize", cursor: "pointer", position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+          {nomeMese}
+          <span aria-hidden="true" style={{ color: ui.t3, fontSize: 11 }}>▾</span>
+          <input type="date" value={dkey} max={maxData} onChange={e => e.target.value && onScegli(e.target.value)}
+            aria-label="Scegli il giorno"
+            style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", border: "none", padding: 0, cursor: "pointer" }} />
+        </label>
+        <button onClick={() => puoAvanti && onScegli(settimanaSucc > maxData ? maxData : settimanaSucc)}
           disabled={!puoAvanti} aria-label="Settimana successiva"
           style={{ width: 32, height: 32, borderRadius: 999, border: "none", background: ui.card2, color: puoAvanti ? ui.t2 : ui.t4, cursor: puoAvanti ? "pointer" : "default", fontFamily: "inherit", fontSize: 15, flexShrink: 0 }}>›</button>
       </div>
@@ -79,7 +91,8 @@ export function BarraGiorni({
       <div style={{ display: "flex", gap: 6 }}>
         {giorni.map((k, i) => {
           const sel = k === dkey;
-          const futuro = k > oggiKey;
+          // Domani è selezionabile: la giornata si può preparare la sera prima.
+          const futuro = k > maxData;
           const registrato = !!giorniRegistrati[k];
           const quota = sel && target > 0 ? Math.min(1, (totali.kcal || 0) / target) : 0;
           return (

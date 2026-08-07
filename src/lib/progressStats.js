@@ -50,7 +50,11 @@ export function sessionsToArray(sessions = {}) {
       result.push({ date, ...s, sessione: sesioneEseguita });
     } else {
       const generata = !!(s.fromProtocol || s.tipoHybrid);
-      if (!s.sessione.some(ex =>
+      // Un circuito di condizionamento non ha serie da spuntare: lo schema È il
+      // lavoro. Senza questa seconda strada, una giornata di soli finisher
+      // spariva dalle statistiche e l'addome risultava "mai allenato".
+      const haCircuito = s.sessione.some(ex => ex.condData?.schema?.length);
+      if (!haCircuito && !s.sessione.some(ex =>
         Array.isArray(ex.serie) && ex.serie.some(sr => serieDaContare(sr, generata))
       )) continue;
       result.push({ date, ...s });

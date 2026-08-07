@@ -135,7 +135,7 @@ import { InlineSetCard } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
 import { TimerWodList } from "../components/TimerWodList.jsx";
 import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
-import { epley, lastTimeForExercise, habitualDurationBand, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
+import { epley, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
 import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from "../lib/carichiRiferimento.js";
 
   export function DayLog({ dkey }) {
@@ -437,17 +437,7 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
      {/* Statistiche di riepilogo: secondarie, da rivedere a fine sessione (non il focus durante l'allenamento) */}
      <div style={{ display: "flex", gap: 7, color: "#71717A", fontSize: 12, fontWeight: 600, flexWrap: "wrap", marginBottom: 10, padding: "0 4px", justifyContent: "center" }}>
        <span>{sess.exs} esercizi</span><span>·</span><span>{sess.sets} serie</span><span>·</span><span>{sess.kg} kg</span>
-       {(() => {
-         // Preferisci la durata REALE appresa dalle abitudini (almeno 3 sedute valide registrate nel
-         // tempo, anche con schede diverse). Finché non c'è abbastanza storico, ripiega sulla stima
-         // teorica dalla scheda. La prima è personale e migliora; la seconda è un'approssimazione a priori.
-         const band = habitualDurationBand(sessions);
-         if (band && band.low != null) {
-           return <><span>·</span><span style={{ color: "#A1A1AA" }} title="Durata tipica delle tue sedute, appresa dallo storico">⌀ {band.low === band.high ? band.low : `${band.low}-${band.high}`}′</span></>;
-         }
-         return null;
-       })()}
-     </div>
+      </div>
      <div style={{ display: "flex", justifyContent: "center", gap: 14, marginBottom: 14 }}>
        {(sess.groups || []).map(g => <span key={g} style={{ fontSize: 12, fontWeight: 700, color: GROUP_COLORS[g] || "#A1A1AA" }}>{groupLabel(g)}</span>)}
      </div>
