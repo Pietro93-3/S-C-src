@@ -33,6 +33,7 @@ import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzon
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 import { NutriGrassoCorporeo } from "../components/NutriGrassoCorporeo.jsx";
 import { ritmoConsigliato } from "../lib/ritmoGrasso.js";
+import { NutriObiettivoPeso } from "../components/NutriObiettivoPeso.jsx";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -841,6 +842,12 @@ export function NutritionView() {
           direzione={profile?.obiettivoPeso || "mantenere"}
           andatura={nutriGoals?.andatura || "standard"}
           onScegli={pct => setProfile(pr => ({ ...pr, bodyFat: pct }))} />
+
+        <NutriObiettivoPeso profile={profile} nutriGoals={g}
+          pesoTrend={stimaDispendio?.pesoTrend}
+          kcalPiano={kcalTarget}
+          onProfilo={setProfile}
+          onGoals={patch => setNutriGoals({ ...g, ...patch })} />
         /* LA RISPOSTA: il numero di oggi e come cambiarlo. Le impostazioni del
            piano restano in fondo, dove si arriva dopo aver letto il verdetto. */
         <StrategiaTab
