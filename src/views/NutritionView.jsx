@@ -596,7 +596,7 @@ export function NutritionView() {
         {[{ id: "diario", label: "Diario" }, { id: "progressi", label: "Progressi" }].map(t => {
           const sel = tab === t.id || (t.id === "progressi" && ["quanto", "comeva", "perche"].includes(tab));
           return (
-            <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "strategia") : t.id)}
+            <button key={t.id} onClick={() => cambiaTab(t.id === "progressi" ? (sottoProgressi || "quanto") : t.id)}
               style={{ flex: 1, padding: "9px 0", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.card2 : "transparent", color: sel ? ui.t1 : ui.t3, fontWeight: sel ? 650 : 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", boxShadow: sel ? "0 1px 3px rgba(0,0,0,0.45)" : "none", transition: "background 180ms ease-out, color 180ms ease-out" }}>
               {t.label}
             </button>
