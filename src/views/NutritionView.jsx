@@ -31,6 +31,8 @@ import { BarraGiorni } from "../components/NutriBarraGiorni.jsx";
 import { CardOpzione, AzioneFissa, ImpattoObiettivi } from "../components/NutriPrimitive.jsx";
 import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
+import { NutriGrassoCorporeo } from "../components/NutriGrassoCorporeo.jsx";
+import { ritmoConsigliato } from "../lib/ritmoGrasso.js";
 
 // Macro: le tinte sono quelle verificate per il daltonismo (blu/teal/arancio),
 // non piu' blu/viola/arancio — blu e viola collassano sotto deuteranopia.
@@ -525,12 +527,27 @@ export function NutritionView() {
   // profilo dice la direzione ("perdere"/"aumentare"), non la velocità: qui si
   // traducono in tassi prudenti — mezzo punto percentuale a settimana in
   // definizione preserva la massa magra, un quarto in massa limita il grasso.
-  const ritmoPctSett = { perdere: -0.5, aumentare: 0.25 }[profile?.obiettivoPeso] || 0;
+  // Il ritmo non è più una coppia di numeri fissi: esce dal tetto di
+  // mobilizzazione, proporzionale ai kg di grasso (vedi lib/ritmoGrasso.js).
+  // Chi è al 10% ottiene un cut lento e chi è al 35% uno aggressivo senza che
+  // nessuno abbia scritto le soglie a mano.
+  const ritmoPiano = useMemo(
+    () => ritmoConsigliato({
+      pesoKg: Number(profile?.weight) || 0,
+      bfPct: Number(profile?.bodyFat) || null,
+      sesso: profile?.sex === "F" ? "F" : "M",
+      direzione: profile?.obiettivoPeso || "mantenere",
+      andatura: nutriGoals?.andatura || "standard",
+    }),
+    [profile, nutriGoals]
+  );
+  const ritmoPctSett = ritmoPiano.pctSett;
 
   // Stima adattiva del dispendio: la calcola la vista, così Approfondimenti e
   // Dispendio mostrano lo stesso numero invece di ricalcolarlo ognuno per sé.
   const stimaDispendio = useMemo(
-    () => stimaAdattiva({ foodLog, bwLog, profile, oggiKey: todayKeyNow() }),
+    () => stimaAdattiva({ foodLog, bwLog, profile, oggiKey: todayKeyNow(),
+      percentualeGrasso: Number(profile?.bodyFat) || undefined }),
     [foodLog, bwLog, profile, todayKeyNow]
   );
 
@@ -819,6 +836,11 @@ export function NutritionView() {
           </SwipeGiorni>
         </>
       ) : tab === "quanto" ? (
+        <>
+        <NutriGrassoCorporeo profile={profile}
+          direzione={profile?.obiettivoPeso || "mantenere"}
+          andatura={nutriGoals?.andatura || "standard"}
+          onScegli={pct => setProfile(pr => ({ ...pr, bodyFat: pct }))} />
         /* LA RISPOSTA: il numero di oggi e come cambiarlo. Le impostazioni del
            piano restano in fondo, dove si arriva dopo aver letto il verdetto. */
         <StrategiaTab
@@ -828,6 +850,7 @@ export function NutritionView() {
           pesoObiettivo={Number(profile?.pesoObiettivo) || 0}
           dataInizio={profile?.pesoObiettivoDa || null}
           sessions={sessions} oggiKey={todayKeyNow()} onVai={cambiaTab} />
+        </>
       ) : tab === "comeva" ? (
         /* L'ANDAMENTO: prima il peso di tendenza e la velocità reale, poi la
            proiezione verso l'obiettivo. In quest'ordine perché la seconda non
