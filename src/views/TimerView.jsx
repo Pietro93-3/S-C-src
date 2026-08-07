@@ -216,8 +216,32 @@ function Dial({ frac, colore, size = 250, children }) {
 // startTs null = "armato": schermata pronta col ▶, si parte al tap.
 // startTs è messo prepSec nel futuro: t negativo = fase "preparati".
 // Tutto lo stato della sessione vive in timerStore; qui solo il tick di render.
+// La scheda del circuito, com'è scritta nel catalogo. Sta sotto il quadrante e
+// resta lì anche a cronometro avviato: è il momento in cui serve leggerla.
+function SchedaCircuito({ cond, colore }) {
+  const righe = cond?.schema || [];
+  if (!cond || (!righe.length && !cond.testo)) return null;
+  return (
+    <div style={{ marginTop: 16, background: ui.inset, borderRadius: 14, padding: "14px 15px", textAlign: "left" }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: righe.length ? 9 : 0 }}>
+        <span style={{ fontSize: 14.5, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em" }}>{cond.nome}</span>
+        {cond.versione && <span style={{ fontSize: 12, color: ui.t3 }}>{cond.versione}</span>}
+      </div>
+      {righe.map((r, i) => (
+        <div key={i} style={{ display: "flex", gap: 9, padding: "3px 0" }}>
+          <span style={{ width: 5, height: 5, borderRadius: 999, background: colore, flexShrink: 0, marginTop: 7 }} />
+          <span style={{ fontSize: 13.5, color: ui.t1, lineHeight: 1.45 }}>{r}</span>
+        </div>
+      ))}
+      {!righe.length && cond.testo && (
+        <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{cond.testo}</div>
+      )}
+    </div>
+  );
+}
+
 function RunningTimer({ session, onExit, onSave }) {
-  const { mode, cfg, startTs, pausedAt, marks, fermato, esercizi } = session;
+  const { mode, cfg, startTs, pausedAt, marks, fermato, esercizi, cond } = session;
   const prepSec = Math.min(cfg.prepSec ?? PREP_SEC, 10);
   const def = modoDef(mode);
   const [, setTick] = useState(0);
@@ -554,12 +578,13 @@ function RunningTimer({ session, onExit, onSave }) {
         <div style={{ fontSize: 14, color: "#A1A1AA", marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
           Tempo totale: <span style={{ color: "#e8e8e8", fontWeight: 700 }}>0:00</span>
         </div>
-        {esercizi?.length > 0 && (
+        <SchedaCircuito cond={cond} colore={def.colore} />
+        {!cond && esercizi?.length > 0 && (
           <div style={{ marginTop: 16, background: ui.inset, border: "none", borderRadius: 14, padding: "13px 14px", textAlign: "left" }}>
             {esercizi.map((e, i) => (
               <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13.5 }}>
                 <span style={{ fontWeight: 800, color: def.colore, minWidth: 32, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{e.reps ? `${e.reps}×` : "·"}</span>
-                <span style={{ color: "#ddd" }}>{e.nome}</span>
+                <span style={{ color: ui.t1 }}>{e.nome}</span>
               </div>
             ))}
           </div>
@@ -664,6 +689,10 @@ function RunningTimer({ session, onExit, onSave }) {
           ))}
         </div>
       )}
+
+      {/* La scheda resta sotto gli occhi anche a cronometro avviato: e' li'
+          che serve leggerla, non prima di partire. */}
+      <SchedaCircuito cond={cond} colore={def.colore} />
 
       {/* Tap round per AMRAP / FOR TIME */}
       {(mode === "amrap" || mode === "fortime") && !inPrep && (

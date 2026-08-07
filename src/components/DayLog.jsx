@@ -184,15 +184,34 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
       nome: ex.nome, schema: ex.condData?.schema || [],
       corpo: ex.condData?.versioneTesto ? [ex.condData.versioneTesto] : [],
     });
-    if (!conf) { apriTimer(); return; }
+    // Identità e SCHEDA del circuito. L'identità serve allo storico ('GC#22
+    // oggi contro GC#22 fra un anno'); lo schema serve mentre ci si allena, ed
+    // è il motivo per cui viaggia anche quando il parser non ha capito il
+    // formato: meglio un cronometro semplice con la scheda sotto gli occhi che
+    // un cronometro perfetto e nessuna idea di cosa fare.
+    const cond = {
+      id: ex.condData?.condId || null,
+      nome: ex.nome,
+      categoria: ex.condData?.categoria || null,
+      schema: ex.condData?.schema || [],
+      versione: ex.condData?.versioneLabel || null,
+      testo: ex.condData?.versioneTesto || null,
+    };
     setTimerDkey(dkey);
+    if (!conf) {
+      // Formato non riconosciuto: cronometro libero, ma con la scheda.
+      setTimerSession({
+        mode: "fortime", cfg: { prepSec: 10, capMin: 0 }, esercizi: null, cond, dkey,
+        startTs: null, pausedAt: null, marks: [], fermato: null,
+      });
+      setView("timer");
+      return;
+    }
     setTimerSession({
       mode: conf.mode,
       cfg: { prepSec: 10, ...conf.cfg },
       esercizi: conf.esercizi.length ? conf.esercizi : null,
-      // Identità del circuito: senza, il risultato resta un AMRAP come tanti e
-      // lo storico 'GC#22 oggi contro GC#22 fra un anno' non è ricostruibile.
-      cond: { id: ex.condData?.condId || null, nome: ex.nome, categoria: ex.condData?.categoria || null },
+      cond,
       dkey,
       startTs: null, pausedAt: null, marks: [], fermato: null,
     });
