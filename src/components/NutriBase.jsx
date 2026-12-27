@@ -1,4 +1,5 @@
 // ─── PEZZI COMUNI DI NUTRIZIONE ───────────────────────────────────────────────
+import { useEffect, useRef } from "react";
 import { ui, radiusUi, typeUi, TAP_MIN } from "../lib/tokens.js";
 
 // Tinte dei macro verificate per il daltonismo, schiarite quanto basta a leggersi
@@ -45,10 +46,13 @@ export function RigaPagina({ label, valore, onClick, ultima }) {
 }
 
 export function PaginaInterna({ indietro, onIndietro, nome, children }) {
+  // Si apre da righe in fondo alla pagina: senza, ci si ritrova a metà della nuova
+  const cima = useRef(null);
+  useEffect(() => { cima.current?.scrollIntoView?.({ block: "start" }); }, [nome]);
   return (
     <>
-      <button onClick={onIndietro}
-        style={{ minHeight: TAP_MIN, background: "transparent", border: "none", padding: 0, color: ui.accent, fontSize: 15.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>‹ {indietro}</button>
+      <button onClick={onIndietro} ref={cima}
+        style={{ scrollMarginTop: "calc(env(safe-area-inset-top, 0px) + 12px)", minHeight: TAP_MIN, background: "transparent", border: "none", padding: 0, color: ui.accent, fontSize: 15.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>‹ {indietro}</button>
       <h1 style={{ ...typeUi.section, fontSize: 24, fontWeight: 700, color: ui.t1, margin: "4px 0 18px" }}>{nome}</h1>
       {children}
     </>

@@ -24,9 +24,9 @@ export const REPS_MAX_STIMA = 6;
 
 // Nome dell'esercizio nel diario → chiave del lift usata dai metodi.
 export const LIFT_DA_NOME = {
-  "squat": "squat",
-  "panca piana": "bench",
-  "stacco da terra": "dead",
+  "squat": "squat", "back squat": "squat",
+  "panca piana": "bench", "panca": "bench", "bench press": "bench",
+  "stacco da terra": "dead", "stacco": "dead",
   "deadlift": "dead",          // il nome della libreria: è la stessa alzata
   "trazioni zavorrate": "pullupZav",
   "dip zavorrate": "dipZav",
@@ -137,7 +137,7 @@ export const PERCENTUALI = [100, 95, 90, 85, 80, 75, 70, 65];
 export const REPS_MAX_INDICATIVA = 12;
 
 const normNome = nome => String(nome || "").trim().toLowerCase();
-const chiaveEsercizio = nome => LIFT_DA_NOME[normNome(nome)] || normNome(nome);
+export const chiaveEsercizio = nome => LIFT_DA_NOME[normNome(nome)] || normNome(nome);
 
 // Trazioni e dip: i kg segnati sono zavorra anche quando il nome non lo dice.
 // Fuori quelle con l'elastico (i kg sarebbero un aiuto) e i dip su panca, dove

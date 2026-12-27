@@ -24,14 +24,14 @@ describe('Nuova Dashboard Progressi', () => {
     expect(container.textContent).toMatch(/registra i tuoi allenamenti/i);
   });
 
-  it('SOLO profilo (massimali, no log): mostra hero + livello forza', () => {
+  it('SOLO profilo (massimali, no log): mostra i massimali e il livello', () => {
     localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80, squat1rm: 120, bench1rm: 90, dead1rm: 150 }));
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     openProgressi(getByText, container);
     noCrash(container.innerHTML);
-    expect(container.innerHTML).toContain('totale sollevato'); // etichetta del numero protagonista, sezione FORZA
-    expect(container.innerHTML).toContain('360'); // 120+90+150
-    expect(container.innerHTML).toContain('Livello');
+    expect(container.textContent).toContain('dal tuo profilo');
+    fireEvent.click(getByText('Livello ed equilibrio'));
+    expect(container.textContent).toContain('Totale: 360 kg'); // 120+90+150
   });
 
   it('POCHI dati (1 sessione): non crasha, gestisce grafici insufficienti', () => {
@@ -42,10 +42,10 @@ describe('Nuova Dashboard Progressi', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     openProgressi(getByText, container);
     noCrash(container.innerHTML);
-    expect(container.innerHTML).toContain('totale sollevato');
+    expect(container.innerHTML).toContain('Massimale stimato');
   });
 
-  it('MOLTI dati: hero, livello, evoluzione visibili; sezioni rimosse assenti', () => {
+  it('MOLTI dati: massimali e livello visibili; sezioni rimosse assenti', () => {
     localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80, squat1rm: 140, bench1rm: 100, dead1rm: 180 }));
     const sessions = {};
     // 12 sessioni con squat progressivo
@@ -63,7 +63,7 @@ describe('Nuova Dashboard Progressi', () => {
     openProgressi(getByText, container);
     const html = container.innerHTML;
     noCrash(html);
-    expect(html).toContain('totale sollevato');
+    expect(html).toContain('Massimale stimato');
     expect(html).toContain('Livello');
     expect(html).not.toContain('giorni di fila');
     expect(html).not.toContain('Statistiche');
@@ -82,7 +82,8 @@ describe('Nuova Dashboard Progressi', () => {
     localStorage.setItem('pb_sessions', JSON.stringify(sessions));
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     openProgressi(getByText, container);
-    fireEvent.click(getByText('30g'));
+    fireEvent.click(getByText('Squat'));
+    fireEvent.click(getByText('1 mese'));
     noCrash(container.innerHTML);
     fireEvent.click(getByText('Tutto'));
     noCrash(container.innerHTML);

@@ -85,10 +85,10 @@ export function classifyLift(kg, bwKg, sex, age, liftKey) {
   else if (kg >= scaled[1]) idx = 1;
 
   const nextTarget = idx < 3 ? scaled[idx + 1] : null;
-  const fromPrev = idx === 0 ? 0 : scaled[idx - 1];
-  const pct = idx >= 3 ? 100 : Math.min(100, Math.max(0, Math.round(
-    ((kg - fromPrev) / (scaled[idx] - fromPrev)) * 100
-  )));
+  // Quanta strada è fatta fra questo livello e il prossimo. Prima misurava il tratto
+  // già superato, e la barra risultava sempre piena.
+  const base = idx === 0 ? 0 : scaled[idx];
+  const pct = idx >= 3 ? 100 : Math.min(100, Math.max(0, Math.round(((kg - base) / (nextTarget - base)) * 100)));
 
   return {
     label: LEVEL_LABELS[idx],
