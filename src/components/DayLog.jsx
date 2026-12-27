@@ -6,7 +6,7 @@ import { isWeightedLift, zavorraSuggerita, latestBodyweight } from "../lib/weigh
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
-import { COND_WORKOUTS, COND_CATEGORIE, CATEGORIE_CON_DISTANZA, GRUPPO_PER_CATEGORIA } from "../data/conditioning.js";
+import { COND_WORKOUTS, COND_CATEGORIE, CATEGORIE_CON_DISTANZA, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
 import { RunningLog } from "./RunningAnalysis.jsx";
 import { getProtocollo } from "../data/protocols.js";
 import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
@@ -185,7 +185,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
   // invece di riconfigurare la modalità a mano ogni volta.
   const apriTimerCond = (ex) => {
     const conf = timerDaCondizionamento({
-      nome: ex.nome, schema: ex.condData?.schema || [],
+      nome: ex.nome, schema: schemaDi(ex.condData),
       corpo: ex.condData?.versioneTesto ? [ex.condData.versioneTesto] : [],
     });
     // Identità e SCHEDA del circuito. L'identità serve allo storico ('GC#22
@@ -197,7 +197,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
       id: ex.condData?.condId || null,
       nome: ex.nome,
       categoria: ex.condData?.categoria || null,
-      schema: ex.condData?.schema || [],
+      schema: schemaDi(ex.condData),
       versione: ex.condData?.versioneLabel || null,
       testo: ex.condData?.versioneTesto || null,
     };
@@ -661,7 +661,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                  </div>
                  <div style={{ display: "flex", gap: 6 }}>
                    {(() => {
-                     const conf = timerDaCondizionamento({ nome: ex.nome, schema: ex.condData?.schema || [] });
+                     const conf = timerDaCondizionamento({ nome: ex.nome, schema: schemaDi(ex.condData) });
                      return (
                        <button onClick={() => apriTimerCond(ex)}
                          style={{ background: "rgba(45,212,191,0.14)", border: "1px solid rgba(45,212,191,0.5)", borderRadius: 6, color: "#2DD4BF", fontSize: 10.5, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -675,7 +675,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                    </button>
                  </div>
                </div>
-               {(ex.condData.schema || []).map((r, ri) => (
+               {schemaDi(ex.condData).map((r, ri) => (
                  <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
                ))}
                {ex.condData.versioneTesto && (

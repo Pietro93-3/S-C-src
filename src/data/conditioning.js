@@ -1641,6 +1641,7 @@ export const COND_WORKOUTS = [
       "80 Sit-up",
       "60 Push-up",
       "40 Burpees",
+      "20 Pull-up",
     ],
     corpo: [
       "Protocollo: Completa nel minor tempo possibile.",
@@ -1695,6 +1696,7 @@ export const COND_WORKOUTS = [
       "20 Squat",
       "15 Push-up",
       "10 Pull-up",
+      "5 Burpees",
     ],
     corpo: [
       "45 minuti AMRAP · 400 metri corsa · 20 Squat · 15 Push-up · 10 Pull-up · 5 Burpees",
@@ -1764,6 +1766,9 @@ export const COND_WORKOUTS = [
       "1 Power Clean",
       "1 Front Squat",
       "1 Push Press",
+      "1 Back Squat",
+      "1 Push Press",
+      "200 metri corsa",
     ],
     corpo: [
       "5 round",
@@ -1800,6 +1805,7 @@ export const COND_WORKOUTS = [
       "50 Pull-up",
       "100 Push-up",
       "150 Squat",
+      "800 metri corsa",
     ],
     corpo: [
       "Per tempo: 800 metri corsa · 50 Pull-up · 100 Push-up · 150 Squat · 800 metri corsa",
@@ -1907,6 +1913,7 @@ export const COND_WORKOUTS = [
       "25 Push-up",
       "25 Squat",
       "10 Pull-up",
+      "5 Burpees",
     ],
     corpo: [
       "4 round · 800 metri corsa · 25 Push-up · 25 Squat · 10 Pull-up · 5 Burpees",
@@ -1941,6 +1948,8 @@ export const COND_WORKOUTS = [
       "5 Swing",
       "5 Clean",
       "5 Front Squat",
+      "5 Push Press",
+      "5 Reverse Lunge per gamba",
     ],
     corpo: [
       "Protocollo: 3-5 round.",
@@ -1980,6 +1989,7 @@ export const COND_WORKOUTS = [
       "5 Snatch per braccio",
       "10 Goblet Squat",
       "10 Push-up",
+      "200 m corsa",
     ],
     corpo: [
       "Protocollo: 4-6 round.",
@@ -2019,6 +2029,7 @@ export const COND_WORKOUTS = [
       "10 Swing",
       "10 Goblet Squat",
       "5 Clean per lato",
+      "5 Push Press per lato",
     ],
     corpo: [
       "30 minuti.",
@@ -2037,6 +2048,7 @@ export const COND_WORKOUTS = [
       "5 Swing",
       "5 Clean",
       "5 Snatch",
+      "5 Overhead Squat (oppure Front Squat se la mobilità non lo consente)",
     ],
     corpo: [
       "5 round.",
@@ -2056,6 +2068,7 @@ export const COND_WORKOUTS = [
       "5 Front Squat",
       "5 Push Press",
       "5 Reverse Lunge",
+      "5 Swing",
     ],
     corpo: [
       "Per lato.",
@@ -2113,6 +2126,7 @@ export const COND_WORKOUTS = [
       "10 Goblet Squat",
       "5 Clean per lato",
       "5 Push Press per lato",
+      "Farmer Carry 40 m",
     ],
     corpo: [
       "5 round.",
@@ -2257,6 +2271,14 @@ export const COND_WORKOUTS = [
     avanzata: null,
   },
 ];
+
+// Lo schema da mostrare per un circuito già messo in diario. Il diario ne tiene
+// una copia, che resta com'era il giorno in cui è stato aggiunto: dove il
+// circuito è ancora in catalogo vale quello, così una correzione arriva anche
+// alle sedute già pianificate.
+export function schemaDi(condData) {
+  return COND_WORKOUTS.find(w => w.id === condData?.condId)?.schema || condData?.schema || [];
+}
 
 // ─── COSA SI MISURA, PER CATEGORIA ────────────────────────────────────────────
 // Il diario chiedeva chilometri e tempo per QUALUNQUE lavoro di condizionamento,
