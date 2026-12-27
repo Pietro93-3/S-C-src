@@ -924,7 +924,7 @@ const cancellaProtocollo = () => {
       const sess = prev[dateKey];
       if (!sess?.sessione?.[ei]) return prev;
       const { runData, ...ex } = sess.sessione[ei];
-      if (n) ex.runData = { tipo: n.tipo, sec: n.durataMin * 60 + n.durataSec, km: n.distanzaKm, intensita: n.intensita, nota: n.nota, ts: Date.now() };
+      if (n) ex.runData = { tipo: n.tipo, sec: n.durataMin * 60 + n.durataSec, km: n.distanzaKm, intensita: n.intensita, nota: n.nota, ts: Date.now(), ...(voce.sprint ? { sprint: voce.sprint } : {}) };
       return { ...prev, [dateKey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? ex : e)) } };
     });
     return true;

@@ -48,10 +48,10 @@ describe('Cardio registrato dentro un circuito', () => {
     expect(result.current.sessions[OGGI].sessione[0].runData).toBeUndefined();
   });
 
-  it('aggiungendo Afterburner si sceglie la cyclette, si salva, si corregge e si toglie', () => {
+  it('aggiungendo un circuito aerobico si sceglie la cyclette, si salva, si corregge e si toglie', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(bottone(/AFTERBURNER/i));
+    fireEvent.click(bottone(/^(?!.*AFTERBURNER).*LOADED CARRY/i));
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
     expect(document.body.textContent).toMatch(/come cardio/);
@@ -72,7 +72,7 @@ describe('Cardio registrato dentro un circuito', () => {
   it('"Non ora" lascia il circuito in diario senza contarlo', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(bottone(/AFTERBURNER/i));
+    fireEvent.click(bottone(/LOADED CARRY/i));
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
     fireEvent.click(bottone(/^Non ora/));

@@ -101,6 +101,9 @@ src/
 - **`* { overscroll-behavior: contain }`** rende ogni `overflow: hidden` un contenitore
   di scroll che rifiuta di propagare al genitore. È stata la causa di più di un
   "la pagina non scrolla".
+- **Afterburner ha una scheda sua** (`lib/afterburner.js`, `Afterburner.jsx`, `TimerTappe.jsx`): profilo,
+  cronometro a tappe (`mode: "tappe"`) che a fine lavoro scrive da solo `runData` + `sprint`. In
+  `runData.sec` ci va solo la Zona 2. Le modifiche al piano del giorno stanno in `ex.aft`.
 - **Per i decimali usare `<CampoNumero>`, mai `<input type="number">`**: quest'ultimo legge la
   virgola secondo la lingua del browser, e "82,5" diventava 825.
 - **`sw.js` deve precaricare anche `assets/index.js` e `.css`**, o la prima apertura offline dopo

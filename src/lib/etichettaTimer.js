@@ -8,6 +8,8 @@
 // FOR TIME quello passato, EMOM e TABATA quanto resta dell'intervallo in corso.
 // Durante la preparazione (t negativo) mostra il conto alla rovescia.
 
+import { posizione } from "./afterburner.js";
+
 const fmt = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, "0")}`;
 
 export function tempoTimer(sessione, ora = Date.now()) {
@@ -27,6 +29,10 @@ export function tempoTimer(sessione, ora = Date.now()) {
     const inCiclo = t % ciclo;
     return fmt(Math.max(0, (inCiclo < cfg.tabWorkSec ? cfg.tabWorkSec : ciclo) - inCiclo));
   }
+  if (mode === "tappe") {
+    const p = posizione(sessione.tappe, t);
+    return p.finito ? null : fmt(Math.ceil(p.resta));
+  }
   if (mode === "deathby") return fmt(Math.max(0, cfg.dbIntSec - (t % cfg.dbIntSec)));
   return null;
 }
@@ -35,5 +41,6 @@ export function tempoTimer(sessione, ora = Date.now()) {
 // in pausa o dopo "fermato" il tempo resta scritto ma fermo, e un'animazione
 // direbbe il contrario di quello che sta succedendo.
 export function timerInCorso(sessione) {
+  if (sessione?.mode === "tappe" && (sessione.esito || posizione(sessione.tappe, (Date.now() - sessione.startTs) / 1000).finito)) return false;
   return !!sessione && sessione.startTs != null && sessione.pausedAt == null && sessione.fermato == null;
 }

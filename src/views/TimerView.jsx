@@ -9,6 +9,7 @@ import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { getTimerSession, setTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
 import { loadLS, saveLS } from "../lib/storage.js";
+import { TimerTappe } from "../components/TimerTappe.jsx";
 import { IconPlay } from "../components/icons.jsx";
 import { sectionColor, ui } from "../lib/tokens.js";
 import { sbloccaAudio, beep, volumeTimer, impostaVolumeTimer, provaSuono } from "../lib/suonoTimer.js";
@@ -935,7 +936,7 @@ export function TimerView() {
       {session ? (
         <>
           <div style={{ fontSize: 30, fontWeight: 800, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 18 }}>Timer</div>
-          <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} />
+          {session.mode === "tappe" ? <TimerTappe session={session} /> : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} />}
         </>
       ) : (
         <>

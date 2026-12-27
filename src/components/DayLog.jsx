@@ -7,6 +7,8 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
 import { COND_WORKOUTS, COND_CATEGORIE, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
+import { AfterburnerCard } from "./Afterburner.jsx";
+import { eAfterburner } from "../lib/afterburner.js";
 import { CardioCircuito } from "./CardioCircuito.jsx";
 import { siRegistraComeCardio } from "../lib/cardioCircuito.js";
 import { getProtocollo } from "../data/protocols.js";
@@ -232,7 +234,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
       if (!sess?.sessione?.[ei]) return prev;
       const old = sess.sessione[ei];
       const nuovo = {
-        ...old, nome: w.nome, commento: "",
+        ...old, nome: w.nome, commento: "", aft: undefined,
         gruppo: GRUPPO_PER_CATEGORIA[w.categoria] || null,
         // I giri segnati erano del vecchio circuito
         finisher: w.categoria === "finisher" ? { fatti: 0 } : undefined,
@@ -513,9 +515,12 @@ import { oggiChiave } from "../lib/dateKeys.js";
          <div style={{ padding: "12px 16px 8px" }}>
            {inSS && <div style={{ fontSize: 11, fontWeight: 700, color: "#8A8A92", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-             <span style={{ color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
+             {eAfterburner(ex) && ex.runData?.sec > 0 && (
+               <svg width="24" height="24" viewBox="0 0 22 22" role="img" aria-label="Fatto" style={{ flexShrink: 0, marginRight: 10 }}><circle cx="11" cy="11" r="10" fill="#3FB950" /><path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke="#08200E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+             )}
+             <span style={{ flex: 1, color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
-               {!eFinisher(ex) && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
+               {!eFinisher(ex) && !eAfterburner(ex) && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
                  <IconPlus size={20} />
                </button>}
@@ -536,10 +541,10 @@ import { oggiChiave } from "../lib/dateKeys.js";
                    <div onClick={() => setExMenu(null)} style={{ position: "fixed", inset: 0, zIndex: 350 }} />
                    <div style={{ position: "fixed", top: exMenu.top, right: exMenu.right, background: ui.card2, border: "none", borderRadius: 18, padding: 7, zIndex: 351, minWidth: 210, boxShadow: "0 16px 44px rgba(0,0,0,0.6)" }}>
                      {[
-                       { lbl: "Ultima volta", fn: () => { setLastTimeView({ name: ex.nome, beforeKey: dkey }); setExMenu(null); } },
+                       ...(eAfterburner(ex) ? [] : [{ lbl: "Ultima volta", fn: () => { setLastTimeView({ name: ex.nome, beforeKey: dkey }); setExMenu(null); } }]),
                        { lbl: "Commento", fn: () => { setExNote({ dkey, ei, text: ex.commento || "" }); setExMenu(null); } },
                        ...(ei < sess.sessione.length - 1 ? [{ lbl: ex.superset ? "Togli superset" : "Superset col successivo", fn: () => { toggleSuperset(dkey, ei); setExMenu(null); } }] : []),
-                       { lbl: "Sostituisci", fn: () => { setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } },
+                       { lbl: "Sostituisci", fn: () => { eAfterburner(ex) ? setSwapCond(ei) : setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } },
                        { lbl: "Rimuovi", danger: true, fn: () => { removeDayExercise(dkey, ei); setExMenu(null); } },
                      ].map(it => (
                        <div key={it.lbl} onClick={it.fn}
@@ -639,6 +644,8 @@ import { oggiChiave } from "../lib/dateKeys.js";
            <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)} onTimer={() => apriTimerCond(ex)} onSostituisci={() => setSwapCond(ei)}>
              <StoricoCircuito condId={ex.condData.condId} />
            </FinisherCard>
+         ) : eAfterburner(ex) ? (
+           <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
          ) : ex.condData ? (
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#06181A", border: "1px solid rgba(45,212,191,0.25)", borderRadius: 8, padding: 12 }}>

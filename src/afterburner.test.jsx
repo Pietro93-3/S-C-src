@@ -1,0 +1,105 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
+import App from './App.jsx';
+import { pianoAfterburner, tappeAfterburner, posizione, saltaTappa, finisciQui, risultatoTappe, confrontoAfterburner } from './lib/afterburner.js';
+import { setTimerSession } from './lib/timerStore.js';
+import { tempoTimer, timerInCorso } from './lib/etichettaTimer.js';
+import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
+import { vaiA } from './testUtils/naviga.js';
+
+const OGGI = oggiChiave(), IERI = giorniPrima(OGGI, 1), DOMANI = giorniPrima(OGGI, -1);
+const aft = (extra = {}, versione = 'base') => ({ nome: 'AFTERBURNER (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'], versione }, ...extra });
+const giorno = (...sessione) => ({ sessione, groups: [], exs: 1, sets: 0, kg: 0 });
+const semina = s => localStorage.setItem('pb_sessions', JSON.stringify(s));
+const leggi = (k = OGGI) => JSON.parse(localStorage.getItem('pb_sessions'))[k].sessione[0];
+const ieri = { runData: { tipo: 'cyclette', sec: 2400, sprint: { n: 3, sec: 30 } } };
+const tocca = nome => fireEvent.click(screen.getAllByRole('button', { name: nome }).at(-1));
+beforeEach(() => { cleanup(); localStorage.clear(); setTimerSession(null); });
+afterEach(() => { vi.useRealTimers(); });
+
+describe('Afterburner: il piano e le tappe', () => {
+  it('riparte da minuti e mezzo dell\'ultima volta, gli sprint li dà la versione', () => {
+    expect(pianoAfterburner(aft(), {}, OGGI)).toEqual({ tipo: 'corsa', min: 30, n: 3, sec: 30, riposo: 120 });
+    const s = { [IERI]: giorno(aft(ieri)) };
+    expect(pianoAfterburner(aft({}, 'avanzata'), s, OGGI)).toMatchObject({ tipo: 'cyclette', min: 40, n: 5, sec: 60 });
+    expect(pianoAfterburner(aft({ aft: { min: 50 } }), s, OGGI).min).toBe(50);
+  });
+
+  it('passa da una tappa all\'altra e finisce dopo l\'ultimo sprint', () => {
+    const t = tappeAfterburner({ min: 1, n: 2, sec: 30, riposo: 60 });
+    expect(t.map(x => x.tipo)).toEqual(['zona2', 'sprint', 'riposo', 'sprint']);
+    expect([-3, 0, 59.9, 60, 90, 150, 180].map(x => posizione(t, x).i)).toEqual([-1, 0, 0, 1, 2, 3, 4]);
+    expect(posizione(t, 180).finito).toBe(true);
+  });
+
+  it('chi salta o si ferma prima registra solo ciò che ha fatto', () => {
+    let t = tappeAfterburner({ min: 40, n: 3, sec: 30, riposo: 120 });
+    t = saltaTappa(t, 1807.35);                       // Zona 2 chiusa a 30 min
+    expect(posizione(t, 1807.4).i).toBe(1);
+    expect(risultatoTappe(t)).toEqual({ sec: 1807, sprint: { n: 3, sec: 30 } });
+    const f = finisciQui(t, 1807.35 + 160.2);         // durante il secondo sprint
+    expect(posizione(f, 1807.35 + 160.2).finito).toBe(true);
+    expect(risultatoTappe(f).sprint).toEqual({ n: 1, sec: 30 });
+    expect(risultatoTappe(finisciQui(tappeAfterburner({ min: 40, n: 3, sec: 30, riposo: 120 }), 600)).sprint).toBeNull();
+  });
+
+  it('confronta solo lo stesso mezzo', () => {
+    expect(confrontoAfterburner({ tipo: 'cyclette', sec: 2700 }, { tipo: 'cyclette', sec: 2400 })).toBe("5 min più dell'ultima volta");
+    expect(confrontoAfterburner({ tipo: 'corsa', sec: 2700 }, { tipo: 'cyclette', sec: 2400 })).toBeNull();
+  });
+});
+
+describe('Afterburner: nel diario', () => {
+  it('Avvia guida le tappe e alla fine registra da solo, una volta', () => {
+    vi.useFakeTimers({ now: new Date(`${OGGI}T10:00:00`) });
+    semina({ [IERI]: giorno(aft(ieri)), [OGGI]: giorno(aft()) });
+    render(<App />);
+    expect(document.body.textContent).toMatch(/L'ultima volta: cyclette, 40 min/);
+    tocca('Avvia');
+    expect(document.body.textContent).toMatch(/Preparati/);
+    const avanti = s => act(() => { vi.advanceTimersByTime(s * 1000); });
+    avanti(11);
+    expect(document.body.textContent).toMatch(/Zona 2/);
+    avanti(2400);
+    expect(document.body.textContent).toMatch(/Sprint 1 di 3/);
+    expect(timerInCorso(JSON.parse(localStorage.getItem('pb_timer_session')))).toBe(true);
+    avanti(400);
+    expect(document.body.textContent).toMatch(/Afterburner finito.*È già nel diario/);
+    const s = JSON.parse(localStorage.getItem('pb_timer_session'));
+    expect([tempoTimer(s), timerInCorso(s)]).toEqual([null, false]);
+    tocca('Vai al diario');
+    avanti(2);
+    expect(leggi().runData).toMatchObject({ tipo: 'cyclette', sec: 2400, intensita: 'facile', sprint: { n: 3, sec: 30 } });
+    expect(document.body.textContent).toMatch(/Cyclette, 40 mine 3 sprint da 30 sCome l'ultima volta/);
+  });
+
+  it('Già fatto salva, si corregge e si toglie', async () => {
+    semina({ [OGGI]: giorno(aft()) });
+    render(<App />);
+    tocca('Già fatto'); tocca('Cyclette'); tocca('Zona 2: più'); tocca('Sprint: meno'); tocca('Salva');
+    await vi.waitFor(() => expect(leggi().runData).toMatchObject({ tipo: 'cyclette', sec: 2100, sprint: { n: 2, sec: 30 } }), 2000);
+    tocca('Modifica Afterburner'); tocca('Segna come da fare');
+    await vi.waitFor(() => expect(leggi().runData).toBeUndefined(), 2000);
+  });
+
+  it('in un giorno futuro si prepara ma non si registra', async () => {
+    semina({ [DOMANI]: giorno(aft()) });
+    render(<App />);
+    const g = screen.queryAllByLabelText(new RegExp(`^Giorno ${Number(DOMANI.slice(8))}`))[0];
+    if (!g) return;                                    // domani cade nella settimana dopo
+    fireEvent.click(g);
+    expect(screen.queryByRole('button', { name: 'Già fatto' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Avvia' })).toBeNull();
+    tocca('Cambia minuti, sprint e mezzo'); tocca('Zona 2: più'); tocca('Salva');
+    await vi.waitFor(() => expect(leggi(DOMANI).aft.min).toBe(35), 2000);
+  });
+
+  it('aggiunto da Condizionamento non apre il vecchio modulo', () => {
+    const { container } = render(<App />);
+    vaiA(container, 'Condizionamento');
+    const b = re => [...document.body.querySelectorAll('button')].filter(x => re.test(x.textContent.trim())).at(-1);
+    fireEvent.click(b(/AFTERBURNER/i)); fireEvent.click(b(/Aggiungi al diario/)); fireEvent.click(b(/^Base/));
+    expect(document.body.textContent).not.toMatch(/come cardio/);
+    expect(b(/^Avvia$/)).toBeTruthy();
+  });
+});

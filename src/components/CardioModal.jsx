@@ -4,6 +4,7 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { CARDIO_TYPES, CARDIO_INTENSITIES, BOZZA_CARDIO } from "../data/cardio.js";
 import { cardioIconMap } from "./icons.jsx";
+import { AfterburnerFoglio } from "./Afterburner.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
 
   export function CardioModal() {
@@ -22,6 +23,7 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
  // Chiudendo si svuota anche il modulo: i valori lasciati a metà ricomparivano
  // alla prossima attività.
  const close = () => { setCardioDraft(BOZZA_CARDIO); setCardioModal(null); };
+ if (cardioModal.aft) return <AfterburnerFoglio richiesta={cardioModal} onChiudi={close} />;
  // Con `ei` si registra il lavoro di un circuito già in diario
  const circuito = cardioModal.ei != null ? sessions?.[cardioModal.dkey]?.sessione?.[cardioModal.ei] : null;
  const d = cardioDraft;

@@ -1,5 +1,6 @@
 // ─── CONDIZIONAMENTO ──────────────────────────────────────────────────────────
 // Vista unificata: CBI, CAI, Work Capacity, Power e WOD con tab di navigazione.
+import { eAfterburner } from "../lib/afterburner.js";
 import { bozzaCardio, siRegistraComeCardio } from "../lib/cardioCircuito.js";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
@@ -127,9 +128,10 @@ export function ConditioningView() {
     addConditioningToDay(targetDay, workout, versione);
     // Il lavoro aerobico si registra subito, col mezzo usato. Non nei giorni
     // futuri: lì è un programma, e nei Progressi entra solo ciò che si è fatto.
+    // Afterburner ha i suoi comandi nella scheda (Avvia, Già fatto).
     // I Work Capacity sono misti: lì il tasto sta nella scheda, senza chiedere.
-    const ex = { nome: workout.nome, condData: { categoria: workout.categoria } };
-    if (targetDay <= todayKeyNow() && workout.categoria !== "wc" && siRegistraComeCardio(ex)) {
+    const ex = { nome: workout.nome, condData: { condId: workout.id, categoria: workout.categoria } };
+    if (targetDay <= todayKeyNow() && workout.categoria !== "wc" && !eAfterburner(ex) && siRegistraComeCardio(ex)) {
       setCardioDraft(bozzaCardio(ex, sessions));
       setCardioModal({ dkey: targetDay, ei: sessions[targetDay]?.sessione?.length || 0, appenaAggiunto: true });
     }
