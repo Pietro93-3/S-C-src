@@ -1,5 +1,6 @@
 // ─── CONDIZIONAMENTO ──────────────────────────────────────────────────────────
 // Vista unificata: CBI, CAI, Work Capacity, Power e WOD con tab di navigazione.
+import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { COND_WORKOUTS, COND_CATEGORIE } from "../data/conditioning.js";
@@ -81,7 +82,7 @@ function CondCard({ workout, index, accent, onAdd }) {
           {index + 1}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", ...typeUi.section, color: ui.t1 }}>{workout.nome}</span>
+          <span style={{ display: "block", ...typeUi.section, color: ui.t1 }}>{testoEn(workout.nome)}</span>
         </span>
         <span style={{ color: ui.t3, fontSize: 15, flexShrink: 0, transform: aperta ? "rotate(90deg)" : "none", transition: "transform 180ms ease-out" }}>›</span>
       </button>
@@ -91,16 +92,16 @@ function CondCard({ workout, index, accent, onAdd }) {
           {workout.schema && workout.schema.length > 0 && (
             <div style={{ background: ui.inset, borderRadius: radiusUi.chip, padding: "13px 15px", marginBottom: 14 }}>
               {workout.schema.map((r, ri) => (
-                <div key={ri} style={{ fontSize: 13.5, color: ri === 0 ? ui.t1 : ui.t2, lineHeight: 1.7, fontWeight: ri === 0 ? 600 : 400 }}>{r}</div>
+                <div key={ri} style={{ fontSize: 13.5, color: ri === 0 ? ui.t1 : ui.t2, lineHeight: 1.7, fontWeight: ri === 0 ? 600 : 400 }}>{testoEn(r)}</div>
               ))}
             </div>
           )}
           {workout.corpo.map((p, pi) => (
-            <p key={pi} style={{ ...typeUi.body, color: ui.t2, margin: "0 0 11px" }}>{p}</p>
+            <p key={pi} style={{ ...typeUi.body, color: ui.t2, margin: "0 0 11px" }}>{testoEn(p)}</p>
           ))}
-          {workout.base && <VersioneBox label="Versione base" testo={workout.base} colore="#3FB950" />}
-          {workout.avanzata && <VersioneBox label="Versione avanzata" testo={workout.avanzata} colore="#F0883E" />}
-          {workout.alternativa && <VersioneBox label="Versione alternativa" testo={workout.alternativa} colore="#58A6FF" />}
+          {workout.base && <VersioneBox label="Versione base" testo={testoEn(workout.base)} colore="#3FB950" />}
+          {workout.avanzata && <VersioneBox label="Versione avanzata" testo={testoEn(workout.avanzata)} colore="#F0883E" />}
+          {workout.alternativa && <VersioneBox label="Versione alternativa" testo={testoEn(workout.alternativa)} colore="#58A6FF" />}
 
           {picking ? (
             <VersionePicker workout={workout} onSelect={(v) => { setPicking(false); onAdd(workout, v); }} onCancel={() => setPicking(false)} />

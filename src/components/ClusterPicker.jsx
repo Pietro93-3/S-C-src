@@ -3,8 +3,9 @@
 // categorie del catalogo + testo libero. Unifica i tre stili precedenti (slot,
 // testo libero, ricerca) così l'interazione è identica ovunque, e scegliere dal
 // catalogo evita i duplicati da testo libero ("Panca piana" vs "panca piana").
+import { nomeEn, chiaveNome, corrisponde } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
-import { EXERCISE_CATEGORIES } from "../data/exercises.jsx";
+import { EXERCISE_CATEGORIES, EXERCISE_LIBRARY } from "../data/exercises.jsx";
 
 const card = { background: "#1C1C1F", borderRadius: 14, padding: 14, border: "1px solid #2A2A2E", marginBottom: 10 };
 const inputStyle = { background: "#141416", border: "1px solid #3A3A40", borderRadius: 8, padding: "9px 11px", color: "#fff", fontSize: 14, fontFamily: "inherit", outline: "none" };
@@ -12,7 +13,7 @@ const inputStyle = { background: "#141416", border: "1px solid #3A3A40", borderR
 export function ClusterPicker({ esercizi, onChange, maxEx, maxH = 200, accent = "#CFEF32", placeholder = "Cerca o aggiungi esercizio..." }) {
   const [q, setQ] = useState("");
   const add = (nome) => {
-    const n = nome.trim();
+    const n = chiaveNome(nome, EXERCISE_LIBRARY);
     if (!n || esercizi.includes(n)) return;
     if (maxEx && esercizi.length >= maxEx) return;
     onChange([...esercizi, n]);
@@ -29,7 +30,7 @@ export function ClusterPicker({ esercizi, onChange, maxEx, maxH = 200, accent = 
           </div>
           {esercizi.map(e => (
             <div key={e} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: "1px solid #2A2A2E" }}>
-              <span style={{ fontSize: 13, color: "#ddd" }}>{e}</span>
+              <span style={{ fontSize: 13, color: "#ddd" }}>{nomeEn(e)}</span>
               <button onClick={() => remove(e)} style={{ background: "transparent", border: "none", color: "#F85149", cursor: "pointer", fontSize: 18, lineHeight: 1, padding: "0 4px", fontFamily: "inherit" }}>×</button>
             </div>
           ))}
@@ -44,7 +45,7 @@ export function ClusterPicker({ esercizi, onChange, maxEx, maxH = 200, accent = 
       </div>
       <div style={{ maxHeight: maxH, overflowY: "auto", borderRadius: 8 }}>
         {Object.entries(EXERCISE_CATEGORIES).map(([cat, list]) => {
-          const filtered = q.trim() ? list.filter(n => n.toLowerCase().includes(q.toLowerCase())) : list;
+          const filtered = q.trim() ? list.filter(n => corrisponde(n, q)) : list;
           if (!filtered.length) return null;
           return (
             <div key={cat} style={{ marginBottom: 8 }}>
@@ -56,7 +57,7 @@ export function ClusterPicker({ esercizi, onChange, maxEx, maxH = 200, accent = 
                   <button key={nome} onClick={() => { if (sel) remove(nome); else if (!disab) add(nome); }}
                     style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "7px 6px", background: sel ? `${accent}14` : "transparent", border: "none", borderBottom: "1px solid #242428", cursor: disab ? "default" : "pointer", fontFamily: "inherit", textAlign: "left" }}>
                     <span style={{ width: 14, height: 14, borderRadius: 3, flexShrink: 0, border: `1.5px solid ${sel ? accent : "#3A3A40"}`, background: sel ? accent : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: "#000", fontWeight: 900 }}>{sel ? "✓" : ""}</span>
-                    <span style={{ fontSize: 12.5, color: disab ? "#3A3A40" : sel ? accent : "#ccc" }}>{nome}</span>
+                    <span style={{ fontSize: 12.5, color: disab ? "#3A3A40" : sel ? accent : "#ccc" }}>{nomeEn(nome)}</span>
                   </button>
                 );
               })}

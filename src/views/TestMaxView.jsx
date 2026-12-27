@@ -1,4 +1,5 @@
 // ─── TEST INDIRETTO DEI MASSIMALI ───────────────────────────────────────────
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState, useCallback, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { color, tabularNums, sectionColor } from "../lib/tokens.js";
@@ -72,7 +73,7 @@ function TestPerEsercizio({ esercizio, onComplete, onSkip }) {
   if (done && oneRM > 0) {
     return (
       <div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>{esercizio.nome}</div>
+        <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>{nomeEn(esercizio.nome)}</div>
         <div style={{ fontSize: 12, color: "#71717A", marginBottom: 12 }}>
           Serie migliore: {bestSet.kg} kg × {bestSet.reps} reps
         </div>
@@ -97,7 +98,7 @@ function TestPerEsercizio({ esercizio, onComplete, onSkip }) {
 
   return (
     <div>
-      <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>{esercizio.nome}</div>
+      <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>{nomeEn(esercizio.nome)}</div>
       <div style={{ fontSize: 12, color: "#A1A1AA", lineHeight: 1.6, marginBottom: 16 }}>
         Esegui serie da <strong style={{ color: "#fff" }}>3 ripetizioni</strong> aumentando il carico progressivamente.
         Pause libere — allungale (2-5') quando il peso diventa impegnativo.
@@ -269,7 +270,7 @@ export function TestMaxView() {
                   }}>
                     {sel ? "✓" : ""}
                   </div>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: sel ? "#fff" : "#aaa" }}>{ex.nome}</span>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: sel ? "#fff" : "#aaa" }}>{nomeEn(ex.nome)}</span>
                 </button>
               );
             })}
@@ -320,7 +321,7 @@ export function TestMaxView() {
           {Object.values(results).map(r => (
             <div key={r.nome} style={{ background: "#141416", borderRadius: 12, padding: 16, marginBottom: 10, border: `1px solid ${ACCENT}22` }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-                <span style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{r.nome}</span>
+                <span style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{nomeEn(r.nome)}</span>
                 <span style={{ fontSize: 22, fontWeight: 900, color: ACCENT, ...tabularNums }}>{r.oneRM} kg</span>
               </div>
               <ResultTable oneRM={r.oneRM} />

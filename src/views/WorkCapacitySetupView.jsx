@@ -2,6 +2,7 @@
 // 3 settimane · modi WC / WC+PO / WC+FR. WC scelti dalla libreria (ruotati sui
 // giorni), PO via schema Zeus, FR via circuito corpo libero.
 
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SospendiRiprendi } from "../components/SospendiRiprendi.jsx";
@@ -160,7 +161,7 @@ export function WorkCapacitySetupView({ onClose }) {
       <div style={card}>
         {PO_EXERCISES.map(nome => (
           <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
-            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nomeEn(nome)}</span>
             <input type="number" inputMode="decimal" value={riferimenti[nome] || ""}
               onChange={e => setRiferimenti(p => ({ ...p, [nome]: e.target.value }))}
               placeholder="—" style={{ ...inputStyle, width: 64, textAlign: "right" }} />

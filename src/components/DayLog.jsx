@@ -1,4 +1,5 @@
 // ─── DAYLOG ───────────────────────────────────────────────────────────
+import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { createPortal } from "react-dom";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { isWeightedLift, zavorraSuggerita, latestBodyweight } from "../lib/weightedLifts.js";
@@ -509,7 +510,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
          <div style={{ padding: "12px 16px 8px" }}>
            {inSS && <div style={{ fontSize: 11, fontWeight: 700, color: "#8A8A92", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-             <span style={{ color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{ex.nome}</span>
+             <span style={{ color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{ex.condData ? testoEn(ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
                <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
@@ -617,11 +618,11 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                  )}
                </div>
                {(ex.hicData.schema || []).map((r, ri) => (
-                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{r}</div>
+                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
                ))}
                {ex.hicData.versioneTesto && (
                  <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                   {ex.hicData.versioneTesto}
+                   {testoEn(ex.hicData.versioneTesto)}
                  </div>
                )}
                {ex.commento ? (
@@ -655,11 +656,11 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                  </div>
                </div>
                {(ex.condData.schema || []).map((r, ri) => (
-                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{r}</div>
+                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
                ))}
                {ex.condData.versioneTesto && (
                  <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                   {ex.condData.versioneTesto}
+                   {testoEn(ex.condData.versioneTesto)}
                  </div>
                )}
                {ex.commento ? (
@@ -693,11 +694,11 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                  )}
                </div>
                {(ex.enduranceData.schema || []).map((r, ri) => (
-                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{r}</div>
+                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
                ))}
                {ex.enduranceData.versioneTesto && (
                  <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                   {ex.enduranceData.versioneTesto}
+                   {testoEn(ex.enduranceData.versioneTesto)}
                  </div>
                )}
                {ex.commento ? (
@@ -716,7 +717,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                </div>
                {(ex.seData.esercizi || []).map((e, ei) => (
                  <div key={ei} style={{ fontSize: 12, color: "#bbb", lineHeight: 1.7 }}>
-                   <span style={{ color: ex.seData.colore || "#C084FC", fontWeight: 700, marginRight: 5 }}>{ei + 1}.</span>{e}
+                   <span style={{ color: ex.seData.colore || "#C084FC", fontWeight: 700, marginRight: 5 }}>{ei + 1}.</span>{testoEn(e)}
                  </div>
                ))}
                {ex.commento ? (
@@ -734,10 +735,10 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                </div>
                {ex.wodData.movimenti ? (
                  <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>
-                   {ex.wodData.movimenti.map((m, i) => <div key={i}>• {m}</div>)}
+                   {ex.wodData.movimenti.map((m, i) => <div key={i}>• {testoEn(m)}</div>)}
                  </div>
                ) : (
-                 <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>{ex.wodData.scaling === "rx" ? ex.wodData.rx : ex.wodData.scaled}</div>
+                 <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>{testoEn(ex.wodData.scaling === "rx" ? ex.wodData.rx : ex.wodData.scaled)}</div>
                )}
                {ex.wodData.risultato ? (
                  <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 800, marginTop: 8 }}>
@@ -958,8 +959,8 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                      TS-BO · top set + 4×5 back-off
                    </div>
                    {rmIncl
-                     ? <div style={{ fontSize: 13, color: "#ccc" }}>1RM inclinata: <strong style={{ color: "#fff" }}>{rmIncl} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(≈80% della panca piana)</span></div>
-                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Inserisci il 1RM della panca piana per derivare l'inclinata.</div>
+                     ? <div style={{ fontSize: 13, color: "#ccc" }}>1RM incline bench press: <strong style={{ color: "#fff" }}>{rmIncl} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(≈80% della bench press)</span></div>
+                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Inserisci il 1RM della bench press per derivare l'incline.</div>
                    }
                  </div>
                );

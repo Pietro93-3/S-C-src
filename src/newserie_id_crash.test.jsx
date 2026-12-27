@@ -54,7 +54,7 @@ describe('CRITICO — newSerieId mancante in useAppState.js (ReferenceError su 3
       const sp = b.firstElementChild;
       return sp?.tagName === 'SPAN'
         && (sp.getAttribute('style') || '').includes('width: 19px')
-        && b.textContent.trim() === 'Panca Piana';
+        && b.textContent.trim() === 'Bench press';
     });
     expect(riga).toBeTruthy();
     fireEvent.click(riga);

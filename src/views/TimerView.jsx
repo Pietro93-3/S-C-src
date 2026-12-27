@@ -4,6 +4,7 @@
 // La sessione vive in timerStore (localStorage): sopravvive al cambio vista
 // e alla chiusura dell'app — il tempo deriva dall'orologio di sistema.
 // Setup: valori grandi tappabili al centro + picker a lista (ispirato a SmartWOD).
+import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { getTimerSession, setTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
@@ -224,17 +225,17 @@ function SchedaCircuito({ cond, colore }) {
   return (
     <div style={{ marginTop: 16, background: ui.inset, borderRadius: 14, padding: "14px 15px", textAlign: "left" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: righe.length ? 9 : 0 }}>
-        <span style={{ fontSize: 14.5, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em" }}>{cond.nome}</span>
+        <span style={{ fontSize: 14.5, fontWeight: 650, color: ui.t1, letterSpacing: "-0.015em" }}>{testoEn(cond.nome)}</span>
         {cond.versione && <span style={{ fontSize: 12, color: ui.t3 }}>{cond.versione}</span>}
       </div>
       {righe.map((r, i) => (
         <div key={i} style={{ display: "flex", gap: 9, padding: "3px 0" }}>
           <span style={{ width: 5, height: 5, borderRadius: 999, background: colore, flexShrink: 0, marginTop: 7 }} />
-          <span style={{ fontSize: 13.5, color: ui.t1, lineHeight: 1.45 }}>{r}</span>
+          <span style={{ fontSize: 13.5, color: ui.t1, lineHeight: 1.45 }}>{testoEn(r)}</span>
         </div>
       ))}
       {!righe.length && cond.testo && (
-        <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{cond.testo}</div>
+        <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{testoEn(cond.testo)}</div>
       )}
     </div>
   );
@@ -584,7 +585,7 @@ function RunningTimer({ session, onExit, onSave }) {
             {esercizi.map((e, i) => (
               <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13.5 }}>
                 <span style={{ fontWeight: 800, color: def.colore, minWidth: 32, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{e.reps ? `${e.reps}×` : "·"}</span>
-                <span style={{ color: ui.t1 }}>{e.nome}</span>
+                <span style={{ color: ui.t1 }}>{testoEn(e.nome)}</span>
               </div>
             ))}
           </div>
@@ -686,11 +687,11 @@ function RunningTimer({ session, onExit, onSave }) {
         return (
           <div style={{ marginTop: 16, background: `${def.colore}14`, border: "none", borderRadius: 14, padding: "14px 12px" }}>
             <div style={{ fontSize: 22, fontWeight: 900, color: def.colore }}>
-              {cur.reps ? `${cur.reps} × ` : ""}{cur.nome}
+              {cur.reps ? `${cur.reps} × ` : ""}{testoEn(cur.nome)}
             </div>
             {esercizi.length > 1 && (
               <div style={{ fontSize: 13, color: ui.t2, marginTop: 4 }}>
-                prossimo: {next.reps ? `${next.reps} × ` : ""}{next.nome}
+                prossimo: {next.reps ? `${next.reps} × ` : ""}{testoEn(next.nome)}
               </div>
             )}
           </div>
@@ -703,7 +704,7 @@ function RunningTimer({ session, onExit, onSave }) {
           {esercizi.map((e, i) => (
             <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13.5 }}>
               <span style={{ fontWeight: 800, color: def.colore, minWidth: 32, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{e.reps ? `${e.reps}×` : "·"}</span>
-              <span style={{ color: "#ddd" }}>{e.nome}</span>
+              <span style={{ color: "#ddd" }}>{testoEn(e.nome)}</span>
             </div>
           ))}
         </div>
@@ -1106,8 +1107,8 @@ export function TimerView() {
                 <span style={{ fontSize: 14, fontWeight: 800, color: def.colore, minWidth: 34, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
                   {e.reps ? `${e.reps}×` : "—"}
                 </span>
-                <span style={{ flex: 1, fontSize: 14, color: "#ddd" }}>{e.nome}</span>
-                <button onClick={() => removeEx(i)} aria-label={`Rimuovi ${e.nome}`}
+                <span style={{ flex: 1, fontSize: 14, color: "#ddd" }}>{testoEn(e.nome)}</span>
+                <button onClick={() => removeEx(i)} aria-label={`Rimuovi ${testoEn(e.nome)}`}
                   style={{ background: "none", border: "none", color: "#71717A", fontSize: 15, cursor: "pointer", padding: "2px 6px" }}>✕</button>
               </div>
             ))}
@@ -1115,7 +1116,7 @@ export function TimerView() {
               <input type="number" inputMode="numeric" placeholder="reps" value={exReps}
                 onChange={e => setExReps(e.target.value)}
                 style={{ width: 64, background: ui.inset, border: "none", borderRadius: 12, color: ui.t1, fontSize: 16, padding: "11px 12px", fontFamily: "inherit", boxSizing: "border-box" }} />
-              <input type="text" placeholder="es. Trazioni" value={exNome}
+              <input type="text" placeholder="es. Pull-up" value={exNome}
                 onChange={e => setExNome(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") addEx(); }}
                 style={{ flex: 1, background: ui.inset, border: "none", borderRadius: 12, color: ui.t1, fontSize: 16, padding: "11px 12px", fontFamily: "inherit", boxSizing: "border-box", minWidth: 0 }} />

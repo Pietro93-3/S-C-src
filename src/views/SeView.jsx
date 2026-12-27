@@ -1,4 +1,5 @@
 // ─── CIRCUITI DI FORZA-RESISTENZA (SE) ────────────────────────────────────────
+import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useRef } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SE_INTRO, SE_CLUSTERS, SE_PROGRAMMA, SE_FINISHER, SE_ESERCIZI_SUGGERITI, SE_BLOCCHI } from "../data/se.js";
@@ -96,7 +97,7 @@ function ProgrammaSE() {
                 <div style={{ background: "#0A0A0B", borderRadius: 8, padding: "8px 10px", marginBottom: 10 }}>
                   {SE_FINISHER.esercizi.map((e, i) => (
                     <div key={i} style={{ fontSize: 12.5, color: "#ddd", lineHeight: 1.8 }}>
-                      <span style={{ color: VIOLA, fontWeight: 700, marginRight: 6 }}>{i + 1}.</span>{e}
+                      <span style={{ color: VIOLA, fontWeight: 700, marginRight: 6 }}>{i + 1}.</span>{testoEn(e)}
                     </div>
                   ))}
                 </div>
@@ -145,12 +146,12 @@ function ClusterCard({ cluster, onAdd }) {
           <div style={{ background: "#0A0A0B", borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
             {cluster.esercizi.map((ex, i) => (
               <div key={i} style={{ fontSize: 12.5, color: "#ddd", lineHeight: 1.8 }}>
-                <span style={{ color: cluster.colore, fontWeight: 700, marginRight: 6 }}>{i + 1}.</span>{ex}
+                <span style={{ color: cluster.colore, fontWeight: 700, marginRight: 6 }}>{i + 1}.</span>{testoEn(ex)}
               </div>
             ))}
           </div>
           {cluster.note && (
-            <p style={{ fontSize: 12.5, color: "#888", lineHeight: 1.6, margin: "0 0 12px", fontStyle: "italic" }}>{cluster.note}</p>
+            <p style={{ fontSize: 12.5, color: "#888", lineHeight: 1.6, margin: "0 0 12px", fontStyle: "italic" }}>{testoEn(cluster.note)}</p>
           )}
           <button onClick={handleAdd}
             style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", padding: "10px", background: aggiunto ? "rgba(63,185,80,0.12)" : `${cluster.colore}12`, border: `1px solid ${aggiunto ? "#3FB950" : cluster.colore}`, borderRadius: 8, color: aggiunto ? "#3FB950" : cluster.colore, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", transition: "all 200ms ease" }}>
@@ -213,7 +214,7 @@ function ClusterPersonalizzato({ onAdd }) {
               {esercizi.map((ex, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, lineHeight: 1.9 }}>
                   <span style={{ color: COLORE_CUSTOM, fontWeight: 700, fontSize: 12.5, minWidth: 18 }}>{i + 1}.</span>
-                  <span style={{ flex: 1, fontSize: 12.5, color: "#ddd" }}>{ex}</span>
+                  <span style={{ flex: 1, fontSize: 12.5, color: "#ddd" }}>{nomeEn(ex)}</span>
                   <button onClick={() => rimuoviEsercizio(i)}
                     style={{ background: "none", border: "none", color: "#555", fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1, flexShrink: 0 }}
                     aria-label="Rimuovi">×</button>
@@ -262,7 +263,7 @@ function ClusterPersonalizzato({ onAdd }) {
                           textDecoration: selezionato ? "line-through" : "none",
                           opacity: selezionato ? 0.6 : 1,
                         }}>
-                        {ex}
+                        {nomeEn(ex)}
                       </button>
                     );
                   })}

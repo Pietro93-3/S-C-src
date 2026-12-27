@@ -4,6 +4,7 @@
 // domanda delle altre ("che lavoro metabolico faccio oggi?"). Lo stato resta in
 // `conditioningModal` nel contesto: ci vive anche il timer, che deve sopravvivere
 // ai re-render mentre gira.
+import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { FAMOUS_WODS, generateRandomWOD, wodToTimerConfig } from "../data/wods.js";
@@ -308,17 +309,17 @@ export function WodPanel() {
           {isRandom ? (
             <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.7 }}>
               <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: 4 }}>{wod.schema}</div>
-              {wod.movimenti.map((m, i) => <div key={i}>• {m}</div>)}
+              {wod.movimenti.map((m, i) => <div key={i}>• {testoEn(m)}</div>)}
             </div>
           ) : (
             <div style={{ display: "grid", gap: 6 }}>
               <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
                 <span style={{ fontSize: 10, fontWeight: 900, color: "#3FB950", background: "rgba(63,185,80,0.12)", borderRadius: 4, padding: "2px 6px", flexShrink: 0 }}>RX</span>
-                <span style={{ color: "#ddd", fontSize: 13, lineHeight: 1.55 }}>{wod.rx}</span>
+                <span style={{ color: "#ddd", fontSize: 13, lineHeight: 1.55 }}>{testoEn(wod.rx)}</span>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
                 <span style={{ fontSize: 10, fontWeight: 900, color: "#58A6FF", background: "rgba(88,166,255,0.12)", borderRadius: 4, padding: "2px 6px", flexShrink: 0 }}>SC</span>
-                <span style={{ color: "#999", fontSize: 13, lineHeight: 1.55 }}>{wod.scaled}</span>
+                <span style={{ color: "#999", fontSize: 13, lineHeight: 1.55 }}>{testoEn(wod.scaled)}</span>
               </div>
             </div>
           )}

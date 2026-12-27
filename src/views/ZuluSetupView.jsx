@@ -3,6 +3,7 @@
 // Alla conferma genera le sessioni nel diario via generaSessioniZulu.
 // Con protocollo attivo mostra la schermata di gestione (stato + rimozione).
 
+import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SospendiRiprendi } from "../components/SospendiRiprendi.jsx";
@@ -105,7 +106,7 @@ function ZuluGestione({ onClose }) {
             {[{ label: "SESSIONE A", colore: "#58A6FF", lista: sessioneA }, { label: "SESSIONE B", colore: "#F472B6", lista: sessioneB }].map(({ label, colore, lista }) => (
               <div key={label} style={{ flex: 1, background: ui.inset, borderRadius: 12, padding: "12px 14px" }}>
                 <div style={{ fontSize: 12.5, fontWeight: 600, color: colore, letterSpacing: 0, marginBottom: 7 }}>{label}</div>
-                {lista.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
+                {lista.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{nomeEn(e)}</div>)}
               </div>
             ))}
           </div>
@@ -261,7 +262,7 @@ export function ZuluSetupView({ onClose }) {
             {v.punti.map(p => (
               <div key={p} style={{ fontSize: 12, color: "#888", marginBottom: 2 }}>· {p}</div>
             ))}
-            <div style={{ fontSize: 12, color: ui.t4, marginTop: 7, fontFamily: "monospace", lineHeight: 1.6, whiteSpace: "pre-line" }}>{v.schema}</div>
+            <div style={{ fontSize: 12, color: ui.t4, marginTop: 7, fontFamily: "monospace", lineHeight: 1.6, whiteSpace: "pre-line" }}>{testoEn(v.schema)}</div>
           </div>
         </button>
       ))}
@@ -347,7 +348,7 @@ export function ZuluSetupView({ onClose }) {
           {["Trazioni zavorrate", "Rematore bilanciere"].map(p => (
             <button key={p} onClick={() => setPullEx(p)}
               style={{ flex: 1, padding: "12px", borderRadius: 14, border: `1.5px solid ${pullEx === p ? "#CFEF32" : "transparent"}`, background: pullEx === p ? "rgba(255,255,255,0.05)" : ui.card, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: pullEx === p ? "#CFEF32" : "#aaa" }}>{p}</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: pullEx === p ? "#CFEF32" : "#aaa" }}>{nomeEn(p)}</div>
             </button>
           ))}
         </div>
@@ -360,7 +361,7 @@ export function ZuluSetupView({ onClose }) {
           </button>
         </div>
         <div style={{ fontSize: 13, color: ui.t2, marginBottom: 10, lineHeight: 1.5 }}>
-          3-5×8-10 @65→70→75%. Consigliati — A: spinte sopra la testa con manubri, trazioni supine · B: iperestensioni, Ab Triad.
+          3-5×8-10 @65→70→75%. Consigliati — A: dumbbell overhead press, chin-up · B: back extension, Ab Triad.
         </div>
         <AddList label="Compl A (giorni A¹ e A²)" colore="#58A6FF" esercizi={complA} onChange={setComplA} />
         <AddList label="Compl B (giorni B¹ e B²)" colore="#F472B6" esercizi={complB} onChange={setComplB} />
@@ -402,10 +403,10 @@ export function ZuluSetupView({ onClose }) {
             }} />
             <div>
               <div style={{ fontSize: 12.5, color: "#ddd", lineHeight: 1.5 }}>
-                <span style={{ color: "#58A6FF", fontWeight: 700 }}>A: </span>{c.A.join(" / ")}
+                <span style={{ color: "#58A6FF", fontWeight: 700 }}>A: </span>{c.A.map(nomeEn).join(" / ")}
               </div>
               <div style={{ fontSize: 12.5, color: "#ddd", lineHeight: 1.5 }}>
-                <span style={{ color: "#F472B6", fontWeight: 700 }}>B: </span>{c.B.join(" / ")}
+                <span style={{ color: "#F472B6", fontWeight: 700 }}>B: </span>{c.B.map(nomeEn).join(" / ")}
               </div>
               {c.tag && <div style={{ fontSize: 12, color: ui.green, fontWeight: 600, marginTop: 3 }}>{c.tag}</div>}
             </div>
@@ -477,7 +478,7 @@ export function ZuluSetupView({ onClose }) {
             const inB = sessioneB.includes(nome);
             return (
               <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
-                <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
+                <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nomeEn(nome)}</span>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button onClick={() => toggleAB(nome, "A")}
                     style={{ padding: "6px 14px", borderRadius: 8, border: `2px solid ${inA ? "#58A6FF" : "#3A3A40"}`, background: inA ? "rgba(88,166,255,0.12)" : "transparent", color: inA ? "#58A6FF" : "#555", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
@@ -499,7 +500,7 @@ export function ZuluSetupView({ onClose }) {
               <div style={{ fontSize: 12.5, fontWeight: 600, color: colore, letterSpacing: 0, marginBottom: 7 }}>{label}</div>
               {lista.length === 0
                 ? <div style={{ fontSize: 12.5, color: ui.t4 }}>Nessuno</div>
-                : lista.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
+                : lista.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{nomeEn(e)}</div>)}
             </div>
           ))}
         </div>
@@ -569,7 +570,7 @@ export function ZuluSetupView({ onClose }) {
       <div style={card}>
         {allEx.map(nome => (
           <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
-            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nomeEn(nome)}</span>
             <input
               type="number"
               inputMode="decimal"

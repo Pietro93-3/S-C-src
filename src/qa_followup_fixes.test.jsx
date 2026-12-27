@@ -35,7 +35,7 @@ describe('Fix di follow-up QA — accessibilità e copia esercizi', () => {
     // che è l'ultima montata nel DOM (sta nell'overlay sopra la pagina).
     const conferme = [...document.body.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Aggiungi');
     fireEvent.click(conferme[conferme.length - 1]);
-    expect(container.textContent).toContain('Panca Piana');    // copia eseguita
+    expect(container.textContent).toContain('Bench press');    // copia eseguita
     expect(document.body.textContent).not.toContain('ha già 1 esercizi'); // dialog chiuso
   });
 

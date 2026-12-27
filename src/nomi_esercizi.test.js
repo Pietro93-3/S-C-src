@@ -1,0 +1,51 @@
+import { describe, it, expect } from 'vitest';
+import { nomeEn, testoEn, chiaveNome, corrisponde } from './lib/nomiEsercizi.js';
+import { EXERCISE_LIBRARY } from './data/exercises.jsx';
+import { PROTOCOLLI } from './data/protocols.js';
+import { EX } from './data/operator.js';
+import { MASS_ACCESSORI_CONSIGLIATI } from './lib/scheduleIpertrofia.js';
+import { COND_WORKOUTS } from './data/conditioning.js';
+
+const ITALIANO = /panca|stacc[oh]|trazion|piegament|rematore|affond|croci|alzat|polpacc|spint[ae]|manubri|bilancier|\bcavi\b|iperest|zavorr|tirata|braccio|gamba|inclinat|presa |fermo|anelli|barchetta|\bcon\b|\balla?\b/i;
+const nomiProtocolli = Object.values(PROTOCOLLI).flatMap(p => p.giorni.flatMap(g => g.esercizi.map(e => e.nome)));
+
+describe('Nomi degli esercizi in inglese', () => {
+  it('nessun nome italiano resta in libreria, protocolli e Titano', () => {
+    const tutti = [...EXERCISE_LIBRARY, ...nomiProtocolli, ...Object.values(EX).map(e => e.nome), ...MASS_ACCESSORI_CONSIGLIATI];
+    expect([...new Set(tutti)].map(nomeEn).filter(n => ITALIANO.test(n))).toEqual([]);
+  });
+
+  it('due esercizi diversi della libreria non diventano lo stesso nome', () => {
+    const lib = [...new Set(EXERCISE_LIBRARY)];
+    expect(new Set(lib.map(n => nomeEn(n).toLowerCase())).size).toBe(lib.length);
+  });
+
+  it('gli esercizi scritti dall\'utente non si toccano', () => {
+    expect(nomeEn('Panca Hammer di Gigi')).toBe('Panca Hammer di Gigi');
+    expect(nomeEn(undefined)).toBeUndefined();
+  });
+
+  it('superset e varianti di metodo', () => {
+    expect(nomeEn('Superset: Dip + Trazioni prone')).toBe('Superset: Dip + Overhand pull-up');
+    expect(nomeEn('Panca Piana (Rest pause)')).toBe('Bench press (Rest pause)');
+  });
+
+  it('nei circuiti cambia l\'esercizio, non la frase', () => {
+    expect(testoEn('Piegamenti × 100 → Corsa 400m')).toBe('Push-up × 100 → Run 400m');
+    expect(testoEn("2' di corsa lenta")).toBe("2' di corsa lenta");
+    expect(testoEn('400 metri corsa')).toBe('400 m run');
+    expect(testoEn('push-press con bilanciere o manubri')).toBe('push-press con bilanciere o manubri');
+  });
+
+  it('nessuna riga dei circuiti tiene piegamenti, trazioni o affondi', () => {
+    const righe = COND_WORKOUTS.flatMap(w => [...(w.schema || []), ...(w.corpo || []), w.base, w.avanzata, w.alternativa]).filter(Boolean);
+    expect(righe.map(testoEn).filter(r => /piegament|trazion|affond|iperest|barchetta/i.test(r))).toEqual([]);
+  });
+
+  it('la ricerca trova inglese e italiano, e il nome inglese porta alla chiave salvata', () => {
+    expect(corrisponde('Panca Piana', 'bench')).toBe(true);
+    expect(corrisponde('Panca Piana', 'panca')).toBe(true);
+    expect(chiaveNome('bench press', EXERCISE_LIBRARY)).toBe('Panca Piana');
+    expect(chiaveNome('Mio esercizio', EXERCISE_LIBRARY)).toBe('Mio esercizio');
+  });
+});

@@ -1,3 +1,4 @@
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconPlus } from "./icons.jsx";
@@ -138,7 +139,7 @@ function SessioneOperator({ dkey, sess }) {
                   <div style={{ padding: "14px 16px 10px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <div style={{ fontSize: 15, fontWeight: 800, color: tutteEseguite ? accent : "#fff", flex: 1 }}>
-                        {ex.nome}
+                        {nomeEn(ex.nome)}
                       </div>
                       {ex.serieRange && (
                         <div style={{ fontSize: 11, color: "#71717A", fontWeight: 600 }}>{ex.serieRange} serie</div>
@@ -310,7 +311,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
           Titano 3 · Test — Settimana {settimana}
         </div>
         <div style={{ fontSize: 18, fontWeight: 900, color: "#fff", marginTop: 4 }}>
-          {esercizioFocus?.nome || ""}
+          {nomeEn(esercizioFocus?.nome) || ""}
         </div>
         {kg85 != null && (
           <div style={{ fontSize: 13, color: "#A1A1AA", marginTop: 6 }}>

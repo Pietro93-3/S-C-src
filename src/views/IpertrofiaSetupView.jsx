@@ -1,4 +1,6 @@
 // ─── BLOCCO IPERTROFIA (MASS) SETUP ───────────────────────────────────────────
+import { EXERCISE_LIBRARY } from "../data/exercises.jsx";
+import { nomeEn, chiaveNome } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SospendiRiprendi } from "../components/SospendiRiprendi.jsx";
@@ -34,7 +36,7 @@ function IpeGestione({ onClose }) {
         </div>
         <div style={{ background: ui.inset, borderRadius: 12, padding: "12px 14px", marginBottom: 14 }}>
           <div style={{ fontSize: 12.5, fontWeight: 600, color: "#CFEF32", letterSpacing: 0, marginBottom: 7 }}>CLUSTER</div>
-          {(ipertrofiaState.cluster || []).map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
+          {(ipertrofiaState.cluster || []).map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{nomeEn(e)}</div>)}
         </div>
         <button onClick={() => { setView("calendar"); onClose(); }} style={{ width: "100%", background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>Vai al diario</button>
       </div>
@@ -62,7 +64,7 @@ export function IpertrofiaSetupView({ onClose }) {
   const cluster = MASS_CLUSTERS[clusterIdx];
   const allEx = [...cluster, ...accessori];
 
-  const addAcc = (n) => { const x = n.trim(); if (!x || accessori.includes(x)) return; setAccessori(p => [...p, x]); setAccInput(""); };
+  const addAcc = (n) => { const x = chiaveNome(n, EXERCISE_LIBRARY); if (!x || accessori.includes(x)) return; setAccessori(p => [...p, x]); setAccInput(""); };
 
   const avvia = () => {
     const refs = {};
@@ -103,7 +105,7 @@ export function IpertrofiaSetupView({ onClose }) {
         <button key={i} onClick={() => setClusterIdx(i)}
           style={{ display: "flex", gap: 12, padding: "11px 14px", marginBottom: 6, background: clusterIdx === i ? "rgba(255,255,255,0.05)" : ui.card, border: `1.5px solid ${clusterIdx === i ? "#CFEF32" : "transparent"}`, borderRadius: 14, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
           <div style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: `2px solid ${clusterIdx === i ? "#CFEF32" : ui.t4}`, background: clusterIdx === i ? "#CFEF32" : "transparent" }} />
-          <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.join(" / ")}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.map(nomeEn).join(" / ")}</div>
         </button>
       ))}
 
@@ -115,12 +117,12 @@ export function IpertrofiaSetupView({ onClose }) {
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: accessori.length ? 8 : 0 }}>
           {MASS_ACCESSORI_CONSIGLIATI.filter(a => !accessori.includes(a)).map(a => (
-            <button key={a} onClick={() => addAcc(a)} style={{ background: ui.inset, border: "none", borderRadius: 10, color: ui.t2, fontSize: 12.5, padding: "6px 10px", cursor: "pointer", fontFamily: "inherit" }}>+ {a}</button>
+            <button key={a} onClick={() => addAcc(a)} style={{ background: ui.inset, border: "none", borderRadius: 10, color: ui.t2, fontSize: 12.5, padding: "6px 10px", cursor: "pointer", fontFamily: "inherit" }}>+ {nomeEn(a)}</button>
           ))}
         </div>
         {accessori.map(e => (
           <div key={e} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${ui.hairline}` }}>
-            <span style={{ fontSize: 14, color: ui.t1 }}>{e}</span>
+            <span style={{ fontSize: 14, color: ui.t1 }}>{nomeEn(e)}</span>
             <button onClick={() => setAccessori(p => p.filter(x => x !== e))} style={{ background: "transparent", border: "none", color: "#F85149", cursor: "pointer", fontSize: 18, lineHeight: 1, padding: "0 4px", fontFamily: "inherit" }}>×</button>
           </div>
         ))}
@@ -130,7 +132,7 @@ export function IpertrofiaSetupView({ onClose }) {
       <div style={card}>
         {allEx.map(nome => (
           <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
-            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nomeEn(nome)}</span>
             <input type="number" inputMode="decimal" value={riferimenti[nome] || ""} onChange={e => setRiferimenti(p => ({ ...p, [nome]: e.target.value }))} placeholder="—" style={{ ...inputStyle, width: 64, textAlign: "right" }} />
             <span style={{ fontSize: 12, color: "#555", width: 20 }}>kg</span>
           </div>

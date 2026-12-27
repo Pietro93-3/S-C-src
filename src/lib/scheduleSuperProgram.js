@@ -36,13 +36,13 @@ export function spClusterOptions(sp) {
   // t4 — split A (superiore) / B (inferiore)
   return [
     { value: { A: ["Panca piana", "Squat"], B: ["Stacco da terra", "Trazioni zavorrate"] },
-      label: "Standard — A: Panca/Squat · B: Stacco/Trazioni",
+      label: "Standard — A: Bench press/Squat · B: Deadlift/Pull-up",
       ex: ["Panca piana", "Squat", "Stacco da terra", "Trazioni zavorrate"] },
     { value: { A: ["Panca piana", "Trazioni zavorrate", "DB/KB press"], B: ["Squat", "Rack pull", "Circuito addome"], b2Swap: { "Rack pull": "Stacco da terra" } },
-      label: "Sup./Inf. — A: Panca/Trazioni/DB press · B: Squat/Rack pull/Core",
+      label: "Sup./Inf. — A: Bench press/Pull-up/DB press · B: Squat/Rack pull/Core",
       ex: ["Panca piana", "Trazioni zavorrate", "DB/KB press", "Squat", "Rack pull", "Stacco da terra"] },
     { value: { A: ["Military press", "Front squat"], B: ["Stacco da terra", "Rematore bilanciere"] },
-      label: "Alternativo — A: Military/Front squat · B: Stacco/Rematore",
+      label: "Alternativo — A: Military/Front squat · B: Deadlift/Row",
       ex: ["Military press", "Front squat", "Stacco da terra", "Rematore bilanciere"] },
   ];
 }

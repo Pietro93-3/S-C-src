@@ -3,6 +3,7 @@
 // Serve a costruire capacità di lavoro (CBI) e prepara ai CAI; utile anche
 // come reset mentale/fisico o scarico dopo periodi ad alta intensità.
 
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SospendiRiprendi } from "../components/SospendiRiprendi.jsx";
@@ -51,7 +52,7 @@ function BBGestione({ onClose }) {
         </div>
         <div style={{ background: ui.inset, borderRadius: 12, padding: "12px 14px", marginBottom: 14 }}>
           <div style={{ fontSize: 12.5, fontWeight: 600, color: "#CFEF32", letterSpacing: 0, marginBottom: 7 }}>CLUSTER FR</div>
-          {(bbState.cluster || []).map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
+          {(bbState.cluster || []).map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{nomeEn(e)}</div>)}
         </div>
         <button onClick={() => { setView("calendar"); onClose(); }}
           style={{ width: "100%", background: ui.accent, color: "#1a1a00", border: "none", borderRadius: 14, padding: "15px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
@@ -130,7 +131,7 @@ export function BloccoBaseSetupView({ onClose }) {
         <button key={i} onClick={() => setClusterIdx(i)}
           style={{ display: "flex", gap: 12, padding: "11px 14px", marginBottom: 6, background: clusterIdx === i ? "rgba(255,255,255,0.05)" : ui.card, border: `1.5px solid ${clusterIdx === i ? "#CFEF32" : "transparent"}`, borderRadius: 14, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
           <div style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: `2px solid ${clusterIdx === i ? "#CFEF32" : ui.t4}`, background: clusterIdx === i ? "#CFEF32" : "transparent" }} />
-          <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1, lineHeight: 1.4 }}>{c.join(" / ")}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1, lineHeight: 1.4 }}>{c.map(nomeEn).join(" / ")}</div>
         </button>
       ))}
       <button onClick={() => setClusterIdx(-1)}

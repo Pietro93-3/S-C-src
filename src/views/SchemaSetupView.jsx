@@ -1,4 +1,5 @@
 // ─── SETUP SCHEMI FORZA (Titano 2 / Gladiator) ─────────────────────────────────
+import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SospendiRiprendi } from "../components/SospendiRiprendi.jsx";
@@ -183,13 +184,13 @@ function SchemaGestione({ tipo, state, setState, onClose }) {
         {cluster.length > 0 && (
           <div style={{ background: ui.inset, borderRadius: 12, padding: "12px 14px", marginBottom: 14 }}>
             <div style={{ fontSize: 12.5, fontWeight: 600, color: "#CFEF32", letterSpacing: 0, marginBottom: 7 }}>CLUSTER</div>
-            {cluster.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
+            {cluster.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{nomeEn(e)}</div>)}
           </div>
         )}
         {variante === "fr" && state.frCluster?.length > 0 && (
           <div style={{ background: ui.inset, borderRadius: 12, padding: "12px 14px", marginBottom: 14 }}>
             <div style={{ fontSize: 12.5, fontWeight: 600, color: "#58A6FF", letterSpacing: 0, marginBottom: 7 }}>FR — 3° GIORNO</div>
-            {state.frCluster.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
+            {state.frCluster.map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{nomeEn(e)}</div>)}
           </div>
         )}
         <button onClick={() => { setView("calendar"); onClose(); }}
@@ -397,8 +398,8 @@ export function SchemaSetupView({ tipo, onClose }) {
                 {s.esercizi.map(ex => (
                   <div key={ex.nome + (ex.pair || "")} style={{ fontSize: 12, color: "#ccc", marginBottom: 3, lineHeight: 1.4 }}>
                     {ex.tipo === "solo"
-                      ? <span>{ex.nome} <span style={{ color: "#71717A" }}>(solo)</span></span>
-                      : <span>{ex.nome} + {ex.pair}</span>}
+                      ? <span>{nomeEn(ex.nome)} <span style={{ color: "#71717A" }}>(solo)</span></span>
+                      : <span>{nomeEn(ex.nome)} + {nomeEn(ex.pair)}</span>}
                   </div>
                 ))}
               </div>
@@ -427,7 +428,7 @@ export function SchemaSetupView({ tipo, onClose }) {
         </>
       )}
 
-      <div style={{ background: ui.inset, border: "none", borderRadius: 12, padding: "12px 14px", marginBottom: 10, fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>{cfg.nota}</div>
+      <div style={{ background: ui.inset, border: "none", borderRadius: 12, padding: "12px 14px", marginBottom: 10, fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>{testoEn(cfg.nota)}</div>
 
       {cfg.hasManipSerie && (
         <div style={{ background: ui.inset, border: "none", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
@@ -452,7 +453,7 @@ export function SchemaSetupView({ tipo, onClose }) {
           style={{ display: "flex", gap: 12, padding: "12px 14px", marginBottom: 8, background: clusterId === c.id ? "rgba(255,255,255,0.05)" : ui.card, border: `1.5px solid ${clusterId === c.id ? "#CFEF32" : "transparent"}`, borderRadius: 14, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "flex-start" }}>
           <div style={{ width: 16, height: 16, borderRadius: "50%", marginTop: 3, flexShrink: 0, border: `2px solid ${clusterId === c.id ? "#CFEF32" : "#444"}`, background: clusterId === c.id ? "#CFEF32" : "transparent" }} />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#fff", marginBottom: 2, lineHeight: 1.5 }}>{c.esercizi.join(" / ")}</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#fff", marginBottom: 2, lineHeight: 1.5 }}>{c.esercizi.map(nomeEn).join(" / ")}</div>
             {c.tag && <div style={{ fontSize: 12, color: ui.green, fontWeight: 600 }}>{c.tag}</div>}
           </div>
         </button>
@@ -572,7 +573,7 @@ export function SchemaSetupView({ tipo, onClose }) {
                         <span style={{ width: 18, height: 18, borderRadius: 5, flexShrink: 0, marginTop: 2, border: `1.5px solid ${sel ? "#F0883E" : ui.t4}`, background: sel ? "#F0883E" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "#000", fontWeight: 800 }}>{sel ? "✓" : ""}</span>
                         <span>
                           <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, color: sel ? "#F0883E" : "#ccc" }}>{w.nome}</span>
-                          <span style={{ display: "block", fontSize: 12.5, color: ui.t3, marginTop: 1, lineHeight: 1.4 }}>{(w.schema || []).slice(0, 2).join(" · ")}</span>
+                          <span style={{ display: "block", fontSize: 12.5, color: ui.t3, marginTop: 1, lineHeight: 1.4 }}>{(w.schema || []).slice(0, 2).map(testoEn).join(" · ")}</span>
                         </span>
                       </button>
                     );
@@ -591,8 +592,8 @@ export function SchemaSetupView({ tipo, onClose }) {
                       {s.esercizi.map(ex => (
                         <div key={ex.nome + (ex.pair || "")} style={{ fontSize: 12, color: "#ccc", marginBottom: 3, lineHeight: 1.4 }}>
                           {ex.tipo === "solo"
-                            ? <span>{ex.nome} <span style={{ color: "#71717A" }}>(solo)</span></span>
-                            : <span>{ex.nome} + {ex.pair}</span>}
+                            ? <span>{nomeEn(ex.nome)} <span style={{ color: "#71717A" }}>(solo)</span></span>
+                            : <span>{nomeEn(ex.nome)} + {nomeEn(ex.pair)}</span>}
                         </div>
                       ))}
                     </button>
@@ -648,7 +649,7 @@ export function SchemaSetupView({ tipo, onClose }) {
                         <span style={{ width: 18, height: 18, borderRadius: 5, flexShrink: 0, marginTop: 2, border: `1.5px solid ${sel ? "#2DD4BF" : ui.t4}`, background: sel ? "#2DD4BF" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "#000", fontWeight: 800 }}>{sel ? "✓" : ""}</span>
                         <span>
                           <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, color: sel ? "#2DD4BF" : "#ccc" }}>{w.nome}</span>
-                          <span style={{ display: "block", fontSize: 12.5, color: ui.t3, marginTop: 1, lineHeight: 1.4 }}>{(w.schema || []).slice(0, 2).join(" · ")}</span>
+                          <span style={{ display: "block", fontSize: 12.5, color: ui.t3, marginTop: 1, lineHeight: 1.4 }}>{(w.schema || []).slice(0, 2).map(testoEn).join(" · ")}</span>
                         </span>
                       </button>
                     );
@@ -726,7 +727,7 @@ export function SchemaSetupView({ tipo, onClose }) {
       <div style={card}>
         {allEx.map(nome => (
           <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
-            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nomeEn(nome)}</span>
             <input type="number" inputMode="decimal" value={riferimenti[nome] || ""}
               onChange={e => setRiferimenti(p => ({ ...p, [nome]: e.target.value }))}
               placeholder="—" style={{ ...inputStyle, width: 64, textAlign: "right" }} />

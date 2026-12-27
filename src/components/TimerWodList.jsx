@@ -1,6 +1,7 @@
 // ─── TIMERWODLIST ─────────────────────────────────────────────────────────
 // Card nel diario per i workout a timer (AMRAP/EMOM/...) salvati dal timer.
 // Stessa struttura visiva di CardioList.
+import { testoEn } from "../lib/nomiEsercizi.js";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconTimer, IconTrash } from "./icons.jsx";
 import { sectionColor } from "../lib/tokens.js";
@@ -26,7 +27,7 @@ export function TimerWodList({ dkey }) {
               </div>
               {w.esercizi?.length > 0 && (
                 <div style={{ color: "#A1A1AA", fontSize: 12, marginTop: 2 }}>
-                  {w.esercizi.map(e => `${e.reps ? `${e.reps} ` : ""}${e.nome}`).join(" · ")}
+                  {w.esercizi.map(e => `${e.reps ? `${e.reps} ` : ""}${testoEn(e.nome)}`).join(" · ")}
                 </div>
               )}
             </div>

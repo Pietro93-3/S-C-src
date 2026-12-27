@@ -2,6 +2,7 @@
 // Sessione Zulu nel diario: prescrizione della settimana, kg modificabili per
 // serie (per registrare il carico reale usato) e spunta di completamento.
 
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useAppContext } from "../store/AppContext.jsx";
 import { DayActions } from "./OperatorDayLog.jsx";
 
@@ -64,7 +65,7 @@ export function ZuluDayLog({ dkey }) {
           <div key={ei} style={{ background: "#141416", borderRadius: 12, overflow: "clip", marginBottom: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 16px 10px" }}>
               <div style={{ fontSize: 15, fontWeight: 800, color: tutteEseguite ? "#CFEF32" : "#fff", flex: 1 }}>
-                {ex.nome}
+                {nomeEn(ex.nome)}
               </div>
               {ref ? (
                 <div style={{ fontSize: 11, color: "#71717A", fontWeight: 600 }}>rif. {ref} kg</div>

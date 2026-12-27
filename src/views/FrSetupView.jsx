@@ -3,6 +3,7 @@
 // 3 sessioni/sett (G1/G3/G5) col cluster scelto + finisher Ab Triad.
 // Il protocollo completo è di 7 blocchi: qui si sceglie da quale blocco partire.
 
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SospendiRiprendi } from "../components/SospendiRiprendi.jsx";
@@ -56,7 +57,7 @@ function FrGestione({ onClose }) {
         </div>
         <div style={{ background: ui.inset, borderRadius: 12, padding: "12px 14px", marginBottom: 14 }}>
           <div style={{ fontSize: 12.5, fontWeight: 600, color: FR, letterSpacing: 0, marginBottom: 7 }}>CLUSTER</div>
-          {(frState.cluster || []).map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{e}</div>)}
+          {(frState.cluster || []).map(e => <div key={e} style={{ fontSize: 13, color: ui.t2, marginBottom: 2 }}>{nomeEn(e)}</div>)}
         </div>
         <button onClick={() => { setView("calendar"); onClose(); }}
           style={{ width: "100%", background: FR, color: "#1a1024", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
@@ -140,7 +141,7 @@ export function FrSetupView({ onClose }) {
           <div style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: `2px solid ${clusterIdx === i ? FR : "#444"}`, background: clusterIdx === i ? FR : "transparent" }} />
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "#ddd" }}>{c.nome}</div>
-            <div style={{ fontSize: 12.5, color: ui.t3, lineHeight: 1.4, marginTop: 2 }}>{c.esercizi.join(" · ")}</div>
+            <div style={{ fontSize: 12.5, color: ui.t3, lineHeight: 1.4, marginTop: 2 }}>{c.esercizi.map(nomeEn).join(" · ")}</div>
           </div>
         </button>
       ))}

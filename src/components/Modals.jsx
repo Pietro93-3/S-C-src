@@ -1,6 +1,7 @@
 // ─── MODALI MEMOIZZATI ────────────────────────────────────────────────────────
 // Componenti estratti a livello modulo per evitare la ridefinizione a ogni render.
 // Dipendenze: lib/calc.js (lastTimeForExercise).
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { memo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { lastTimeForExercise } from "../lib/calc.js";
@@ -14,7 +15,7 @@ export const LastTimeModalCmp = memo(function LastTimeModalCmp({ lastTimeView, s
       <div onClick={e => e.stopPropagation()}
         style={{ background: "#1C1C1F", borderRadius: 16, padding: 20, width: "100%", maxWidth: 360, border: "1px solid #3A3A40" }}>
         <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, marginBottom: 2 }}>Ultima volta</div>
-        <div style={{ color: "#A1A1AA", fontSize: 13, marginBottom: 16 }}>{lastTimeView.name}</div>
+        <div style={{ color: "#A1A1AA", fontSize: 13, marginBottom: 16 }}>{nomeEn(lastTimeView.name)}</div>
         {res ? (
           <>
             <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginBottom: 10 }}>

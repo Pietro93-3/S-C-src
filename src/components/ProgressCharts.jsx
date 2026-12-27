@@ -45,8 +45,8 @@ export function MultiLineChart({ data = [], height = 180 }) {
 
   const series = [
     { key: "squat", color: chartColor.squat, label: "Squat" },
-    { key: "bench", color: chartColor.bench, label: "Panca" },
-    { key: "dead", color: chartColor.dead, label: "Stacco" },
+    { key: "bench", color: chartColor.bench, label: "Bench press" },
+    { key: "dead", color: chartColor.dead, label: "Deadlift" },
   ];
 
   const allVals = data.flatMap(d => series.map(s => d[s.key]).filter(v => v > 0));

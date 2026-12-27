@@ -1,4 +1,5 @@
 // ─── DASHBOARD / PROGRESSI ─────────────────────────────────────────────────
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { TermineTecnico } from "../components/Glossario.jsx";
@@ -502,7 +503,7 @@ export function Dashboard() {
       });
     }));
     const rows = Object.entries(tmMap).map(([lift, tmv]) => ({
-      lift, label: LIFT_META[lift]?.label || lift, tm: tmv,
+      lift, label: nomeEn(LIFT_META[lift]?.label) || lift, tm: tmv,
       est: best[lift] || 0, delta: best[lift] ? Math.round(best[lift] - tmv) : null,
     }));
     if (!rows.some(r => r.est > 0)) return null;
@@ -533,8 +534,8 @@ export function Dashboard() {
     const rmOf = (field, lift) => Number(profile?.[field]) || Number(opTM[lift]) || 0;
     const liftDefs = [
       { key: "squat", label: "Squat", rm: rmOf("squat1rm", "squat"), color: LIFT_COLORS.squat },
-      { key: "bench", label: "Panca", rm: rmOf("bench1rm", "bench"), color: LIFT_COLORS.bench },
-      { key: "dead",  label: "Stacco", rm: rmOf("dead1rm",  "dead"),  color: LIFT_COLORS.dead },
+      { key: "bench", label: "Bench press", rm: rmOf("bench1rm", "bench"), color: LIFT_COLORS.bench },
+      { key: "dead",  label: "Deadlift", rm: rmOf("dead1rm",  "dead"),  color: LIFT_COLORS.dead },
     ].map(l => ({ ...l, mult: l.rm > 0 ? Math.round((l.rm / bwNow) * 100) / 100 : 0 }));
     if (!liftDefs.some(l => l.mult > 0)) return null;
     const bwAt = (date) => {
@@ -574,8 +575,8 @@ export function Dashboard() {
   const lifts = useMemo(() => {
     const defs = [
       { key: "squat", label: "Squat",  val: Number(profile?.squat1rm) || 0 },
-      { key: "bench", label: "Panca",  val: Number(profile?.bench1rm) || 0 },
-      { key: "dead",  label: "Stacco", val: Number(profile?.dead1rm)  || 0 },
+      { key: "bench", label: "Bench press",  val: Number(profile?.bench1rm) || 0 },
+      { key: "dead",  label: "Deadlift", val: Number(profile?.dead1rm)  || 0 },
     ];
     return defs.map(d => ({ ...d, cls: classifyLift(d.val, bw, sex, age, d.key) }));
   }, [profile, bw, sex, age]);
@@ -637,7 +638,7 @@ export function Dashboard() {
 
           {/* Fake PR tiles */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 12 }}>
-            {[{ nome: "Squat", kg: 120, col: "#CFEF32" }, { nome: "Panca", kg: 90, col: "#58A6FF" }, { nome: "Stacco", kg: 140, col: "#3FB950" }].map(l => (
+            {[{ nome: "Squat", kg: 120, col: "#CFEF32" }, { nome: "Bench press", kg: 90, col: "#58A6FF" }, { nome: "Deadlift", kg: 140, col: "#3FB950" }].map(l => (
               <div key={l.nome} style={{ background: color.surface1, borderRadius: 10, padding: "12px 8px", textAlign: "center", border: `1px solid ${color.border}` }}>
                 <div style={{ fontSize: 18, fontWeight: 900, color: l.col, ...tabularNums, lineHeight: 1 }}>{l.kg}<span style={{ fontSize: 11.5, color: "#71717A", marginLeft: 2 }}>kg</span></div>
                 <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 4 }}>{l.nome} 1RM</div>
@@ -898,7 +899,7 @@ export function Dashboard() {
       {progForza.totale.prima > 0 && progForza.giorni >= 14 && (
         <div style={CARD}>
           <TitoloCard termine="Epley" testo="Progressione" nota={`${progForza.giorni} giorni`} />
-          {[["squat", "Squat"], ["bench", "Panca"], ["dead", "Stacco"]].map(([k, label]) => {
+          {[["squat", "Squat"], ["bench", "Bench press"], ["dead", "Deadlift"]].map(([k, label]) => {
             const a = progForza.perAlzata[k];
             if (!a.confrontabile) return null;
             return <RigaConfronto key={k} label={label} prima={a.prima} ora={a.ora} unita=" kg"
@@ -953,8 +954,8 @@ export function Dashboard() {
             {relStrength.pts && (() => {
               const series = [
                 { key: "squat", label: "Squat",  color: LIFT_COLORS.squat },
-                { key: "bench", label: "Panca",  color: LIFT_COLORS.bench },
-                { key: "dead",  label: "Stacco", color: LIFT_COLORS.dead },
+                { key: "bench", label: "Bench press",  color: LIFT_COLORS.bench },
+                { key: "dead",  label: "Deadlift", color: LIFT_COLORS.dead },
               ].filter(s => relStrength.pts.filter(p => p[s.key] > 0).length >= 2);
               if (series.length === 0) return null;
               const vals = relStrength.pts.flatMap(p => series.map(s => p[s.key]).filter(v => v > 0));

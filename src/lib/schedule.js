@@ -320,11 +320,11 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
         });
         commento = [
           `Metodo: TS-BO (Top Set – Back Off)`,
-          `Percentuali sul 1RM di panca piana · allenamento ${settimanaIdx + 1}`,
+          `Percentuali sul 1RM di bench press · allenamento ${settimanaIdx + 1}`,
         ].join('\n');
       } else {
         serieIniziali.push({ _id: newSerieId(), reps: '5', kg: '', note: 'Manca il 1RM panca' });
-        commento = `Metodo: TS-BO\nManca il 1RM della panca piana.`;
+        commento = `Metodo: TS-BO\nManca il 1RM della bench press.`;
       }
 
     } else if (ex.tipo === 'evat') {

@@ -1,4 +1,5 @@
 // ─── ONBOARDING / NUOVO PROTOCOLLO ───────────────────────────────────────────
+import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useEffect, useMemo } from "react";
 import { getProtocollo, protocolliPerFase, FASI_ORDINE } from "../data/protocols.js";
 import { dayKey } from "../lib/schedule.js";
@@ -235,8 +236,8 @@ export function NuovoProtocolloView({
     {
       gruppo: "Forza — i Titano", colonne: 2,
       voci: [
-        { action: scegliFighter, nome: "Titano 2", colore: sectionColor.fighter, desc: "Aumento della forza", giorni: "2", durata: "3–6 sett.", focus: "Panca/Squat/Stacco", state: fighterState },
-        { action: scegliOperator, nome: "Titano 3", colore: sectionColor.operator, desc: "Aumento della forza", giorni: "3", durata: "3–6 sett.", focus: "Panca/Squat/Stacco", state: operatorState?.startDate ? operatorState : null },
+        { action: scegliFighter, nome: "Titano 2", colore: sectionColor.fighter, desc: "Aumento della forza", giorni: "2", durata: "3–6 sett.", focus: "Bench press/Squat/Deadlift", state: fighterState },
+        { action: scegliOperator, nome: "Titano 3", colore: sectionColor.operator, desc: "Aumento della forza", giorni: "3", durata: "3–6 sett.", focus: "Bench press/Squat/Deadlift", state: operatorState?.startDate ? operatorState : null },
         { action: scegliZulu, nome: "Titano 4", colore: sectionColor.zulu, desc: "Aumento della forza", giorni: "4", durata: "3–6 sett.", focus: "Split A/B + compl.", state: zuluState },
         { action: scegliGladiator, nome: "Gladiator", colore: sectionColor.gladiator, desc: "Alta intensità", giorni: "2", durata: "6 sett.", focus: "Solo 2 esercizi", state: gladiatorState },
       ],
@@ -703,7 +704,7 @@ export function NuovoProtocolloView({
       {step === 2 && proto && (
         <div>
           <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.015em", lineHeight: 1.05, textTransform: "uppercase", color: "#F2F3F5", marginBottom: 10 }}>{proto.nome}</div>
-          <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 18, lineHeight: 1.5 }}>{proto.descrizione}</div>
+          <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 18, lineHeight: 1.5 }}>{testoEn(proto.descrizione)}</div>
 
           {opzioniGiorni(protocolloSceltoId || "2").length > 1 && (
             <div style={{ marginBottom: 20 }}>

@@ -1,6 +1,7 @@
 // ─── LIBRERIA ESERCIZI ────────────────────────────────────────────────────────
 // Vista consultabile di tutti gli esercizi: libreria standard per categoria +
 // sezione "I tuoi esercizi" per quelli personalizzati (salvati in localStorage).
+import { nomeEn, corrisponde } from "../lib/nomiEsercizi.js";
 import { useState, useRef } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { useCustomExercises } from "../lib/useCustomExercises.js";
@@ -37,7 +38,7 @@ function ExerciseRow({ name, group, onRemove, selezione, scelto, onTocca }) {
             color: "#1a1a00", fontSize: 13, fontWeight: 900, lineHeight: 1,
           }}>{scelto ? "✓" : ""}</span>
           <DOT group={group} />
-          <span style={{ flex: 1, fontSize: 14, color: scelto ? "#fff" : "#ddd", minWidth: 0 }}>{name}</span>
+          <span style={{ flex: 1, fontSize: 14, color: scelto ? "#fff" : "#ddd", minWidth: 0 }}>{nomeEn(name)}</span>
         </button>
         {onRemove && (
           conferm
@@ -54,7 +55,7 @@ function ExerciseRow({ name, group, onRemove, selezione, scelto, onTocca }) {
   return (
     <div style={{ display: "flex", alignItems: "center", padding: "9px 0", borderBottom: "1px solid #1C1C1F" }}>
       <DOT group={group} />
-      <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{name}</span>
+      <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{nomeEn(name)}</span>
       {onRemove && (
         conferm
           ? <>
@@ -194,7 +195,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   const tabEff = tab === "aerobica" && !conAerobica ? "Legs" : tab;
 
   const totalVisible = ql
-    ? Object.values(EXERCISE_CATEGORIES).flat().filter(n => n.toLowerCase().includes(ql)).length
+    ? Object.values(EXERCISE_CATEGORIES).flat().filter(n => corrisponde(n, ql)).length
     : null;
 
   return (
@@ -255,7 +256,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
             {totalVisible} {totalVisible === 1 ? "risultato" : "risultati"}
           </div>
           {Object.entries(EXERCISE_CATEGORIES).map(([cat, exs]) => (
-            <CategorySection key={cat} cat={cat} items={exs.filter(n => n.toLowerCase().includes(ql))}
+            <CategorySection key={cat} cat={cat} items={exs.filter(n => corrisponde(n, ql))}
               selezione={selezione} scelti={scelti} onTocca={tocca} />
           ))}
         </>

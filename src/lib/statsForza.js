@@ -13,8 +13,8 @@ import { estimated1RMUpTo } from "./progressStats.js";
 import { giorniPrima, oggiChiave, giorniTra } from "./dateKeys.js";
 
 export const RAPPORTI_ATTESI = {
-  panca_squat:  { valore: 0.75, label: "Panca / Squat" },
-  stacco_squat: { valore: 1.20, label: "Stacco / Squat" },
+  panca_squat:  { valore: 0.75, label: "Bench press / Squat" },
+  stacco_squat: { valore: 1.20, label: "Deadlift / Squat" },
 };
 
 // Massimali stimati oggi contro quelli di N giorni fa, per alzata e in totale.

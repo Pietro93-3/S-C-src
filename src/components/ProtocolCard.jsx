@@ -1,3 +1,4 @@
+import { testoEn } from "../lib/nomiEsercizi.js";
 // ─── PROTOCOL CARD ────────────────────────────────────────────────────────────
 const LIVELLO_COLORE = {
   'Principiante':             '#3FB950',
@@ -47,7 +48,7 @@ export function ProtocolCard({ proto, onSelect, selected = false }) {
       {/* Descrizione */}
       {proto.descrizione && (
         <div style={{ fontSize: 12, color: '#71717A', lineHeight: 1.5, marginBottom: proto.parametri?.length ? 8 : 0 }}>
-          {proto.descrizione}
+          {testoEn(proto.descrizione)}
         </div>
       )}
 

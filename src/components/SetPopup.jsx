@@ -1,4 +1,5 @@
 // ─── SETPOPUP ───────────────────────────────────────────────────────────
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useAppContext } from "../store/AppContext.jsx";
 
   export function SetPopup() {
@@ -37,7 +38,7 @@ import { useAppContext } from "../store/AppContext.jsx";
        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
          <div>
            <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, marginBottom: 1 }}>Serie N°{si + 1}</div>
-           <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: prevKg != null ? 8 : 12 }}>{sessions[di]?.sessione[ei]?.nome}</div>
+           <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: prevKg != null ? 8 : 12 }}>{nomeEn(sessions[di]?.sessione[ei]?.nome)}</div>
          </div>
        </div>
        {prevKg != null && (

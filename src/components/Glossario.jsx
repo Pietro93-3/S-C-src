@@ -2,6 +2,7 @@
 // Componente puro: mostra un termine tecnico con un "?" che, al tap, rivela una
 // spiegazione breve. Nessuna dipendenza esterna, nessuno stato globale.
 // Sostituisce la vecchia "Legenda" con spiegazioni inline dove servono davvero.
+import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 
 // Definizioni dei termini tecnici usati nell'app.
@@ -56,7 +57,7 @@ export function TermineTecnico({ termine, children }) {
             color: "#ddd", fontWeight: 400, boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
             textTransform: "none", letterSpacing: 0,
           }}
-        >{definizione}</span>
+        >{testoEn(definizione)}</span>
       )}
     </span>
   );

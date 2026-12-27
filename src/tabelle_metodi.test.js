@@ -121,6 +121,6 @@ describe("tabellaMetodo — altri metodi", () => {
 
   it("TS-BO parte dal massimale di panca piana", () => {
     const t = build({ tipo: "tsbo", lift: "bench" });
-    expect(t.sottotitolo).toContain("panca piana 88");
+    expect(t.sottotitolo).toContain("bench press 88");
   });
 });

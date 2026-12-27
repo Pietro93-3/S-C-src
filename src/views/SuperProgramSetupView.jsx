@@ -2,6 +2,7 @@
 // Sceglie un SP, la variante della fase forza e i 1RM; genera in un colpo tutti
 // i blocchi concatenati. Cluster: set standard documentato per la fase forza.
 
+import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { SospendiRiprendi } from "../components/SospendiRiprendi.jsx";
@@ -158,7 +159,7 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
             <button key={i} onClick={() => setBbIdx(i)}
               style={{ display: "flex", gap: 10, padding: "9px 12px", marginBottom: 5, background: bbIdx === i ? "rgba(255,255,255,0.05)" : ui.card, border: `2px solid ${bbIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
               <div style={{ width: 12, height: 12, borderRadius: "50%", flexShrink: 0, border: `2px solid ${bbIdx === i ? "#CFEF32" : ui.t4}`, background: bbIdx === i ? "#CFEF32" : "transparent" }} />
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.join(" / ")}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.map(nomeEn).join(" / ")}</div>
             </button>
           ))}
           <div style={{ ...sectionLabel, marginTop: 10 }}>Blocco Base · CBI (giorni 2·4·6)</div>
@@ -173,7 +174,7 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
             <button key={i} onClick={() => setMassIdx(i)}
               style={{ display: "flex", gap: 10, padding: "9px 12px", marginBottom: 5, background: massIdx === i ? "rgba(255,255,255,0.05)" : ui.card, border: `2px solid ${massIdx === i ? "#CFEF32" : "#2A2A2E"}`, borderRadius: 10, cursor: "pointer", textAlign: "left", width: "100%", fontFamily: "inherit", boxSizing: "border-box", alignItems: "center" }}>
               <div style={{ width: 12, height: 12, borderRadius: "50%", flexShrink: 0, border: `2px solid ${massIdx === i ? "#CFEF32" : ui.t4}`, background: massIdx === i ? "#CFEF32" : "transparent" }} />
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.join(" / ")}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: ui.t1 }}>{c.map(nomeEn).join(" / ")}</div>
             </button>
           ))}
           <div style={{ ...sectionLabel, marginTop: 10 }}>Ipertrofia · accessori (G6)</div>
@@ -218,7 +219,7 @@ export function SuperProgramSetupView({ spId: initialId, onClose }) {
       <div style={card}>
         {esercizi.map(nome => (
           <div key={nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${ui.hairline}` }}>
-            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nome}</span>
+            <span style={{ flex: 1, fontSize: 14, color: ui.t1 }}>{nomeEn(nome)}</span>
             <input type="number" inputMode="decimal" value={riferimenti[nome] || ""} onChange={e => setRiferimenti(p => ({ ...p, [nome]: e.target.value }))} placeholder="—" style={{ ...inputStyle, width: 64, textAlign: "right" }} />
             <span style={{ fontSize: 12, color: "#555", width: 20 }}>kg</span>
           </div>

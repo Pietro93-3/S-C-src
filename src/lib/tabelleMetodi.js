@@ -104,7 +104,7 @@ export function tabellaMetodo({ ex, rms = {}, profile = {}, settimanaIdx = 0, pr
       });
       return {
         titolo: "TS-BO · top set e back-off",
-        sottotitolo: `riferimento panca piana ${rmPanca} kg`,
+        sottotitolo: `riferimento bench press ${rmPanca} kg`,
         intestazioni: righe[0]?.celle.map((_, i) => (i === 0 ? "Top" : `B${i}`)) || [],
         righe,
         rigaCorrente: settimanaIdx,
