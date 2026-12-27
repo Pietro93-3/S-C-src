@@ -44,11 +44,13 @@ describe('Le sedute a corpo libero entrano nelle statistiche', () => {
     expect(arr).toHaveLength(1);
   });
 
-  it('le sedute col bilanciere continuano a entrare come prima', () => {
+  it('col bilanciere vale la stessa regola: i kg precompilati non bastano, svolte sì', () => {
     const arr = sessionsToArray({
-      [fa(1)]: { fromProtocol: true, sessione: [{ nome: 'Squat', serie: [{ kg: '100', reps: '5' }] }] },
+      [fa(1)]: { fromProtocol: true, sessione: [{ nome: 'Squat', serie: [{ kg: '100', reps: '5', ts: 1 }] }] },
+      [fa(2)]: { fromProtocol: true, sessione: [{ nome: 'Squat', serie: [{ kg: '100', reps: '5' }] }] },
+      [fa(3)]: { sessione: [{ nome: 'Squat', serie: [{ kg: '100', reps: '5' }] }] },
     });
-    expect(arr).toHaveLength(1);
+    expect(arr.map(x => x.date)).toEqual([fa(3), fa(1)]);
   });
 
   it('le trazioni a corpo libero arrivano fino al volume di schiena e braccia', () => {

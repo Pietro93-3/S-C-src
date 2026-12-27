@@ -3,7 +3,8 @@
 // dati GIÀ presenti (pb_sessions, pb_saved_cycles, pb_profile). Nessun nuovo dato,
 // nessuna modifica al database. Tutte le funzioni accettano i dati come argomenti
 // e ritornano valori serializzabili — pensate per essere chiamate dentro useMemo.
-import { epley } from "./calc.js";
+import { epley, recalcSession } from "./calc.js";
+import { serieSvolta } from "./carichiRiferimento.js";
 import { oggiChiave, giorniPrima, giorniTra } from "./dateKeys.js";
 import { liftOf } from "./liftOf.js";
 
@@ -21,15 +22,10 @@ const FUND_KEYS = ["squat", "bench", "dead"];
 // muscolare, dove braccia e addome sono proprio i gruppi che più spesso si
 // allenano senza carico.
 //
-// Le ripetizioni da sole bastano solo nelle sessioni libere: i protocolli le
-// precompilano, e accettarle farebbe entrare nelle statistiche anche gli
-// allenamenti mai svolti. Lì serve un segno che ci abbia messo mano qualcuno —
-// il timbro `ts` dello store o la spunta della serie.
-function serieDaContare(sr, generata) {
-  if (Number(sr.kg) > 0 || Number(sr.sec) > 0) return true;
-  if (sr.ts || sr.eseguita) return true;
-  return Number(sr.reps) > 0 && !generata;
-}
+// Nei protocolli kg e ripetizioni sono già scritti prima di allenarsi: lì conta solo
+// la serie con un segno di chi l'ha fatta (vedi serieSvolta). Prima bastavano i kg, e
+// una seduta saltata alzava massimali e serie per muscolo.
+const serieDaContare = sr => Number(sr.kg) > 0 || Number(sr.sec) > 0 || Number(sr.reps) > 0 || !!(sr.ts || sr.eseguita);
 
 export function sessionsToArray(sessions = {}) {
   const result = [];
@@ -49,15 +45,20 @@ export function sessionsToArray(sessions = {}) {
       if (!sesioneEseguita.some(ex => ex.finisher?.fatti > 0 || ex.serie.some(sr => Number(sr.kg) > 0))) continue;
       result.push({ date, ...s, sessione: sesioneEseguita });
     } else {
-      const generata = !!(s.fromProtocol || s.tipoHybrid);
+      let saltate = false;
+      const sessione = s.sessione.map(ex => {
+        if (!Array.isArray(ex.serie)) return ex;
+        const serie = ex.serie.filter(sr => serieSvolta(sr, ex, s));
+        if (serie.length === ex.serie.length) return ex;
+        saltate = true;
+        return { ...ex, serie };
+      });
       // Un circuito di condizionamento non ha serie da spuntare: lo schema È il
       // lavoro. Senza questa seconda strada, una giornata di soli finisher
       // spariva dalle statistiche e l'addome risultava "mai allenato".
-      const haCircuito = s.sessione.some(ex => ex.condData?.schema?.length);
-      if (!haCircuito && !s.sessione.some(ex =>
-        Array.isArray(ex.serie) && ex.serie.some(sr => serieDaContare(sr, generata))
-      )) continue;
-      result.push({ date, ...s });
+      const haCircuito = sessione.some(ex => ex.condData?.schema?.length);
+      if (!haCircuito && !sessione.some(ex => Array.isArray(ex.serie) && ex.serie.some(serieDaContare))) continue;
+      result.push({ date, ...(saltate ? recalcSession({ ...s, sessione }) : s) });
     }
   }
   return result.sort((a, b) => a.date.localeCompare(b.date));

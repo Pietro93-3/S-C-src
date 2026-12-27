@@ -9,13 +9,13 @@ import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
 // Dataset di esempio: 3 giorni di allenamento con squat progressivo
 const sessions = {
   '2026-05-01': { fromProtocol: true, groups: ['Legs'], sessione: [
-    { nome: 'Squat', lift: 'squat', serie: [{ kg: '100', reps: '5' }, { kg: '100', reps: '5' }] },
+    { nome: 'Squat', lift: 'squat', serie: [{ kg: '100', reps: '5', ts: 1 }, { kg: '100', reps: '5', ts: 1 }] },
   ]},
   '2026-05-15': { fromProtocol: true, groups: ['Push'], sessione: [
-    { nome: 'Panca Piana', lift: 'bench', serie: [{ kg: '80', reps: '5' }] },
+    { nome: 'Panca Piana', lift: 'bench', serie: [{ kg: '80', reps: '5', ts: 1 }] },
   ]},
   '2026-06-01': { fromProtocol: true, groups: ['Legs'], sessione: [
-    { nome: 'Squat', lift: 'squat', serie: [{ kg: '110', reps: '5' }] },
+    { nome: 'Squat', lift: 'squat', serie: [{ kg: '110', reps: '5', ts: 1 }] },
   ]},
 };
 
