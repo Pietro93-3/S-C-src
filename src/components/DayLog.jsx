@@ -181,8 +181,6 @@ import { oggiChiave } from "../lib/dateKeys.js";
     setRestoreConfirm,
   } = useAppContext();
 
-  // Apre il timer col giorno corrente come destinazione del risultato
-  const apriTimer = () => { setTimerDkey(dkey); setView("timer"); };
 
   // Timer già impostato sul formato del circuito: AMRAP, EMOM, Tabata, death by
   // o cronometro vengono dedotti dal testo del lavoro, così partire è un tocco
@@ -407,12 +405,8 @@ import { oggiChiave } from "../lib/dateKeys.js";
          )}
          <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
            <button onClick={() => setExPicker({ mode: "add", dkey })}
-             style={{ display: "flex", alignItems: "center", gap: 5, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 8, padding: "9px 16px", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+             style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 48, gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "0 16px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
              <IconPlus size={14} /> Aggiungi
-           </button>
-           <button onClick={apriTimer}
-             style={{ display: "flex", alignItems: "center", gap: 5, background: "transparent", color: "#2DD4BF", border: "1px solid rgba(45,212,191,0.4)", borderRadius: 8, padding: "9px 14px", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
-             Timer
            </button>
          </div>
          <button onClick={() => setCopyFrom({ toKey: dkey })}
@@ -1089,10 +1083,6 @@ import { oggiChiave } from "../lib/dateKeys.js";
        <button onClick={() => setExPicker({ mode: "add", dkey })}
          style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "13px 8px", fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
          <IconPlus size={16} /> Aggiungi
-       </button>
-       <button onClick={apriTimer}
-         style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#141416", color: "#2DD4BF", border: "1px solid rgba(45,212,191,0.5)", borderRadius: 10, padding: "13px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-         Timer
        </button>
      </div>
      <button onClick={() => setCopyFrom({ toKey: dkey })}

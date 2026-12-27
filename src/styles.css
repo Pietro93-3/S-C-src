@@ -273,10 +273,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   to   { opacity: 1; }
 }
 /* Pulsazione sottile per il chip del timer attivo */
-@keyframes timerPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
 
 /* Le frecce dei campi numerici rubano una ventina di pixel alle cifre. */
 .senza-frecce { appearance: textfield; -moz-appearance: textfield; }

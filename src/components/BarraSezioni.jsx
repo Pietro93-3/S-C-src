@@ -4,11 +4,9 @@
 // insieme al contenuto. Da Progressi non c'era modo di arrivare a Nutrizione
 // senza tornare prima al diario.
 //
-// IL POSTO CENTRALE È IL TIMER, in rilievo. È la cosa che si lancia fra una
-// serie e l'altra, in piedi, con una mano: sta dove arriva il pollice senza
-// spostare la presa. Quando un cronometro gira mostra il tempo al posto
-// dell'icona — ed è per questo che il chip che galleggiava sull'angolo in alto
-// a destra di ogni schermata non serve più.
+// IL TIMER È UNA VOCE COME LE ALTRE. Era un cerchio in rilievo: copriva il fondo
+// delle pagine e ripeteva il tasto del diario. Quando un cronometro gira la voce
+// si accende e mostra il tempo, da qualunque schermata: si nota solo se serve.
 //
 // PERCHÉ SOLO CINQUE. "Condizionamento" da solo vuole circa 85 px di etichetta;
 // su 375 px divisi per sei ne restano 62. Condizionamento, Protocolli e Backup
@@ -22,7 +20,7 @@ import { ui } from "../lib/tokens.js";
 import { IconCalendar, IconAndamento, IconTimer, IconFlame, IconDots, IconPulse, IconScheda, IconEsporta } from "./icons.jsx";
 
 export function BarraSezioni({ menuAltro, setMenuAltro }) {
-  const { view, setView, goToday, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
+  const { view, setView, goToday, selectedDay, setTimerDkey, todayKeyNow, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
   const sessione = useSyncExternalStore(subscribeTimerSession, getTimerSession);
   const inCorso = timerInCorso(sessione);
 
@@ -36,6 +34,15 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
   }, [inCorso]);
   void tick;
   const tempo = sessione ? tempoTimer(sessione) : null;
+
+  // Dal diario il risultato va nel giorno che si sta guardando; un giorno che deve
+  // arrivare no: lì il lavoro si fa oggi. Con un timer già aperto il giorno resta il suo.
+  const apriTimer = () => {
+    if (!sessione && view !== "timer") {
+      setTimerDkey(view === "calendar" && selectedDay < todayKeyNow() ? selectedDay : null);
+    }
+    setView("timer");
+  };
 
   const voci = [
     { id: "calendar",   Icon: IconCalendar,  label: "Diario",     vai: () => { setView("calendar"); goToday(); } },
@@ -69,17 +76,14 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
             <Voce key={v.id} Icon={v.Icon} label={v.label} attivo={view === v.id && !inAltro} onClick={v.vai} />
           ))}
 
-          {/* Tasto centrale: cerchio pieno che sporge sopra la barra. È l'unico
-              punto dell'app dove l'accento occupa un'area piena in modo fisso —
-              speso su ciò che si tocca con le mani occupate. */}
-          <button onClick={() => setView("timer")} aria-label={inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={view === "timer" ? "page" : undefined}
-            style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 5, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit" }}>
-            <span style={{ width: 52, height: 52, borderRadius: "50%", marginTop: -27, background: ui.accent, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, animation: inCorso ? "timerPulse 2s ease-in-out infinite" : "none" }}>
-              {sessione && tempo
-                ? <span style={{ fontSize: tempo.length > 4 ? 14 : 16, fontWeight: 700, color: "#1a1a00", fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>{tempo}</span>
-                : <IconTimer size={24} color="#1a1a00" />}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: view === "timer" ? 600 : 450, color: view === "timer" ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>Timer</span>
+          {/* Una voce come le altre: si accende solo quando c'è un tempo da guardare,
+              e lo mostra da qualunque schermata. */}
+          <button onClick={apriTimer} aria-label={inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={view === "timer" ? "page" : undefined}
+            style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "transparent", border: "none", padding: "2px 0", cursor: "pointer", fontFamily: "inherit", minWidth: 0 }}>
+            {sessione && tempo
+              ? <span style={{ height: 21, lineHeight: "21px", padding: "0 8px", borderRadius: 11, background: inCorso ? ui.accent : ui.card2, color: inCorso ? "#14160A" : ui.t1, fontSize: 13.5, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{tempo}</span>
+              : <IconTimer size={21} color={view === "timer" ? ui.accent : ui.t3} strokeWidth={1.9} />}
+            <span style={{ fontSize: 12, fontWeight: view === "timer" ? 600 : 450, color: view === "timer" || inCorso ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>Timer</span>
           </button>
 
           <Voce Icon={voci[2].Icon} label={voci[2].label} attivo={view === voci[2].id} onClick={voci[2].vai} />
