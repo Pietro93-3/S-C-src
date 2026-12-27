@@ -2,15 +2,15 @@
 // Vista consultabile di tutti gli esercizi: libreria standard per categoria +
 // sezione "I tuoi esercizi" per quelli personalizzati (salvati in localStorage).
 import { nomeEn, corrisponde } from "../lib/nomiEsercizi.js";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { useCustomExercises } from "../lib/useCustomExercises.js";
 import { EXERCISE_CATEGORIES, GROUP_COLORS, EXERCISE_GROUP } from "../data/exercises.jsx";
 import { CARDIO_TYPES, BOZZA_CARDIO } from "../data/cardio.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
-import { eAfterburner } from "../lib/afterburner.js";
+import { useAggiungiCircuito } from "../components/useAggiungiCircuito.js";
 import { cardioIconMap } from "../components/icons.jsx";
-import { VersionePicker } from "../components/VersionePicker.jsx";
+import { versioni, VersionePicker } from "../components/VersionePicker.jsx";
 
 const COLORE_AEROBICA = "#2DD4BF";
 
@@ -142,30 +142,55 @@ function CategorySection({ cat, items, selezione, scelti, onTocca }) {
 // "aggiungo qualcosa a questa giornata". Il catalogo di cosa fare vive invece in
 // Condizionamento. Una alla volta: durata e distanza valgono per una attività
 // singola, quindi il tocco apre subito il modulo invece di spuntare una casella.
-const AFTERBURNER = COND_WORKOUTS.find(w => eAfterburner({ nome: w.nome, condData: { condId: w.id } }));
+// I circuiti a bassa intensità stanno anche qui: sono cardio. Nome e riga sotto sono
+// scritti a mano, quelli del catalogo sono sigle o titoli lunghi in maiuscolo.
+const CBI = [
+  { id: "cbi-4", nome: "Afterburner", sotto: "Zona 2 e poi sprint", tipo: "ellittica", cerca: "aft" },
+  { id: "cbi-1", nome: "Cardio LSS", sotto: "Zona 2 costante, 30–120 min", tipo: "ellittica" },
+  { id: "cbi-3", nome: "VIR", sotto: "corsa a ritmo variabile, 30–50 min", tipo: "corsa" },
+  { id: "cbi-2", nome: "Trail run", sotto: "corsa su colline e sterrato", tipo: "corsa" },
+  { id: "cbi-5", nome: "Loaded carry", sotto: "camminata con kettlebell o manubri", tipo: "camminata" },
+  { id: "cbi-6", nome: "Ruck", sotto: "camminata con zaino o giubbotto zavorrato", tipo: "camminata", cerca: "weight vest hike" },
+].map(c => ({ ...c, workout: COND_WORKOUTS.find(w => w.id === c.id) }));
 
-// Afterburner è l'unico circuito che sta anche qui: è cardio, ma con una versione
-// da scegliere al posto di durata e distanza.
-function RigaAfterburner({ onScegli }) {
+function RigaCbi({ cbi, onScegli }) {
   const [sceglie, setSceglie] = useState(false);
-  const Ic = cardioIconMap[CARDIO_TYPES.find(t => t.id === "ellittica")?.icon];
+  const Ic = cardioIconMap[CARDIO_TYPES.find(t => t.id === cbi.tipo)?.icon];
+  const unica = versioni(cbi.workout).length === 1;
+  // In fondo alla lista la scelta si aprirebbe dietro il pulsante fisso
+  const scelta = useRef(null);
+  useEffect(() => { if (sceglie) scelta.current?.scrollIntoView?.({ block: "nearest" }); }, [sceglie]);
   return (
     <div style={{ borderBottom: "1px solid #1C1C1F", paddingBottom: sceglie ? 14 : 0 }}>
-      <button onClick={() => setSceglie(v => !v)} aria-expanded={sceglie}
-        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-        {Ic ? <Ic size={17} color={COLORE_AEROBICA} /> : null}
-        <span style={{ flex: 1, fontSize: 14, color: "#ddd" }}>Afterburner</span>
-        <span style={{ fontSize: 11.5, color: "#8b8b93" }}>Zona 2 · sprint</span>
+      <button onClick={() => (unica ? onScegli(cbi.workout, versioni(cbi.workout)[0]) : setSceglie(v => !v))} aria-expanded={unica ? undefined : sceglie}
+        style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "8px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+        {Ic ? <Ic size={18} color={COLORE_AEROBICA} /> : null}
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontSize: 15, color: "#eee" }}>{cbi.nome}</span>
+          <span style={{ display: "block", fontSize: 12.5, color: "#9AA0A8", marginTop: 2 }}>{cbi.sotto}</span>
+        </span>
       </button>
-      {sceglie && <VersionePicker workout={AFTERBURNER} onSelect={onScegli} onCancel={() => setSceglie(false)} />}
+      {sceglie && (
+        <div ref={scelta} style={{ scrollMarginBottom: 100 }}>
+          <VersionePicker workout={cbi.workout} onSelect={v => onScegli(cbi.workout, v)} onCancel={() => setSceglie(false)} />
+        </div>
+      )}
     </div>
   );
 }
 
-function ListaAerobica({ onScegli, onAfterburner }) {
+const titoloLista = { fontSize: 13, fontWeight: 600, color: "#9AA0A8", margin: "6px 0 4px" };
+
+function ListaAerobica({ onScegli, onCbi }) {
   return (
     <div style={{ marginBottom: 18 }}>
-      {onAfterburner && <RigaAfterburner onScegli={onAfterburner} />}
+      {onCbi && (
+        <>
+          <h2 style={titoloLista}>Bassa intensità (CBI)</h2>
+          {CBI.map(c => <RigaCbi key={c.id} cbi={c} onScegli={onCbi} />)}
+          <h2 style={{ ...titoloLista, marginTop: 24 }}>Attività libera</h2>
+        </>
+      )}
       {CARDIO_TYPES.map(t => {
         const Ic = cardioIconMap[t.icon];
         return (
@@ -189,7 +214,8 @@ const EX_TABS = [
 ];
 
 export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = null, soloPesi = false }) {
-  const { setView, setCardioDraft, setCardioModal, addConditioningToDay, selectedDay, todayKeyNow } = useAppContext();
+  const { setView, setCardioDraft, setCardioModal, selectedDay, todayKeyNow } = useAppContext();
+  const aggiungiCircuito = useAggiungiCircuito();
   const [scelti, setScelti] = useState([]);
   const inSelezione = selezione === "multi" || selezione === "singola";
   // Sostituire un esercizio con una corsa non ha senso: la scheda compare solo
@@ -204,9 +230,9 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
     setCardioModal({ dkey: dkey || selectedDay || todayKeyNow() });
     concludi();
   };
-  const scegliAfterburner = selezione === "multi" && !soloPesi ? (versione) => {
+  const scegliCbi = selezione === "multi" && !soloPesi ? (workout, versione) => {
     concludi();
-    addConditioningToDay(dkey || selectedDay || todayKeyNow(), AFTERBURNER, versione);
+    aggiungiCircuito(dkey || selectedDay || todayKeyNow(), workout, versione, scelti.length);
   } : null;
 
   // In scelta singola il tocco conferma subito: un secondo passaggio sarebbe inutile
@@ -225,9 +251,9 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   // ricade sul primo gruppo, invece di mostrare una lista vuota.
   const tabEff = tab === "aerobica" && !conAerobica ? "Legs" : tab;
 
-  const trovaAft = !!ql && !!scegliAfterburner && ("afterburner".includes(ql) || ql === "aft");
+  const cbiTrovati = ql && scegliCbi ? CBI.filter(c => `${c.nome} ${c.cerca || ""} ${c.workout.nome}`.toLowerCase().includes(ql)) : [];
   const totalVisible = ql
-    ? (trovaAft ? 1 : 0) + Object.values(EXERCISE_CATEGORIES).flat().filter(n => corrisponde(n, ql)).length
+    ? cbiTrovati.length + Object.values(EXERCISE_CATEGORIES).flat().filter(n => corrisponde(n, ql)).length
     : null;
 
   return (
@@ -287,14 +313,14 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
           <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 10 }}>
             {totalVisible} {totalVisible === 1 ? "risultato" : "risultati"}
           </div>
-          {trovaAft && <RigaAfterburner onScegli={scegliAfterburner} />}
+          {cbiTrovati.map(c => <RigaCbi key={c.id} cbi={c} onScegli={scegliCbi} />)}
           {Object.entries(EXERCISE_CATEGORIES).map(([cat, exs]) => (
             <CategorySection key={cat} cat={cat} items={exs.filter(n => corrisponde(n, ql))}
               selezione={selezione} scelti={scelti} onTocca={tocca} />
           ))}
         </>
       ) : tabEff === "aerobica" ? (
-        <ListaAerobica onScegli={scegliAerobica} onAfterburner={scegliAfterburner} />
+        <ListaAerobica onScegli={scegliAerobica} onCbi={scegliCbi} />
       ) : tabEff === "mine" ? (
         <MyExercises custom={customExercises} onAdd={addCustomExercise} onRemove={removeCustomExercise}
           selezione={selezione} scelti={scelti} onTocca={tocca} />

@@ -123,4 +123,22 @@ describe('Afterburner: nel diario', () => {
     }, 2000);
     expect(document.body.textContent).toMatch(/5 × 60 s/);
   });
+
+  it('gli altri CBI stanno in Aerobica: si aggiungono e si registrano subito', async () => {
+    localStorage.setItem('pb_ex_tab', 'aerobica');
+    render(<App />);
+    tocca('Aggiungi');
+    for (const n of ['Afterburner', 'Cardio LSS', 'VIR', 'Trail run', 'Loaded carry', 'Ruck']) expect(screen.getByRole('button', { name: new RegExp(`^${n}`) })).toBeTruthy();
+    const cerca = screen.getByPlaceholderText(/Cerca/);
+    fireEvent.change(cerca, { target: { value: 'bench press' } });
+    fireEvent.click(screen.getAllByText('Bench press').at(-1));
+    fireEvent.change(cerca, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Trail run/ }));   // versione unica: niente scelta
+    expect(document.body.textContent).toMatch(/TRAIL RUN come cardio/i);
+    fireEvent.change(document.querySelector('[role=dialog] input, input[inputmode]') || screen.getAllByRole('textbox')[0], { target: { value: '40' } });
+    await vi.waitFor(() => {
+      const s = JSON.parse(localStorage.getItem('pb_sessions'))[OGGI].sessione;
+      expect(s.map(e => e.condData?.condId || e.nome)).toEqual(['Panca Piana', 'cbi-2']);
+    }, 2000);
+  });
 });
