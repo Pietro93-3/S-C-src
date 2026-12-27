@@ -6,7 +6,7 @@ import { isWeightedLift, zavorraSuggerita, latestBodyweight } from "../lib/weigh
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
-import { COND_WORKOUTS, COND_CATEGORIE, CATEGORIE_CON_DISTANZA } from "../data/conditioning.js";
+import { COND_WORKOUTS, COND_CATEGORIE, CATEGORIE_CON_DISTANZA, GRUPPO_PER_CATEGORIA } from "../data/conditioning.js";
 import { RunningLog } from "./RunningAnalysis.jsx";
 import { getProtocollo } from "../data/protocols.js";
 import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
@@ -17,6 +17,8 @@ import { risultatiDiCircuito, miglioreDiSempre, confrontoUltimo, valoreRisultato
 import { statisticheGiri, fmtGiro } from "../lib/giri.js";
 import { stima6RM } from "../lib/metodo605.js";
 import { TabellaMetodo } from "./TabellaMetodo.jsx";
+import { FinisherCard, StrisciaFinisher } from "./FinisherCard.jsx";
+import { eFinisher, FINISHER_FONDO } from "../lib/finisher.js";
 import { PannelloCarichi } from "./PannelloCarichi.jsx";
 
 // ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
@@ -137,7 +139,7 @@ import { InlineSetCard } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
 import { TimerWodList } from "../components/TimerWodList.jsx";
 import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
-import { epley, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
+import { epley, recalcSession, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
 import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
 
   export function DayLog({ dkey }) {
@@ -229,6 +231,9 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
       const old = sess.sessione[ei];
       const nuovo = {
         ...old, nome: w.nome, commento: "",
+        gruppo: GRUPPO_PER_CATEGORIA[w.categoria] || null,
+        // I giri segnati erano del vecchio circuito
+        finisher: w.categoria === "finisher" ? { fatti: 0 } : undefined,
         condData: {
           condId: w.id, categoria: w.categoria, schema: w.schema || [],
           versione: "classica", versioneLabel: "Classica",
@@ -242,6 +247,16 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
       return { ...prev, [dkey]: { ...sess, titolo, sessione: sess.sessione.map((e, i) => (i === ei ? nuovo : e)) } };
     });
     setSwapCond(null);
+  };
+
+  // Giri e correzioni di un finisher: recalcSession aggiorna i totali del giorno
+  const salvaFinisher = (ei, finisher) => {
+    setSessions(prev => {
+      const sess = prev[dkey];
+      if (!sess?.sessione?.[ei]) return prev;
+      const dato = { ...finisher, ts: Date.now() };
+      return { ...prev, [dkey]: recalcSession({ ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? { ...e, finisher: dato } : e)) }) };
+    });
   };
 
   // Registra/rimuove la corsa (km + tempo) su una sessione aerobica del giorno
@@ -493,7 +508,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
          onPointerCancel={onCardCancel}
          onContextMenu={e => { if (dragRef.current) e.preventDefault(); }}
          style={{
-           background: "#141416", borderRadius: 12, marginBottom: linkedNext ? 3 : 10,
+           background: eFinisher(ex) ? FINISHER_FONDO : "#141416", borderRadius: 12, marginBottom: linkedNext ? 3 : 10,
            border: isDragging ? "1px solid #CFEF32" : (inSS ? "3px solid #4A5A2E" : "1px solid #2A2A2E"),
            borderLeft: !isDragging && inSS ? "3px solid #4A5A2E" : undefined,
            opacity: isDragging ? 0.88 : 1,
@@ -507,15 +522,16 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
            willChange: isDragging ? 'transform' : undefined,
            touchAction: 'auto',
          }}>
+         {eFinisher(ex) && <StrisciaFinisher />}
          <div style={{ padding: "12px 16px 8px" }}>
            {inSS && <div style={{ fontSize: 11, fontWeight: 700, color: "#8A8A92", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-             <span style={{ color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{ex.condData ? testoEn(ex.nome) : nomeEn(ex.nome)}</span>
+             <span style={{ color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
-               <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
+               {!eFinisher(ex) && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
                  <IconPlus size={20} />
-               </button>
+               </button>}
                <button onClick={(e) => {
                  if (exMenu && exMenu.dkey === dkey && exMenu.ei === ei) { setExMenu(null); return; }
                  const r = e.currentTarget.getBoundingClientRect();
@@ -632,6 +648,10 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                )}
              </div>
            </div>
+         ) : eFinisher(ex) ? (
+           <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)} onTimer={() => apriTimerCond(ex)} onSostituisci={() => setSwapCond(ei)}>
+             <StoricoCircuito condId={ex.condData.condId} />
+           </FinisherCard>
          ) : ex.condData ? (
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#06181A", border: "1px solid rgba(45,212,191,0.25)", borderRadius: 8, padding: 12 }}>

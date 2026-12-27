@@ -74,7 +74,7 @@ function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, on
           // Giorni futuri sempre "in programma", mai verdi: i protocolli
           // precompilano i kg, ma una seduta non ancora arrivata non è svolta.
           const done = key <= todayKey && sess && (
-            sess.sessione?.some(e => e.serie?.some(s => Number(s.kg) > 0)) ||
+            sess.sessione?.some(e => e.finisher?.fatti > 0 || e.serie?.some(s => Number(s.kg) > 0)) ||
             sess.testCompletato || sess.loggato || sess.notaLibera
           );
           return (
@@ -192,7 +192,7 @@ export function CalendarView() {
     if (movingDay) {
       if (key === movingDay) { setMovingDay(null); return; }
       const dest = sessions[key];
-      const destHasData = dest?.sessione?.some(ex => ex.serie?.some(s => Number(s.kg) > 0));
+      const destHasData = dest?.sessione?.some(ex => ex.finisher?.fatti > 0 || ex.serie?.some(s => Number(s.kg) > 0));
       if (destHasData) {
         setConfirmDlg({
           message: "Il giorno di destinazione ha già un allenamento. Vuoi scambiare le due sessioni?",
@@ -233,7 +233,7 @@ export function CalendarView() {
     // I giorni futuri sono sempre "in programma" (anello), mai verdi: i protocolli
     // precompilano i kg, ma un allenamento non ancora arrivato non è eseguito
     const isCompleted = key <= todayKey && sess && (
-      sess.sessione?.some(e => e.serie?.some(s => Number(s.kg) > 0))
+      sess.sessione?.some(e => e.finisher?.fatti > 0 || e.serie?.some(s => Number(s.kg) > 0))
     );
 
     // ── Stile Apple Calendar ──────────────────────────────────────────────────

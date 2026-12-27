@@ -896,6 +896,8 @@ export const COND_WORKOUTS = [
       "9 V-up",
       "8 Reverse Crunch",
       "7 Hanging Knee Raise",
+      "6 Hanging Leg Raise",
+      "5 Toes to Bar",
     ],
     corpo: [
       "Protocollo: 10 Sit-up · 9 V-up · 8 Reverse Crunch · 7 Hanging Knee Raise · 6 Hanging Leg Raise · 5 Toes to Bar",
@@ -985,6 +987,7 @@ export const COND_WORKOUTS = [
       "10 Hanging Knee Raise",
       "Minuto pari:",
       "30\" Plank",
+      "30\" Side Plank",
     ],
     corpo: [
       "10 minuti",
@@ -1056,6 +1059,8 @@ export const COND_WORKOUTS = [
       "2 Sit-up",
       "3 Mountain Climber per lato",
       "4 Flutter Kick per lato",
+      "5\" Hollow Hold",
+      "+1 ogni giro fino a 10",
     ],
     corpo: [
       "Scala crescente.",
@@ -1146,6 +1151,8 @@ export const COND_WORKOUTS = [
       "1' Flutter Kick",
       "1' Side Plank SX",
       "1' Side Plank DX",
+      "1' Mountain Climber",
+      "1' Barchetta",
     ],
     corpo: [
       "Senza pause.",
@@ -1198,6 +1205,7 @@ export const COND_WORKOUTS = [
       "Alterna:",
       "Hollow Hold",
       "Bicycle Crunch",
+      "Poi: 2' Plank",
     ],
     corpo: [
       "20\"/10\" · 8 round",
@@ -1216,6 +1224,7 @@ export const COND_WORKOUTS = [
       "15 Reverse Crunch",
       "15 Flutter Kick per lato",
       "30\" Side Plank SX",
+      "30\" Side Plank DX",
     ],
     corpo: [
       "4 round · 15 Sit-up · 15 Reverse Crunch · 15 Flutter Kick per lato · 30\" Side Plank SX · 30\" Side Plank DX",
@@ -1233,6 +1242,10 @@ export const COND_WORKOUTS = [
       "20\" Side Plank DX",
       "20\" Barchetta",
       "40\" Plank",
+      "40\" Side Plank SX",
+      "40\" Side Plank DX",
+      "40\" Barchetta",
+      "Poi ridiscendi",
     ],
     corpo: [
       "20\" Plank · 20\" Side Plank SX · 20\" Side Plank DX · 20\" Barchetta · 40\" Plank · 40\" Side Plank SX · 40\" Side Plank DX · 40\" Barchetta",
@@ -1251,6 +1264,8 @@ export const COND_WORKOUTS = [
       "50 Flutter Kick",
       "50 Bicycle Crunch",
       "50 Heel Touch",
+      "50 Mountain Climber per lato",
+      "50 Reverse Crunch",
     ],
     corpo: [
       "Per tempo: 50 Sit-up · 50 Flutter Kick · 50 Bicycle Crunch · 50 Heel Touch · 50 Mountain Climber per lato · 50 Reverse Crunch",
@@ -1268,6 +1283,7 @@ export const COND_WORKOUTS = [
       "20 Jumping Jack",
       "20 Mountain Climber",
       "20 Squat",
+      "30\" Plank",
     ],
     corpo: [
       "5 round · 20 Sit-up · 20 Jumping Jack · 20 Mountain Climber · 20 Squat · 30\" Plank",
@@ -1301,6 +1317,9 @@ export const COND_WORKOUTS = [
       "Completa nel minor tempo possibile:",
       "100 Sit-up",
       "100 Mountain Climber per lato (200 totali)",
+      "100 Flutter Kick per lato (200 totali)",
+      "100 V-Up",
+      "100 Bicycle Crunch per lato (200 totali)",
     ],
     corpo: [
       "Preparazione: Nessuna attrezzatura. Cronometra il tempo totale.",
@@ -1323,6 +1342,8 @@ export const COND_WORKOUTS = [
       "10 V-Up",
       "10 Sit-up",
       "10 Reverse Crunch",
+      "10 Hollow Rock",
+      "30\" Hollow Hold",
     ],
     corpo: [
       "Protocollo 10 round: 10 V-Up · 10 Sit-up · 10 Reverse Crunch · 10 Hollow Rock · 30\" Hollow Hold",

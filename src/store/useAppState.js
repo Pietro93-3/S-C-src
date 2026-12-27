@@ -951,6 +951,9 @@ const cancellaProtocollo = () => {
         // addome. recalcSession lo raccoglie e la giornata compare sotto
         // l'etichetta giusta invece che senza.
         gruppo: GRUPPO_PER_CATEGORIA[workout.categoria] || null,
+        // Parte da zero giri: nei progressi entra quello che si segna, non quello
+        // che era previsto.
+        ...(workout.categoria === "finisher" ? { finisher: { fatti: 0 } } : {}),
         condData: {
           condId: workout.id, categoria: workout.categoria, schema: workout.schema || [],
           versione: versione ? versione.id : "classica",

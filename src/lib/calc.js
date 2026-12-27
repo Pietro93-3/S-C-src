@@ -2,6 +2,7 @@
 // Nessun React. Dipendenze: data/exercises.jsx (groupOf), data/protocols.js (PROTOCOLLI).
 
 import { groupOf } from "../data/exercises.jsx";
+import { serieFinisher } from "./finisher.js";
 import { PROTOCOLLI } from "../data/protocols.js";
 
 // conditioningScalingAdvice: stub per scaling RX/Scaled WOD.
@@ -54,6 +55,8 @@ export function recalcSession(sess) {
       if (hasLoad) kg += (Number(s.kg) || 0) * (Number(s.reps) || 0);
       if (hasLoad || hasReps || hasTime) { sets++; exLogged = true; }
     });
+    const fin = serieFinisher(ex);
+    if (fin) for (const m of fin) { sets += m.serie.length; if (m.gruppo) groups.add(m.gruppo); }
     // Conta il gruppo muscolare SOLO se l'esercizio ha almeno una serie loggata.
     // Evita gonfiamento da esercizi pianificati ma non eseguiti.
     if (exLogged) {

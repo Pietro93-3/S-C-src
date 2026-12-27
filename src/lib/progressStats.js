@@ -43,10 +43,10 @@ export function sessionsToArray(sessions = {}) {
       const sesioneEseguita = s.sessione.map(ex => ({
         ...ex,
         serie: (ex.serie || []).filter(sr => sr.eseguita),
-      })).filter(ex => ex.serie.length > 0);
+      })).filter(ex => ex.serie.length > 0 || ex.finisher?.fatti > 0);
 
       if (sesioneEseguita.length === 0) continue;
-      if (!sesioneEseguita.some(ex => ex.serie.some(sr => Number(sr.kg) > 0))) continue;
+      if (!sesioneEseguita.some(ex => ex.finisher?.fatti > 0 || ex.serie.some(sr => Number(sr.kg) > 0))) continue;
       result.push({ date, ...s, sessione: sesioneEseguita });
     } else {
       const generata = !!(s.fromProtocol || s.tipoHybrid);

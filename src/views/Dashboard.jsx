@@ -1,5 +1,5 @@
 // ─── DASHBOARD / PROGRESSI ─────────────────────────────────────────────────
-import { nomeEn } from "../lib/nomiEsercizi.js";
+import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { TermineTecnico } from "../components/Glossario.jsx";
@@ -10,6 +10,7 @@ import { color, font, space, radius, tabularNums, sectionColor, ui, radiusUi, sp
 import { runningSummary, fmtPace, fmtClock } from "../lib/runningStats.js";
 import { epley } from "../lib/calc.js";
 import { LIFT_META } from "../data/operator.js";
+import { eserciziFinisher, fmtDurata, FINISHER_COLORE } from "../lib/finisher.js";
 import {
   sessionsToArray, heroTotals, consistency, rmTimeline, filterTimeline,
   trendByExercise, aggregateStats, recentEstimated1RM,
@@ -75,6 +76,7 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
   const scala = 24;                                   // fondo scala della barra
   const pct = Math.min(100, (gruppo.serieSettimana / scala) * 100);
   const pctDure = Math.min(100, (gruppo.serieDureSettimana / scala) * 100);
+  const pctFin = gruppo.serieSettimana > 0 ? pct * (gruppo.finisherSettimana / gruppo.serieSettimana) : 0;
   const daPct = (SOGLIE_SERIE.minimo / scala) * 100;
   const aPct  = (SOGLIE_SERIE.massimo / scala) * 100;
   return (
@@ -89,6 +91,10 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${pct}%`, background: stato.colore, opacity: 0.45, borderRadius: 3 }} />
         {/* Porzione portata vicino al cedimento: è quella che spinge la crescita */}
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${pctDure}%`, background: stato.colore, borderRadius: 3 }} />
+        {/* Le serie dei finisher in coda, col loro colore: sono più leggere */}
+        {gruppo.finisher > 0 && (
+          <div style={{ position: "absolute", left: `${pct - pctFin}%`, top: 0, bottom: 0, width: `${pctFin}%`, background: FINISHER_COLORE, borderRadius: 3 }} />
+        )}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
         <span style={{ fontSize: 12, color: stato.colore }}>{stato.label}</span>
@@ -96,6 +102,12 @@ function BarraGruppo({ label, gruppo, stato, frequenza, caricoMedio }) {
           {gruppo.serieDure > 0 ? `${gruppo.serieDureSettimana} vicino al cedimento` : "nessuna serie dura segnata"}
         </span>
       </div>
+      {gruppo.finisher > 0 && (
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 3 }}>
+          <span style={{ fontSize: 12, color: FINISHER_COLORE }}>di cui dai finisher</span>
+          <span style={{ fontSize: 12, color: FINISHER_COLORE, ...tabularNums }}>{gruppo.finisherSettimana}</span>
+        </div>
+      )}
       {/* Da dove arrivano le serie: senza questa riga un totale di 7 sulle braccia
           sembrerebbe tutto lavoro di curl, e non si capirebbe perché aggiungendo
           panca e trazioni il numero sale da solo. */}
@@ -318,6 +330,7 @@ export function Dashboard() {
 
   // ── Ipertrofia: serie per gruppo, andamento del blocco, fasce di ripetizioni ──
   const gruppi     = useMemo(() => serieSettimanaliPerGruppo(sessArr, { settimane: 4, todayKey: today }), [sessArr, today]);
+  const finisher   = useMemo(() => eserciziFinisher(sessArr, { giorni: 28, todayKey: today }), [sessArr, today]);
   const blocchi    = useMemo(() => confrontoBlocchi(sessArr, { settimane: 4, todayKey: today }), [sessArr, today]);
   const fasceReps  = useMemo(() => distribuzioneRipetizioni(sessArr, { giorni: 28, todayKey: today }), [sessArr, today]);
   const gruppiOrdinati = useMemo(
@@ -1005,6 +1018,23 @@ export function Dashboard() {
           ))
         )}
       </div>
+
+      {finisher.length > 0 && (
+        <div style={CARD}>
+          <TitoloCard testo="Esercizi dei finisher" nota="4 settimane" />
+          {finisher.map((m, i) => (
+            <div key={m.nome} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 50, borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontSize: 14.5, color: ui.t1 }}>{testoEn(m.nome)}</span>
+                <span style={{ display: "block", ...typeUi.meta, color: ui.t2 }}>{m.serie} serie</span>
+              </span>
+              <span style={{ fontSize: 14.5, fontWeight: 600, color: FINISHER_COLORE, textAlign: "right", ...tabularNums }}>
+                {[m.reps && `${m.reps} reps`, m.sec && fmtDurata(m.sec), m.metri && `${m.metri} m`].filter(Boolean).join(" · ") || "—"}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Sovraccarico progressivo: il blocco di 4 settimane contro il precedente */}
       {(blocchi.serie.ora > 0 || blocchi.serie.prima > 0) && (
