@@ -328,7 +328,7 @@ function Parametri({ e, settimane, set, vediMetodo }) {
 // ── Avvio ────────────────────────────────────────────────────────────────────
 
 function Avvio({ p, vai, indietro }) {
-  const { sessions, profile, setProfile, pianificaProtocollo, protocolState, cancellaProtocollo, setView, setSelectedDay } = useAppContext();
+  const { sessions, profile, bwLog, setProfile, pianificaProtocollo, protocolState, cancellaProtocollo, setView, setSelectedDay } = useAppContext();
   const compilato = useMemo(() => compilaProtocollo(p), [p]);
   const oggi = oggiChiave();
   const [giorni, setGiorni] = useState(GIORNI_PROPOSTI[compilato.giorni.length] || ["Lun"]);
@@ -343,7 +343,7 @@ function Avvio({ p, vai, indietro }) {
   const nuove = slot.length - fissi - (sostituisci ? 0 : sostituibili.length);
 
   // Le alzate su cui il protocollo calcola percentuali, col carico che userà.
-  const rif = useMemo(() => riferimentiTutti(sessions, profile), [sessions, profile]);
+  const rif = useMemo(() => riferimentiTutti(sessions, profile, { bwLog }), [sessions, profile, bwLog]);
   const alzate = [...new Map(compilato.giorni.flatMap(g => g.esercizi).filter(e => e.tipo !== "standard" && e.lift)
     .map(e => (e.lift === "frontSquat" && e.metodo !== "pct" ? ["squat", "Squat"] : [e.lift, LIFT_NOME[e.lift] || nomeEn(e.nome)]))).entries()];
 

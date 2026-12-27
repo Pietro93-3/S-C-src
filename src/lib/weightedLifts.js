@@ -33,6 +33,16 @@ export function latestBodyweight(bwLog, profile) {
   return w && w > 0 ? w : 0;
 }
 
+// Peso corporeo che si aveva in un certo giorno: l'ultima pesata fino ad allora,
+// altrimenti la prima dopo, altrimenti il profilo. Una trazione di due mesi fa ha
+// spostato il corpo di due mesi fa: sommarle il peso di oggi falsa il massimale.
+export function bodyweightAt(bwLog, profile, dateKey) {
+  const kg = k => Number(bwLog[k]?.kg) || 0;
+  const keys = Object.keys(bwLog || {}).filter(k => kg(k) > 0).sort();
+  if (!keys.length) return latestBodyweight(null, profile);
+  return kg(keys.filter(k => k <= dateKey).at(-1) || keys[0]);
+}
+
 // 1RM totale (corpo + zavorra) da una serie zavorrata realmente eseguita.
 // zavorraKg può essere 0 (corpo libero). Ritorna null se input non valido.
 export function totalOneRepMax(bodyweightKg, zavorraKg, reps) {

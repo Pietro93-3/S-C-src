@@ -431,7 +431,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
     // col massimale del profilo come riserva per le alzate mai loggate. È quello
     // che chiedono i protocolli ibridi, ed è anche l'unico numero che resta vero
     // nel tempo — il 1RM del profilo si inserisce una volta e poi invecchia.
-    const _rif = riferimentiTutti(prev, profile);
+    const _rif = riferimentiTutti(prev, profile, { bwLog });
     const _bw = latestBodyweight(bwLog, profile);
     const _daProfilo = (z) => (Number(z) > 0 && _bw > 0 ? Number(z) + _bw : 0);
     for (const slot of slots) {
@@ -538,7 +538,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
   // vive nello stato e si aggiorna dopo gli AMRAP.
   const lift531 = [...new Set(protocollo.giorni.flatMap(g => g.esercizi).filter(e => e.tipo === "percentuale_531").map(e => e.lift))];
   if (lift531.length) {
-    const rif = riferimentiTutti(sessions, profile);
+    const rif = riferimentiTutti(sessions, profile, { bwLog });
     const bw = latestBodyweight(bwLog, profile);
     const tm = { ...(ripresa?.trainingMax || {}) };
     for (const lift of lift531) {

@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { color, tabularNums, sectionColor } from "../lib/tokens.js";
 import { epley, recalcSession } from "../lib/calc.js";
+import { latestBodyweight } from "../lib/weightedLifts.js";
 import { newSerieId } from "../lib/storage.js";
 
 const ACCENT = color.accent;
@@ -12,8 +13,8 @@ const ESERCIZI = [
   { id: "squat",      nome: "Squat",               profileKey: "squat1rm" },
   { id: "bench",      nome: "Panca Piana",          profileKey: "bench1rm" },
   { id: "dead",       nome: "Stacco da Terra",      profileKey: "dead1rm" },
-  { id: "trazioni",   nome: "Trazioni Zavorrate",   profileKey: null },
-  { id: "dip",        nome: "Dip Zavorrate",        profileKey: null },
+  { id: "trazioni",   nome: "Trazioni Zavorrate",   profileKey: null, zavorra: true },
+  { id: "dip",        nome: "Dip Zavorrate",        profileKey: null, zavorra: true },
   { id: "military",   nome: "Military Press",       profileKey: "military1rm" },
 ];
 
@@ -23,8 +24,12 @@ function rmProjection(oneRM, reps) {
   return Math.round(oneRM / (1 + reps / 30) * 2) / 2;
 }
 
-function ResultTable({ oneRM }) {
-  const rows = [1, 2, 3, 4, 5, 6].map(r => ({ reps: r, kg: rmProjection(oneRM, r) }));
+const zavorra = (totale, corpo) => Math.max(0, Math.round((totale - corpo) * 2) / 2);
+
+// Con `corpo` > 0 il massimale è il totale e la tabella mostra la zavorra: le
+// ripetizioni si calcolano sul totale e il corpo si toglie alla fine.
+function ResultTable({ oneRM, corpo = 0 }) {
+  const rows = [1, 2, 3, 4, 5, 6].map(r => ({ reps: r, kg: Math.max(0, Math.round((rmProjection(oneRM, r) - corpo) * 2) / 2) }));
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0, marginTop: 10 }}>
       {rows.map(r => (
@@ -45,17 +50,19 @@ function ResultTable({ oneRM }) {
   );
 }
 
-function TestPerEsercizio({ esercizio, onComplete, onSkip }) {
+function TestPerEsercizio({ esercizio, corpo, onComplete, onSkip }) {
   const [serie, setSerie] = useState([]);
   const [kg, setKg] = useState("");
   const [reps, setReps] = useState("3");
   const [done, setDone] = useState(false);
 
   const addSerie = () => {
+    if (String(kg).trim() === "") return;
     const k = Number(String(kg).replace(",", "."));
     const r = Number(reps);
-    if (!(k > 0) || !(r > 0 && r <= 20)) return;
-    const est = epley(k, r);
+    // Zavorra zero è una serie valida: si è sollevato il corpo
+    if (!(corpo > 0 ? k >= 0 : k > 0) || !(r > 0 && r <= 20)) return;
+    const est = epley(k + corpo, r);
     setSerie(prev => [...prev, { kg: k, reps: r, est }]);
     setKg("");
     setReps("3");
@@ -75,16 +82,16 @@ function TestPerEsercizio({ esercizio, onComplete, onSkip }) {
       <div>
         <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>{nomeEn(esercizio.nome)}</div>
         <div style={{ fontSize: 12, color: "#71717A", marginBottom: 12 }}>
-          Serie migliore: {bestSet.kg} kg × {bestSet.reps} reps
+          Serie migliore: {corpo > 0 ? "+" : ""}{bestSet.kg} kg × {bestSet.reps} reps
         </div>
         <div style={{ background: "#141416", borderRadius: 12, padding: 16, border: `1px solid ${ACCENT}33` }}>
           <div style={{ fontSize: 11, fontWeight: 800, color: ACCENT, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 6 }}>
             Stima massimali
           </div>
           <div style={{ fontSize: 32, fontWeight: 900, color: ACCENT, ...tabularNums, lineHeight: 1 }}>
-            {oneRM} <span style={{ fontSize: 14, color: "#71717A" }}>kg (1RM)</span>
+            {corpo > 0 ? `+${zavorra(oneRM, corpo)}` : oneRM} <span style={{ fontSize: 14, color: "#A1A1AA" }}>{corpo > 0 ? `kg di zavorra · ${oneRM} kg col corpo` : "kg (1RM)"}</span>
           </div>
-          <ResultTable oneRM={oneRM} />
+          <ResultTable oneRM={oneRM} corpo={corpo} />
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
           <button onClick={() => onComplete(esercizio, oneRM, serie)}
@@ -112,7 +119,7 @@ function TestPerEsercizio({ esercizio, onComplete, onSkip }) {
             <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${color.divider}` }}>
               <span style={{ fontSize: 12, color: "#999" }}>Serie {i + 1}</span>
               <span style={{ fontSize: 13, color: "#ddd", ...tabularNums }}>
-                {s.kg} kg × {s.reps} → <span style={{ fontWeight: 800, color: s === bestSet ? ACCENT : "#eee" }}>{Math.round(s.est)}</span>
+                {corpo > 0 ? "+" : ""}{s.kg} kg × {s.reps} → <span style={{ fontWeight: 800, color: s === bestSet ? ACCENT : "#eee" }}>{corpo > 0 ? `+${zavorra(s.est, corpo)}` : Math.round(s.est)}</span>
               </span>
             </div>
           ))}
@@ -121,9 +128,9 @@ function TestPerEsercizio({ esercizio, onComplete, onSkip }) {
 
       <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
         <div style={{ flex: 2 }}>
-          <label style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Kg</label>
+          <label style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", display: "block", marginBottom: 4 }}>{corpo > 0 ? "Zavorra kg" : "Kg"}</label>
           <input type="number" inputMode="decimal" step="0.5" value={kg}
-            placeholder="es. 100" onChange={e => setKg(e.target.value)}
+            placeholder={corpo > 0 ? "es. 20, 0 a corpo libero" : "es. 100"} onChange={e => setKg(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") addSerie(); }}
             style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box" }} />
         </div>
@@ -157,7 +164,8 @@ function TestPerEsercizio({ esercizio, onComplete, onSkip }) {
 }
 
 export function TestMaxView() {
-  const { setView, setProfile, setSessions, todayKeyNow } = useAppContext();
+  const { setView, profile, bwLog, setProfile, setSessions, todayKeyNow } = useAppContext();
+  const peso = latestBodyweight(bwLog, profile);
   const [step, setStep] = useState("scegli");
   const [selected, setSelected] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -174,14 +182,14 @@ export function TestMaxView() {
   };
 
   const onComplete = useCallback((esercizio, oneRM, serie) => {
-    setResults(prev => ({ ...prev, [esercizio.id]: { nome: esercizio.nome, oneRM, profileKey: esercizio.profileKey, serie } }));
+    setResults(prev => ({ ...prev, [esercizio.id]: { nome: esercizio.nome, oneRM, profileKey: esercizio.profileKey, serie, corpo: esercizio.zavorra ? peso : 0 } }));
     const nextIdx = currentIdx + 1;
     if (nextIdx < selected.length) {
       setCurrentIdx(nextIdx);
     } else {
       setStep("riepilogo");
     }
-  }, [currentIdx, selected]);
+  }, [currentIdx, selected, peso]);
 
   const onSkip = useCallback((esercizio) => {
     const nextIdx = currentIdx + 1;
@@ -252,8 +260,9 @@ export function TestMaxView() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
             {ESERCIZI.map(ex => {
               const sel = selected.includes(ex.id);
+              const mancaPeso = ex.zavorra && !(peso > 0);
               return (
-                <button key={ex.id} onClick={() => toggle(ex.id)}
+                <button key={ex.id} onClick={() => toggle(ex.id)} disabled={mancaPeso}
                   style={{
                     display: "flex", alignItems: "center", gap: 12,
                     padding: "14px 16px", borderRadius: 10,
@@ -270,7 +279,7 @@ export function TestMaxView() {
                   }}>
                     {sel ? "✓" : ""}
                   </div>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: sel ? "#fff" : "#aaa" }}>{nomeEn(ex.nome)}</span>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: sel ? "#fff" : "#aaa" }}>{nomeEn(ex.nome)}{ex.zavorra ? <span style={{ fontWeight: 400, fontSize: 13, color: "#A1A1AA" }}>{mancaPeso ? " · scrivi prima il tuo peso in Nutrizione" : ` · peso ${String(peso).replace(".", ",")} kg`}</span> : null}</span>
                 </button>
               );
             })}
@@ -303,6 +312,7 @@ export function TestMaxView() {
           <TestPerEsercizio
             key={currentEx.id}
             esercizio={currentEx}
+            corpo={currentEx.zavorra ? peso : 0}
             onComplete={onComplete}
             onSkip={onSkip}
           />
@@ -322,21 +332,21 @@ export function TestMaxView() {
             <div key={r.nome} style={{ background: "#141416", borderRadius: 12, padding: 16, marginBottom: 10, border: `1px solid ${ACCENT}22` }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
                 <span style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{nomeEn(r.nome)}</span>
-                <span style={{ fontSize: 22, fontWeight: 900, color: ACCENT, ...tabularNums }}>{r.oneRM} kg</span>
+                <span style={{ fontSize: 22, fontWeight: 900, color: ACCENT, ...tabularNums }}>{r.corpo > 0 ? `+${zavorra(r.oneRM, r.corpo)}` : r.oneRM} kg</span>
               </div>
-              <ResultTable oneRM={r.oneRM} />
+              <ResultTable oneRM={r.oneRM} corpo={r.corpo} />
             </div>
           ))}
 
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-            {Object.values(results).some(r => r.profileKey) && (
+            {Object.values(results).length > 0 && (
               <button onClick={salvaEChiudi}
                 style={{ flex: 1, background: ACCENT, color: "#1a1a00", border: "none", borderRadius: 10, padding: "14px 0", fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                 Salva massimali
               </button>
             )}
             <button onClick={() => setView("dashboard")}
-              style={{ flex: Object.values(results).some(r => r.profileKey) ? 0 : 1, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, padding: "14px 20px", color: "#aaa", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ flex: Object.values(results).length > 0 ? 0 : 1, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, padding: "14px 20px", color: "#aaa", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
               Chiudi
             </button>
           </div>

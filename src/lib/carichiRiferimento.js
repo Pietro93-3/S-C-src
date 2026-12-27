@@ -16,6 +16,7 @@
 // con quello che vanno confrontate le percentuali dei metodi.
 import { epley, calcolaCaricoKg } from "./calc.js";
 import { EXERCISE_CATEGORIES, isTimedExercise, groupOf } from "../data/exercises.jsx";
+import { bodyweightAt } from "./weightedLifts.js";
 import { oggiChiave, giorniPrima } from "./dateKeys.js";
 
 export const GIORNI_RIFERIMENTO = 30;
@@ -56,14 +57,27 @@ export function serieSvolta(s, ex, sess) {
   return !(ex?.fromProtocol || ex?.fromHybrid || sess?.fromProtocol || sess?.fromHybrid || sess?.tipoHybrid);
 }
 
+// Il carico davvero spostato da una serie, o null se non si può sapere.
+// Trazioni e dip: corpo di quel giorno più zavorra. Senza zavorra scritta è una
+// serie a corpo libero, e vale come tale — ma solo se l'utente ha lasciato un
+// segno: un esercizio appena aggiunto ha già 8 ripetizioni e il campo kg vuoto.
+export function caricoSpostato(s, ex, sess, pesoAlGiorno) {
+  const kg = Number(s.kg) || 0;
+  if (!eZavorrato(ex.nome)) return kg > 0 ? kg : null;
+  if (!(pesoAlGiorno > 0)) return null;
+  if (kg > 0) return kg + pesoAlGiorno;
+  return s.ts || s.eseguita || s.sforzo || (s.rir !== "" && s.rir != null) ? pesoAlGiorno : null;
+}
+
 // Riferimenti ricavati dai log. Ritorna { [lift]: { valore, data } } con il
 // migliore per ciascun lift e il giorno in cui è stato ottenuto.
-export function riferimentiDaiLog(sessions = {}, { pesoCorporeo = 0, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
+export function riferimentiDaiLog(sessions = {}, { profile = {}, bwLog = null, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
   const oggi = todayKey || oggiChiave();
   const dal = giorniPrima(oggi, giorni);
   const out = {};
   for (const [data, sess] of Object.entries(sessions || {})) {
     if (data < dal || data > oggi) continue;
+    const peso = bodyweightAt(bwLog, profile, data);
     for (const ex of sess?.sessione || []) {
       // Si va per nome esatto e non per ex.lift: le varianti del protocollo
       // ("Stacco deficit", "Panca con fermo") portano la stessa etichetta di lift
@@ -73,10 +87,8 @@ export function riferimentiDaiLog(sessions = {}, { pesoCorporeo = 0, giorni = GI
       if (!lift) continue;
       for (const s of ex.serie || []) {
         const reps = Number(s.reps);
-        let kg = Number(s.kg);
-        if (!reps || reps > REPS_MAX_STIMA || !kg || !serieSvolta(s, ex, sess)) continue;
-        if (LIFT_ZAVORRATI.has(lift) && pesoCorporeo > 0) kg += pesoCorporeo;
-        const stima = epley(kg, reps);
+        if (!reps || reps > REPS_MAX_STIMA || !serieSvolta(s, ex, sess)) continue;
+        const stima = epley(caricoSpostato(s, ex, sess, peso), reps);
         if (!stima) continue;
         const val = Math.round(stima * 2) / 2;
         if (!out[lift] || val > out[lift].valore) out[lift] = { valore: val, data };
@@ -90,9 +102,8 @@ export function riferimentiDaiLog(sessions = {}, { pesoCorporeo = 0, giorni = GI
 // Prima il riferimento recente, poi il massimale del profilo come riserva.
 // Con `dettaglio: true` ogni voce diventa { valore, fonte, data } — serve alla
 // UI per dire da dove arriva il numero invece di mostrarlo e basta.
-export function carichiRiferimento(sessions = {}, profile = {}, { giorni = GIORNI_RIFERIMENTO, todayKey, dettaglio = false } = {}) {
-  const bw = Number(profile?.weight) || 0;
-  const recenti = riferimentiDaiLog(sessions, { pesoCorporeo: bw, giorni, todayKey });
+export function carichiRiferimento(sessions = {}, profile = {}, { giorni = GIORNI_RIFERIMENTO, todayKey, dettaglio = false, bwLog = null } = {}) {
+  const recenti = riferimentiDaiLog(sessions, { profile, bwLog, giorni, todayKey });
   const out = {};
   const lifts = new Set([...Object.keys(recenti), ...Object.keys(CAMPO_PROFILO)]);
   for (const lift of lifts) {
@@ -131,7 +142,7 @@ const chiaveEsercizio = nome => LIFT_DA_NOME[normNome(nome)] || normNome(nome);
 // Trazioni e dip: i kg segnati sono zavorra anche quando il nome non lo dice.
 // Fuori quelle con l'elastico (i kg sarebbero un aiuto) e i dip su panca, dove
 // il peso corporeo sollevato è solo una parte.
-const eZavorrato = nome => {
+export const eZavorrato = nome => {
   const n = normNome(nome);
   return LIFT_ZAVORRATI.has(LIFT_DA_NOME[n]) || (/^(trazioni|dip)\b/.test(n) && !/elastico|assistit|su panca/.test(n));
 };
@@ -154,35 +165,33 @@ export const chiaveCarico = nome => (liftDaNome(nome) || (eZavorrato(nome) ? nul
 
 // Tutti i riferimenti in una mappa sola: gli esercizi qualsiasi dal diario, e
 // sopra i fondamentali con la loro regola (30 giorni, poi profilo).
-export function riferimentiTutti(sessions = {}, profile = {}, { todayKey } = {}) {
-  const bw = Number(profile?.weight) || 0;
+export function riferimentiTutti(sessions = {}, profile = {}, { todayKey, bwLog = null } = {}) {
   const out = {};
-  for (const [k, v] of Object.entries(indiceEsercizi(sessions, { pesoCorporeo: bw, todayKey }))) {
+  for (const [k, v] of Object.entries(indiceEsercizi(sessions, { profile, bwLog, todayKey }))) {
     if (eZavorrato(k) && !LIFT_ZAVORRATI.has(k)) continue;
     out[k] = (v.recente || v.indicativo || v.storico).valore;
   }
-  Object.assign(out, carichiRiferimento(sessions, profile, { todayKey }));
+  Object.assign(out, carichiRiferimento(sessions, profile, { todayKey, bwLog }));
   out.frontSquat = out["front squat"] || (out.squat ? Math.round(out.squat * 0.75 * 2) / 2 : 0);
   return out;
 }
 
 // Una passata sola sul diario: { [chiave]: { recente, indicativo, storico } }.
 // `storico` è la migliore serie dell'ultima seduta utile fuori finestra.
-export function indiceEsercizi(sessions = {}, { pesoCorporeo = 0, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
+export function indiceEsercizi(sessions = {}, { profile = {}, bwLog = null, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
   const oggi = todayKey || oggiChiave();
   const dal = giorniPrima(oggi, giorni);
   const out = {};
   for (const data of Object.keys(sessions || {}).sort()) {
     if (data > oggi) continue;
     const sess = sessions[data];
+    const peso = bodyweightAt(bwLog, profile, data);
     for (const ex of sess?.sessione || []) {
-      const zav = eZavorrato(ex.nome);
-      if (zav && !(pesoCorporeo > 0)) continue;
       const k = chiaveEsercizio(ex.nome);
       for (const s of ex.serie || []) {
-        const reps = Number(s.reps), kg = Number(s.kg);
-        if (!(reps > 0) || reps > REPS_MAX_INDICATIVA || !(kg > 0) || !serieSvolta(s, ex, sess)) continue;
-        const valore = epley(zav ? kg + pesoCorporeo : kg, reps);
+        const reps = Number(s.reps);
+        if (!(reps > 0) || reps > REPS_MAX_INDICATIVA || !serieSvolta(s, ex, sess)) continue;
+        const valore = epley(caricoSpostato(s, ex, sess, peso), reps);
         if (!valore) continue;
         const voce = (out[k] ||= {});
         const tipo = data < dal ? "storico" : reps <= REPS_MAX_STIMA ? "recente" : "indicativo";

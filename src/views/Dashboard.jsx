@@ -312,7 +312,6 @@ export function Dashboard() {
     todayKeyNow,
     operatorState,
     setOperatorState,
-    setShowOperatorSetup,
   } = useAppContext();
   const today = todayKeyNow ? todayKeyNow() : null;
 
@@ -536,7 +535,7 @@ export function Dashboard() {
       return next;
     });
     setOperatorState({ ...operatorState, bilancioConsumato: true });
-    setShowOperatorSetup(true);
+    setView("feedback"); // i carichi nuovi si usano creando un protocollo
   };
   const ignoraBilancio = () => setOperatorState({ ...operatorState, bilancioConsumato: true });
 

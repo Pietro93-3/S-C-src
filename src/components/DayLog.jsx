@@ -277,16 +277,16 @@ import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi }
   // `dettaglio` porta anche la fonte, così la UI può dirlo invece di lasciar
   // credere che sia sempre il valore inserito a mano.
   const riferimenti = useMemo(
-    () => carichiRiferimento(sessions, profile, { dettaglio: true }),
-    [sessions, profile]
+    () => carichiRiferimento(sessions, profile, { dettaglio: true, bwLog }),
+    [sessions, profile, bwLog]
   );
   // La stessa cosa in forma piatta, per i metodi che vogliono { squat: 140, … }.
-  const rmsRiferimento = useMemo(() => riferimentiTutti(sessions, profile), [sessions, profile]);
+  const rmsRiferimento = useMemo(() => riferimentiTutti(sessions, profile, { bwLog }), [sessions, profile, bwLog]);
 
   // Per tutti gli altri esercizi: una passata sola sul diario, solo per il pannello.
   const indiceCarichi = useMemo(
-    () => indiceEsercizi(sessions, { pesoCorporeo: Number(profile?.weight) || 0 }),
-    [sessions, profile]
+    () => indiceEsercizi(sessions, { profile, bwLog }),
+    [sessions, profile, bwLog]
   );
 
   const [rmOpenMap, setRmOpenMap] = useState({});
@@ -595,8 +595,8 @@ import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi }
          </div>
          {/* ── Carichi di riferimento: 100–65% per ogni esercizio con un carico ── */}
          <PannelloCarichi
-           dati={pannelloCarichi(ex, { riferimenti, indice: indiceCarichi, pesoCorporeo: Number(profile?.weight) || 0 })}
-           pesoCorporeo={Number(profile?.weight) || 0}
+           dati={pannelloCarichi(ex, { riferimenti, indice: indiceCarichi, pesoCorporeo: latestBodyweight(bwLog, profile) })}
+           pesoCorporeo={latestBodyweight(bwLog, profile)}
            aperto={!!rmOpenMap[ei]}
            onToggle={() => setRmOpenMap(m => ({ ...m, [ei]: !m[ei] }))}
          />

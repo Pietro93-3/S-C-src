@@ -9,7 +9,7 @@ const fa = n => giorniPrima(OGGI, n);
 const giorno = (nome, serie, extra = {}) => ({ sessione: [{ nome, serie, ...extra }] });
 const pannello = (nome, sessions, profile = { weight: 80 }, extra = {}) => pannelloCarichi({ nome, ...extra }, {
   riferimenti: carichiRiferimento(sessions, profile, { todayKey: OGGI, dettaglio: true }),
-  indice: indiceEsercizi(sessions, { pesoCorporeo: profile.weight || 0, todayKey: OGGI }),
+  indice: indiceEsercizi(sessions, { profile, todayKey: OGGI }),
   pesoCorporeo: profile.weight || 0,
 });
 
