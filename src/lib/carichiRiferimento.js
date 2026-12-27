@@ -14,7 +14,8 @@
 // Trazioni e dip zavorrate: nel diario si segna la ZAVORRA, ma la fatica la fa
 // il sistema peso corporeo + zavorra. Il riferimento è quindi il TOTALE, ed è
 // con quello che vanno confrontate le percentuali dei metodi.
-import { epley } from "./calc.js";
+import { epley, calcolaCaricoKg } from "./calc.js";
+import { EXERCISE_CATEGORIES, isTimedExercise, groupOf } from "../data/exercises.jsx";
 import { oggiChiave, giorniPrima } from "./dateKeys.js";
 
 export const GIORNI_RIFERIMENTO = 30;
@@ -96,5 +97,107 @@ export function carichiRiferimento(sessions = {}, profile = {}, { giorni = GIORN
 
 // Etichetta breve per la UI: "forma attuale" o "1RM profilo".
 export function etichettaFonte(fonte) {
-  return fonte === "recente" ? "forma attuale" : "1RM profilo";
+  if (fonte === "recente") return "forma attuale";
+  if (fonte === "indicativo") return "stima indicativa";
+  if (fonte === "storico") return "ultimo dato";
+  return "1RM profilo";
+}
+
+// ─── TUTTI GLI ESERCIZI ───────────────────────────────────────────────────────
+// Sopra ci sono i soli lift da cui nascono i carichi dei metodi. Qui la stessa
+// domanda — "quanto valgo oggi su questo esercizio?" — per qualsiasi nome del
+// diario, a uso del solo pannello informativo: i metodi non leggono da qui.
+export const PERCENTUALI = [100, 95, 90, 85, 80, 75, 70, 65];
+
+// Su curl, alzate e macchine le serie da 6 non si fanno quasi mai. Fino a 12
+// ripetizioni la stima si accetta, ma va dichiarata come indicativa.
+export const REPS_MAX_INDICATIVA = 12;
+
+const normNome = nome => String(nome || "").trim().toLowerCase();
+const chiaveEsercizio = nome => LIFT_DA_NOME[normNome(nome)] || normNome(nome);
+
+// Trazioni e dip: i kg segnati sono zavorra anche quando il nome non lo dice.
+// Fuori quelle con l'elastico (i kg sarebbero un aiuto) e i dip su panca, dove
+// il peso corporeo sollevato è solo una parte.
+const eZavorrato = nome => {
+  const n = normNome(nome);
+  return LIFT_ZAVORRATI.has(LIFT_DA_NOME[n]) || (/^(trazioni|dip)\b/.test(n) && !/elastico|assistit|su panca/.test(n));
+};
+
+const CORPO_LIBERO = new Set(
+  [...EXERCISE_CATEGORIES["Corpo libero"], ...EXERCISE_CATEGORIES["Calisthenics"]].map(normNome)
+);
+
+// Una serie precompilata dal protocollo ha già kg e ripetizioni: conta solo se
+// l'utente ci ha messo mano (`ts`) o l'ha spuntata (`eseguita`).
+const svolta = (s, ex, sess) =>
+  !!(s.ts || s.eseguita) || !(ex.fromProtocol || ex.fromHybrid || sess.fromProtocol);
+
+// Una passata sola sul diario: { [chiave]: { recente, indicativo, storico } }.
+// `storico` è la migliore serie dell'ultima seduta utile fuori finestra.
+export function indiceEsercizi(sessions = {}, { pesoCorporeo = 0, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
+  const oggi = todayKey || oggiChiave();
+  const dal = giorniPrima(oggi, giorni);
+  const out = {};
+  for (const data of Object.keys(sessions || {}).sort()) {
+    if (data > oggi) continue;
+    const sess = sessions[data];
+    for (const ex of sess?.sessione || []) {
+      const zav = eZavorrato(ex.nome);
+      if (zav && !(pesoCorporeo > 0)) continue;
+      const k = chiaveEsercizio(ex.nome);
+      for (const s of ex.serie || []) {
+        const reps = Number(s.reps), kg = Number(s.kg);
+        if (!(reps > 0) || reps > REPS_MAX_INDICATIVA || !(kg > 0) || !svolta(s, ex, sess)) continue;
+        const valore = epley(zav ? kg + pesoCorporeo : kg, reps);
+        if (!valore) continue;
+        const voce = (out[k] ||= {});
+        const tipo = data < dal ? "storico" : reps <= REPS_MAX_STIMA ? "recente" : "indicativo";
+        const prima = voce[tipo];
+        // Fuori finestra vince la seduta più vicina a oggi, non il vecchio record.
+        if (!prima || valore > prima.valore || (tipo === "storico" && data > prima.data)) {
+          voce[tipo] = { valore, data };
+        }
+      }
+    }
+  }
+  return out;
+}
+
+// Cosa mostra il pannello per un esercizio:
+//   null                 → niente pannello (a tempo, circuiti, corpo libero)
+//   { manca: "peso" }    → zavorrato, ma senza peso corporeo non c'è un totale
+//   { manca: "serie" }   → nessuna serie utile
+//   { valore, fonte, data, zavorra, righe: [{ pct, rm, kg }] }
+// `riferimenti` è la mappa con dettaglio dei metodi: sui fondamentali comanda
+// lei, così il pannello e le tabelle dei metodi dicono lo stesso numero.
+export function pannelloCarichi(ex, { riferimenti = {}, indice = {}, pesoCorporeo = 0 } = {}) {
+  const nome = ex?.nome;
+  if (!nome || isTimedExercise(nome)) return null;
+  if (ex.hicData || ex.condData || ex.enduranceData || ex.seData || ex.wodData) return null;
+  if (groupOf(nome) === "Conditioning") return null;
+
+  const zavorra = eZavorrato(nome);
+  const libero = CORPO_LIBERO.has(normNome(nome));
+  if (libero && !zavorra) return null;
+  if (zavorra && !(pesoCorporeo > 0)) return libero ? null : { manca: "peso" };
+
+  const k = chiaveEsercizio(nome);
+  const v = indice[k] || {};
+  let voce = riferimenti[k] || null;
+  for (const fonte of ["recente", "indicativo", "storico"]) {
+    if (!voce && v[fonte]) voce = { ...v[fonte], fonte };
+  }
+  if (!voce) return libero ? null : { manca: "serie" };
+
+  const righe = PERCENTUALI.map(pct => {
+    const tot = calcolaCaricoKg(voce.valore, pct);
+    return {
+      pct,
+      // Epley al contrario: quante ripetizioni regge quella percentuale.
+      rm: pct === 100 ? 1 : Math.round(30 * (100 / pct - 1)),
+      kg: zavorra ? Math.max(0, Math.round((tot - pesoCorporeo) * 2) / 2) : tot,
+    };
+  });
+  return { ...voce, zavorra, righe };
 }

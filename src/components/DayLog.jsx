@@ -16,6 +16,7 @@ import { risultatiDiCircuito, miglioreDiSempre, confrontoUltimo, valoreRisultato
 import { statisticheGiri, fmtGiro } from "../lib/giri.js";
 import { stima6RM } from "../lib/metodo605.js";
 import { TabellaMetodo } from "./TabellaMetodo.jsx";
+import { PannelloCarichi } from "./PannelloCarichi.jsx";
 
 // ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
 function CondSwapModal({ currentId, onPick, onClose }) {
@@ -136,7 +137,7 @@ import { CardioList } from "../components/CardioList.jsx";
 import { TimerWodList } from "../components/TimerWodList.jsx";
 import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
 import { epley, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
-import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from "../lib/carichiRiferimento.js";
+import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
 
   export function DayLog({ dkey }) {
   const {
@@ -254,7 +255,7 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
   };
 
   // ── Carichi di riferimento ───────────────────────────────────────────────
-  // Un solo numero per alzata, usato ovunque: nel banner RM 1–8, nelle tabelle
+  // Un solo numero per alzata, usato ovunque: nel pannello 100–65%, nelle tabelle
   // dei metodi e nei banner dei protocolli. Viene dagli ultimi 30 giorni di
   // allenamento, col massimale del profilo come riserva (vedi carichiRiferimento).
   // `dettaglio` porta anche la fonte, così la UI può dirlo invece di lasciar
@@ -269,6 +270,12 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
     for (const [lift, v] of Object.entries(riferimenti)) out[lift] = v.valore;
     return out;
   }, [riferimenti]);
+
+  // Per tutti gli altri esercizi: una passata sola sul diario, solo per il pannello.
+  const indiceCarichi = useMemo(
+    () => indiceEsercizi(sessions, { pesoCorporeo: Number(profile?.weight) || 0 }),
+    [sessions, profile]
+  );
 
   const [rmOpenMap, setRmOpenMap] = useState({});
   const [tabOpenMap, setTabOpenMap] = useState({});
@@ -573,48 +580,13 @@ import { carichiRiferimento, LIFT_DA_NOME, LIFT_ZAVORRATI, etichettaFonte } from
              return <div style={{ color: "#9aa", fontSize: 12, marginTop: 3, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
            })()}
          </div>
-         {/* ── Banner RM 1–8: carichi di riferimento dalla forma attuale ── */}
-         {(() => {
-           const liftKey = LIFT_DA_NOME[(ex.nome || "").trim().toLowerCase()];
-           if (!liftKey) return null;
-           const voce = riferimenti[liftKey];
-           if (!voce) return null;
-           const rm1 = voce.valore;   // per pullupZav/dipZav è il totale (bw+zavorra)
-           const isWeighted = LIFT_ZAVORRATI.has(liftKey);
-           const bw = isWeighted ? (Number(profile?.weight) || 0) : 0;
-           const isOpen = !!rmOpenMap[ei];
-           // nRM totale → se zavorrato, mostra la zavorra (totale - bw), mai sotto 0
-           const rms = Array.from({ length: 8 }, (_, i) => {
-             const tot = Math.round((rm1 / (1 + (i + 1) / 30)) * 2) / 2;
-             return isWeighted ? Math.max(0, Math.round((tot - bw) * 2) / 2) : tot;
-           });
-           return (
-             <div style={{ borderTop: "1px solid #1e1e22", borderBottom: "1px solid #1e1e22" }}>
-               <button
-                 onClick={() => setRmOpenMap(m => ({ ...m, [ei]: !m[ei] }))}
-                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "7px 14px", background: "#0d0d0f", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
-                 <span style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.5, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 5 }}>
-                   Carichi di riferimento
-                   <span style={{ fontWeight: 400, color: "#555", fontSize: 10, textTransform: "none", letterSpacing: 0 }}>
-                     · {etichettaFonte(voce.fonte)}{isWeighted && bw > 0 ? ` · zavorra (bw ${bw} kg)` : ""}
-                   </span>
-                 </span>
-                 <span style={{ color: "#555", transform: isOpen ? "rotate(180deg)" : "none", display: "inline-flex", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
-               </button>
-               {isOpen && (
-                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", background: "#1a1a1e" }}>
-                   {rms.map((kg, i) => (
-                     <div key={i} style={{ background: "#0d0d0f", padding: "8px 4px 7px", textAlign: "center", borderTop: i >= 4 ? "1px solid #1a1a1e" : undefined, borderRight: (i + 1) % 4 !== 0 ? "1px solid #1a1a1e" : undefined }}>
-                       <div style={{ fontSize: 10, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.3, marginBottom: 3 }}>{i + 1}RM</div>
-                       <div style={{ fontSize: 15, fontWeight: 900, color: "#eee", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{kg}</div>
-                       <div style={{ fontSize: 9, color: "#555", marginTop: 2 }}>{i === 0 ? "100%" : `${Math.round(3000 / (31 + i))}%`}</div>
-                     </div>
-                   ))}
-                 </div>
-               )}
-             </div>
-           );
-         })()}
+         {/* ── Carichi di riferimento: 100–65% per ogni esercizio con un carico ── */}
+         <PannelloCarichi
+           dati={pannelloCarichi(ex, { riferimenti, indice: indiceCarichi, pesoCorporeo: Number(profile?.weight) || 0 })}
+           pesoCorporeo={Number(profile?.weight) || 0}
+           aperto={!!rmOpenMap[ei]}
+           onToggle={() => setRmOpenMap(m => ({ ...m, [ei]: !m[ei] }))}
+         />
          {/* ── Tabella del metodo: progressione completa, riga corrente evidenziata ── */}
          {(() => {
            const dati = tabellaMetodo({
