@@ -16,7 +16,7 @@ import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pct
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario } from "../lib/schedule.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
-import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaFatta } from "../lib/progressoProtocollo.js";
+import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { ExercisesView } from "./ExercisesView.jsx";
@@ -104,7 +104,7 @@ function Elenco({ crea, vai }) {
   const oggi = oggiChiave();
   // Sedute messe in calendario da protocolli che non sono quello in corso.
   const vecchie = useMemo(() => Object.keys(sessions).filter(k => k > oggi && generata(sessions[k])
-    && !sedutaFatta(sessions[k]) && !(protocolState?.protocolloId && sessions[k].protocolloId === protocolState.protocolloId)), [sessions, protocolState, oggi]);
+    && !sedutaToccata(sessions[k]) && !(protocolState?.protocolloId && sessions[k].protocolloId === protocolState.protocolloId)), [sessions, protocolState, oggi]);
 
   return (
     <>
@@ -339,7 +339,7 @@ function Avvio({ p, vai, indietro }) {
 
   const slot = useMemo(() => generaSlotCalendario({ protocollo: compilato, giorni, dataDal: dal }), [compilato, giorni, dal]);
   const occupati = slot.filter(s => sessions[s.date]?.sessione?.length && sessions[s.date].protocolloId !== p.id);
-  const sostituibili = occupati.filter(s => generata(sessions[s.date]) && !sedutaFatta(sessions[s.date]) && !(sessions[s.date].fromProtocol && sessions[s.date].sessione.some(e => !e.fromProtocol)));
+  const sostituibili = occupati.filter(s => generata(sessions[s.date]) && !sedutaToccata(sessions[s.date]) && !(sessions[s.date].fromProtocol && sessions[s.date].sessione.some(e => !e.fromProtocol)));
   const fissi = occupati.length - sostituibili.length;
   const nuove = slot.length - fissi - (sostituisci ? 0 : sostituibili.length);
 

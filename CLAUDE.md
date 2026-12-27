@@ -83,6 +83,10 @@ src/
 - **I protocolli precompilano kg *e* ripetizioni.** Per distinguere una seduta svolta
   da una solo programmata serve il timbro `ts` (lo scrive `updateSet`) o la spunta
   `eseguita`. Guardare i numeri non basta: c'è già scritto tutto.
+- **Verde = fatto, ovunque** (riquadro della serie, pallini del calendario): si decide solo con
+  `serieSvolta` / `sedutaFatta`. Le serie aggiunte o copiate dall'app nascono con `daFare: true`,
+  che vince sugli altri segni e lo toglie `updateSet`. Per sapere se una seduta si può
+  riscrivere o cancellare usare `sedutaToccata`.
 - **I carichi dei metodi vengono dai *carichi di riferimento***
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.

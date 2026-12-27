@@ -38,7 +38,7 @@ export function sessionsToArray(sessions = {}) {
       // pre-calcolate non spuntate non inquinano mai le statistiche.
       const sesioneEseguita = s.sessione.map(ex => ({
         ...ex,
-        serie: (ex.serie || []).filter(sr => sr.eseguita),
+        serie: (ex.serie || []).filter(sr => !sr.daFare && (sr.eseguita || sr.ts)),
       })).filter(ex => ex.serie.length > 0 || ex.finisher?.fatti > 0);
 
       if (sesioneEseguita.length === 0) continue;

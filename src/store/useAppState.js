@@ -19,7 +19,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
 import { latestBodyweight, isWeightedLift, zavorraFromTotal } from "../lib/weightedLifts.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { compilaProtocollo } from "../lib/metodi.js";
-import { sedutaFatta } from "../lib/progressoProtocollo.js";
+import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
 import { recalcSession, lastTimeForExercise } from "../lib/calc.js";
 
@@ -342,7 +342,7 @@ const eliminaProtocollo = (id) => {
 // Toglie dal calendario le sedute indicate, tranne quelle con qualcosa di svolto.
 const togliSeduteFuture = (chiavi) => setSessions(prev => {
   const next = { ...prev };
-  for (const k of chiavi) if (next[k] && !sedutaFatta(next[k])) delete next[k];
+  for (const k of chiavi) if (next[k] && !sedutaToccata(next[k])) delete next[k];
   return next;
 });
 
@@ -441,7 +441,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
       const gia = next[slot.date];
       if (gia?.sessione?.length) {
         const generata = gia.fromProtocol || gia.fromHybrid || gia.tipoHybrid;
-        if (!generata || sedutaFatta(gia)) continue;
+        if (!generata || sedutaToccata(gia)) continue;
         if (gia.fromProtocol && gia.sessione.some(e => !e.fromProtocol)) continue; // ci ha aggiunto qualcosa l'utente
         if (gia.protocolloId !== protocollo.id && !sostituisci) continue;
       }
@@ -634,8 +634,21 @@ const cancellaProtocollo = () => {
       // durata della seduta come (ultimo − primo timestamp), senza un cronometro fragile. Non si timbra
       // quando si svuota un campo, per non spostare i confini temporali cancellando un dato.
       const writesValue = ("kg" in patch && patch.kg !== "" && patch.kg != null) || ("reps" in patch && patch.reps !== "" && patch.reps != null);
-      const stamped = writesValue ? { ...patch, ts: Date.now() } : patch;
-      sess.sessione[ei].serie[si] = { ...sess.sessione[ei].serie[si], ...stamped };
+      const oggi = todayKeyNow();
+      const spunta = patch.eseguita === true;
+      const segnaFatta = writesValue || spunta || !!patch.sforzo || (patch.rir !== "" && patch.rir != null);
+      const stamped = { ...patch };
+      if (key > oggi) {
+        // Un giorno che deve arrivare si prepara, non si svolge
+        if (segnaFatta) stamped.daFare = true;
+      } else {
+        // La spunta messa nei giorni dopo non sposta l'orario della seduta
+        if (writesValue || (spunta && key === oggi)) stamped.ts = Date.now();
+        if (segnaFatta) stamped.daFare = undefined;
+      }
+      const nuova = { ...sess.sessione[ei].serie[si], ...stamped };
+      for (const k of ["daFare", "ts"]) if (nuova[k] === undefined) delete nuova[k];
+      sess.sessione[ei].serie[si] = nuova;
       // BUG 15: recalcSession è costoso su sessioni grandi (P3: 50+ serie) — eseguilo solo
       // quando l'utente ha effettivamente inserito un valore, non ad ogni keystroke intermedio.
       return ("kg" in patch || "reps" in patch || "sec" in patch) ? { ...prev, [key]: recalcSession(sess) } : { ...prev, [key]: sess };
@@ -672,7 +685,7 @@ const cancellaProtocollo = () => {
           const next = { ...prev };
           for (const k of Object.keys(prev)) {
             const g = prev[k];
-            if (k <= key || g?.protocolloId !== protocolState.protocolloId || sedutaFatta(g)) continue;
+            if (k <= key || g?.protocolloId !== protocolState.protocolloId || sedutaToccata(g)) continue;
             if (!g.sessione?.some(e => e.tipo === 'percentuale_531' && e.lift === lift)) continue;
             next[k] = { ...g, sessione: g.sessione.map(e => {
               if (e.tipo !== 'percentuale_531' || e.lift !== lift) return e;
@@ -712,7 +725,7 @@ const cancellaProtocollo = () => {
         const top = lt && topSetOf(lt.serie);
         if (top) { kg = top.kg; reps = top.reps; }
       }
-      serie.push({ _id: newSerieId(), kg, reps, sforzo: null });
+      serie.push({ _id: newSerieId(), kg, reps, sforzo: null, daFare: true });
       return { ...prev, [key]: recalcSession(sess) };
     });
   };
@@ -952,7 +965,7 @@ const cancellaProtocollo = () => {
       // prima serie: prendi i kg dell'ultima volta che hai fatto questo esercizio
       const lt = lastTimeForExercise(prev, name, key);
       const top = lt && topSetOf(lt.serie);
-      base.sessione.push({ nome: name, lift: null, rec: "", rir: "", serie: [{ _id: newSerieId(), kg: top ? top.kg : "", reps: top ? top.reps : 8, sforzo: null }] });
+      base.sessione.push({ nome: name, lift: null, rec: "", rir: "", serie: [{ _id: newSerieId(), kg: top ? top.kg : "", reps: top ? top.reps : 8, sforzo: null, daFare: true }] });
       return { ...prev, [key]: recalcSession(base) };
     });
   };
@@ -1055,7 +1068,7 @@ const cancellaProtocollo = () => {
           ...deepClone(Object.fromEntries(["condData", "hicData", "enduranceData", "seData", "wodData", "gruppo", "superset"].filter(k => ex[k]).map(k => [k, ex[k]]))),
           ...(ex.wodData ? { wodData: { ...ex.wodData, risultato: null } } : {}),
           ...(ex.finisher ? { finisher: { fatti: 0 } } : {}),
-          serie: (ex.serie || []).map(s => ({ _id: newSerieId(), kg: "", reps: s.reps, sforzo: null })),
+          serie: (ex.serie || []).map(s => ({ _id: newSerieId(), kg: "", reps: s.reps, sforzo: null, daFare: true })),
         });
       });
       return { ...prev, [toKey]: recalcSession(base) };

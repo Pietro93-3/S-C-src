@@ -3,7 +3,7 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 
-  export function InlineSetCard({ s, si, dkey, ei, isAmrap, prev, timed }) {
+  export function InlineSetCard({ s, si, dkey, ei, isAmrap, prev, timed, fatta = false, futuro = false }) {
   const {
     SFORZO,
     setSetPopup,
@@ -88,9 +88,29 @@ import { useAppContext } from "../store/AppContext.jsx";
    padding: 0, outline: "none", boxSizing: "border-box", letterSpacing: -0.5,
    fontVariantNumeric: "tabular-nums",
  });
- const done = (!isEmpty && !timed) || (timed && secL !== "");
+ // Verde solo se la serie è fatta: i numeri li scrive anche il protocollo.
+ const done = fatta && !futuro;
+ const spunta = () => {
+   if (done) { updateSet(dkey, ei, si, { eseguita: false, daFare: true, ts: undefined }); return; }
+   flushPending();
+   const patch = { eseguita: true };
+   if (timed) {
+     if (secL === "" && Number(prev?.sec) > 0) patch.sec = Number(prev.sec);
+     else if (secL === "") { openPopup(); return; }
+   } else {
+     // Campo vuoto col grigio dell'ultima volta: spuntare vuol dire "come quella"
+     if (kgL === "" && prevValid && Number(prev.kg) > 0) patch.kg = Number(prev.kg);
+     if (!(parseNum(repsL) > 0)) {
+       // Un intervallo (8-10) o un AMRAP: quante ne hai fatte lo sai solo tu
+       if (isAmrap || isRepsRange || !(Number(prev?.reps) > 0)) { openPopup(); return; }
+       patch.reps = Number(prev.reps);
+     }
+   }
+   updateSet(dkey, ei, si, patch);
+   try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* no-op */ }
+ };
  return (
-   <div className={pulse ? "set-saved-pulse" : undefined} style={{ minWidth: 78, padding: "6px", paddingTop: 24, borderRadius: 8, background: isAmrap ? "rgba(207,240,50,0.12)" : done ? "rgba(63,185,80,0.10)" : "#242428", border: isAmrap ? "1px solid rgba(207,240,50,0.5)" : done ? "1px solid rgba(63,185,80,0.45)" : "1px solid #222226", textAlign: "center", position: "relative", transition: "background 140ms ease, border-color 140ms ease" }}>
+   <div className={pulse ? "set-saved-pulse" : undefined} style={{ minWidth: 78, padding: futuro ? "6px" : "6px 6px 0", paddingTop: 24, borderRadius: 8, background: isAmrap ? "rgba(207,240,50,0.12)" : done ? "rgba(63,185,80,0.10)" : "#242428", border: isAmrap ? "1px solid rgba(207,240,50,0.5)" : done ? "1px solid rgba(63,185,80,0.45)" : "1px solid #222226", textAlign: "center", position: "relative", transition: "background 140ms ease, border-color 140ms ease" }}>
      {/* pallino sforzo: tap per ciclare */}
      <span onClick={cycleSforzo} title="Tocca per cambiare lo sforzo"
        role="button" tabIndex={0} aria-label="Cambia livello di sforzo"
@@ -134,6 +154,15 @@ import { useAppContext } from "../store/AppContext.jsx";
      )}
      {(s.rir !== "" && s.rir != null) && <div style={{ color: "#777", fontSize: 12, marginTop: 1 }}>RIR {s.rir}</div>}
      {isEmpty && prevValid && <span style={{ position: "absolute", bottom: 2, left: 7, fontSize: 8, color: "#71717A" }}>prec.</span>}
+     {!futuro && (
+       <button type="button" onClick={spunta} aria-pressed={done} aria-label={done ? `Serie ${si + 1} fatta: tocca per togliere la spunta` : `Segna fatta la serie ${si + 1}`}
+         style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "calc(100% + 12px)", height: 36, margin: "2px -6px 0", padding: 0, background: "transparent", border: "none", cursor: "pointer" }}>
+         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+           <circle cx="11" cy="11" r="9.5" fill={done ? "#3FB950" : "none"} stroke={done ? "#3FB950" : "#7C828B"} strokeWidth="1.6" />
+           <path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke={done ? "#08200E" : "#7C828B"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+         </svg>
+       </button>
+     )}
      {s.nota ? <span title="Nota presente" style={{ position: "absolute", bottom: 4, right: 6, width: 5, height: 5, borderRadius: "50%", background: "#58A6FF" }} /> : null}
    </div>
  );

@@ -30,7 +30,7 @@ export function BilancioTitano() {
       if (!ex.lift || !(ex.lift in tmMap)) return;
       const wbw = !!LIFT_META[ex.lift]?.wbw;
       (ex.serie || []).forEach(sr => {
-        if (!(sr.eseguita === true || (sr.eseguita === undefined && Number(sr.kg) > 0))) return;
+        if (sr.daFare || !(sr.eseguita === true || (sr.eseguita === undefined && Number(sr.kg) > 0))) return;
         let kg = Number(sr.kg); const reps = Number(sr.reps);
         if (!kg || !reps) return;
         if (wbw && bwOp > 0) kg += bwOp;

@@ -141,7 +141,8 @@ import { CardioList } from "../components/CardioList.jsx";
 import { TimerWodList } from "../components/TimerWodList.jsx";
 import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
 import { epley, recalcSession, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
-import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
+import { serieDaMostrareFatta, carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
+import { oggiChiave } from "../lib/dateKeys.js";
 
   export function DayLog({ dkey }) {
   const {
@@ -760,7 +761,8 @@ import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi }
              const cards = serie.map((s, si) => {
                const isAmrap = s.amrap || ex.amrap;
                const prev = lastSerie ? (lastSerie[si] || lastSerie[lastSerie.length - 1]) : null;
-               return <InlineSetCard key={s._id ?? si} s={s} si={si} dkey={dkey} ei={ei} isAmrap={isAmrap} prev={prev} timed={isTimedExercise(ex.nome)} />;
+               return <InlineSetCard key={s._id ?? si} s={s} si={si} dkey={dkey} ei={ei} isAmrap={isAmrap} prev={prev} timed={isTimedExercise(ex.nome)}
+                 fatta={serieDaMostrareFatta(s, ex, sess)} futuro={dkey > oggiChiave()} />;
              });
 
              // ── Banner Test AMRAP (Titano 2/4): ricalcolo del 1RM dal risultato ──

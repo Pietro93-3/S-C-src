@@ -52,7 +52,12 @@ export const CAMPO_PROFILO = {
 // (`eseguita`), il pallino dello sforzo o il RIR. Sono gli stessi segni di
 // sedutaFatta() in progressoProtocollo.js, qui serie per serie. Nelle sessioni
 // libere bastano i numeri: li ha scritti chi si è allenato.
+//
+// `daFare` vince su tutto: è la serie appena aggiunta o copiata (kg e ripetizioni
+// li ha messi l'app), quella a cui si è tolta la spunta, o preparata in anticipo
+// per un giorno futuro. Lo toglie updateSet appena la serie si fa davvero.
 export function serieSvolta(s, ex, sess) {
+  if (s.daFare) return false;
   if (s.ts || s.eseguita || s.sforzo || (s.rir !== "" && s.rir != null)) return true;
   return !(ex?.fromProtocol || ex?.fromHybrid || sess?.fromProtocol || sess?.fromHybrid || sess?.tipoHybrid);
 }
@@ -61,6 +66,14 @@ export function serieSvolta(s, ex, sess) {
 // Trazioni e dip: corpo di quel giorno più zavorra. Senza zavorra scritta è una
 // serie a corpo libero, e vale come tale — ma solo se l'utente ha lasciato un
 // segno: un esercizio appena aggiunto ha già 8 ripetizioni e il campo kg vuoto.
+// Per il colore del riquadro nel diario: svolta, e con qualcosa dentro. Nelle sedute
+// libere di una volta, senza segni, un campo kg vuoto vuol dire non compilata.
+export function serieDaMostrareFatta(s, ex, sess) {
+  if (!serieSvolta(s, ex, sess)) return false;
+  if (Number(s.kg) > 0 || Number(s.sec) > 0) return true;
+  return !!(s.ts || s.eseguita || s.sforzo || (s.rir !== "" && s.rir != null));
+}
+
 export function caricoSpostato(s, ex, sess, pesoAlGiorno) {
   const kg = Number(s.kg) || 0;
   if (!eZavorrato(ex.nome)) return kg > 0 ? kg : null;

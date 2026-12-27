@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef, memo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { dayKey } from "../lib/schedule.js";
 import { DayPager } from "../components/DayPager.jsx";
-import { settimanaCorrente } from "../lib/progressoProtocollo.js";
+import { settimanaCorrente, sedutaFatta } from "../lib/progressoProtocollo.js";
 import { getProtocollo } from "../data/protocols.js";
 import { StorageWarningBanner } from "../components/StorageWarningBanner.jsx";
 import { color, ui } from "../lib/tokens.js";
@@ -74,10 +74,7 @@ function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, on
           const isToday = key === todayKey;
           // Giorni futuri sempre "in programma", mai verdi: i protocolli
           // precompilano i kg, ma una seduta non ancora arrivata non è svolta.
-          const done = key <= todayKey && sess && (
-            sess.sessione?.some(e => e.finisher?.fatti > 0 || e.serie?.some(s => Number(s.kg) > 0)) ||
-            sess.testCompletato || sess.loggato || sess.notaLibera
-          );
+          const done = key <= todayKey && sedutaFatta(sess);
           return (
             <button key={key} onClick={() => onSelect(key)} aria-label={`Giorno ${n}`} aria-current={isSel ? "date" : undefined}
               style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
@@ -233,9 +230,7 @@ export function CalendarView() {
     const isProtocolSess = sess?.fromProtocol && !sess.sessione?.some(e => e.serie?.length > 0);
     // I giorni futuri sono sempre "in programma" (anello), mai verdi: i protocolli
     // precompilano i kg, ma un allenamento non ancora arrivato non è eseguito
-    const isCompleted = key <= todayKey && sess && (
-      sess.sessione?.some(e => e.finisher?.fatti > 0 || e.serie?.some(s => Number(s.kg) > 0))
-    );
+    const isCompleted = key <= todayKey && sedutaFatta(sess);
 
     // ── Stile Apple Calendar ──────────────────────────────────────────────────
     // Oggi = cerchio lime pieno. Selezionato = anello lime (non compete con oggi).
@@ -275,7 +270,7 @@ export function CalendarView() {
     const hasTimerWod = (timerWodLog?.[key] || []).length > 0;
     const dots = [];
     if (isCompleted) dots.push(ui.green);
-    else if (sess && isPlanned) dots.push("rgba(207,239,50,0.55)");
+    else if (sess && (isPlanned || sess.sessione?.length > 0)) dots.push("rgba(207,239,50,0.55)");
     if (hasTimerWod) dots.push("#2DD4BF");
     if (hasCardio) dots.push(ui.red);
     const hasDots = dots.length > 0;

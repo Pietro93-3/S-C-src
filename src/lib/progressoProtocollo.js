@@ -35,12 +35,19 @@ export function sedutaFatta(sess) {
     if (ex.finisher?.fatti > 0) return true;
     if (ex.runData?.sec || ex.runData?.minuti || ex.enduranceData?.minuti) return true;
     return (ex.serie || []).some(s => {
+      if (s.daFare) return false;
       if (s.ts || s.eseguita) return true;
       if (s.sforzo || (s.rir !== "" && s.rir != null)) return true;
       if (generata) return false;
       return Number(s.kg) > 0 || Number(s.reps) > 0 || Number(s.sec) > 0;
     });
   });
+}
+
+// Una seduta su cui l'utente ha messo mano, anche solo preparandola per un giorno
+// futuro (`daFare`, vedi updateSet): non si cancella né si riscrive da soli.
+export function sedutaToccata(sess) {
+  return sedutaFatta(sess) || !!sess?.sessione?.some(ex => (ex.serie || []).some(s => s.daFare));
 }
 
 // → { fatte, pianificate, pct, ultima, fonte }
