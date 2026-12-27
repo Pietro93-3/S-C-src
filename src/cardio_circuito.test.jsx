@@ -1,0 +1,82 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { render, cleanup, fireEvent, renderHook, act } from '@testing-library/react';
+import PowerbuildingAppRoot from './App.jsx';
+import { useAppState } from './store/useAppState.js';
+import { vaiA } from './testUtils/naviga.js';
+import { riepilogoCardio, minutiPerSettimana } from './lib/statsCardio.js';
+import { collectRuns } from './lib/runningStats.js';
+import { bozzaCardio, siRegistraComeCardio } from './lib/cardioCircuito.js';
+import { sedutaFatta } from './lib/progressoProtocollo.js';
+import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
+
+const OGGI = oggiChiave(), IERI = giorniPrima(OGGI, 1);
+const aft = runData => ({ nome: 'AFTERBURNER (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'] }, ...(runData ? { runData } : {}) });
+const giorno = (...sessione) => ({ sessione, groups: [], exs: 1, sets: 0, kg: 0 });
+const cyclette = { tipo: 'cyclette', sec: 2700, km: null, intensita: 'moderata' };
+const leggi = () => JSON.parse(localStorage.getItem('pb_sessions'));
+const bottone = re => [...document.body.querySelectorAll('button')].filter(b => re.test(b.textContent.trim())).at(-1);
+beforeEach(() => { cleanup(); localStorage.clear(); });
+
+describe('Cardio registrato dentro un circuito', () => {
+  it('conta nei Progressi col suo mezzo e la sua intensità', () => {
+    const sessions = { [OGGI]: giorno(aft(cyclette)) };
+    const r = riepilogoCardio({}, { todayKey: OGGI, sessions });
+    expect(r).toMatchObject({ sessioni: 1, minuti: 45, minutiSenzaIntensita: 0 });
+    expect(r.perIntensita.moderata).toBe(45);
+    expect(r.perTipo.cyclette).toMatchObject({ label: 'Cyclette', minuti: 45 });
+    expect(minutiPerSettimana({}, { todayKey: OGGI, sessions }).at(-1).minuti).toBe(45);
+    expect(sedutaFatta({ fromProtocol: true, ...giorno(aft(cyclette)) })).toBe(true);
+  });
+
+  it('la cyclette non entra nel passo di corsa; le voci vecchie restano corse', () => {
+    const sessions = { [IERI]: giorno(aft({ km: 8, sec: 2700 })), [OGGI]: giorno(aft({ ...cyclette, km: 20 })) };
+    expect(collectRuns({}, sessions)).toEqual([{ date: IERI, km: 8, sec: 2700 }]);
+  });
+
+  it('ripropone l\'ultimo mezzo usato, e non chiede cardio a finisher e power', () => {
+    expect(bozzaCardio(aft(), {}).tipo).toBe('corsa');
+    expect(bozzaCardio(aft(), { [IERI]: giorno(aft(cyclette)) })).toMatchObject({ tipo: 'cyclette', durataMin: '' });
+    expect(siRegistraComeCardio({ condData: { categoria: 'finisher' } })).toBe(false);
+    expect(siRegistraComeCardio({ condData: { categoria: 'wc' } })).toBe(true);
+  });
+
+  it('copiare un giorno non copia il cardio già fatto', () => {
+    localStorage.setItem('pb_sessions', JSON.stringify({ [IERI]: giorno(aft(cyclette)) }));
+    const { result } = renderHook(() => useAppState());
+    act(() => result.current.copyExercisesFromDay(IERI, OGGI));
+    expect(result.current.sessions[OGGI].sessione[0].condData).toBeTruthy();
+    expect(result.current.sessions[OGGI].sessione[0].runData).toBeUndefined();
+  });
+
+  it('aggiungendo Afterburner si sceglie la cyclette, si salva, si corregge e si toglie', () => {
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Condizionamento');
+    fireEvent.click(bottone(/AFTERBURNER/i));
+    fireEvent.click(bottone(/Aggiungi al diario/));
+    fireEvent.click(bottone(/^Base/));
+    expect(document.body.textContent).toMatch(/come cardio/);
+    fireEvent.click([...document.body.querySelectorAll('div')].filter(d => d.textContent.trim() === 'Cyclette').at(-1));
+    const minuti = () => document.body.querySelector('input[placeholder="es. 45"]');
+    fireEvent.change(minuti(), { target: { value: '40' } });
+    fireEvent.click(bottone(/^Salva attività/));
+    expect(leggi()[OGGI].sessione[0].runData).toMatchObject({ tipo: 'cyclette', sec: 2400, intensita: 'facile' });
+    fireEvent.click(document.body.querySelector('[aria-label="Modifica cardio: Cyclette"]'));
+    expect(minuti().value).toBe('40');
+    fireEvent.change(minuti(), { target: { value: '50' } });
+    fireEvent.click(bottone(/^Salva attività/));
+    expect(leggi()[OGGI].sessione[0].runData.sec).toBe(3000);
+    fireEvent.click(document.body.querySelector('[aria-label="Rimuovi cardio dal circuito"]'));
+    expect(leggi()[OGGI].sessione[0].runData).toBeUndefined();
+  });
+
+  it('"Non ora" lascia il circuito in diario senza contarlo', () => {
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Condizionamento');
+    fireEvent.click(bottone(/AFTERBURNER/i));
+    fireEvent.click(bottone(/Aggiungi al diario/));
+    fireEvent.click(bottone(/^Base/));
+    fireEvent.click(bottone(/^Non ora/));
+    expect(leggi()[OGGI].sessione[0].runData).toBeUndefined();
+    expect(bottone(/^Registra come cardio/)).toBeTruthy();
+  });
+});

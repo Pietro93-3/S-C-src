@@ -1,0 +1,57 @@
+// ─── CARDIO DEL CIRCUITO ──────────────────────────────────────────────────────
+// Dentro la card di un circuito: registra il lavoro come allenamento
+// cardiovascolare, col mezzo che si è usato. Il modulo è quello dell'aerobica.
+import { useAppContext } from "../store/AppContext.jsx";
+import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
+import { bozzaCardio, tipoCardio } from "../lib/cardioCircuito.js";
+import { fmtClock } from "../lib/runningStats.js";
+import { cardioIconMap, IconTrash } from "./icons.jsx";
+import { RunningAnalysis } from "./RunningAnalysis.jsx";
+import { TAP_MIN } from "../lib/tokens.js";
+
+const TEAL = "#2DD4BF";
+
+export function CardioCircuito({ ex, dkey, ei }) {
+  const { sessions, setCardioDraft, setCardioModal, salvaCardioEsercizio } = useAppContext();
+  const apri = () => { setCardioDraft(bozzaCardio(ex, sessions)); setCardioModal({ dkey, ei }); };
+  const rd = ex.runData;
+
+  if (!rd?.sec) {
+    return (
+      <button onClick={apri}
+        style={{ marginTop: 12, width: "100%", minHeight: TAP_MIN, background: "rgba(45,212,191,0.14)", border: `1px solid ${TEAL}80`, borderRadius: 10, color: TEAL, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+        Registra come cardio
+      </button>
+    );
+  }
+
+  const tipo = CARDIO_TYPES.find(t => t.id === tipoCardio(rd)) || { label: rd.tipo, icon: "activity" };
+  const intensita = CARDIO_INTENSITIES.find(i => i.id === rd.intensita);
+  const Ic = cardioIconMap[tipo.icon];
+  const dettagli = [
+    rd.sec % 60 ? fmtClock(rd.sec) : `${rd.sec / 60} min`,
+    rd.km > 0 && `${String(rd.km).replace(".", ",")} km`,
+    rd.nota,
+  ].filter(Boolean).join(" · ");
+  return (
+    <>
+      <div style={{ marginTop: 12, display: "flex", alignItems: "center", background: "rgba(45,212,191,0.10)", borderRadius: 10 }}>
+        <button onClick={apri} aria-label={`Modifica cardio: ${tipo.label}`}
+          style={{ flex: 1, minWidth: 0, minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "8px 0 8px 14px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+          {Ic && <Ic size={20} color={TEAL} />}
+          <span style={{ minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: "#eee" }}>
+              {tipo.label}{intensita && <span style={{ color: intensita.color, fontWeight: 600 }}> · {intensita.label}</span>}
+            </span>
+            <span style={{ display: "block", fontSize: 13, color: "#A1A1AA", marginTop: 2 }}>{dettagli}</span>
+          </span>
+        </button>
+        <button onClick={() => salvaCardioEsercizio(dkey, ei, null)} aria-label="Rimuovi cardio dal circuito"
+          style={{ width: TAP_MIN, height: TAP_MIN, background: "transparent", border: "none", color: "#A1A1AA", cursor: "pointer", flexShrink: 0 }}>
+          <IconTrash size={17} />
+        </button>
+      </div>
+      {tipoCardio(rd) === "corsa" && rd.km > 0 && <RunningAnalysis km={rd.km} totalSec={rd.sec} cbi={ex.condData?.categoria !== "cai"} />}
+    </>
+  );
+}

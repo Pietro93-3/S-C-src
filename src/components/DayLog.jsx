@@ -6,8 +6,9 @@ import { isWeightedLift, zavorraSuggerita, zavorraFromTotal, latestBodyweight } 
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
-import { COND_WORKOUTS, COND_CATEGORIE, CATEGORIE_CON_DISTANZA, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
-import { RunningLog } from "./RunningAnalysis.jsx";
+import { COND_WORKOUTS, COND_CATEGORIE, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
+import { CardioCircuito } from "./CardioCircuito.jsx";
+import { siRegistraComeCardio } from "../lib/cardioCircuito.js";
 import { getProtocollo } from "../data/protocols.js";
 import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
 import { tabellaMetodo } from "../lib/tabelleMetodi.js";
@@ -256,17 +257,6 @@ import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi }
       if (!sess?.sessione?.[ei]) return prev;
       const dato = { ...finisher, ts: Date.now() };
       return { ...prev, [dkey]: recalcSession({ ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? { ...e, finisher: dato } : e)) }) };
-    });
-  };
-
-  // Registra/rimuove la corsa (km + tempo) su una sessione aerobica del giorno
-  const salvaRunData = (ei, data) => {
-    setSessions(prev => {
-      const sess = prev[dkey];
-      if (!sess?.sessione?.[ei]) return prev;
-      const nuovo = { ...sess.sessione[ei] };
-      if (data) nuovo.runData = data; else delete nuovo.runData;
-      return { ...prev, [dkey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? nuovo : e)) } };
     });
   };
 
@@ -684,11 +674,7 @@ import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi }
                ) : (
                  <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere il risultato (tempo, round o reps).</div>
                )}
-               {/* Chilometri e tempo solo dove c'è locomozione: un finisher di
-                   addominali non ha una distanza da registrare. */}
-               {CATEGORIE_CON_DISTANZA.has(ex.condData.categoria) && (
-                 <RunningLog key={ex.runData ? "r" : "e"} initial={ex.runData} onSave={data => salvaRunData(ei, data)} cbi />
-               )}
+               {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
                <StoricoCircuito condId={ex.condData.condId} />
              </div>
            </div>
@@ -722,7 +708,7 @@ import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi }
                ) : (
                  <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
                )}
-               <RunningLog key={ex.runData ? "r" : "e"} initial={ex.runData} onSave={data => salvaRunData(ei, data)} cbi />
+               <CardioCircuito ex={ex} dkey={dkey} ei={ei} />
              </div>
            </div>
          ) : ex.seData ? (

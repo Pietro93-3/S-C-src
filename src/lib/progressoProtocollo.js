@@ -33,7 +33,7 @@ export function sedutaFatta(sess) {
   const generata = !!(sess.fromProtocol || sess.fromHybrid || sess.tipoHybrid);
   return (sess.sessione || []).some(ex => {
     if (ex.finisher?.fatti > 0) return true;
-    if (ex.runData?.minuti || ex.enduranceData?.minuti) return true;
+    if (ex.runData?.sec || ex.runData?.minuti || ex.enduranceData?.minuti) return true;
     return (ex.serie || []).some(s => {
       if (s.ts || s.eseguita) return true;
       if (s.sforzo || (s.rir !== "" && s.rir != null)) return true;

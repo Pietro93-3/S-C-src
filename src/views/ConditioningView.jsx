@@ -1,5 +1,6 @@
 // ─── CONDIZIONAMENTO ──────────────────────────────────────────────────────────
 // Vista unificata: CBI, CAI, Work Capacity, Power e WOD con tab di navigazione.
+import { bozzaCardio, siRegistraComeCardio } from "../lib/cardioCircuito.js";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -118,12 +119,20 @@ function CondCard({ workout, index, accent, onAdd }) {
 }
 
 export function ConditioningView() {
-  const { setView, addConditioningToDay, selectedDay, todayKeyNow } = useAppContext();
+  const { setView, addConditioningToDay, selectedDay, todayKeyNow, sessions, setCardioDraft, setCardioModal } = useAppContext();
   const [tab, setTab] = useState("cbi");
   const targetDay = selectedDay || todayKeyNow();
 
   const handleAdd = (workout, versione) => {
     addConditioningToDay(targetDay, workout, versione);
+    // Il lavoro aerobico si registra subito, col mezzo usato. Non nei giorni
+    // futuri: lì è un programma, e nei Progressi entra solo ciò che si è fatto.
+    // I Work Capacity sono misti: lì il tasto sta nella scheda, senza chiedere.
+    const ex = { nome: workout.nome, condData: { categoria: workout.categoria } };
+    if (targetDay <= todayKeyNow() && workout.categoria !== "wc" && siRegistraComeCardio(ex)) {
+      setCardioDraft(bozzaCardio(ex, sessions));
+      setCardioModal({ dkey: targetDay, ei: sessions[targetDay]?.sessione?.length || 0, appenaAggiunto: true });
+    }
     setView("calendar");
   };
 

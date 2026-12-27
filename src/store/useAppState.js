@@ -8,6 +8,7 @@ import {
   createInternalBackup, deepClone, newSerieId,
 } from "../lib/storage.js";
 import { getProtocollo, registraProtocolli } from "../data/protocols.js";
+import { BOZZA_CARDIO } from "../data/cardio.js";
 import { GRUPPO_PER_CATEGORIA } from "../data/conditioning.js";
 import { generaSlotCalendario, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
 import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/metodoEvat.js";
@@ -77,7 +78,7 @@ const [sessions, setSessions] = useState(() => loadLS("pb_sessions", {}));
 // sempre: per questo il log esiste a sé, non derivato dal profilo.
 const [bwLog, setBwLog] = useState(() => loadLS("pb_bw_log", {}));
 const [cardioModal, setCardioModal] = useState(null); // { dkey } quando aperto il form di inserimento attività aerobica
-const [cardioDraft, setCardioDraft] = useState({ tipo: "corsa", durataMin: "", durataSec: "", intensita: "facile", distanzaKm: "", nota: "" });
+const [cardioDraft, setCardioDraft] = useState(BOZZA_CARDIO);
 const [calMonth, setCalMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; });
 const goToday = () => {
   const d = new Date();
@@ -899,6 +900,23 @@ const cancellaProtocollo = () => {
     return true;
   };
 
+  // Il cardio fatto dentro un circuito (Afterburner sulla cyclette): resta legato
+  // al circuito, così cancellarlo o spostarlo di giorno si porta dietro i minuti.
+  // `voce` null lo toglie.
+  const salvaCardioEsercizio = (dateKey, ei, voce) => {
+    const n = voce && normalizeCardio(voce);
+    if (voce && !n) return false;
+    if (!sessions[dateKey]?.sessione?.[ei]) return false;
+    setSessions(prev => {
+      const sess = prev[dateKey];
+      if (!sess?.sessione?.[ei]) return prev;
+      const { runData, ...ex } = sess.sessione[ei];
+      if (n) ex.runData = { tipo: n.tipo, sec: n.durataMin * 60 + n.durataSec, km: n.distanzaKm, intensita: n.intensita, nota: n.nota, ts: Date.now() };
+      return { ...prev, [dateKey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? ex : e)) } };
+    });
+    return true;
+  };
+
   // === removeCardio ===
   const removeCardio = (dateKey, id) => {
     setCardioLog(prev => {
@@ -1034,7 +1052,7 @@ const cancellaProtocollo = () => {
           ...(ex.commento ? { commento: ex.commento } : {}),
           // Finisher, WOD e circuiti non hanno serie: senza la loro scheda si
           // copiava solo il titolo. I risultati invece ripartono da zero.
-          ...deepClone(Object.fromEntries(["condData", "hicData", "enduranceData", "seData", "runData", "wodData", "gruppo", "superset"].filter(k => ex[k]).map(k => [k, ex[k]]))),
+          ...deepClone(Object.fromEntries(["condData", "hicData", "enduranceData", "seData", "wodData", "gruppo", "superset"].filter(k => ex[k]).map(k => [k, ex[k]]))),
           ...(ex.wodData ? { wodData: { ...ex.wodData, risultato: null } } : {}),
           ...(ex.finisher ? { finisher: { fatti: 0 } } : {}),
           serie: (ex.serie || []).map(s => ({ _id: newSerieId(), kg: "", reps: s.reps, sforzo: null })),
@@ -1194,7 +1212,7 @@ const cancellaProtocollo = () => {
     profile, setProfile,
     // Sessioni e diario
     sessions, setSessions, bwLog, setBwLog,
-    cardioModal, setCardioModal, cardioDraft, setCardioDraft,
+    salvaCardioEsercizio, cardioModal, setCardioModal, cardioDraft, setCardioDraft,
     calMonth, setCalMonth, goToday,
     calOpen, setCalOpen,
     selectedDay, setSelectedDay,

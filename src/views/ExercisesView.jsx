@@ -6,7 +6,7 @@ import { useState, useRef } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { useCustomExercises } from "../lib/useCustomExercises.js";
 import { EXERCISE_CATEGORIES, GROUP_COLORS, EXERCISE_GROUP } from "../data/exercises.jsx";
-import { CARDIO_TYPES } from "../data/cardio.js";
+import { CARDIO_TYPES, BOZZA_CARDIO } from "../data/cardio.js";
 import { cardioIconMap } from "../components/icons.jsx";
 
 const COLORE_AEROBICA = "#2DD4BF";
@@ -173,7 +173,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   const conAerobica = selezione !== "singola" && !soloPesi;
 
   const scegliAerobica = (tipo) => {
-    setCardioDraft(p => ({ ...p, tipo }));
+    setCardioDraft({ ...BOZZA_CARDIO, tipo });
     setCardioModal({ dkey: dkey || selectedDay || todayKeyNow() });
     onChiudi?.();
   };

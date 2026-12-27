@@ -97,7 +97,7 @@ function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, on
                 {(timerWodLog?.[key] || []).length > 0 && (
                   <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#2DD4BF", display: "block", flexShrink: 0 }} />
                 )}
-                {((cardioLog?.[key] || []).length > 0 || sess?.sessione?.some(e => e.enduranceData)) && (
+                {((cardioLog?.[key] || []).length > 0 || sess?.sessione?.some(e => e.enduranceData || e.runData?.sec)) && (
                   <span style={{ width: 6, height: 6, borderRadius: "50%", background: ui.red, display: "block", flexShrink: 0 }} />
                 )}
               </span>
@@ -271,7 +271,7 @@ export function CalendarView() {
     const isPlanned = isProtocolSess || (sess?.groups?.length > 0 && !isCompleted);
     // Rosso anche per le sessioni aerobiche aggiunte alla scheda (enduranceData):
     // sono giornate di allenamento pur senza serie coi pesi
-    const hasCardio = (cardioLog?.[key] || []).length > 0 || !!sess?.sessione?.some(e => e.enduranceData);
+    const hasCardio = (cardioLog?.[key] || []).length > 0 || !!sess?.sessione?.some(e => e.enduranceData || e.runData?.sec);
     const hasTimerWod = (timerWodLog?.[key] || []).length > 0;
     const dots = [];
     if (isCompleted) dots.push(ui.green);

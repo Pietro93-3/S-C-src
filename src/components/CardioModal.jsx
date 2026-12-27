@@ -1,7 +1,8 @@
 // ─── CARDIOMODAL ───────────────────────────────────────────────────────────
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
-import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
+import { testoEn } from "../lib/nomiEsercizi.js";
+import { CARDIO_TYPES, CARDIO_INTENSITIES, BOZZA_CARDIO } from "../data/cardio.js";
 import { cardioIconMap } from "./icons.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
 
@@ -10,13 +11,19 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
     cardioDraft,
     cardioModal,
     logCardio,
+    salvaCardioEsercizio,
+    sessions,
     updateCardio,
     setCardioDraft,
     setCardioModal,
   } = useAppContext();
 
  if (!cardioModal) return null;
- const close = () => setCardioModal(null);
+ // Chiudendo si svuota anche il modulo: i valori lasciati a metà ricomparivano
+ // alla prossima attività.
+ const close = () => { setCardioDraft(BOZZA_CARDIO); setCardioModal(null); };
+ // Con `ei` si registra il lavoro di un circuito già in diario
+ const circuito = cardioModal.ei != null ? sessions?.[cardioModal.dkey]?.sessione?.[cardioModal.ei] : null;
  const d = cardioDraft;
  // Con `id` nella richiesta si sta correggendo una voce già registrata, non
  // aggiungendone una nuova: succede sempre quando si segna prima il tempo che si
@@ -28,13 +35,11 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
  const mostraAnalisi = d.tipo === "corsa" && kmN > 0 && totalSec > 0;
  const canSave = d.tipo && totalSec > 0;
  const save = () => {
-   const fatto = modifica
+   const fatto = circuito ? salvaCardioEsercizio(cardioModal.dkey, cardioModal.ei, { ...d, distanzaKm: typeMeta.hasDist ? d.distanzaKm : "" })
+     : modifica
      ? updateCardio(cardioModal.dkey, cardioModal.id, d)
      : logCardio(d, cardioModal.dkey);
-   if (fatto) {
-     setCardioDraft({ tipo: "corsa", durataMin: "", durataSec: "", intensita: "facile", distanzaKm: "", nota: "" });
-     close();
-   }
+   if (fatto) close();
  };
  const field = { background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "9px 11px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
  return (
@@ -42,11 +47,16 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
      <div onClick={e => e.stopPropagation()}
        style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "88vh", overflowY: "auto" }}>
-       <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, marginBottom: 14 }}>
-         {modifica ? "Modifica attività aerobica" : "Aggiungi attività aerobica"}
+       <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, marginBottom: circuito ? 4 : 14 }}>
+         {circuito ? `${testoEn(circuito.nome)} come cardio` : modifica ? "Modifica attività aerobica" : "Aggiungi attività aerobica"}
        </div>
 
-       <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>Tipo</div>
+       {circuito && (
+         <div style={{ fontSize: 13, color: "#A1A1AA", lineHeight: 1.5, marginBottom: 14 }}>
+           Scegli con cosa l'hai fatto e quanti minuti. Finisce nel cardio dei Progressi.
+         </div>
+       )}
+       <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>{circuito ? "Con cosa" : "Tipo"}</div>
        <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
          {CARDIO_TYPES.map(t => {
            const on = d.tipo === t.id;
@@ -101,7 +111,7 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
 
        <div style={{ display: "flex", gap: 10 }}>
          <button onClick={close}
-           style={{ flex: 1, background: "#222226", color: "#bbb", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>Annulla</button>
+           style={{ flex: 1, background: "#222226", color: "#bbb", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>{cardioModal.appenaAggiunto ? "Non ora" : "Annulla"}</button>
          <button onClick={save} disabled={!canSave}
            style={{ flex: 2, background: canSave ? "#CFEF32" : "#222226", color: canSave ? "#242428" : "#555", border: "none", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 14, cursor: canSave ? "pointer" : "default", fontFamily: "inherit" }}>{modifica ? "Salva modifiche" : "Salva attività"}</button>
        </div>

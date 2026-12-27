@@ -10,6 +10,7 @@
 // che regge nel tempo è polarizzato — la gran parte del tempo a bassa intensità
 // e una quota minore ad alta, non un blocco unico a intensità media.
 import { CARDIO_TYPES } from "../data/cardio.js";
+import { minutiCardioPerGiorno } from "./caricoAcutoCronico.js";
 import { giorniPrima, oggiChiave, giorniTra } from "./dateKeys.js";
 
 export const LINEE_GUIDA = { moderatiMin: 150, moderatiMax: 300 };
@@ -24,9 +25,9 @@ const minutiDi = (e) => (Number(e.durataMin) || 0) + (Number(e.durataSec) || 0) 
 // Il lavoro aerobico nell'app arriva da tre strade, e vanno lette tutte e tre o
 // il riepilogo dice "niente" a chi si è appena allenato:
 //   1. il modulo Aerobica del diario            → cardioLog
-//   2. una corsa registrata dentro un esercizio → sessione.runData
+//   2. il cardio registrato dentro un circuito   → sessione.runData
 //   3. una seduta di endurance dei protocolli   → sessione.logE
-// Le ultime due non hanno il campo intensità: contano nel volume totale e, non
+// Dove manca l'intensità (sedute dei protocolli, corse delle versioni vecchie) contano nel volume totale e, non
 // potendo sapere quanto fossero dure, restano fuori dal conteggio della soglia
 // esattamente come il lavoro facile.
 export function riepilogoCardio(cardioLog = {}, { giorni = 28, todayKey, sessions = {} } = {}) {
@@ -60,15 +61,17 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, todayKey, session
 
   for (const [data, s] of Object.entries(sessions)) {
     if (!nelPeriodo(data)) continue;
-    // Corse registrate dentro un esercizio del diario (CBI, endurance)
+    // Cardio registrato dentro un circuito del diario (CBI, CAI, endurance)
     for (const ex of s?.sessione || []) {
       const rd = ex.runData;
       const m = rd ? (Number(rd.sec) || 0) / 60 : 0;
       if (m <= 0) continue;
-      sessioni++; minuti += m; minutiSenzaIntensita += m;
+      sessioni++; minuti += m;
+      if (perIntensita[rd.intensita] != null) perIntensita[rd.intensita] += m;
+      else minutiSenzaIntensita += m;
       const d = Number(rd.km) || 0;
       km += d;
-      aggiungi("corsa", m, d);
+      aggiungi(rd.tipo || "corsa", m, d);
     }
     // Sedute di endurance dei protocolli ibridi
     if (s?.fromHybrid && s.tipoHybrid === "e" && s.logE) {
@@ -152,16 +155,14 @@ export function distribuzioneIntensita(perIntensita = {}) {
 }
 
 // SERIE STORICA per settimana, dalla più vecchia alla più recente.
-export function minutiPerSettimana(cardioLog = {}, { settimane = 8, todayKey } = {}) {
+export function minutiPerSettimana(cardioLog = {}, { settimane = 8, todayKey, sessions = {} } = {}) {
   const out = [];
+  const perGiorno = Object.entries(minutiCardioPerGiorno(cardioLog, sessions));
   for (let i = settimane - 1; i >= 0; i--) {
     const fine = giorniPrima(todayKey, i * 7);
     const inizio = giorniPrima(fine, 6);
     let minuti = 0;
-    for (const [data, lista] of Object.entries(cardioLog)) {
-      if (data < inizio || data > fine) continue;
-      for (const e of lista || []) minuti += minutiDi(e);
-    }
+    for (const [data, m] of perGiorno) if (data >= inizio && data <= fine) minuti += m;
     out.push({ fine, minuti: Math.round(minuti) });
   }
   return out;

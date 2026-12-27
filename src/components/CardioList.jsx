@@ -48,7 +48,7 @@ import { IconTrash } from "../components/icons.jsx";
                  {c.durataMin}′{c.distanzaKm ? ` · ${c.distanzaKm} km` : ""}{c.nota ? ` · ${c.nota}` : ""}
                  {/* Senza distanza il dato è a metà: si dice cosa manca, invece di
                      lasciar credere che la corsa sia registrata per intero. */}
-                 {!c.distanzaKm && <span style={{ color: "#5f5e5a" }}> · tocca per aggiungere i km</span>}
+                 {!c.distanzaKm && tm.hasDist && <span style={{ color: "#5f5e5a" }}> · tocca per aggiungere i km</span>}
                </div>
              </div>
            </button>

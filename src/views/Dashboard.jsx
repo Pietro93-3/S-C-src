@@ -371,7 +371,7 @@ export function Dashboard() {
 
   // ── Cardio: volume settimanale, intensità, andamento ──
   const cardio28   = useMemo(() => riepilogoCardio(cardioLog, { giorni: 28, todayKey: today, sessions }), [cardioLog, today, sessions]);
-  const cardioSett = useMemo(() => minutiPerSettimana(cardioLog, { settimane: 8, todayKey: today }), [cardioLog, today]);
+  const cardioSett = useMemo(() => minutiPerSettimana(cardioLog, { settimane: 8, todayKey: today, sessions }), [cardioLog, today, sessions]);
   const statoCardio = useMemo(() => statoLineeGuida(cardio28.equivalentiSettimana, cardio28), [cardio28]);
   const mixIntensita = useMemo(() => distribuzioneIntensita(cardio28.perIntensita), [cardio28]);
 

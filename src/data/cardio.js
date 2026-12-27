@@ -19,3 +19,6 @@ export const CARDIO_INTENSITIES = [
   { id: "moderata", label: "Moderata", color: "#CFEF32" },
   { id: "intensa",  label: "Intensa",  color: "#F85149" },
 ];
+
+// Modulo vuoto dell'attività aerobica
+export const BOZZA_CARDIO = { tipo: "corsa", durataMin: "", durataSec: "", intensita: "facile", distanzaKm: "", nota: "" };

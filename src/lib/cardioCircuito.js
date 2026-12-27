@@ -1,0 +1,39 @@
+// ─── CARDIO DI UN CIRCUITO ────────────────────────────────────────────────────
+// Un Afterburner si fa di corsa, sulla cyclette o al vogatore: è lo stesso
+// lavoro. Il circuito resta in diario com'è, e in `runData` ci sta quello che si è
+// fatto davvero: { tipo, sec, km, intensita, nota, ts }. Le voci più vecchie hanno
+// solo { km, sec } ed erano tutte corse.
+import { BOZZA_CARDIO } from "../data/cardio.js";
+
+// Finisher e Power restano fuori: sono addominali e potenza, non lavoro aerobico.
+const CATEGORIE = new Set(["cbi", "cai", "wc"]);
+export const siRegistraComeCardio = ex => !!ex?.enduranceData || CATEGORIE.has(ex?.condData?.categoria);
+
+export const tipoCardio = rd => rd?.tipo || "corsa";
+
+// Col mezzo già giusto: quello dell'ultima volta con lo stesso circuito,
+// altrimenti l'ultimo usato in un circuito qualsiasi della stessa famiglia.
+function ultimoMezzo(ex, sessions) {
+  let famiglia = null;
+  for (const data of Object.keys(sessions).sort().reverse()) {
+    for (const e of sessions[data]?.sessione || []) {
+      if (!e.runData?.sec) continue;
+      if (e.nome === ex.nome) return tipoCardio(e.runData);
+      if (!famiglia && e.condData?.categoria === ex.condData?.categoria) famiglia = tipoCardio(e.runData);
+    }
+  }
+  return famiglia;
+}
+
+export function bozzaCardio(ex, sessions = {}) {
+  const cat = ex.condData?.categoria;
+  const rd = ex.runData;
+  const predefinito = cat === "wc" ? "altro" : /CARRY|RUCK/i.test(ex.nome || "") ? "camminata" : "corsa";
+  const intensita = rd?.intensita || (cat === "cai" || cat === "wc" ? "intensa" : "facile");
+  if (!rd) return { ...BOZZA_CARDIO, tipo: ultimoMezzo(ex, sessions) || predefinito, intensita };
+  return {
+    tipo: tipoCardio(rd), intensita,
+    durataMin: String(Math.floor(rd.sec / 60)), durataSec: rd.sec % 60 ? String(rd.sec % 60) : "",
+    distanzaKm: rd.km ? String(rd.km) : "", nota: rd.nota || "",
+  };
+}

@@ -2280,15 +2280,6 @@ export function schemaDi(condData) {
   return COND_WORKOUTS.find(w => w.id === condData?.condId)?.schema || condData?.schema || [];
 }
 
-// ─── COSA SI MISURA, PER CATEGORIA ────────────────────────────────────────────
-// Il diario chiedeva chilometri e tempo per QUALUNQUE lavoro di condizionamento,
-// anche per un finisher di addominali: "Ab Triad" (sollevamenti alla sbarra) si
-// presentava col modulo della corsa. La distanza ha senso solo dove c'è
-// locomozione — le sei sedute CBI (corsa, camminata, bici, carry, ruck) e tutti
-// gli intervalli CAI, che sono corse. I circuiti Work Capacity, i Power e i
-// finisher si registrano col risultato, non coi chilometri.
-export const CATEGORIE_CON_DISTANZA = new Set(["cbi", "cai"]);
-
 // Gruppo muscolare prevalente, dove esiste: serve a far comparire la giornata
 // sotto l'etichetta giusta invece che senza. I finisher presenti sono entrambi
 // di addome; per le altre categorie il lavoro è troppo misto perché attribuirlo

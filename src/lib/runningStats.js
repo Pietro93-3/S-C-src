@@ -71,7 +71,7 @@ export function collectRuns(cardioLog = {}, sessions = {}) {
   Object.entries(sessions).forEach(([date, sess]) => {
     (sess?.sessione || []).forEach(ex => {
       const rd = ex.runData;
-      if (rd && rd.km > 0 && rd.sec > 0) runs.push({ date, km: rd.km, sec: rd.sec });
+      if (rd && (rd.tipo || "corsa") === "corsa" && rd.km > 0 && rd.sec > 0) runs.push({ date, km: rd.km, sec: rd.sec });
     });
   });
   return runs.sort((a, b) => a.date.localeCompare(b.date));
