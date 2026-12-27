@@ -44,3 +44,20 @@ export function timerInCorso(sessione) {
   if (sessione?.mode === "tappe" && (sessione.esito || posizione(sessione.tappe, (Date.now() - sessione.startTs) / 1000).finito)) return false;
   return !!sessione && sessione.startTs != null && sessione.pausedAt == null && sessione.fermato == null;
 }
+
+// Quanto dura in tutto. Infinity = si va finché non lo si ferma.
+function durataTimer({ mode, cfg = {}, tappe }) {
+  const aSet = (n, uno, riposo) => (n || 1) * uno + ((n || 1) - 1) * riposo;
+  if (mode === "tappe") return tappe.reduce((s, x) => s + x.sec, 0);
+  if (mode === "amrap") return (cfg.amrapExtra || []).reduce((s, b) => s + (b.rest || 0) + b.min * 60, cfg.amrapMin * 60);
+  if (mode === "fortime") return cfg.capMin > 0 ? aSet(cfg.ftSets, cfg.capMin * 60, cfg.ftSetRest || 120) : Infinity;
+  if (mode === "emom") return aSet(cfg.emomSets, cfg.emomRounds * cfg.emomIntSec, cfg.emomSetRest || 60);
+  if (mode === "tabata") return aSet(cfg.tabSets, cfg.tabRounds * (cfg.tabWorkSec + cfg.tabRestSec), cfg.tabSetRest || 60);
+  return Infinity;
+}
+
+// Corre e non è ancora finito: un AMRAP scaduto e mai chiuso non deve impedire al
+// recupero fra le serie di partire.
+export function timerOccupato(sessione, ora = Date.now()) {
+  return timerInCorso(sessione) && (ora - sessione.startTs) / 1000 < durataTimer(sessione);
+}

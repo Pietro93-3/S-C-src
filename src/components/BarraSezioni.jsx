@@ -15,7 +15,8 @@ import { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
 import { getTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
-import { tempoTimer, timerInCorso } from "../lib/etichettaTimer.js";
+import { useRecupero, PannelloRecupero } from "./Recupero.jsx";
+import { tempoTimer, timerInCorso, timerOccupato } from "../lib/etichettaTimer.js";
 import { ui } from "../lib/tokens.js";
 import { IconCalendar, IconAndamento, IconTimer, IconFlame, IconDots, IconPulse, IconScheda, IconEsporta } from "./icons.jsx";
 
@@ -35,9 +36,17 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
   void tick;
   const tempo = sessione ? tempoTimer(sessione) : null;
 
+  // Il recupero fra le serie usa la stessa voce; un cronometro vero ha la precedenza.
+  const recupero = useRecupero(timerOccupato(sessione));
+  useEffect(() => { if (!recupero && menuAltro === "recupero") setMenuAltro(false); }, [recupero, menuAltro, setMenuAltro]);
+
   // Dal diario il risultato va nel giorno che si sta guardando; un giorno che deve
   // arrivare no: lì il lavoro si fa oggi. Con un timer già aperto il giorno resta il suo.
   const apriTimer = () => {
+    if (recupero && menuAltro !== "recupero") { setMenuAltro("recupero"); return; }
+    apriPagina();
+  };
+  const apriPagina = () => {
     if (!sessione && view !== "timer") {
       setTimerDkey(view === "calendar" && selectedDay < todayKeyNow() ? selectedDay : null);
     }
@@ -78,20 +87,24 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
 
           {/* Una voce come le altre: si accende solo quando c'è un tempo da guardare,
               e lo mostra da qualunque schermata. */}
-          <button onClick={apriTimer} aria-label={inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={view === "timer" ? "page" : undefined}
+          <button onClick={apriTimer} aria-label={recupero ? `Recupero, ${recupero.tempo}` : inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={view === "timer" ? "page" : undefined}
             style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "transparent", border: "none", padding: "2px 0", cursor: "pointer", fontFamily: "inherit", minWidth: 0 }}>
-            {sessione && tempo
-              ? <span style={{ height: 21, lineHeight: "21px", padding: "0 8px", borderRadius: 11, background: inCorso ? ui.accent : ui.card2, color: inCorso ? "#14160A" : ui.t1, fontSize: 13.5, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{tempo}</span>
+            {recupero || (sessione && tempo)
+              ? <span style={{ height: 21, lineHeight: "21px", padding: "0 8px", borderRadius: 11, background: recupero || inCorso ? ui.accent : ui.card2, color: recupero || inCorso ? "#14160A" : ui.t1, fontSize: 13.5, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{recupero ? recupero.tempo : tempo}</span>
               : <IconTimer size={21} color={view === "timer" ? ui.accent : ui.t3} strokeWidth={1.9} />}
-            <span style={{ fontSize: 12, fontWeight: view === "timer" ? 600 : 450, color: view === "timer" || inCorso ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>Timer</span>
+            <span style={{ fontSize: 12, fontWeight: view === "timer" ? 600 : 450, color: view === "timer" || inCorso || recupero ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{recupero ? "Recupero" : "Timer"}</span>
           </button>
 
           <Voce Icon={voci[2].Icon} label={voci[2].label} attivo={view === voci[2].id} onClick={voci[2].vai} />
-          <Voce Icon={IconDots} label="Altro" attivo={inAltro || menuAltro} onClick={() => setMenuAltro(v => !v)} />
+          <Voce Icon={IconDots} label="Altro" attivo={inAltro || menuAltro === true} onClick={() => setMenuAltro(v => v !== true)} />
         </div>
       </nav>
 
-      {menuAltro && createPortal(
+      {menuAltro === "recupero" && recupero && (
+        <PannelloRecupero recupero={recupero} onChiudi={() => setMenuAltro(false)} onTimer={() => { setMenuAltro(false); apriPagina(); }} />
+      )}
+
+      {menuAltro === true && createPortal(
         <>
           <div onClick={() => setMenuAltro(false)}
             style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 340 }} />

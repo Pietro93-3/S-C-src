@@ -104,6 +104,9 @@ src/
 - **Afterburner ha una scheda sua** (`lib/afterburner.js`, `Afterburner.jsx`, `TimerTappe.jsx`): profilo,
   cronometro a tappe (`mode: "tappe"`) che a fine lavoro scrive da solo `runData` + `sprint`. In
   `runData.sec` ci va solo la Zona 2. Le modifiche al piano del giorno stanno in `ex.aft`.
+- **Recupero fra le serie** (`lib/recupero.js`, `Recupero.jsx`): lo avvia `updateSet` quando una serie
+  di oggi passa da "da fare" a "fatta", non i componenti. Si vede nella voce Timer della barra e cede
+  a un cronometro vero (`timerOccupato`).
 - **Per i decimali usare `<CampoNumero>`, mai `<input type="number">`**: quest'ultimo legge la
   virgola secondo la lingua del browser, e "82,5" diventava 825.
 - **`sw.js` deve precaricare anche `assets/index.js` e `.css`**, o la prima apertura offline dopo

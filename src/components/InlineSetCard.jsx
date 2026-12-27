@@ -22,8 +22,13 @@ import { useAppContext } from "../store/AppContext.jsx";
  const lastSig = useRef(sig);
  const [pulse, setPulse] = useState(false);
  const pulseTimer = useRef(null);
+ // Verde solo se la serie è fatta: i numeri li scrive anche il protocollo.
+ const done = fatta && !futuro;
  // Entrare in un campo e uscirne senza scrivere non è aver svolto la serie
  const toccato = useRef(false);
+ // Scrivere il peso e toccare subito la spunta: uscire dal campo l'ha già segnata
+ // fatta, e lo stesso tocco la toglierebbe.
+ const appenaScritta = useRef(0);
  if (lastSig.current !== sig) {
    toccato.current = false;
    lastSig.current = sig;
@@ -46,9 +51,9 @@ import { useAppContext } from "../store/AppContext.jsx";
    const n = Number(v);
    return Number.isFinite(n) ? n : null; // null = input non valido, da ignorare
  };
- const commitKg = () => { if (!toccato.current) return; const n = parseNum(kgL); if (n !== null && n > 0) updateSet(dkey, ei, si, { kg: n }); else if (n !== null && n <= 0) setKgL(""); else if (kgL.trim() === "") updateSet(dkey, ei, si, { kg: "" }); };
- const commitReps = () => { if (!toccato.current) return; const n = parseNum(repsL); if (n !== null && n > 0) updateSet(dkey, ei, si, { reps: Math.round(n) }); else if (n !== null && n <= 0) setRepsL(""); };
- const commitSec = () => { if (!toccato.current) return; const n = parseNum(secL); if (n !== null && n > 0) updateSet(dkey, ei, si, { sec: Math.round(n) }); else if (n !== null && n <= 0) setSecL(""); else if (secL.trim() === "") updateSet(dkey, ei, si, { sec: "" }); };
+ const commitKg = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(kgL); if (n !== null && n > 0) updateSet(dkey, ei, si, { kg: n }); else if (n !== null && n <= 0) setKgL(""); else if (kgL.trim() === "") updateSet(dkey, ei, si, { kg: "" }); };
+ const commitReps = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(repsL); if (n !== null && n > 0) updateSet(dkey, ei, si, { reps: Math.round(n) }); else if (n !== null && n <= 0) setRepsL(""); };
+ const commitSec = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(secL); if (n !== null && n > 0) updateSet(dkey, ei, si, { sec: Math.round(n) }); else if (n !== null && n <= 0) setSecL(""); else if (secL.trim() === "") updateSet(dkey, ei, si, { sec: "" }); };
  // Prima di azioni che toccano il diario (e quindi forzano la risincronizzazione del componente),
  // committo i valori inline ancora in stato locale, altrimenti la digitazione non salvata va persa.
  const flushPending = () => {
@@ -88,9 +93,8 @@ import { useAppContext } from "../store/AppContext.jsx";
    padding: 0, outline: "none", boxSizing: "border-box", letterSpacing: -0.5,
    fontVariantNumeric: "tabular-nums",
  });
- // Verde solo se la serie è fatta: i numeri li scrive anche il protocollo.
- const done = fatta && !futuro;
  const spunta = () => {
+   if (done && Date.now() - appenaScritta.current < 700) { appenaScritta.current = 0; return; }
    if (done) { updateSet(dkey, ei, si, { eseguita: false, daFare: true, ts: undefined }); return; }
    flushPending();
    const patch = { eseguita: true };

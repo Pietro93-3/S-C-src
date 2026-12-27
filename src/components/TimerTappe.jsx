@@ -7,6 +7,7 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { setTimerSession } from "../lib/timerStore.js";
 import { sbloccaAudio, beep } from "../lib/suonoTimer.js";
 import { eAfterburner, posizione, saltaTappa, finisciQui, risultatoTappe, testoRiposo, nomeMezzo, minuti } from "../lib/afterburner.js";
+import { useSchermoAcceso } from "./useSchermoAcceso.js";
 import { ProfiloAfterburner } from "./Afterburner.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
 
@@ -31,21 +32,7 @@ export function TimerTappe({ session }) {
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", batti); };
   }, [corre]);
 
-  // Schermo acceso: con il telefono bloccato i segnali non suonerebbero.
-  useEffect(() => {
-    if (!corre) return;
-    let blocco = null, chiuso = false;
-    const chiedi = async () => {
-      try {
-        if (document.visibilityState !== "visible" || !navigator.wakeLock) return;
-        const b = await navigator.wakeLock.request("screen");
-        if (chiuso) b.release(); else blocco = b;
-      } catch { /* batteria scarica o non supportato: si va avanti lo stesso */ }
-    };
-    chiedi();
-    document.addEventListener("visibilitychange", chiedi);
-    return () => { chiuso = true; document.removeEventListener("visibilitychange", chiedi); blocco?.release?.().catch?.(() => {}); };
-  }, [corre]);
+  useSchermoAcceso(corre);
 
   // Segnali: tre colpi prima del cambio, uno lungo al cambio
   const prima = useRef(i);

@@ -21,6 +21,9 @@ import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { compilaProtocollo } from "../lib/metodi.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
+import { serieSvolta } from "../lib/serieSvolta.js";
+import { avviaRecupero, recuperoDopoAggiunta, togliRecuperoDi } from "../lib/recupero.js";
+import { sbloccaAudio } from "../lib/suonoTimer.js";
 import { recalcSession, lastTimeForExercise } from "../lib/calc.js";
 
 export function useAppState(storagePrefix) {
@@ -654,6 +657,20 @@ const cancellaProtocollo = () => {
       return ("kg" in patch || "reps" in patch || "sec" in patch) ? { ...prev, [key]: recalcSession(sess) } : { ...prev, [key]: sess };
     });
 
+    // ── Recupero: parte nel passaggio da "da fare" a "fatta", solo oggi ──
+    if (key === todayKeyNow()) {
+      const sess0 = sessions[key], ex0 = sess0?.sessione?.[ei], s0 = ex0?.serie?.[si];
+      if (s0) {
+        const scritto = ["kg", "reps", "sec"].some(k => patch[k] !== "" && patch[k] != null);
+        const fatta = patch.eseguita === true || scritto || !!patch.sforzo || (patch.rir !== "" && patch.rir != null);
+        if (patch.daFare) togliRecuperoDi(key, ei, si, s0._id);
+        else if (fatta && !serieSvolta(s0, ex0, sess0)) {
+          const dopo = { ...sess0, sessione: sess0.sessione.map((x, i) => (i !== ei ? x : { ...x, serie: x.serie.map((y, j) => (j !== si ? y : { ...y, ...patch, daFare: undefined, eseguita: true })) })) };
+          if (avviaRecupero(dopo, key, ei, si)) sbloccaAudio();
+        }
+      }
+    }
+
     // ── 5/3/1: aggiornamento Training Max post-AMRAP (guardia per-lift) ──
     // Separato dall'updater di sessions: quando si logga le reps della serie AMRAP
     // di settimana 3 o 7 (fine blocco), il TM del lift sale dell'incremento fisso
@@ -712,6 +729,10 @@ const cancellaProtocollo = () => {
   };
   // === addSetToEx ===
   const addSetToEx = (key, ei) => {
+    const s0 = sessions[key];
+    if (key === todayKeyNow() && s0?.sessione?.[ei]) {
+      recuperoDopoAggiunta({ ...s0, sessione: s0.sessione.map((x, i) => (i === ei ? { ...x, serie: [...(x.serie || []), { daFare: true }] } : x)) }, key, ei);
+    }
     setSessions(prev => {
       if (!prev[key]?.sessione?.[ei]) return prev; // sessione o esercizio inesistente: no-op sicuro
       const sess = deepClone(prev[key]);

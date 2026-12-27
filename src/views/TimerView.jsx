@@ -9,6 +9,7 @@ import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { getTimerSession, setTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
 import { loadLS, saveLS } from "../lib/storage.js";
+import { InterruttoreRecupero } from "../components/Recupero.jsx";
 import { TimerTappe } from "../components/TimerTappe.jsx";
 import { IconPlay } from "../components/icons.jsx";
 import { sectionColor, ui } from "../lib/tokens.js";
@@ -1139,6 +1140,7 @@ export function TimerView() {
           <div style={{ fontSize: 12.5, color: ui.t3, textAlign: "center", marginTop: 8 }}>
             Dopo l'avvio: ▶ tocca per iniziare{prep > 0 ? ` · poi ${prep}" di preparazione` : ""} · beep sugli ultimi 3 secondi
           </div>
+          <InterruttoreRecupero />
         </>
       )}
 

@@ -228,7 +228,7 @@ function PowerbuildingApp({ storagePrefix }) {
   // Push ONE guard entry when entering any sub-view; reset when returning to root
   useEffect(() => {
     const inSub = view !== "calendar" || showBackup
-      || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView || menuAltro;
+      || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView || !!menuAltro;
     if (inSub && !guardPushedRef.current) {
       history.pushState({ sc_guard: true }, "");
       guardPushedRef.current = true;
