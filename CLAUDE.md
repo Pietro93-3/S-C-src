@@ -66,7 +66,7 @@ src/
     useAppState.js         tutto lo stato + persistenza su localStorage (chiavi pb_*)
     AppContext.jsx         il contesto che lo distribuisce
   views/                   Calendar, Dashboard (Progressi), Nutrition, Timer,
-                           Conditioning, e una *SetupView per famiglia di protocollo
+                           Conditioning, Protocolli
   components/              DayLog (la scheda del giorno), SetPopup, Glossario, …
   data/                    protocolli, esercizi, WOD, circuiti di condizionamento
   lib/                     logica pura, senza React — è qui che vivono i calcoli
@@ -86,6 +86,12 @@ src/
 - **I carichi dei metodi vengono dai *carichi di riferimento***
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
+- **I protocolli li crea l'utente** (`pb_miei_protocolli`), componendo i metodi di
+  `lib/metodi.js`. `PROTOCOLLI` in `data/protocols.js` è solo un archivio: serve alle
+  sedute già in diario e alle tabelle di A.P.R.E.E. e RIRR. Non riproporlo in interfaccia
+  e non cancellarlo.
+- **I nomi degli esercizi si salvano in italiano e si mostrano in inglese**: il nome è
+  la chiave dello storico. A schermo passare sempre da `nomeEn()` / `testoEn()`.
 - **`* { touch-action: pan-y }`** in `styles.css` impedisce a iOS di consegnare i
   gesti orizzontali al JS: i caroselli usano lo scroll-snap nativo, non handler.
 - **`* { overscroll-behavior: contain }`** rende ogni `overflow: hidden` un contenitore

@@ -163,7 +163,7 @@ describe('Regressioni: bottone calendario e menu esercizio', () => {
 });
 
 describe('Rimozione protocollo — conferma al secondo tap in Protocolli', () => {
-  it('la riga del calendario apre Protocolli; Rimuovi chiede conferma poi cancella', () => {
+  it('la riga del calendario apre Protocolli; Termina chiede conferma poi cancella', () => {
     localStorage.setItem('pb_profile', JSON.stringify({ sex:'M', age:30, weight:80 }));
     localStorage.setItem('pb_protocol_state', JSON.stringify({
       protocolloId: '1', giorni: ['Lun','Mer'], startDate: today,
@@ -176,13 +176,13 @@ describe('Rimozione protocollo — conferma al secondo tap in Protocolli', () =>
     fireEvent.click(riga);
     // Schermata Protocolli: gestione del programma attivo
     expect(document.body.textContent).toContain('Protocollo in corso');
-    const rimuovi = [...document.body.querySelectorAll('button')].find(b => b.textContent.includes('Rimuovi Adattamento'));
+    const rimuovi = [...document.body.querySelectorAll('button')].find(b => b.textContent === 'Termina');
     fireEvent.click(rimuovi);
     // Primo tap: conferma richiesta, protocollo ancora presente
-    expect(document.body.textContent).toContain('Confermi?');
+    expect(document.body.textContent).toContain('Tolgo le sedute future?');
     expect(JSON.parse(localStorage.getItem('pb_protocol_state'))).toBeTruthy();
     // Secondo tap: rimozione effettiva
-    const conferma = [...document.body.querySelectorAll('button')].find(b => b.textContent.includes('Confermi?'));
+    const conferma = [...document.body.querySelectorAll('button')].find(b => b.textContent.includes('Tolgo le sedute future?'));
     fireEvent.click(conferma);
     expect(JSON.parse(localStorage.getItem('pb_protocol_state'))).toBeFalsy();
   });

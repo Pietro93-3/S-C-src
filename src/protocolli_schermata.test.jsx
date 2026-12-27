@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { render, cleanup } from '@testing-library/react';
 import PowerbuildingAppRoot from './App.jsx';
 import { vaiA } from './testUtils/naviga.js';
 
@@ -42,48 +42,6 @@ describe('Schermata dei protocolli in corso', () => {
     expect(testo).toContain('Protocollo in corso');
     expect(testo).toContain('25%');                 // 3 sedute su 12
     expect(testo).toContain('3 sedute su 12');
-    expect(testo).not.toContain('0%');
-  });
-
-  it('gli altri protocolli si guardano senza entrare nel cambio protocollo', () => {
-    localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80 }));
-    localStorage.setItem('pb_protocol_state', JSON.stringify({
-      protocolloId: '1', giorni: ['Lun', 'Mer'], startDate: oggi,
-      sospeso: false, settimanaRipresa: 0, giornoRipresa: 0,
-    }));
-    const { container } = render(<PowerbuildingAppRoot />);
-    apriProtocolli(container);
-
-    expect(document.body.textContent).toContain('Gli altri protocolli');
-    expect(document.body.textContent).not.toContain('Kratos');   // chiuso di default
-
-    const mostra = [...document.body.querySelectorAll('button')].find(b => /Gli altri protocolli/i.test(b.textContent || ''));
-    fireEvent.click(mostra);
-
-    const testo = document.body.textContent;
-    expect(testo).toContain('Kratos');
-    expect(testo).toContain('Blocco Base');
-    expect(testo).toContain('Titano 4');
-    // e il protocollo in corso è ancora lì: guardare non è cambiare
-    expect(testo).toContain('Protocollo in corso');
-  });
-
-  it('più protocolli attivi stanno in una lista sola, non in due sezioni diverse', () => {
-    localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80 }));
-    localStorage.setItem('pb_protocol_state', JSON.stringify({
-      protocolloId: '1', giorni: ['Lun', 'Mer'], startDate: fa(3),
-      sospeso: false, settimanaRipresa: 0, giornoRipresa: 0,
-    }));
-    localStorage.setItem('pb_zulu', JSON.stringify({
-      startDate: fa(3), durataSettimane: 6, giorni: ['Mar', 'Gio'],
-    }));
-    const { container } = render(<PowerbuildingAppRoot />);
-    apriProtocolli(container);
-
-    const testo = document.body.textContent;
-    expect(testo).toContain('Protocolli in corso');
-    expect(testo).toContain('2 attivi');
-    expect(testo).toContain('Titano 4');
-    expect(testo).not.toContain('Protocollo forza');   // la vecchia sezione separata
+    expect(testo).toContain('Settimana 2 di 2');
   });
 });

@@ -7,16 +7,18 @@ import {
   loadLS, saveLS, setActivePrefix, rawGet, rawSet,
   createInternalBackup, deepClone, newSerieId,
 } from "../lib/storage.js";
-import { getProtocollo } from "../data/protocols.js";
+import { getProtocollo, registraProtocolli } from "../data/protocols.js";
 import { GRUPPO_PER_CATEGORIA } from "../data/conditioning.js";
 import { generaSlotCalendario, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
 import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/metodoEvat.js";
-import { carichi605, stima6RM } from "../lib/metodo605.js";
+import { carichi605 } from "../lib/metodo605.js";
 import { riscalaVoce } from "../lib/nutrizione.js";
 import { MICRO_IDS } from "../lib/micronutrienti.js";
-import { latestBodyweight } from "../lib/weightedLifts.js";
-import { carichiRiferimento } from "../lib/carichiRiferimento.js";
-import { aggiornaTMdopoAmrap } from "../lib/metodo531.js";
+import { latestBodyweight, isWeightedLift, zavorraFromTotal } from "../lib/weightedLifts.js";
+import { riferimentiTutti } from "../lib/carichiRiferimento.js";
+import { compilaProtocollo } from "../lib/metodi.js";
+import { sedutaFatta } from "../lib/progressoProtocollo.js";
+import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
 import { recalcSession, lastTimeForExercise } from "../lib/calc.js";
 
 export function useAppState(storagePrefix) {
@@ -179,7 +181,7 @@ useEffect(() => {
 
       let giornoCambiato = false;
       const sessione = giorno.sessione.map(ex => {
-        if (ex.tipo !== "evat" || !ex.lift) return ex;
+        if (ex.tipo !== "evat" || !ex.lift || ex.ciclo) return ex;
         const rm = rms[ex.lift] || 0;
         if (rm <= 0) return ex;
         const base = baseEvat(rm);
@@ -319,8 +321,28 @@ const [operatorState, setOperatorState_] = useState(
   () => loadLS("pb_operator_state", null)
 );
 const setOperatorState = (s) => setOperatorState_(s);
-const [showOperatorSetup, setShowOperatorSetup] = useState(false);
 useEffect(() => { saveP("pb_protocol_state", protocolState); }, [protocolState]);
+
+// ── I protocolli creati dall'utente ──
+// Si salva la forma che si modifica ({ sedute: [{ esercizi }] }); quella che il
+// calendario sa leggere si ricava ogni volta. La registrazione avviene durante il
+// render, non in un effetto: chi legge getProtocollo() nello stesso render deve
+// già trovarli.
+const [mieiProtocolli, setMieiProtocolli] = useState(() => loadLS("pb_miei_protocolli", []));
+registraProtocolli(mieiProtocolli.map(compilaProtocollo));
+useEffect(() => { saveP("pb_miei_protocolli", mieiProtocolli); }, [mieiProtocolli]);
+const salvaProtocollo = (p) => setMieiProtocolli(prev =>
+  prev.some(x => x.id === p.id) ? prev.map(x => (x.id === p.id ? p : x)) : [...prev, p]);
+const eliminaProtocollo = (id) => {
+  setMieiProtocolli(prev => prev.filter(x => x.id !== id));
+  if (protocolState?.protocolloId === id) cancellaProtocollo();
+};
+// Toglie dal calendario le sedute indicate, tranne quelle con qualcosa di svolto.
+const togliSeduteFuture = (chiavi) => setSessions(prev => {
+  const next = { ...prev };
+  for (const k of chiavi) if (next[k] && !sedutaFatta(next[k])) delete next[k];
+  return next;
+});
 
 // Correzione 605: le sessioni generate prima ripiegavano sul 1RM quando il 6RM
 // non era ancora stato inserito, proponendo carichi molto più alti del dovuto
@@ -347,9 +369,12 @@ useEffect(() => {
       let giornoCambiato = false;
       const sessione = giorno.sessione.map(ex => {
         if (ex.tipo !== "605" || !ex.lift) return ex;
-        const six = Number(sixState[ex.lift]) || stima6RM(rms[ex.lift]);
+        // Solo un 6RM inserito a mano: senza, il carico viene dal riferimento
+        // recente con cui la seduta è stata generata, e il massimale del
+        // profilo lo riscriverebbe con un numero più vecchio.
+        const six = Number(sixState[ex.lift]) || 0;
         if (six <= 0) return ex;
-        const attesi = carichi605(six, wk, (ex.serie || []).length || 4);
+        const attesi = carichi605(six, ex.ciclo ? wk % ex.ciclo : wk, (ex.serie || []).length || 4);
 
         let exCambiato = false;
         const serie = (ex.serie || []).map((s, i) => {
@@ -379,42 +404,6 @@ const [seProtocolloState, setSeProtocolloState] = useState(
 );
 useEffect(() => { saveP("pb_se_protocollo", seProtocolloState); }, [seProtocolloState]);
 
-// Protocollo Zulu — le sessioni vivono nel diario (vedi scheduleZulu.js);
-// qui resta solo lo stato di configurazione e il flag del wizard di setup.
-const [zuluState, setZuluState] = useState(() => {
-  const s = loadLS("pb_zulu", null);
-  return s?.startDate ? s : null; // scarta il vecchio formato pre-diario
-});
-useEffect(() => { saveP("pb_zulu", zuluState); }, [zuluState]);
-const [showZuluSetup, setShowZuluSetup] = useState(false);
-
-// Schemi Fighter / Gladiator — stesso pattern di Zulu (sessioni nel diario)
-const [fighterState, setFighterState] = useState(() => loadLS("pb_fighter", null));
-useEffect(() => { saveP("pb_fighter", fighterState); }, [fighterState]);
-const [gladiatorState, setGladiatorState] = useState(() => loadLS("pb_gladiator", null));
-useEffect(() => { saveP("pb_gladiator", gladiatorState); }, [gladiatorState]);
-// Circuiti FR come protocollo ibrido (blocco 4 settimane nel diario)
-const [frState, setFrState] = useState(() => loadLS("pb_fr_state", null));
-useEffect(() => { saveP("pb_fr_state", frState); }, [frState]);
-const [zeusState, setZeusState] = useState(() => loadLS("pb_zeus", null));
-useEffect(() => { saveP("pb_zeus", zeusState); }, [zeusState]);
-const [kratosState, setKratosState] = useState(() => loadLS("pb_kratos", null));
-useEffect(() => { saveP("pb_kratos", kratosState); }, [kratosState]);
-const [atlanteState, setAtlanteState] = useState(() => loadLS("pb_atlante", null));
-useEffect(() => { saveP("pb_atlante", atlanteState); }, [atlanteState]);
-const [aresState, setAresState] = useState(() => loadLS("pb_ares", null));
-useEffect(() => { saveP("pb_ares", aresState); }, [aresState]);
-const [bbState, setBbState] = useState(() => loadLS("pb_bloccobase", null));
-useEffect(() => { saveP("pb_bloccobase", bbState); }, [bbState]);
-const [wcBlockState, setWcBlockState] = useState(() => loadLS("pb_wcblock", null));
-useEffect(() => { saveP("pb_wcblock", wcBlockState); }, [wcBlockState]);
-const [ipertrofiaState, setIpertrofiaState] = useState(() => loadLS("pb_ipertrofia", null));
-useEffect(() => { saveP("pb_ipertrofia", ipertrofiaState); }, [ipertrofiaState]);
-const [spState, setSpState] = useState(() => loadLS("pb_superprog", null));
-useEffect(() => { saveP("pb_superprog", spState); }, [spState]);
-// "fighter" | "gladiator" | null — quale wizard di setup è aperto
-const [showSchemaSetup, setShowSchemaSetup] = useState(null);
-
 const startSeProtocollo = (blocco, settimana = 1) => {
   setSeProtocolloState({ blocco, settimana, dataInizio: new Date().toISOString().slice(0, 10) });
 };
@@ -429,7 +418,11 @@ const avanzaSeSettimana = () => {
 const resetSeProtocollo = () => setSeProtocolloState(null);
 
 // Piazza le sessioni future del protocollo sul calendario dal punto di ripresa.
-const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0) => {
+// `sostituisci`: nei giorni già occupati da una seduta generata e mai svolta mette
+// quella nuova. Senza, quei giorni restano com'erano. Il lavoro svolto e le sedute
+// scritte a mano non si toccano in nessun caso.
+const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0, { sostituisci = false } = {}) => {
+  const ripresa = protocolState?.protocolloId === protocollo.id && protocolState?.sospeso ? protocolState : null;
   const slots = generaSlotCalendario({ protocollo, giorni, dataDal, settimanaStart, giornoStart });
   const oggi = new Date().toISOString().slice(0, 10);
   setSessions(prev => {
@@ -438,27 +431,33 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
     // col massimale del profilo come riserva per le alzate mai loggate. È quello
     // che chiedono i protocolli ibridi, ed è anche l'unico numero che resta vero
     // nel tempo — il 1RM del profilo si inserisce una volta e poi invecchia.
-    const _rif = carichiRiferimento(prev, profile);
+    const _rif = riferimentiTutti(prev, profile);
+    const _bw = latestBodyweight(bwLog, profile);
+    const _daProfilo = (z) => (Number(z) > 0 && _bw > 0 ? Number(z) + _bw : 0);
     for (const slot of slots) {
       if (slot.date < oggi) continue;               // non sovrascrive il passato
-      if (next[slot.date]?.sessione?.some(e => !e.fromProtocol)) continue; // non sovrascrive sessioni libere
-      // Non sovrascrive sessioni di un altro protocollo che hanno già dati loggati
-      if (next[slot.date]?.fromProtocol && next[slot.date]?.protocolloId !== protocollo.id &&
-          next[slot.date]?.sessione?.some(s => s.serie?.some(r => r.kg !== "" && r.kg != null))) continue;
+      const gia = next[slot.date];
+      if (gia?.sessione?.length) {
+        const generata = gia.fromProtocol || gia.fromHybrid || gia.tipoHybrid;
+        if (!generata || sedutaFatta(gia)) continue;
+        if (gia.fromProtocol && gia.sessione.some(e => !e.fromProtocol)) continue; // ci ha aggiunto qualcosa l'utente
+        if (gia.protocolloId !== protocollo.id && !sostituisci) continue;
+      }
       const _rms = {
+        ..._rif,
         squat: Number(_rif.squat) || 0,
         bench: Number(_rif.bench) || 0,
         dead:  Number(_rif.dead)  || 0,
         // Zavorrati: il riferimento è il totale (peso corporeo + zavorra); se non
-        // c'è ancora nulla nei log resta il valore del profilo, che è la zavorra.
-        pullupZav: Number(_rif.pullupZav) || Number(profile?.pullupZav1rm) || 0,
-        dipZav:    Number(_rif.dipZav)    || Number(profile?.dipZav1rm)    || 0,
+        // c'è ancora nulla nei log si parte dalla zavorra del profilo più il corpo.
+        pullupZav: Number(_rif.pullupZav) || _daProfilo(profile?.pullupZav1rm),
+        dipZav:    Number(_rif.dipZav)    || _daProfilo(profile?.dipZav1rm),
         military:  Number(_rif.military)  || 0,
       };
       // Training Max per il 5/3/1 (Opzione B, calcolo lazy): se presente in
       // protocolState.trainingMax usa quello (aggiornato post-AMRAP), altrimenti
       // deriva da 90% del 1RM. 6RM per il 605: solo da protocolState.sixRM.
-      const _tmState = protocolState?.trainingMax || {};
+      const _tmState = ripresa?.trainingMax || {};
       const _sixState = protocolState?.sixRM || {};
       ['squat', 'bench', 'dead', 'pullupZav', 'dipZav', 'military'].forEach((k) => {
         const tm = Number(_tmState[k]) || 0;
@@ -468,7 +467,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
       });
       // 5/3/1 (calcolo lazy, opzione B): il TM per lift vive in protocolState.trainingMax.
       // Se non ancora inizializzato, deriva dal 1RM (× 0.90). Chiavi "<lift>_tm".
-      const tmState = protocolState?.trainingMax || {};
+      const tmState = ripresa?.trainingMax || {};
       for (const lift of ['squat', 'bench', 'dead', 'pullupZav', 'dipZav', 'military']) {
         const tm = Number(tmState[lift]) || (_rms[lift] > 0 ? Math.round(_rms[lift] * 0.90 * 2) / 2 : 0);
         if (tm > 0) _rms[`${lift}_tm`] = tm;
@@ -479,7 +478,6 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
         const v = Number(sixRMState[lift]) || 0;
         if (v > 0) _rms[`${lift}_6rm`] = v;
       }
-      const _bw = latestBodyweight(bwLog, profile);
       const sess = buildSessioneProtocollo(protocollo, slot.giornoTipoIdx, slot.settimana, _rms, _bw);
       if (sess) next[slot.date] = { ...sess, giornoNellaSettimana: slot.giornoNellaSettimana };
     }
@@ -532,16 +530,23 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
     settimanaRipresa: settimanaStart,
     giornoRipresa: giornoStart,
   };
-  // 5/3/1 (P3B): inizializza il Training Max di ogni fondamentale a 90% del 1RM.
-  // Da qui in poi il TM vive nello stato e si aggiorna dopo gli AMRAP (Opzione B).
-  if (protocollo.id === '3B') {
-    const tm = {};
-    const lifts = { squat: 'squat1rm', bench: 'bench1rm', dead: 'dead1rm',
-                    pullupZav: 'pullupZav1rm', dipZav: 'dipZav1rm', military: 'military1rm' };
-    Object.entries(lifts).forEach(([lift, field]) => {
-      const rm = Number(profile?.[field]) || 0;
-      if (rm > 0) tm[lift] = Math.round((rm * 0.90) * 2) / 2;
-    });
+  // Dove è cominciato davvero: startDate si sposta a ogni ripresa, e contare le
+  // sedute da lì farebbe sparire quelle fatte prima della pausa.
+  stato.inizio = ripresa?.inizio || ripresa?.startDate || dataDal;
+  if (protocolState?.sixRM) stato.sixRM = protocolState.sixRM;
+  // 5/3/1: il Training Max parte dal 90% del carico di riferimento. Da qui in poi
+  // vive nello stato e si aggiorna dopo gli AMRAP.
+  const lift531 = [...new Set(protocollo.giorni.flatMap(g => g.esercizi).filter(e => e.tipo === "percentuale_531").map(e => e.lift))];
+  if (lift531.length) {
+    const rif = riferimentiTutti(sessions, profile);
+    const bw = latestBodyweight(bwLog, profile);
+    const tm = { ...(ripresa?.trainingMax || {}) };
+    for (const lift of lift531) {
+      if (tm[lift]) continue;
+      const zav = isWeightedLift(lift) && Number(profile?.[`${lift}1rm`]) > 0 && bw > 0 ? Number(profile[`${lift}1rm`]) + bw : 0;
+      const rm = Number(rif[lift]) || zav;
+      if (rm > 0) tm[lift] = Math.round(rm * 0.90 * 2) / 2;
+    }
     stato.trainingMax = tm;
   }
   setProtocolState(stato);
@@ -636,21 +641,47 @@ const cancellaProtocollo = () => {
     // se reps ≥ minimo prescritto (1), altrimenti resta. TM in protocolState (Opzione B).
     const exNow = sessions[key]?.sessione?.[ei];
     const serieNow = exNow?.serie?.[si];
-    const wkNum = typeof exNow?.settimana === 'number' ? exNow.settimana + 1 : 0;
-    const isAmrapBlockEnd = (wkNum === 3 || wkNum === 7);
-    if (exNow?.tipo === '531' && serieNow?.amrap && exNow.lift &&
+    const wk0 = typeof exNow?.settimana === 'number' ? exNow.settimana : -1;
+    // La terza settimana di ogni ciclo di quattro: 3, 7, 11…
+    const isAmrapBlockEnd = wk0 >= 0 && wk0 % 4 === 2;
+    const e531 = exNow?.tipo === '531' || exNow?.tipo === 'percentuale_531';
+    if (e531 && serieNow?.amrap && exNow.lift && protocolState && sessions[key]?.protocolloId === protocolState.protocolloId &&
         isAmrapBlockEnd && 'reps' in patch && patch.reps !== '' && patch.reps != null) {
-      const repsFatte = Number(patch.reps) || 0;
-      setProtocolState(ps => {
-        if (!ps) return ps;
-        const tmMap = { ...(ps.trainingMax || {}) };
-        const tmCorrente = Number(tmMap[exNow.lift]) || 0;
-        if (tmCorrente > 0) {
-          const nuovoTM = aggiornaTMdopoAmrap(tmCorrente, exNow.lift, repsFatte, 1);
-          if (nuovoTM !== tmCorrente) { tmMap[exNow.lift] = nuovoTM; return { ...ps, trainingMax: tmMap }; }
-        }
-        return ps;
-      });
+      const lift = exNow.lift;
+      // Si riparte sempre dal TM che c'era PRIMA di questa serie: correggere le
+      // ripetizioni non deve sommare l'aumento una seconda volta.
+      const segno = `${key}|${lift}`;
+      const prima = Number(protocolState.tmPrima?.[segno] ?? protocolState.trainingMax?.[lift]) || 0;
+      if (prima > 0) {
+        const nuovoTM = aggiornaTMdopoAmrap(prima, lift, Number(patch.reps) || 0, 1);
+        setProtocolState(ps => ps && ({
+          ...ps,
+          trainingMax: { ...(ps.trainingMax || {}), [lift]: nuovoTM },
+          tmPrima: { ...(ps.tmPrima || {}), [segno]: prima },
+        }));
+        // Le settimane dopo sono già in calendario coi carichi vecchi: si
+        // aggiornano quelle non ancora svolte.
+        const bw = latestBodyweight(bwLog, profile);
+        setSessions(prev => {
+          const next = { ...prev };
+          for (const k of Object.keys(prev)) {
+            const g = prev[k];
+            if (k <= key || g?.protocolloId !== protocolState.protocolloId || sedutaFatta(g)) continue;
+            if (!g.sessione?.some(e => e.tipo === 'percentuale_531' && e.lift === lift)) continue;
+            next[k] = { ...g, sessione: g.sessione.map(e => {
+              if (e.tipo !== 'percentuale_531' || e.lift !== lift) return e;
+              const w = Number(g.settimana) || 0;
+              const attese = serie531(nuovoTM, (e.ciclo ? w % e.ciclo : w) + 1);
+              return {
+              ...e,
+              commento: String(e.commento || '').replace(/TM = [\d.,]+ kg/, `TM = ${nuovoTM} kg`),
+              serie: e.serie.map((x, i) => (attese[i] ? { ...x, kg: String(isWeightedLift(lift) ? zavorraFromTotal(attese[i].kg, bw) : attese[i].kg) } : x)),
+              };
+            }) };
+          }
+          return next;
+        });
+      }
     }
   };
   // === topSetOf ===
@@ -1183,19 +1214,8 @@ const cancellaProtocollo = () => {
     logCardio, updateCardio, removeCardio, setExerciseComment, toggleSuperset, addExerciseToDay,
     addHicToDay, addEnduranceToDay, addConditioningToDay, addSeToDay, addWodToDay, copyExercisesFromDay, replaceDayExercise, removeDayExercise,
     removeSession, addFreeSession, reorderDayExercises, logBw, logWod, removeWod, setSixRM,
-    operatorState, setOperatorState, showOperatorSetup, setShowOperatorSetup,
+    operatorState, setOperatorState,
     seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo,
-    zuluState, setZuluState, showZuluSetup, setShowZuluSetup,
-    fighterState, setFighterState, gladiatorState, setGladiatorState,
-    zeusState, setZeusState,
-    frState, setFrState,
-    kratosState, setKratosState,
-    atlanteState, setAtlanteState,
-    aresState, setAresState,
-    bbState, setBbState,
-    wcBlockState, setWcBlockState,
-    ipertrofiaState, setIpertrofiaState,
-    spState, setSpState,
-    showSchemaSetup, setShowSchemaSetup,
+    mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,
   };
 }

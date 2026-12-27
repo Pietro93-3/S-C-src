@@ -17,11 +17,11 @@ describe('FASE 5 — Validazione end-to-end', () => {
     expect(container.innerHTML).toContain('Benvenuto');
   });
 
-  it('✓ Onboarding: questionario si apre e mostra step profilo', () => {
+  it('✓ Inizia qui: si apre la creazione dei protocolli', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     fireEvent.click(getByText('Inizia qui'));
     noCrash(container.innerHTML);
-    expect(container.innerHTML).toContain('Il tuo profilo');
+    expect(container.innerHTML).toContain('Crea protocollo');
   });
 
   it('✓ Calendario: apertura senza crash', () => {

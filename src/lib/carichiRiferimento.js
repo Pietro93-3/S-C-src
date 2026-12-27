@@ -26,6 +26,7 @@ export const LIFT_DA_NOME = {
   "squat": "squat",
   "panca piana": "bench",
   "stacco da terra": "dead",
+  "deadlift": "dead",          // il nome della libreria: è la stessa alzata
   "trazioni zavorrate": "pullupZav",
   "dip zavorrate": "dipZav",
   "dip zavorrati": "dipZav",
@@ -138,6 +139,32 @@ const eZavorrato = nome => {
 const CORPO_LIBERO = new Set(
   [...EXERCISE_CATEGORIES["Corpo libero"], ...EXERCISE_CATEGORIES["Calisthenics"]].map(normNome)
 );
+
+// L'alzata a cui si applicano i metodi tabellati. Il front squat ha un nome suo:
+// Pyr7 e Wave6 ne derivano il massimale dallo squat.
+export function liftDaNome(nome) {
+  const n = normNome(nome);
+  return n === "front squat" || n === "squat frontale" ? "frontSquat" : LIFT_DA_NOME[n] || null;
+}
+
+// La chiave con cui cercare il carico di un esercizio qualsiasi. Null per
+// trazioni e dip che non siano le zavorrate: lì il riferimento è il totale e una
+// percentuale scritta come kg da caricare sarebbe sbagliata.
+export const chiaveCarico = nome => (liftDaNome(nome) || (eZavorrato(nome) ? null : chiaveEsercizio(nome)));
+
+// Tutti i riferimenti in una mappa sola: gli esercizi qualsiasi dal diario, e
+// sopra i fondamentali con la loro regola (30 giorni, poi profilo).
+export function riferimentiTutti(sessions = {}, profile = {}, { todayKey } = {}) {
+  const bw = Number(profile?.weight) || 0;
+  const out = {};
+  for (const [k, v] of Object.entries(indiceEsercizi(sessions, { pesoCorporeo: bw, todayKey }))) {
+    if (eZavorrato(k) && !LIFT_ZAVORRATI.has(k)) continue;
+    out[k] = (v.recente || v.indicativo || v.storico).valore;
+  }
+  Object.assign(out, carichiRiferimento(sessions, profile, { todayKey }));
+  out.frontSquat = out["front squat"] || (out.squat ? Math.round(out.squat * 0.75 * 2) / 2 : 0);
+  return out;
+}
 
 // Una passata sola sul diario: { [chiave]: { recente, indicativo, storico } }.
 // `storico` è la migliore serie dell'ultima seduta utile fuori finestra.

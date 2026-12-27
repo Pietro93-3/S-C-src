@@ -427,7 +427,7 @@ function ProtocolloSE({ state, onStart, onAvanza, onReset }) {
 
 // ── Vista principale ──────────────────────────────────────────────────────────
 export function SeView() {
-  const { setView, addSeToDay, selectedDay, todayKeyNow, seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo, frState, setShowSchemaSetup } = useAppContext();
+  const { setView, addSeToDay, selectedDay, todayKeyNow, seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo } = useAppContext();
   const targetDay = selectedDay || todayKeyNow();
 
   const handleAdd = (cluster) => {
@@ -444,20 +444,6 @@ export function SeView() {
 
       <IntroSE />
 
-      {/* Il protocollo FR ora si avvia dai Protocolli ibridi (sessioni nel diario).
-          Il vecchio tracker manuale resta visibile solo se era già in uso. */}
-      <button onClick={() => setShowSchemaSetup("fr")}
-        style={{ display: "block", width: "100%", textAlign: "left", background: "rgba(192,132,252,0.06)", border: `1px solid ${VIOLA}`, borderRadius: 12, padding: "13px 14px", marginBottom: 10, cursor: "pointer", fontFamily: "inherit", boxSizing: "border-box" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 800, color: VIOLA, textTransform: "uppercase", letterSpacing: 0.6 }}>Protocollo Circuiti FR</span>
-          {frState && <span style={{ fontSize: 9, fontWeight: 700, color: "#3FB950", border: "1px solid rgba(63,185,80,0.4)", borderRadius: 8, padding: "1px 6px", marginLeft: "auto" }}>ATTIVO</span>}
-        </div>
-        <div style={{ fontSize: 11.5, color: "#A1A1AA", lineHeight: 1.5, marginTop: 3 }}>
-          {frState
-            ? `Blocco ${frState.blocco} in corso — apri per gestirlo`
-            : "Blocco di 4 settimane pianificato nel diario: 3 sessioni/sett col cluster che scegli + finisher. Si avvia da qui o dai Protocolli ibridi →"}
-        </div>
-      </button>
       {seProtocolloState && (
         <ProtocolloSE state={seProtocolloState} onStart={startSeProtocollo} onAvanza={avanzaSeSettimana} onReset={resetSeProtocollo} />
       )}

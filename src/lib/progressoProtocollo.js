@@ -163,3 +163,14 @@ export function statoProtocollo({ sospeso, ultima, pct, todayKey }) {
   }
   return { id: "attivo", label: "Attivo", colore: "#3FB950" };
 }
+
+// In che settimana si è: quella della prima seduta ancora da fare. Dal calendario
+// e non dalla data di inizio, che non sa niente di pause e sedute spostate.
+export function settimanaCorrente(sessions = {}, stato, todayKey) {
+  if (!stato) return null;
+  if (stato.sospeso) return (stato.settimanaRipresa || 0) + 1;
+  const oggi = todayKey || oggiChiave();
+  const sue = Object.keys(sessions).filter(k => sessions[k]?.protocolloId === stato.protocolloId && k >= (stato.inizio || stato.startDate || "")).sort();
+  const k = sue.find(x => x >= oggi && !(x === oggi && sedutaFatta(sessions[x]))) || sue.at(-1);
+  return k ? (Number(sessions[k].settimana) || 0) + 1 : (stato.settimanaRipresa || 0) + 1;
+}

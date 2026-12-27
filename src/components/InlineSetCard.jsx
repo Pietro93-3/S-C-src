@@ -50,10 +50,14 @@ import { useAppContext } from "../store/AppContext.jsx";
  const flushPending = () => {
    const nk = parseNum(kgL); const nr = parseNum(repsL); const ns = parseNum(secL);
    const patch = {};
+   // I protocolli salvano "80" come testo e il campo lo rilegge come numero: col
+   // confronto stretto risultava sempre "cambiato", e bastava aprire un giorno e
+   // uscirne perché le serie precompilate prendessero il timbro di svolte.
+   const diverso = (n, salvato) => salvato === "" || salvato == null || n !== Number(salvato);
    // Stesso filtro di commitKg/commitReps/commitSec: valori <= 0 vengono scartati, mai persistiti.
-   if (nk !== null && nk > 0 && nk !== s.kg) patch.kg = nk; else if (kgL.trim() === "" && s.kg !== "" && s.kg != null) patch.kg = "";
-   if (nr !== null && nr > 0 && nr !== s.reps) patch.reps = Math.round(nr);
-   if (ns !== null && ns > 0 && ns !== s.sec) patch.sec = Math.round(ns); else if (secL.trim() === "" && s.sec !== "" && s.sec != null) patch.sec = "";
+   if (nk !== null && nk > 0 && diverso(nk, s.kg)) patch.kg = nk; else if (kgL.trim() === "" && s.kg !== "" && s.kg != null) patch.kg = "";
+   if (nr !== null && nr > 0 && diverso(nr, s.reps)) patch.reps = Math.round(nr);
+   if (ns !== null && ns > 0 && diverso(ns, s.sec)) patch.sec = Math.round(ns); else if (secL.trim() === "" && s.sec !== "" && s.sec != null) patch.sec = "";
    if (Object.keys(patch).length) updateSet(dkey, ei, si, patch);
  };
  // Commetti i valori locali allo smontaggio (navigazione via prima del blur).
@@ -88,7 +92,12 @@ import { useAppContext } from "../store/AppContext.jsx";
      <span onClick={openPopup}
        style={{ position: "absolute", top: 3, right: 5, color: "#71717A", fontSize: 14, cursor: "pointer", lineHeight: 1, padding: 2 }}>⋯</span>
      {isAmrap ? (
-       <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 800, padding: "4px 0 2px" }}>AMRAP</div>
+       // Il carico va visto prima di sollevarlo: con la sola scritta AMRAP
+       // bisognava aprire il menu per sapere quanto mettere sul bilanciere.
+       <button onClick={openPopup} style={{ display: "block", width: "100%", background: "transparent", border: "none", padding: "1px 0 2px", cursor: "pointer", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" }}>
+         <span style={{ display: "block", color: "#fff", fontSize: 18, fontWeight: 800 }}>{isEmpty ? "AMRAP" : `${s.kg} kg`}</span>
+         <span style={{ display: "block", color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 2 }}>{repsL !== "" ? `${repsL} rep` : isEmpty ? "scrivi" : "AMRAP"}</span>
+       </button>
      ) : timed ? (
        /* Esercizio a tempo (plank ecc.): un solo campo, i secondi di tenuta */
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3, marginBottom: 6 }}>
@@ -101,7 +110,9 @@ import { useAppContext } from "../store/AppContext.jsx";
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3 }}>
          <input type="number" inputMode="decimal" step="2.5" min={0} value={kgL} placeholder={prevValid ? String(prev.kg) : "–"}
            onChange={e => setKgL(e.target.value)} onBlur={commitKg}
-           onFocus={e => e.target.select()} style={{ ...inputStyle(kgL !== ""), width: 46 }} />
+           onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(kgL !== ""),
+             // "100.5" non ci stava: si leggeva 100, cioè un altro carico
+             width: kgL.length > 4 ? 60 : kgL.length > 2 ? 52 : 46, fontSize: kgL.length > 4 ? 19 : 21 }} />
          <span style={{ fontSize: 12, color: "#A1A1AA" }}>kg</span>
        </div>
      )}
@@ -109,7 +120,7 @@ import { useAppContext } from "../store/AppContext.jsx";
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3, marginTop: 2 }}>
          <input type="number" inputMode="numeric" step="1" min={0} value={repsL} placeholder={isRepsRange ? s.reps : (prevValid ? String(prev.reps) : "?")}
            onChange={e => setRepsL(e.target.value)} onBlur={commitReps}
-           onFocus={e => e.target.select()} style={{ ...inputStyle(repsL !== ""), width: 40, fontSize: 16, fontWeight: 600, color: repsL !== "" ? "#B4B4BC" : "#555", letterSpacing: 0 }} />
+           onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(repsL !== ""), width: 40, fontSize: 16, fontWeight: 600, color: repsL !== "" ? "#B4B4BC" : "#555", letterSpacing: 0 }} />
          <span style={{ fontSize: 12, color: "#A1A1AA" }}>rep</span>
        </div>
      )}

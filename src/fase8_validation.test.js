@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getProtocollo, protocolliPerFase, FASI_ORDINE, PROTOCOLLI } from './data/protocols.js';
+import { getProtocollo } from './data/protocols.js';
 import { buildSessioneProtocollo } from './lib/schedule.js';
 
 // ═══ CONTROLLI FASE 8 ═══
@@ -32,13 +32,6 @@ describe('Fase 8 — completezza protocolli', () => {
     expect(getProtocollo('3').nome).toContain('Forza');
     expect(getProtocollo('4A').nome).toContain('Ipertrofia');
     expect(getProtocollo('5A').nome).toContain('Definizione');
-  });
-  // Conta i protocolli invece di fissare un numero: aggiungerne uno nuovo non
-  // deve rompere il test, ma dimenticarsi di assegnargli una fase sì.
-  it('raggruppamento per fase copre tutti i protocolli', () => {
-    const perFase = protocolliPerFase();
-    const totale = FASI_ORDINE.reduce((n, f) => n + (perFase[f]?.length || 0), 0);
-    expect(totale).toBe(Object.keys(PROTOCOLLI).length);
   });
 });
 

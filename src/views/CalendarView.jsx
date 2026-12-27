@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useRef, memo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { dayKey } from "../lib/schedule.js";
 import { DayPager } from "../components/DayPager.jsx";
+import { settimanaCorrente } from "../lib/progressoProtocollo.js";
 import { getProtocollo } from "../data/protocols.js";
 import { StorageWarningBanner } from "../components/StorageWarningBanner.jsx";
 import { color, ui } from "../lib/tokens.js";
@@ -299,7 +300,7 @@ export function CalendarView() {
           <div style={{ marginBottom: 10, display: "flex", justifyContent: "center" }}><IconActivity size={34} color={color.accent} /></div>
           <div style={{ fontSize: 17, fontWeight: 800, color: "#fff", marginBottom: 6 }}>Benvenuto</div>
           <div style={{ fontSize: 13, color: "#aaa", lineHeight: 1.5, marginBottom: 18, maxWidth: 300, margin: "0 auto 18px" }}>
-            Crea il tuo primo protocollo: scegli il livello e i giorni, e l'app ti prepara il calendario di allenamento.
+            Crea il tuo primo protocollo: scegli esercizi, metodi e giorni, e l'app lo mette in calendario. Oppure aggiungi un esercizio al giorno e inizia subito.
           </div>
           <button onClick={() => setView("feedback")}
             style={{ background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "13px 24px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
@@ -324,7 +325,7 @@ export function CalendarView() {
             {protocolState && (() => {
               const proto = getProtocollo(protocolState.protocolloId);
               const sospeso = protocolState.sospeso;
-              const settDisplay = (protocolState.settimanaRipresa || 0) + 1;
+              const settDisplay = settimanaCorrente(sessions, protocolState);
               const totSett = proto?.settimane || "?";
               return (
                 <button onClick={() => setView("feedback")}

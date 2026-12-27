@@ -12,12 +12,11 @@ describe('UX — Empty state primo avvio', () => {
     expect(getByText('Inizia qui')).toBeTruthy();
   });
 
-  it('il CTA "Inizia qui" porta al questionario senza crash', () => {
+  it('il CTA "Inizia qui" porta ai protocolli senza crash', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     fireEvent.click(getByText('Inizia qui'));
     expect(container.innerHTML).not.toContain('Qualcosa è andato storto');
-    // Deve mostrare il questionario (step 0 = profilo)
-    expect(container.innerHTML).toContain('Il tuo profilo');
+    expect(getByText('Crea protocollo')).toBeTruthy();
   });
 
   it('NON mostra il benvenuto se esiste già un protocollo', () => {

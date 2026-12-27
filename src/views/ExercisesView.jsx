@@ -164,13 +164,13 @@ const EX_TABS = [
   { id: "mine", label: "I miei", colore: "#CFEF32" },
 ];
 
-export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = null }) {
+export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = null, soloPesi = false }) {
   const { setView, setCardioDraft, setCardioModal, selectedDay, todayKeyNow } = useAppContext();
   const [scelti, setScelti] = useState([]);
   const inSelezione = selezione === "multi" || selezione === "singola";
   // Sostituire un esercizio con una corsa non ha senso: la scheda compare solo
   // quando si sta aggiungendo qualcosa alla giornata.
-  const conAerobica = selezione !== "singola";
+  const conAerobica = selezione !== "singola" && !soloPesi;
 
   const scegliAerobica = (tipo) => {
     setCardioDraft(p => ({ ...p, tipo }));
@@ -211,7 +211,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
       </div>
       <div style={{ fontSize: 12.5, color: "#A1A1AA", lineHeight: 1.5, marginBottom: 16 }}>
         {selezione === "multi"
-          ? "Tocca gli esercizi da aggiungere al diario: puoi sceglierne quanti vuoi."
+          ? (soloPesi ? "Tocca gli esercizi della seduta: puoi sceglierne quanti vuoi." : "Tocca gli esercizi da aggiungere al diario: puoi sceglierne quanti vuoi.")
           : selezione === "singola"
             ? "Tocca l'esercizio con cui sostituire quello attuale."
             : "Libreria completa e i tuoi esercizi personalizzati."}

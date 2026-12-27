@@ -115,7 +115,7 @@ export function parseEmom(settimaneEx) {
 export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rms = {}, bodyweightKg = 0) {
   const giorno = protocollo.giorni[giornoTipoIdx];
   if (!giorno) return null;
-  const settimanaIdx = Math.min(settimana, protocollo.settimane - 1);
+  const settimanaProtocollo = Math.min(settimana, protocollo.settimane - 1);
 
   // ── helper: compatta array gruppi → stringa "2x6-8;1x8-10" ─────────────────
   function formatGruppi(gruppi) {
@@ -141,6 +141,8 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
   // ── helper: espande un esercizio (gestisce superset) ─────────────────────
   // Ritorna array di 1..N oggetti esercizio, già pronti per la sessione.
   function buildEsercizi(ex) {
+    // Un metodo più corto del protocollo ricomincia dalla sua prima settimana.
+    const settimanaIdx = ex.ciclo ? settimanaProtocollo % ex.ciclo : settimanaProtocollo;
     const settimaneEx = ex.settimane[settimanaIdx];
 
     // ── Determina nomi: superset split ──────────────────────────────────────
@@ -170,7 +172,10 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       serieIniziali = (settimaneEx.serie || []).map(s => {
         // Le serie con ref B/C/D dipendono dall'autoregolazione (B = A + X):
         // il carico non è noto alla generazione, quindi niente prefill fuorviante.
-        const kgCalc = (s.ref && s.ref !== 'A') ? '' : calcolaKgSuggerito(ex.lift, s.pct);
+        // A è il 6RM (o il 3RM) dell'alzata, non il massimale: il 100% di A si
+        // deve chiudere per 6 ripetizioni. Si ricava dal 1RM con Epley.
+        const nRM = parseInt(settimaneEx.blocco, 10) || 1;
+        const kgCalc = (s.ref && s.ref !== 'A') ? '' : calcolaKgSuggerito(ex.lift, nRM > 1 ? s.pct / (1 + nRM / 30) : s.pct);
         const repsLabel = s.reps === 'Max' ? '' : String(s.reps);
         return {
           reps: repsLabel,
@@ -404,7 +409,8 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
         serieIniziali = serie.map(s => ({
           _id: newSerieId(),
           reps: s.amrap ? '' : String(s.reps), // AMRAP: reps a runtime
-          kg: String(s.kg),
+          // Sugli zavorrati il Training Max è il totale: si scrive la zavorra
+          kg: String(isWeightedLift(ex.lift) ? zavorraFromTotal(s.kg, bodyweightKg) : s.kg),
           pct: s.pct,
           amrap: s.amrap,
           tipo: '531',
@@ -512,7 +518,10 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       settimaneEx.forEach(gruppo => {
         for (let i = 0; i < (gruppo.serie || 1); i++) {
           serieIniziali.push({
-            reps: '-',          // segnaposto: indica che l'info è nel commento
+            // Segnaposto: l'info è nel commento. Nei protocolli personali invece
+            // un numero secco si precompila, così resta da scrivere solo il kg.
+            ...(protocollo.mio ? { _id: newSerieId() } : {}),
+            reps: protocollo.mio && /^\d+$/.test(String(gruppo.reps)) ? String(gruppo.reps) : '-',
             kg: '',
             nota: gruppo.nota || '',
           });
@@ -539,6 +548,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       recupero: recuperoPW || ex.recupero || "1'30''",
       fromProtocol: true,
       settimana,
+      ...(ex.ciclo ? { ciclo: ex.ciclo } : {}),
       giornoTipoIdx,
       settimaneData: settimaneEx || [],
       serie: serieIniziali,

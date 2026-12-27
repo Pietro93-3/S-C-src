@@ -2,7 +2,7 @@
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { createPortal } from "react-dom";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
-import { isWeightedLift, zavorraSuggerita, latestBodyweight } from "../lib/weightedLifts.js";
+import { isWeightedLift, zavorraSuggerita, zavorraFromTotal, latestBodyweight } from "../lib/weightedLifts.js";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
@@ -140,7 +140,7 @@ import { CardioList } from "../components/CardioList.jsx";
 import { TimerWodList } from "../components/TimerWodList.jsx";
 import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
 import { epley, recalcSession, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
-import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
+import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
 
   export function DayLog({ dkey }) {
   const {
@@ -281,11 +281,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
     [sessions, profile]
   );
   // La stessa cosa in forma piatta, per i metodi che vogliono { squat: 140, … }.
-  const rmsRiferimento = useMemo(() => {
-    const out = {};
-    for (const [lift, v] of Object.entries(riferimenti)) out[lift] = v.valore;
-    return out;
-  }, [riferimenti]);
+  const rmsRiferimento = useMemo(() => riferimentiTutti(sessions, profile), [sessions, profile]);
 
   // Per tutti gli altri esercizi: una passata sola sul diario, solo per il pannello.
   const indiceCarichi = useMemo(
@@ -610,7 +606,7 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
              ex,
              rms: rmsRiferimento,
              profile,
-             settimanaIdx: Number(sess?.settimana) || 0,
+             settimanaIdx: ex.ciclo ? (Number(sess?.settimana) || 0) % ex.ciclo : Number(sess?.settimana) || 0,
              protocolState,
            });
            if (!dati) return null;
@@ -825,14 +821,14 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
                      {sd.serie}×{sd.reps} @ {sd.pct}% 1RM · recupero {sd.rec}
                    </div>
                    {kgCalc
-                     ? <div style={{ fontSize: 13, color: "#ccc" }}>Carico suggerito: <strong style={{ color: "#fff" }}>{kgCalc} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(riferimento {rm1} kg)</span></div>
+                     ? <div style={{ fontSize: 13, color: "#ccc" }}>{isWeightedLift(ex.lift) ? "Zavorra suggerita" : "Carico suggerito"}: <strong style={{ color: "#fff" }}>{isWeightedLift(ex.lift) ? zavorraFromTotal(kgCalc, latestBodyweight(bwLog, profile)) : kgCalc} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(riferimento {rm1} kg)</span></div>
                      : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Logga qualche serie pesante per calcolare il carico automaticamente.</div>
                    }
                  </div>
                );
              }
              // ── Banner 5/3/1: Training Max + evidenziazione AMRAP ──
-             if (ex.tipo === "531") {
+             if (ex.tipo === "531" || ex.tipo === "percentuale_531") {
                const tm = protocolState?.trainingMax?.[ex.lift];
                const amrapS = serie.find(s => s.amrap);
                cards.unshift(
@@ -972,16 +968,15 @@ import { carichiRiferimento, indiceEsercizi, pannelloCarichi } from "../lib/cari
              }
              // ── Banner TS-BO: top set + back-off ──
              if (ex.tipo === "tsbo") {
-               const rmIncl = profile?.bench1rm ? Math.round((profile.bench1rm * 0.80) * 2) / 2 : null;
+               const rmB = Number(rmsRiferimento.bench) || 0;
                cards.unshift(
                  <div key="bannerTSBO" style={{ width: "100%", background: "rgba(88,166,255,0.1)", border: "1px solid rgba(88,166,255,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
                    <div style={{ fontSize: 12, fontWeight: 800, color: "#58A6FF", marginBottom: 3 }}>
                      TS-BO · top set + 4×5 back-off
                    </div>
-                   {rmIncl
-                     ? <div style={{ fontSize: 13, color: "#ccc" }}>1RM incline bench press: <strong style={{ color: "#fff" }}>{rmIncl} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(≈80% della bench press)</span></div>
-                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Inserisci il 1RM della bench press per derivare l'incline.</div>
-                   }
+                   <div style={{ fontSize: 12, color: "#A1A1AA" }}>
+                     {rmB > 0 ? `Una serie pesante, poi quattro più leggere. Percentuali su ${String(rmB).replace(".", ",")} kg di bench press.` : "Inserisci il massimale di bench press per calcolare i carichi."}
+                   </div>
                  </div>
                );
              }

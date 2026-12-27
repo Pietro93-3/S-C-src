@@ -3,7 +3,6 @@ import { nomeEn, testoEn, chiaveNome, corrisponde } from './lib/nomiEsercizi.js'
 import { EXERCISE_LIBRARY } from './data/exercises.jsx';
 import { PROTOCOLLI } from './data/protocols.js';
 import { EX } from './data/operator.js';
-import { MASS_ACCESSORI_CONSIGLIATI } from './lib/scheduleIpertrofia.js';
 import { COND_WORKOUTS } from './data/conditioning.js';
 
 const ITALIANO = /panca|stacc[oh]|trazion|piegament|rematore|affond|croci|alzat|polpacc|spint[ae]|manubri|bilancier|\bcavi\b|iperest|zavorr|tirata|braccio|gamba|inclinat|presa |fermo|anelli|barchetta|\bcon\b|\balla?\b/i;
@@ -11,7 +10,7 @@ const nomiProtocolli = Object.values(PROTOCOLLI).flatMap(p => p.giorni.flatMap(g
 
 describe('Nomi degli esercizi in inglese', () => {
   it('nessun nome italiano resta in libreria, protocolli e Titano', () => {
-    const tutti = [...EXERCISE_LIBRARY, ...nomiProtocolli, ...Object.values(EX).map(e => e.nome), ...MASS_ACCESSORI_CONSIGLIATI];
+    const tutti = [...EXERCISE_LIBRARY, ...nomiProtocolli, ...Object.values(EX).map(e => e.nome)];
     expect([...new Set(tutti)].map(nomeEn).filter(n => ITALIANO.test(n))).toEqual([]);
   });
 

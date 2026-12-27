@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { AppErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { LastTimeModal, ExNoteModal } from "./components/Modals.jsx";
-import { NuovoProtocolloView } from "./components/OnboardingView.jsx";
+import { ProtocolliView } from "./views/ProtocolliView.jsx";
 import { BottomNav } from "./views/BottomNav.jsx";
 import { BarraSezioni } from "./components/BarraSezioni.jsx";
 import { StorageWarningBanner } from "./components/StorageWarningBanner.jsx";
@@ -10,7 +10,6 @@ import { SetPopup } from "./components/SetPopup.jsx";
 import { SelettoreEsercizi } from "./components/SelettoreEsercizi.jsx";
 import { CardioModal } from "./components/CardioModal.jsx";
 import { CopyFromModal } from "./components/CopyFromModal.jsx";
-import { OperatorSetupView } from "./views/OperatorSetupView.jsx";
 import { Dashboard } from "./views/Dashboard.jsx";
 import { CalendarView } from "./views/CalendarView.jsx";
 import { ExercisesView } from "./views/ExercisesView.jsx";
@@ -18,14 +17,6 @@ import { ConditioningView } from "./views/ConditioningView.jsx";
 import { SeView } from "./views/SeView.jsx";
 import { NutritionView } from "./views/NutritionView.jsx";
 import { TimerView } from "./views/TimerView.jsx";
-import { ZuluSetupView } from "./views/ZuluSetupView.jsx";
-import { SchemaSetupView } from "./views/SchemaSetupView.jsx";
-import { KratosSetupView } from "./views/KratosSetupView.jsx";
-import { BloccoBaseSetupView } from "./views/BloccoBaseSetupView.jsx";
-import { WorkCapacitySetupView } from "./views/WorkCapacitySetupView.jsx";
-import { IpertrofiaSetupView } from "./views/IpertrofiaSetupView.jsx";
-import { FrSetupView } from "./views/FrSetupView.jsx";
-import { SuperProgramSetupView } from "./views/SuperProgramSetupView.jsx";
 import { TestMaxView } from "./views/TestMaxView.jsx";
 import { DebugGestureHUD } from "./components/DebugGestureHUD.jsx";
 import { useAppState } from "./store/useAppState.js";
@@ -177,17 +168,6 @@ function PowerbuildingApp({ storagePrefix }) {
     backupScrollRef,
     pianificaProtocollo,
     sessions,
-    showOperatorSetup,
-    setShowOperatorSetup,
-    showZuluSetup,
-    setShowZuluSetup,
-    showSchemaSetup,
-    setShowSchemaSetup,
-    protocolState,
-    cancellaProtocollo,
-    sospendiProtocollo,
-    riprendiProtocollo,
-    operatorState,
     // Overlay che coprono il diario: senza di loro nel gestore qui sotto, il
     // gesto "indietro" li attraversa e chiude l'app invece di richiuderli.
     exPicker,
@@ -220,7 +200,7 @@ function PowerbuildingApp({ storagePrefix }) {
 
   // Keep defaultBackRef current (runs after every relevant state change)
   useEffect(() => {
-    overlayOpenRef.current = !!(showOperatorSetup || showZuluSetup || showSchemaSetup || showBackup
+    overlayOpenRef.current = !!(showBackup
       || exPicker || copyFrom || cardioModal || exNote || lastTimeView || menuAltro);
     // I più esterni per primi: se due sono aperti, indietro chiude quello sopra.
     if (menuAltro) {
@@ -235,12 +215,6 @@ function PowerbuildingApp({ storagePrefix }) {
       defaultBackRef.current = () => { setExNote(null); return true; };
     } else if (lastTimeView) {
       defaultBackRef.current = () => { setLastTimeView(null); return true; };
-    } else if (showOperatorSetup) {
-      defaultBackRef.current = () => { setShowOperatorSetup(false); return true; };
-    } else if (showZuluSetup) {
-      defaultBackRef.current = () => { setShowZuluSetup(false); return true; };
-    } else if (showSchemaSetup) {
-      defaultBackRef.current = () => { setShowSchemaSetup(null); return true; };
     } else if (showBackup) {
       defaultBackRef.current = () => { setShowBackup(false); setBackupMsg(null); return true; };
     } else if (view !== "calendar") {
@@ -248,12 +222,12 @@ function PowerbuildingApp({ storagePrefix }) {
     } else {
       defaultBackRef.current = null;
     }
-  }, [view, showOperatorSetup, showZuluSetup, showSchemaSetup, showBackup,
+  }, [view, showBackup,
       exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro]);
 
   // Push ONE guard entry when entering any sub-view; reset when returning to root
   useEffect(() => {
-    const inSub = view !== "calendar" || showOperatorSetup || showZuluSetup || !!showSchemaSetup || showBackup
+    const inSub = view !== "calendar" || showBackup
       || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView || menuAltro;
     if (inSub && !guardPushedRef.current) {
       history.pushState({ sc_guard: true }, "");
@@ -261,7 +235,7 @@ function PowerbuildingApp({ storagePrefix }) {
     } else if (!inSub) {
       guardPushedRef.current = false;
     }
-  }, [view, showOperatorSetup, showZuluSetup, showSchemaSetup, showBackup,
+  }, [view, showBackup,
       exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro]);
 
   // Stable popstate listener — reads refs, never re-registered
@@ -352,38 +326,7 @@ function PowerbuildingApp({ storagePrefix }) {
       {view === "nutrizione" && <NutritionView />}
       {view === "timer" && <TimerView />}
       {view === "testmax" && <TestMaxView />}
-      {(view === "feedback" || view === "next") && <NuovoProtocolloView setView={setView} setProfile={setProfile} profile={profile} sessions={sessions} pianificaProtocollo={pianificaProtocollo} setShowOperatorSetup={setShowOperatorSetup} backHandlerRef={backHandlerRef} protocolState={protocolState} cancellaProtocollo={cancellaProtocollo} sospendiProtocollo={sospendiProtocollo} riprendiProtocollo={riprendiProtocollo} operatorState={operatorState} />}
-
-      {showOperatorSetup && (
-        <div style={{ position: "fixed", inset: 0, background: "#0A0A0B", zIndex: 500, overflowY: "auto", padding: "var(--topbar-h) 16px calc(84px + env(safe-area-inset-bottom, 0px))", maxWidth: 480, margin: "0 auto" }}>
-          <OperatorSetupView onClose={() => setShowOperatorSetup(false)} />
-        </div>
-      )}
-
-      {showZuluSetup && (
-        <div style={{ position: "fixed", inset: 0, background: "#0A0A0B", zIndex: 500, overflowY: "auto", padding: "calc(var(--topbar-h) + 20px) 16px calc(84px + env(safe-area-inset-bottom, 0px))", maxWidth: 480, margin: "0 auto" }}>
-          <ZuluSetupView onClose={() => setShowZuluSetup(false)} />
-        </div>
-      )}
-
-      {showSchemaSetup && (
-        <div style={{ position: "fixed", inset: 0, background: "#0A0A0B", zIndex: 500, overflowY: "auto", padding: "calc(var(--topbar-h) + 20px) 16px calc(84px + env(safe-area-inset-bottom, 0px))", maxWidth: 480, margin: "0 auto" }}>
-          {["kratos", "atlante", "ares"].includes(showSchemaSetup)
-            ? <KratosSetupView proto={showSchemaSetup} onClose={() => setShowSchemaSetup(null)} />
-            : showSchemaSetup === "bloccobase"
-            ? <BloccoBaseSetupView onClose={() => setShowSchemaSetup(null)} />
-            : showSchemaSetup === "wcblock"
-            ? <WorkCapacitySetupView onClose={() => setShowSchemaSetup(null)} />
-            : showSchemaSetup === "ipertrofia"
-            ? <IpertrofiaSetupView onClose={() => setShowSchemaSetup(null)} />
-            : showSchemaSetup === "fr"
-            ? <FrSetupView onClose={() => setShowSchemaSetup(null)} />
-            : typeof showSchemaSetup === "string" && showSchemaSetup.startsWith("sp:")
-            ? <SuperProgramSetupView spId={showSchemaSetup.slice(3)} onClose={() => setShowSchemaSetup(null)} />
-            : <SchemaSetupView tipo={showSchemaSetup} onClose={() => setShowSchemaSetup(null)} />}
-        </div>
-      )}
-
+      {view === "feedback" && <ProtocolliView backHandlerRef={backHandlerRef} />}
 
       <BottomNav />
       <BarraSezioni menuAltro={menuAltro} setMenuAltro={setMenuAltro} />
