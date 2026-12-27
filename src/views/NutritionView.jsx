@@ -849,8 +849,8 @@ export function NutritionView() {
           kcalPiano={kcalTarget}
           onProfilo={setProfile}
           onGoals={patch => setNutriGoals({ ...g, ...patch })} />
-        /* LA RISPOSTA: il numero di oggi e come cambiarlo. Le impostazioni del
-           piano restano in fondo, dove si arriva dopo aver letto il verdetto. */
+        {/* LA RISPOSTA: il numero di oggi e come cambiarlo. Le impostazioni del
+           piano restano in fondo, dove si arriva dopo aver letto il verdetto. */}
         <StrategiaTab
           stima={stimaDispendio} suggerimento={suggerimentoPiano}
           target={g.kcal} targetMacro={{ prot: g.prot, gras: g.gras, carb: g.carb }}
