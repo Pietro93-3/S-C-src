@@ -1,0 +1,256 @@
+// ─── OGGI ─────────────────────────────────────────────────────────────────────
+// Una domanda sola: quanto posso ancora mangiare? L'anello risponde, sotto un
+// riquadro per pasto. Gli alimenti si aprono toccando il pasto.
+import { useState } from "react";
+import { CampoNumero } from "./CampoNumero.jsx";
+import { CalendarioScelta } from "./CalendarioScelta.jsx";
+import { SwipeGiorni } from "./SwipeGiorni.jsx";
+import { RiepilogoMicro } from "./NutriMicro.jsx";
+import { AddFoodModal, EditQtaModal, RiepilogoVeloce } from "./NutriModali.jsx";
+import { MACRO, card, field, lbl, primario, testo, virgola } from "./NutriBase.jsx";
+import { PASTI_DEFAULT, totaliVoci, qtaScalabile, shiftKey, r0 } from "../lib/nutrizione.js";
+import { totaliMicro } from "../lib/micronutrienti.js";
+import { kcalPerPastoVuoto, pastoDellOra } from "../lib/verdettoPeso.js";
+import { ui, TAP_MIN } from "../lib/tokens.js";
+
+const giornoLungo = k => { const t = new Date(k + "T00:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
+
+function TestataGiorno({ dkey, oggiKey, maxKey, registrati, onScegli }) {
+  const [calendario, setCalendario] = useState(false);
+  const freccia = (dir, attiva) => (
+    <button onClick={() => onScegli(shiftKey(dkey, dir))} disabled={!attiva} aria-label={dir < 0 ? "Giorno prima" : "Giorno dopo"}
+      style={{ width: TAP_MIN, height: TAP_MIN, border: "none", background: "transparent", color: attiva ? ui.t2 : ui.t4, fontSize: 24, cursor: attiva ? "pointer" : "default", fontFamily: "inherit" }}>{dir < 0 ? "‹" : "›"}</button>
+  );
+  return (
+    <div style={{ marginBottom: 6 }}>
+      {calendario && (
+        <CalendarioScelta dkey={dkey} oggiKey={oggiKey} maxKey={maxKey} registrati={registrati}
+          onScegli={k => { onScegli(k); setCalendario(false); }} onChiudi={() => setCalendario(false)} />
+      )}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        {freccia(-1, true)}
+        <button onClick={() => setCalendario(true)} aria-label={`${giornoLungo(dkey)}, scegli il giorno`}
+          style={{ minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.t1, fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{giornoLungo(dkey)}</button>
+        {freccia(1, dkey < maxKey)}
+      </div>
+      {dkey !== oggiKey && (
+        <button onClick={() => onScegli(oggiKey)}
+          style={{ display: "block", margin: "0 auto", minHeight: 36, border: "none", background: "transparent", color: ui.accent, fontSize: 14.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Torna a oggi</button>
+      )}
+    </div>
+  );
+}
+
+function Quanto({ tot, kcalTarget, target }) {
+  const restano = r0(kcalTarget) - r0(tot.kcal);
+  const oltre = kcalTarget > 0 && restano < 0;
+  const quota = kcalTarget > 0 ? Math.min(1, tot.kcal / kcalTarget) : 0;
+  const giro = 2 * Math.PI * 69;
+  const colore = oltre ? "#E98B5B" : ui.accent;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 20, margin: "4px 0 22px" }}>
+      <div style={{ position: "relative", width: 150, height: 150, flexShrink: 0 }}>
+        <svg width="150" height="150" viewBox="0 0 156 156" aria-hidden="true">
+          <circle cx="78" cy="78" r="69" fill="none" stroke="#1F2126" strokeWidth="13" />
+          {quota > 0 && <circle cx="78" cy="78" r="69" fill="none" stroke={colore} strokeWidth="13" strokeLinecap="round"
+            strokeDasharray={`${quota * giro} ${giro}`} transform="rotate(-90 78 78)" style={{ transition: "stroke-dasharray .35s ease-out" }} />}
+        </svg>
+        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4 }}>
+          <span style={{ fontSize: 35, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", color: oltre ? colore : ui.t1, fontVariantNumeric: "tabular-nums" }}>
+            {kcalTarget > 0 ? Math.abs(restano) : r0(tot.kcal)}
+          </span>
+          <span style={{ fontSize: 14, color: ui.t2 }}>{!(kcalTarget > 0) ? "kcal mangiate" : oltre ? "kcal di troppo" : "kcal restano"}</span>
+        </div>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
+        {MACRO.map(([k, nome, col]) => (
+          <div key={k}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 6, fontSize: 14 }}>
+              <span style={{ color: ui.t2 }}>{nome}</span>
+              <span style={{ fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(tot[k])}{target[k] > 0 ? `/${r0(target[k])}` : " g"}</span>
+            </div>
+            <div style={{ marginTop: 7, height: 6, borderRadius: 3, background: "#1F2126", overflow: "hidden" }}>
+              <div style={{ width: `${target[k] > 0 ? Math.min(100, tot[k] / target[k] * 100) : 0}%`, height: 6, borderRadius: 3, background: col }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Pasto({ nome, voci, stimate, onAggiungi, onQta, onTogli }) {
+  const [aperto, setAperto] = useState(false);
+  if (!voci.length) {
+    return (
+      <button onClick={onAggiungi} aria-label={`Aggiungi a ${nome}`}
+        style={{ width: "100%", display: "flex", alignItems: "center", minHeight: 64, border: "1px dashed #4A4F57", borderRadius: 16, background: "transparent", padding: "0 18px", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+        <span style={{ flex: 1, fontSize: 17, fontWeight: 500, color: ui.t1 }}>{nome}</span>
+        <span style={{ fontSize: 14, color: ui.t2 }}>{stimate > 0 ? `circa ${stimate} kcal` : "vuoto"}</span>
+      </button>
+    );
+  }
+  return (
+    <div style={card}>
+      <button onClick={() => setAperto(a => !a)} aria-expanded={aperto}
+        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, minHeight: 64, border: "none", background: "transparent", padding: "8px 18px", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>{nome}</span>
+          {!aperto && <span style={{ display: "block", marginTop: 2, fontSize: 14, color: ui.t2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{voci.map(v => v.nome).join(", ")}</span>}
+        </span>
+        <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(totaliVoci(voci).kcal)}</span>
+      </button>
+      {aperto && (
+        <div style={{ padding: "0 6px 8px 18px" }}>
+          {voci.map(v => {
+            const scala = qtaScalabile(v.qta);
+            return (
+              <div key={v.id} style={{ display: "flex", alignItems: "center", borderTop: `1px solid ${ui.hairline}` }}>
+                <button onClick={() => onQta(v)} disabled={!scala} aria-label={scala ? `Cambia quantità di ${v.nome}` : v.nome}
+                  style={{ flex: 1, minWidth: 0, minHeight: 56, display: "flex", alignItems: "center", gap: 10, border: "none", background: "transparent", padding: "6px 0", textAlign: "left", cursor: scala ? "pointer" : "default", fontFamily: "inherit" }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: 15.5, color: ui.t1 }}>{v.nome}</span>
+                    {v.qta && <span style={{ fontSize: 14, color: scala ? ui.accent : ui.t2 }}>{v.qta}</span>}
+                  </span>
+                  <span style={{ fontSize: 15, color: ui.t2, fontVariantNumeric: "tabular-nums" }}>{r0(v.kcal)}</span>
+                </button>
+                <button onClick={() => onTogli(v)} aria-label={`Togli ${v.nome}`}
+                  style={{ width: TAP_MIN, height: TAP_MIN, border: "none", background: "transparent", color: ui.t2, fontSize: 20, cursor: "pointer", fontFamily: "inherit" }}>×</button>
+              </div>
+            );
+          })}
+          <button onClick={onAggiungi}
+            style={{ minHeight: TAP_MIN, border: "none", background: "transparent", padding: 0, color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Aggiungi a {nome.toLowerCase()}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Peso e girovita: una riga, che si apre per scrivere
+function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
+  const peso = bwLog?.[dkey]?.kg, vita = waistLog?.[dkey]?.cm;
+  const [bozza, setBozza] = useState(null);
+  const quando = dkey === oggiKey ? "di stamattina" : "del giorno";
+  const riga = { width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 10, border: "none", background: "transparent", padding: "0 18px", textAlign: "left", cursor: "pointer", fontFamily: "inherit", fontSize: 15 };
+  if (!bozza) {
+    return (
+      <button onClick={() => setBozza({ kg: peso ?? "", cm: vita ?? "" })} style={riga}>
+        <span style={{ flex: 1, color: ui.t2 }}>Peso {quando}</span>
+        {peso ? <span style={{ color: ui.t1, fontWeight: 600 }}>{virgola(peso)} kg{vita ? ` · vita ${virgola(vita)} cm` : ""}</span>
+          : <span style={{ color: ui.accent, fontWeight: 600 }}>Segna</span>}
+      </button>
+    );
+  }
+  const salva = () => {
+    if (Number(bozza.kg) > 0) logBw(dkey, bozza.kg);
+    if (Number(bozza.cm) > 0) logVita(dkey, bozza.cm);
+    setBozza(null);
+  };
+  return (
+    <div style={{ ...card, padding: 16 }}>
+      <div style={{ display: "flex", gap: 12 }}>
+        <label style={{ flex: 1 }}><span style={lbl}>Peso (kg)</span>
+          <CampoNumero autoFocus value={bozza.kg} placeholder="80,5" onChange={e => setBozza(b => ({ ...b, kg: e.target.value }))} onKeyDown={e => e.key === "Enter" && salva()} style={field} /></label>
+        <label style={{ flex: 1 }}><span style={lbl}>Girovita (cm)</span>
+          <CampoNumero value={bozza.cm} placeholder="facoltativo" onChange={e => setBozza(b => ({ ...b, cm: e.target.value }))} onKeyDown={e => e.key === "Enter" && salva()} style={field} /></label>
+      </div>
+      <button onClick={salva} style={{ ...primario, minHeight: 48, marginTop: 14 }}>Salva misure</button>
+    </div>
+  );
+}
+
+export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consiglio, onConsiglio, ctx }) {
+  const { foodLog, myFoods, recipes, profile, bwLog, waistLog, logBw, logVita, addFood, removeFood, removeMyFood, saveRecipe, updateFoodQta, copiaGiornoCibo, setRiepilogoGiorno } = ctx;
+  const [aggiungi, setAggiungi] = useState(null);       // pasto a cui aggiungere
+  const [editQta, setEditQta] = useState(null);
+  const [copiaDa, setCopiaDa] = useState(false);
+  const domani = shiftKey(oggiKey, 1);                  // la giornata si può preparare la sera prima
+  const voci = foodLog[dkey] || [];
+  const tot = totaliVoci(voci);
+  const veri = voci.filter(v => !v.riepilogo);
+  const riepilogo = voci.find(v => v.riepilogo);
+  const stimate = kcalPerPastoVuoto(PASTI_DEFAULT.filter(p => !veri.some(v => v.pasto === p)), kcalTarget - tot.kcal);
+  // Pasti con altri nomi, da backup vecchi: si mostrano comunque
+  const pasti = [...PASTI_DEFAULT, ...new Set(veri.map(v => v.pasto).filter(p => !PASTI_DEFAULT.includes(p)))];
+  const ieri = shiftKey(dkey, -1);
+  const nIeri = (foodLog[ieri] || []).filter(v => !v.riepilogo).length;
+  const secondario = { flex: 1, minHeight: 48, background: ui.card2, border: "none", borderRadius: 14, color: ui.t1, padding: "0 10px", fontSize: 14.5, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" };
+
+  return (
+    <>
+      {copiaDa && (
+        <CalendarioScelta dkey={dkey} oggiKey={oggiKey} maxKey={domani} registrati={foodLog}
+          onScegli={k => { if (k !== dkey) copiaGiornoCibo(k, dkey); setCopiaDa(false); }} onChiudi={() => setCopiaDa(false)} />
+      )}
+      <TestataGiorno dkey={dkey} oggiKey={oggiKey} maxKey={domani} registrati={foodLog} onScegli={onGiorno} />
+      <SwipeGiorni dkey={dkey} puoAvanzare={dkey < domani}
+        onCambia={dir => { const k = shiftKey(dkey, dir); if (k <= domani) onGiorno(k); }}
+        anteprima={dir => {
+          const k = shiftKey(dkey, dir);
+          return (
+            <div style={{ textAlign: "center", paddingTop: 40 }}>
+              <div style={{ fontSize: 15, color: ui.t2 }}>{k === oggiKey ? "Oggi" : giornoLungo(k)}</div>
+              <div style={{ fontSize: 30, fontWeight: 700, color: ui.t2, marginTop: 8 }}>{r0(totaliVoci(foodLog[k] || []).kcal)} kcal</div>
+            </div>
+          );
+        }}>
+        <Quanto tot={tot} kcalTarget={kcalTarget} target={target} />
+
+        {consiglio && dkey === oggiKey && (
+          <button onClick={onConsiglio}
+            style={{ width: "100%", minHeight: 50, display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "8px 16px", border: "none", borderRadius: 14, background: "rgba(207,239,50,0.12)", color: ui.t1, fontSize: 14.5, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+            <span style={{ flex: 1 }}>Ti conviene passare a <b>{consiglio.target} kcal</b></span>
+            <span style={{ color: ui.accent, fontWeight: 600 }}>Vedi</span>
+          </button>
+        )}
+
+        {!voci.length && (
+          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            {nIeri > 0 && <button onClick={() => copiaGiornoCibo(ieri, dkey)} style={secondario}>Ripeti il giorno prima</button>}
+            <button onClick={() => setCopiaDa(true)} style={secondario}>Copia un altro giorno</button>
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {riepilogo && (
+            <div style={{ ...card, minHeight: 64, display: "flex", alignItems: "center", padding: "0 18px" }}>
+              <span style={{ flex: 1, fontSize: 17, fontWeight: 600, color: ui.t1 }}>Totale della giornata</span>
+              <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1 }}>{r0(riepilogo.kcal)}</span>
+            </div>
+          )}
+          {pasti.map(p => (
+            <Pasto key={`${dkey}${p}`} nome={p} voci={veri.filter(v => v.pasto === p)} stimate={dkey >= oggiKey ? stimate[p] : 0}
+              onAggiungi={() => setAggiungi(p)} onQta={setEditQta} onTogli={v => removeFood(dkey, v.id)} />
+          ))}
+        </div>
+
+        <div style={{ marginTop: 8 }}>
+          <Misure key={dkey} dkey={dkey} oggiKey={oggiKey} bwLog={bwLog} waistLog={waistLog} logBw={logBw} logVita={logVita} />
+        </div>
+        {!veri.length && dkey < oggiKey && (
+          <div style={{ marginTop: 12 }}>
+            <RiepilogoVeloce dkey={dkey} valore={riepilogo?.kcal ?? ""} onSalva={kcal => setRiepilogoGiorno(dkey, { kcal })} />
+          </div>
+        )}
+        <div style={{ marginTop: 8 }}><RiepilogoMicro totali={totaliMicro(voci)} sesso={profile?.sex === "F" ? "F" : "M"} /></div>
+        {!(kcalTarget > 0) && <p style={{ ...testo, textAlign: "center" }}>Per sapere quanto ti resta, completa la scheda Piano.</p>}
+        <div style={{ height: 16 }} />
+      </SwipeGiorni>
+
+      {/* Il margine sotto lascia posto al tasto Timer, che sporge dalla barra */}
+      <button onClick={() => setAggiungi(dkey === oggiKey ? pastoDellOra(new Date().getHours()) : PASTI_DEFAULT.find(p => !veri.some(v => v.pasto === p)) || "Spuntino")}
+        style={{ ...primario, flexShrink: 0, margin: "10px 0 30px" }}>Aggiungi cibo</button>
+
+      {editQta && (
+        <EditQtaModal voce={editQta} onClose={() => setEditQta(null)}
+          onSalva={q => { updateFoodQta(dkey, editQta.id, q); setEditQta(null); }} />
+      )}
+      {aggiungi && (
+        <AddFoodModal pastoIniziale={aggiungi} myFoods={myFoods} recipes={recipes} onClose={() => setAggiungi(null)}
+          onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood} onSalvaRicetta={saveRecipe}
+          targetKcal={kcalTarget} targetMacro={target} />
+      )}
+    </>
+  );
+}

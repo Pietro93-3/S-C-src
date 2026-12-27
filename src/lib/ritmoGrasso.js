@@ -37,9 +37,9 @@ export const KCAL_PER_KG_ADIPE = 7700;
 // fisiologico: è il punto in cui la massa magra inizia ad andarsene, non una
 // meta. Le tre andature sono frazioni del tetto, non numeri inventati.
 export const ANDATURE = {
-  conservativo: { quota: 0.45, label: "Conservativo", nota: "protegge di più la massa magra" },
-  standard:     { quota: 0.65, label: "Standard",     nota: "il compromesso abituale" },
-  aggressivo:   { quota: 0.85, label: "Aggressivo",   nota: "più veloce, meno margine" },
+  conservativo: { quota: 0.45, label: "Con calma", nota: "protegge di più la massa magra" },
+  standard:     { quota: 0.65, label: "Normale",      nota: "il compromesso abituale" },
+  aggressivo:   { quota: 0.85, label: "Veloce",       nota: "più veloce, meno margine" },
 };
 
 // Fasce per la scelta visiva. I numeri sono le categorie standard di massa
@@ -163,7 +163,7 @@ export function ritmoConsigliato({ pesoKg, bfPct, sesso = "M", direzione = "mant
     avviso: pct < 0.2
       ? "Sei già asciutto: da qui in giù ogni deficit costa massa magra. Vai piano e alza le proteine."
       : null,
-    spiegazione: `Con ${fm.toFixed(1)} kg di grasso il corpo può cederne circa ${Math.round(fm * KCAL_PER_KG_GRASSO_GIORNO)} kcal al giorno. `
-      + `${a.label.toLowerCase()} ne usa il ${Math.round(a.quota * 100)}%.`,
+    spiegazione: `Con ${fm.toFixed(1).replace(".", ",")} kg di grasso il corpo può cederne circa ${Math.round(fm * KCAL_PER_KG_GRASSO_GIORNO)} kcal al giorno. `
+      + `Il ritmo «${a.label.toLowerCase()}» ne usa il ${Math.round(a.quota * 100)}%.`,
   };
 }

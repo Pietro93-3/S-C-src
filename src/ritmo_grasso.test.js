@@ -145,7 +145,7 @@ describe("Ritmo consigliato", () => {
 
   it("la spiegazione cita i kg di grasso e la quota usata", () => {
     const r = ritmoConsigliato({ pesoKg: 80, bfPct: 20, direzione: "perdere", andatura: "standard" });
-    expect(r.spiegazione).toContain("16.0 kg");
+    expect(r.spiegazione).toContain("16,0 kg");
     expect(r.spiegazione).toContain("480 kcal");
     expect(r.spiegazione).toContain("65%");
   });

@@ -101,6 +101,10 @@ src/
   virgola secondo la lingua del browser, e "82,5" diventava 825.
 - **`sw.js` deve precaricare anche `assets/index.js` e `.css`**, o la prima apertura offline dopo
   un aggiornamento è una schermata vuota. `public/sw.js` e quello di `S-C-repo` restano uguali.
+- **Nutrizione ha tre schede, una domanda ciascuna**: Oggi (quanto resta), Andamento (sta
+  funzionando?), Piano (dove voglio arrivare). I calcoli comuni stanno in `NutritionView.jsx`; le
+  analisi si aprono da una riga, non si aggiungono in fila. La direzione (perdere/mantenere/
+  aumentare) si deduce dal peso da raggiungere: `direzionePeso()`.
 - **Su iOS `new AudioContext()` può lanciare** (limite per pagina): nel timer il
   comando va eseguito *prima* dell'audio, e l'audio va sempre in `try/catch`.
 

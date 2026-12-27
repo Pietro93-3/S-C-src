@@ -199,7 +199,7 @@ export function ObiettivoProgressoTab({ stima, bwLog, pesoObiettivo, dataInizio,
       </div>
 
       <CardDato valore={r1(pesoObiettivo)} unita="kg" titolo="Peso obiettivo"
-        testo="Il peso di arrivo che hai impostato in Obiettivi." />
+        testo="Il peso di arrivo che hai impostato in Piano." />
 
       <CardDato valore={String(giorni)} unita={giorni === 1 ? "giorno" : "giorni"} titolo="Durata"
         testo="Da quanto stai lavorando a questo obiettivo." />

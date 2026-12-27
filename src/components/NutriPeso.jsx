@@ -15,7 +15,7 @@ const dataIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { day:
 const giornoIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { weekday: "short" });
 
 // ─── Grafico ──────────────────────────────────────────────────────────────────
-function GraficoPeso({ serie }) {
+export function GraficoPeso({ serie, colore = TREND }) {
   if (serie.length < 2) return null;
   const W = 320, H = 168, padT = 10, padB = 22, padR = 42;
 
@@ -39,8 +39,8 @@ function GraficoPeso({ serie }) {
         <g key={i}>
           <line x1="0" y1={y(v)} x2={W - padR} y2={y(v)} stroke="#232327" strokeWidth="1"
             strokeDasharray={i === 1 ? "3 3" : undefined} />
-          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="10.5" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
-            {r1(v)}
+          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="12" fill={T2} style={{ fontVariantNumeric: "tabular-nums" }}>
+            {String(r1(v)).replace(".", ",")}
           </text>
         </g>
       ))}
@@ -52,16 +52,16 @@ function GraficoPeso({ serie }) {
         return <circle key={p.key} cx={x(i)} cy={y(p.pesoGrezzo)} r="2" fill={GREZZO} opacity="0.28" />;
       })}
 
-      <path d={d} fill="none" stroke={TREND} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={colore} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
       {serie.filter((_, i) => i % passo === 0 || i === serie.length - 1).map(p => {
         const i = serie.indexOf(p);
-        return <circle key={p.key} cx={x(i)} cy={y(p.pesoTrend)} r="3.2" fill={ui.card} stroke={TREND} strokeWidth="2" />;
+        return <circle key={p.key} cx={x(i)} cy={y(p.pesoTrend)} r="3.2" fill={ui.card} stroke={colore} strokeWidth="2" />;
       })}
 
-      {serie.filter((_, i) => i % passo === 0).slice(0, 7).map(p => {
+      {serie.filter((_, i) => i % (serie.length > 10 ? passo * 2 : passo) === 0).slice(0, 7).map(p => {
         const i = serie.indexOf(p);
-        return <text key={p.key} x={x(i)} y={H - 4} fontSize="10" fill={T3} textAnchor="middle">{giornoIt(p.key)}</text>;
+        return <text key={p.key} x={x(i)} y={H - 4} fontSize="12" fill={T2} textAnchor={i === 0 ? "start" : "middle"}>{serie.length > 10 ? `${Number(p.key.slice(8))}/${Number(p.key.slice(5, 7))}` : giornoIt(p.key)}</text>;
       })}
     </svg>
   );
@@ -221,7 +221,7 @@ export function PesoTab({ stima, obiettivoKcal, onVai }) {
         <span style={{ flex: 1 }}>
           <span style={{ display: "block", fontSize: 14.5, fontWeight: 550, color: T1 }}>Pesate</span>
           <span style={{ display: "block", ...typeUi.meta, color: T3, marginTop: 3 }}>
-            {stima.pesate} registrate su {stima.giorni} giorni · registrale nel Diario
+            {stima.pesate} registrate su {stima.giorni} giorni · registrale in Oggi
           </span>
         </span>
         <span style={{ color: T3, fontSize: 15 }}>›</span>

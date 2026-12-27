@@ -66,7 +66,7 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
       <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
         <span style={{ ...titolo, marginBottom: 0, flex: 1, color: calcolo ? COL_FASE[faseId] : "#71717A" }}>Fase nutrizionale</span>
         <button onClick={() => setAperto(true)}
-          style={{ background: "transparent", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", fontSize: 11, padding: "4px 9px", cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ background: "transparent", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 14.5, fontWeight: 600, minHeight: 44, padding: "0 16px", cursor: "pointer", fontFamily: "inherit" }}>
           {calcolo ? "cambia" : "scegli"}
         </button>
       </div>
