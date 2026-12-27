@@ -85,4 +85,19 @@ describe('Carichi di riferimento — da dove nascono i carichi dei metodi', () =
     const r = carichiRiferimento(sessions, PROFILO, { todayKey: OGGI });
     expect(r.squat).toBe(100);
   });
+
+  it('una seduta del protocollo saltata non fa testo, anche se è precompilata', () => {
+    const s = { kg: '130', reps: '3', eseguita: false };
+    for (const [flagEx, flagSess] of [[{ fromProtocol: true }, {}], [{ fromHybrid: true }, {}], [{}, { fromProtocol: true }], [{}, { tipoHybrid: 'F' }]]) {
+      const sessions = { [fa(3)]: { ...flagSess, sessione: [{ ...ex('Squat', [s]), ...flagEx }] } };
+      expect(carichiRiferimento(sessions, PROFILO, { todayKey: OGGI }).squat).toBe(100);
+    }
+  });
+
+  it('ogni segno lasciato dall\'utente la rende svolta, e solo quella serie', () => {
+    for (const segno of [{ ts: 1 }, { eseguita: true }, { sforzo: 'hard' }, { rir: 0 }]) {
+      const sessions = { [fa(3)]: { fromProtocol: true, sessione: [ex('Squat', [{ kg: '110', reps: '1', ...segno }, { kg: '200', reps: '1' }])] } };
+      expect(carichiRiferimento(sessions, PROFILO, { todayKey: OGGI }).squat).toBe(110);
+    }
+  });
 });

@@ -44,6 +44,17 @@ export const CAMPO_PROFILO = {
   squat: "squat1rm", bench: "bench1rm", dead: "dead1rm", military: "military1rm",
 };
 
+// Una serie generata da un protocollo ha già kg e ripetizioni prima che la si
+// faccia: contarla vorrebbe dire prendere per forma attuale una seduta saltata.
+// Conta solo se l'utente ci ha messo mano: un valore scritto (`ts`), la spunta
+// (`eseguita`), il pallino dello sforzo o il RIR. Sono gli stessi segni di
+// sedutaFatta() in progressoProtocollo.js, qui serie per serie. Nelle sessioni
+// libere bastano i numeri: li ha scritti chi si è allenato.
+export function serieSvolta(s, ex, sess) {
+  if (s.ts || s.eseguita || s.sforzo || (s.rir !== "" && s.rir != null)) return true;
+  return !(ex?.fromProtocol || ex?.fromHybrid || sess?.fromProtocol || sess?.fromHybrid || sess?.tipoHybrid);
+}
+
 // Riferimenti ricavati dai log. Ritorna { [lift]: { valore, data } } con il
 // migliore per ciascun lift e il giorno in cui è stato ottenuto.
 export function riferimentiDaiLog(sessions = {}, { pesoCorporeo = 0, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
@@ -62,7 +73,7 @@ export function riferimentiDaiLog(sessions = {}, { pesoCorporeo = 0, giorni = GI
       for (const s of ex.serie || []) {
         const reps = Number(s.reps);
         let kg = Number(s.kg);
-        if (!reps || reps > REPS_MAX_STIMA || !kg) continue;
+        if (!reps || reps > REPS_MAX_STIMA || !kg || !serieSvolta(s, ex, sess)) continue;
         if (LIFT_ZAVORRATI.has(lift) && pesoCorporeo > 0) kg += pesoCorporeo;
         const stima = epley(kg, reps);
         if (!stima) continue;
@@ -128,11 +139,6 @@ const CORPO_LIBERO = new Set(
   [...EXERCISE_CATEGORIES["Corpo libero"], ...EXERCISE_CATEGORIES["Calisthenics"]].map(normNome)
 );
 
-// Una serie precompilata dal protocollo ha già kg e ripetizioni: conta solo se
-// l'utente ci ha messo mano (`ts`) o l'ha spuntata (`eseguita`).
-const svolta = (s, ex, sess) =>
-  !!(s.ts || s.eseguita) || !(ex.fromProtocol || ex.fromHybrid || sess.fromProtocol);
-
 // Una passata sola sul diario: { [chiave]: { recente, indicativo, storico } }.
 // `storico` è la migliore serie dell'ultima seduta utile fuori finestra.
 export function indiceEsercizi(sessions = {}, { pesoCorporeo = 0, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
@@ -148,7 +154,7 @@ export function indiceEsercizi(sessions = {}, { pesoCorporeo = 0, giorni = GIORN
       const k = chiaveEsercizio(ex.nome);
       for (const s of ex.serie || []) {
         const reps = Number(s.reps), kg = Number(s.kg);
-        if (!(reps > 0) || reps > REPS_MAX_INDICATIVA || !(kg > 0) || !svolta(s, ex, sess)) continue;
+        if (!(reps > 0) || reps > REPS_MAX_INDICATIVA || !(kg > 0) || !serieSvolta(s, ex, sess)) continue;
         const valore = epley(zav ? kg + pesoCorporeo : kg, reps);
         if (!valore) continue;
         const voce = (out[k] ||= {});
