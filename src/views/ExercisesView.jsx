@@ -7,7 +7,10 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { useCustomExercises } from "../lib/useCustomExercises.js";
 import { EXERCISE_CATEGORIES, GROUP_COLORS, EXERCISE_GROUP } from "../data/exercises.jsx";
 import { CARDIO_TYPES, BOZZA_CARDIO } from "../data/cardio.js";
+import { COND_WORKOUTS } from "../data/conditioning.js";
+import { eAfterburner } from "../lib/afterburner.js";
 import { cardioIconMap } from "../components/icons.jsx";
+import { VersionePicker } from "../components/VersionePicker.jsx";
 
 const COLORE_AEROBICA = "#2DD4BF";
 
@@ -139,9 +142,30 @@ function CategorySection({ cat, items, selezione, scelti, onTocca }) {
 // "aggiungo qualcosa a questa giornata". Il catalogo di cosa fare vive invece in
 // Condizionamento. Una alla volta: durata e distanza valgono per una attività
 // singola, quindi il tocco apre subito il modulo invece di spuntare una casella.
-function ListaAerobica({ onScegli }) {
+const AFTERBURNER = COND_WORKOUTS.find(w => eAfterburner({ nome: w.nome, condData: { condId: w.id } }));
+
+// Afterburner è l'unico circuito che sta anche qui: è cardio, ma con una versione
+// da scegliere al posto di durata e distanza.
+function RigaAfterburner({ onScegli }) {
+  const [sceglie, setSceglie] = useState(false);
+  const Ic = cardioIconMap[CARDIO_TYPES.find(t => t.id === "ellittica")?.icon];
+  return (
+    <div style={{ borderBottom: "1px solid #1C1C1F", paddingBottom: sceglie ? 14 : 0 }}>
+      <button onClick={() => setSceglie(v => !v)} aria-expanded={sceglie}
+        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+        {Ic ? <Ic size={17} color={COLORE_AEROBICA} /> : null}
+        <span style={{ flex: 1, fontSize: 14, color: "#ddd" }}>Afterburner</span>
+        <span style={{ fontSize: 11.5, color: "#8b8b93" }}>Zona 2 · sprint</span>
+      </button>
+      {sceglie && <VersionePicker workout={AFTERBURNER} onSelect={onScegli} onCancel={() => setSceglie(false)} />}
+    </div>
+  );
+}
+
+function ListaAerobica({ onScegli, onAfterburner }) {
   return (
     <div style={{ marginBottom: 18 }}>
+      {onAfterburner && <RigaAfterburner onScegli={onAfterburner} />}
       {CARDIO_TYPES.map(t => {
         const Ic = cardioIconMap[t.icon];
         return (
@@ -165,18 +189,25 @@ const EX_TABS = [
 ];
 
 export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = null, soloPesi = false }) {
-  const { setView, setCardioDraft, setCardioModal, selectedDay, todayKeyNow } = useAppContext();
+  const { setView, setCardioDraft, setCardioModal, addConditioningToDay, selectedDay, todayKeyNow } = useAppContext();
   const [scelti, setScelti] = useState([]);
   const inSelezione = selezione === "multi" || selezione === "singola";
   // Sostituire un esercizio con una corsa non ha senso: la scheda compare solo
   // quando si sta aggiungendo qualcosa alla giornata.
   const conAerobica = selezione !== "singola" && !soloPesi;
 
+  // Gli esercizi già spuntati nelle altre schede entrano anche loro nel diario:
+  // chiudere e basta li perdeva.
+  const concludi = () => { if (scelti.length) onConferma?.(scelti); else onChiudi?.(); };
   const scegliAerobica = (tipo) => {
     setCardioDraft({ ...BOZZA_CARDIO, tipo });
     setCardioModal({ dkey: dkey || selectedDay || todayKeyNow() });
-    onChiudi?.();
+    concludi();
   };
+  const scegliAfterburner = selezione === "multi" && !soloPesi ? (versione) => {
+    concludi();
+    addConditioningToDay(dkey || selectedDay || todayKeyNow(), AFTERBURNER, versione);
+  } : null;
 
   // In scelta singola il tocco conferma subito: un secondo passaggio sarebbe inutile
   const tocca = (nome) => {
@@ -194,8 +225,9 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   // ricade sul primo gruppo, invece di mostrare una lista vuota.
   const tabEff = tab === "aerobica" && !conAerobica ? "Legs" : tab;
 
+  const trovaAft = !!ql && !!scegliAfterburner && ("afterburner".includes(ql) || ql === "aft");
   const totalVisible = ql
-    ? Object.values(EXERCISE_CATEGORIES).flat().filter(n => corrisponde(n, ql)).length
+    ? (trovaAft ? 1 : 0) + Object.values(EXERCISE_CATEGORIES).flat().filter(n => corrisponde(n, ql)).length
     : null;
 
   return (
@@ -255,13 +287,14 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
           <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 10 }}>
             {totalVisible} {totalVisible === 1 ? "risultato" : "risultati"}
           </div>
+          {trovaAft && <RigaAfterburner onScegli={scegliAfterburner} />}
           {Object.entries(EXERCISE_CATEGORIES).map(([cat, exs]) => (
             <CategorySection key={cat} cat={cat} items={exs.filter(n => corrisponde(n, ql))}
               selezione={selezione} scelti={scelti} onTocca={tocca} />
           ))}
         </>
       ) : tabEff === "aerobica" ? (
-        <ListaAerobica onScegli={scegliAerobica} />
+        <ListaAerobica onScegli={scegliAerobica} onAfterburner={scegliAfterburner} />
       ) : tabEff === "mine" ? (
         <MyExercises custom={customExercises} onAdd={addCustomExercise} onRemove={removeCustomExercise}
           selezione={selezione} scelti={scelti} onTocca={tocca} />

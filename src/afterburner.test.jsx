@@ -102,4 +102,25 @@ describe('Afterburner: nel diario', () => {
     expect(document.body.textContent).not.toMatch(/come cardio/);
     expect(b(/^Avvia$/)).toBeTruthy();
   });
+
+  it('si aggiunge da Aggiungi → Aerobica, insieme agli esercizi già scelti', async () => {
+    localStorage.setItem('pb_ex_tab', 'aerobica');
+    render(<App />);
+    tocca('Aggiungi');
+    const cerca = screen.getByPlaceholderText(/Cerca/);
+    fireEvent.change(cerca, { target: { value: 'bench press' } });
+    fireEvent.click(screen.getAllByText('Bench press').at(-1));
+    fireEvent.change(cerca, { target: { value: 'aft' } });
+    expect(screen.getByRole('button', { name: /^Afterburner/ })).toBeTruthy();
+    fireEvent.change(cerca, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Afterburner/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Avanzata/ }));
+    expect(screen.queryByPlaceholderText(/Cerca/)).toBeNull();
+    await vi.waitFor(() => {
+      const s = JSON.parse(localStorage.getItem('pb_sessions'))[OGGI].sessione;
+      expect(s.map(e => e.nome)).toEqual(['Panca Piana', 'AFTERBURNER (AFT)']);
+      expect(s[1].condData.versione).toBe('avanzata');
+    }, 2000);
+    expect(document.body.textContent).toMatch(/5 × 60 s/);
+  });
 });
