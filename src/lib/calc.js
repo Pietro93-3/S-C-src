@@ -3,6 +3,7 @@
 
 import { groupOf } from "../data/exercises.jsx";
 import { serieFinisher } from "./finisher.js";
+import { serieSvolta } from "./serieSvolta.js";
 import { PROTOCOLLI } from "../data/protocols.js";
 
 // conditioningScalingAdvice: stub per scaling RX/Scaled WOD.
@@ -96,14 +97,20 @@ export function habitualDurationBand(sessionsMap) {
   return { low: q(0.25), high: q(0.75) };
 }
 
-// Ultima volta che un esercizio è stato eseguito prima di una certa data.
+// Ultima volta che un esercizio è stato eseguito prima di una certa data: solo le
+// serie svolte. Una seduta programmata e saltata ha già i carichi scritti, e finiva
+// per suggerire come "ultima volta" pesi mai sollevati.
 export function lastTimeForExercise(sessions, exName, beforeKey) {
   const keys = Object.keys(sessions || {})
     .filter(k => (!beforeKey || k < beforeKey) && sessions[k]?.sessione)
     .sort().reverse();
   for (const k of keys) {
-    const ex = sessions[k].sessione.find(e => e.nome === exName);
-    if (ex && ex.serie?.length) return { date: k, serie: ex.serie };
+    for (const ex of sessions[k].sessione) {
+      if (ex.nome !== exName) continue;
+      const serie = (ex.serie || []).filter(s => serieSvolta(s, ex, sessions[k])
+        && (Number(s.kg) > 0 || Number(s.reps) > 0 || Number(s.sec) > 0));
+      if (serie.length) return { date: k, serie };
+    }
   }
   return null;
 }
