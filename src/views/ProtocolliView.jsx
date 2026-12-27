@@ -6,6 +6,7 @@
 //   modifica → sedute ed esercizi (si salva da solo a ogni tocco)
 //   avvio   → giorni, data, massimali
 //   metodo  → la tabella delle percentuali
+import { CampoNumero } from "../components/CampoNumero.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -389,7 +390,7 @@ function Avvio({ p, vai, indietro }) {
                 <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>{nome}{lift === "pullupZav" || lift === "dipZav" ? <span style={{ fontSize: 13, color: ui.t2 }}> · corpo + zavorra</span> : null}</span>
                 {campo && (!noto || Number(profile?.[campo]) === rif[lift])
                   ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: ui.t2, fontSize: 14 }}>
-                      <input type="number" inputMode="decimal" min={0} value={profile?.[campo] || ""} placeholder="—" aria-label={`Massimale ${nome}`}
+                      <CampoNumero min={0} value={profile?.[campo] || ""} placeholder="—" aria-label={`Massimale ${nome}`}
                         onChange={e => setProfile(x => ({ ...x, [campo]: e.target.value === "" ? "" : Number(e.target.value) }))}
                         style={{ ...inputStyle, width: 84, boxSizing: "border-box", textAlign: "center" }} />kg</span>
                   : <span style={{ fontSize: 15, fontWeight: 600, color: noto ? ui.t1 : ui.t2, ...tabularNums }}>{noto ? `${it(rif[lift])} kg` : "da scoprire"}</span>}

@@ -1,4 +1,5 @@
 // ─── DASHBOARD / PROGRESSI ─────────────────────────────────────────────────
+import { CampoNumero } from "../components/CampoNumero.jsx";
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -286,7 +287,7 @@ function BwInput({ onLog, alreadyToday }) {
   };
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-      <input type="number" inputMode="decimal" step="0.1" min="20" max="300" value={val}
+      <CampoNumero step="0.1" min="20" max="300" value={val}
         placeholder={alreadyToday ? "aggiorna il peso" : "peso di oggi (kg)"}
         onChange={e => setVal(e.target.value)}
         onKeyDown={e => { if (e.key === "Enter") salva(); }}
@@ -307,7 +308,7 @@ export function Dashboard() {
     sessions,
     bwLog,
     cardioLog,
-    logBw,
+    pesoAMano,
     waistLog,
     todayKeyNow,
     operatorState,
@@ -555,18 +556,14 @@ export function Dashboard() {
       for (const p of bwSeries.points) { if (p.date <= date) last = p.kg; else break; }
       return last || bwSeries.points[0]?.kg || bwNow;
     };
-    const cutoff = new Date((today || new Date().toISOString().slice(0, 10)) + "T00:00:00");
-    cutoff.setDate(cutoff.getDate() - 90);
-    const cutoffKey = cutoff.toISOString().slice(0, 10);
+    const cutoffKey = giorniPrima(today, 90);
     const pts = fullTimeline
       .filter(t => t.date >= cutoffKey)
       .map(t => {
         const w = bwAt(t.date);
         return { date: t.date, squat: t.squat > 0 ? t.squat / w : 0, bench: t.bench > 0 ? t.bench / w : 0, dead: t.dead > 0 ? t.dead / w : 0 };
       });
-    const cutoff30 = new Date((today || cutoffKey) + "T00:00:00");
-    cutoff30.setDate(cutoff30.getDate() - 30);
-    const key30 = cutoff30.toISOString().slice(0, 10);
+    const key30 = giorniPrima(today, 30);
     const past = [...pts].reverse().find(p => p.date <= key30);
     const last = pts[pts.length - 1];
     const trendOf = (k) => {
@@ -898,7 +895,8 @@ export function Dashboard() {
             </div>
             <div>
               <label style={{ fontSize: 12.5, color: ui.t2, display: "block", marginBottom: 6 }}>Peso</label>
-              <input type="number" min={20} max={200} step={0.5} value={profile?.weight || ""} onChange={e => { const v = Number(e.target.value); setProfile(p => ({ ...p, weight: v > 0 ? v : p.weight })); }}
+              <CampoNumero value={profile?.weight || ""} onChange={e => { const v = Number(e.target.value); setProfile(p => ({ ...p, weight: v > 0 ? v : p.weight })); }}
+                onBlur={() => pesoAMano(profile?.weight)}
                 style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box" }} />
             </div>
           </div>

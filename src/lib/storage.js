@@ -53,10 +53,21 @@ export function loadLS(key, fallback) {
 export let STORAGE_DEGRADED = false;
 export function isStorageDegraded() { return STORAGE_DEGRADED; }
 
+// Scrive, e se lo spazio è finito sacrifica le copie interne più vecchie: i dati
+// di oggi valgono più di un backup di sei giorni fa. L'ultima copia resta.
+function scriviFacendoPosto(k, json) {
+  for (;;) {
+    try { window.localStorage.setItem(k, json); return; } catch (e) {
+      const copie = listInternalBackups();
+      if (copie.length < 2 || !saveInternalBackupsList(copie.slice(0, -1))) throw e;
+    }
+  }
+}
+
 export function saveLS(key, value) {
   const k = nsKey(key);
   try {
-    window.localStorage.setItem(k, JSON.stringify(value));
+    scriviFacendoPosto(k, JSON.stringify(value));
   } catch {
     MEM_FALLBACK[k] = value;
     STORAGE_DEGRADED = true;
@@ -221,14 +232,15 @@ export function restoreBackup(obj) {
   rawKeys().forEach(k => { if (k !== INTERNAL_BACKUPS_KEY && isAppBackupKey(k)) snapshot[k] = rawGet(k); });
   try {
     rawKeys().forEach(k => { if (k !== INTERNAL_BACKUPS_KEY && isAppBackupKey(k)) rawRemove(k); });
-    entries.forEach(([k, v]) => rawSet(k, v));
+    // rawSet non segnala gli errori: qui servono, o un ripristino a metà passa per riuscito
+    entries.forEach(([k, v]) => scriviFacendoPosto(k, JSON.stringify(v)));
   } catch {
     // Il ripristino è fallito a metà: proviamo a riportare i dati precedenti dallo snapshot.
     // Se anche QUESTO fallisce, l'utente deve saperlo — non possiamo promettere una sicurezza che non c'è.
     let rollbackOk = true;
     try {
       rawKeys().forEach(k => { if (k !== INTERNAL_BACKUPS_KEY && isAppBackupKey(k)) rawRemove(k); });
-      Object.entries(snapshot).forEach(([k, v]) => rawSet(k, v));
+      Object.entries(snapshot).forEach(([k, v]) => scriviFacendoPosto(k, JSON.stringify(v)));
     } catch {
       rollbackOk = false;
     }

@@ -142,7 +142,7 @@ describe('Nell\'app', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     const scrivi = n => {
       fireEvent.click([...container.querySelectorAll('span')].filter(x => x.textContent === '⋯').at(-1));
-      fireEvent.change([...document.body.querySelectorAll('input[type=number]')].at(-2), { target: { value: n } });
+      fireEvent.change([...document.body.querySelectorAll('input[inputmode=decimal]')].at(-2), { target: { value: n } });
       fireEvent.click(bottone('Salva'));
     };
     scrivi('4'); scrivi('5');

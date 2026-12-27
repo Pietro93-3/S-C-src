@@ -14,6 +14,7 @@ import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/met
 import { carichi605 } from "../lib/metodo605.js";
 import { riscalaVoce } from "../lib/nutrizione.js";
 import { MICRO_IDS } from "../lib/micronutrienti.js";
+import { oggiChiave } from "../lib/dateKeys.js";
 import { latestBodyweight, isWeightedLift, zavorraFromTotal } from "../lib/weightedLifts.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { compilaProtocollo } from "../lib/metodi.js";
@@ -276,12 +277,12 @@ const saveP = (key, value) => { setActivePrefix(storagePrefix); saveLS(key, valu
 useEffect(() => { saveP("pb_profile", profile); }, [profile]);
 useEffect(() => { saveP("pb_program", program); }, [program]);
 useEffect(() => { saveP("pb_feedback", feedback); }, [feedback]);
-// Il peso dei livelli di forza in homepage segue sempre il peso del feedback mensile:
-// appena il feedback ha un peso valido, il profilo si allinea (e resta precompilato a quel valore).
+// Il peso del profilo segue l'ultima pesata: calorie, livelli di forza e carichi
+// devono partire tutti dallo stesso numero.
 useEffect(() => {
-  const w = Number(feedback.peso);
-  if (w > 0) setProfile(p => (Number(p.weight) === w ? p : { ...p, weight: w }));
-}, [feedback.peso]);
+  const w = latestBodyweight(bwLog, null);
+  if (w > 0) setProfile(q => (Number(q.weight) === w ? q : { ...q, weight: w }));
+}, [bwLog]);
 useEffect(() => { saveP("pb_saved_cycles", savedCycles); }, [savedCycles]);
 useEffect(() => { saveP("pb_sessions", sessions); }, [sessions]);
 useEffect(() => { saveP("pb_bw_log", bwLog); }, [bwLog]);
@@ -405,7 +406,7 @@ const [seProtocolloState, setSeProtocolloState] = useState(
 useEffect(() => { saveP("pb_se_protocollo", seProtocolloState); }, [seProtocolloState]);
 
 const startSeProtocollo = (blocco, settimana = 1) => {
-  setSeProtocolloState({ blocco, settimana, dataInizio: new Date().toISOString().slice(0, 10) });
+  setSeProtocolloState({ blocco, settimana, dataInizio: oggiChiave() });
 };
 const avanzaSeSettimana = () => {
   setSeProtocolloState(prev => {
@@ -424,7 +425,7 @@ const resetSeProtocollo = () => setSeProtocolloState(null);
 const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0, { sostituisci = false } = {}) => {
   const ripresa = protocolState?.protocolloId === protocollo.id && protocolState?.sospeso ? protocolState : null;
   const slots = generaSlotCalendario({ protocollo, giorni, dataDal, settimanaStart, giornoStart });
-  const oggi = new Date().toISOString().slice(0, 10);
+  const oggi = oggiChiave();
   setSessions(prev => {
     const next = { ...prev };
     // Carichi di riferimento: il meglio degli ultimi 30 giorni di allenamento,
@@ -556,7 +557,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
 // salva il punto di ripresa (settimana e giorno del protocollo dove ci si è fermati).
 const sospendiProtocollo = () => {
   if (!protocolState) return;
-  const oggi = new Date().toISOString().slice(0, 10);
+  const oggi = oggiChiave();
   let settimanaRipresa = protocolState.settimanaRipresa;
   let giornoRipresa = protocolState.giornoRipresa;
   setSessions(prev => {
@@ -587,7 +588,7 @@ const riprendiProtocollo = () => {
   if (!protocolState?.sospeso) return;
   const protocollo = getProtocollo(protocolState.protocolloId);
   if (!protocollo) return;
-  const oggi = new Date().toISOString().slice(0, 10);
+  const oggi = oggiChiave();
   pianificaProtocollo(
     protocollo,
     protocolState.giorni,
@@ -601,7 +602,7 @@ const riprendiProtocollo = () => {
 // Cancella il protocollo: rimuove solo le sessioni future con fromProtocol:true.
 // Le sessioni passate (loggate o saltate) restano intatte.
 const cancellaProtocollo = () => {
-  const oggi = new Date().toISOString().slice(0, 10);
+  const oggi = oggiChiave();
   setSessions(prev => {
     const next = { ...prev };
     for (const [k, v] of Object.entries(next)) {
@@ -620,9 +621,13 @@ const cancellaProtocollo = () => {
   const todayKeyNow = () => { const d = new Date(); return dayKey(d.getFullYear(), d.getMonth(), d.getDate()); };
 
   // === updateSet ===
-  const updateSet = (key, ei, si, patch) => {
+  // `id`: la serie che si crede di scrivere. Chi salva mentre sparisce dallo schermo
+  // può arrivare quando gli indici sono già scalati: se non è più lei, si ignora.
+  const updateSet = (key, ei, si, patch, id) => {
+    const altra = g => id && g?.sessione?.[ei]?.serie?.[si]?._id !== id;
+    if (altra(sessions[key])) return;
     setSessions(prev => {
-      if (!prev[key]) return prev;
+      if (!prev[key] || altra(prev[key])) return prev;
       const sess = deepClone(prev[key]);
       // Timbra l'orario quando si registra un valore reale (kg o reps non vuoti): serve a derivare la
       // durata della seduta come (ultimo − primo timestamp), senza un cronometro fragile. Non si timbra
@@ -632,7 +637,7 @@ const cancellaProtocollo = () => {
       sess.sessione[ei].serie[si] = { ...sess.sessione[ei].serie[si], ...stamped };
       // BUG 15: recalcSession è costoso su sessioni grandi (P3: 50+ serie) — eseguilo solo
       // quando l'utente ha effettivamente inserito un valore, non ad ogni keystroke intermedio.
-      return writesValue ? { ...prev, [key]: recalcSession(sess) } : { ...prev, [key]: sess };
+      return ("kg" in patch || "reps" in patch || "sec" in patch) ? { ...prev, [key]: recalcSession(sess) } : { ...prev, [key]: sess };
     });
 
     // ── 5/3/1: aggiornamento Training Max post-AMRAP (guardia per-lift) ──
@@ -885,19 +890,13 @@ const cancellaProtocollo = () => {
   // si vuole fare, poi al rientro i chilometri effettivi. Aggiornare la voce
   // esistente evita di cancellarla e reinserirla, e conserva id e data.
   const updateCardio = (dateKey, id, patch) => {
-    let ok = false;
-    setCardioLog(prev => {
-      const list = prev[dateKey] || [];
-      const i = list.findIndex(e => e.id === id);
-      if (i === -1) return prev;
-      const norm = normalizeCardio({ ...list[i], ...patch });
-      if (!norm) return prev;                  // patch che svuota tipo o durata: si ignora
-      ok = true;
-      const nuova = [...list];
-      nuova[i] = { ...list[i], ...norm };
-      return { ...prev, [dateKey]: nuova };
-    });
-    return ok;
+    // L'esito si decide qui, non dentro setCardioLog: React può eseguire quella
+    // funzione più tardi, e il modale restava aperto come se non avesse salvato.
+    const voce = (cardioLog[dateKey] || []).find(e => e.id === id);
+    const norm = voce && normalizeCardio({ ...voce, ...patch });
+    if (!norm) return false;                   // patch che svuota tipo o durata: si ignora
+    setCardioLog(prev => ({ ...prev, [dateKey]: (prev[dateKey] || []).map(e => (e.id === id ? { ...e, ...norm } : e)) }));
+    return true;
   };
 
   // === removeCardio ===
@@ -1033,6 +1032,11 @@ const cancellaProtocollo = () => {
         base.sessione.push({
           nome: ex.nome, lift: ex.lift || null, rec: ex.rec || "", rir: ex.rir ?? "",
           ...(ex.commento ? { commento: ex.commento } : {}),
+          // Finisher, WOD e circuiti non hanno serie: senza la loro scheda si
+          // copiava solo il titolo. I risultati invece ripartono da zero.
+          ...deepClone(Object.fromEntries(["condData", "hicData", "enduranceData", "seData", "runData", "wodData", "gruppo", "superset"].filter(k => ex[k]).map(k => [k, ex[k]]))),
+          ...(ex.wodData ? { wodData: { ...ex.wodData, risultato: null } } : {}),
+          ...(ex.finisher ? { finisher: { fatti: 0 } } : {}),
           serie: (ex.serie || []).map(s => ({ _id: newSerieId(), kg: "", reps: s.reps, sforzo: null })),
         });
       });
@@ -1102,6 +1106,13 @@ const cancellaProtocollo = () => {
   const logBw = (dateKey, kg) => {
     if (!kg || isNaN(Number(kg))) return;
     setBwLog(prev => ({ ...prev, [dateKey]: { kg: Number(kg), ts: Date.now() } }));
+  };
+
+  // Peso corretto a mano nel profilo: se si tiene un diario delle pesate conta come
+  // quella di oggi, altrimenti alla riapertura l'ultima pesata lo rimetterebbe indietro.
+  const pesoAMano = (kg) => {
+    const ultimo = latestBodyweight(bwLog, null), n = Number(kg);
+    if (ultimo > 0 && n >= 30 && n <= 300 && n !== ultimo) logBw(todayKeyNow(), n);
   };
 
   // Imposta il 6RM di un lift per il metodo 605 (vive in protocolState.sixRM).
@@ -1213,7 +1224,7 @@ const cancellaProtocollo = () => {
     todayKeyNow, updateSet, topSetOf, addSetToEx, removeSet, moveSession,
     logCardio, updateCardio, removeCardio, setExerciseComment, toggleSuperset, addExerciseToDay,
     addHicToDay, addEnduranceToDay, addConditioningToDay, addSeToDay, addWodToDay, copyExercisesFromDay, replaceDayExercise, removeDayExercise,
-    removeSession, addFreeSession, reorderDayExercises, logBw, logWod, removeWod, setSixRM,
+    removeSession, addFreeSession, reorderDayExercises, logBw, pesoAMano, logWod, removeWod, setSixRM,
     operatorState, setOperatorState,
     seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo,
     mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,

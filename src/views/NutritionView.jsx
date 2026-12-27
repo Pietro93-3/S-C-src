@@ -2,6 +2,7 @@
 // Diario dei pasti, obiettivi calorici, libreria di alimenti e ricette,
 // storico e analisi. Nessun database di alimenti precaricato: i cibi li
 // inserisci tu e diventano riutilizzabili. Tutto offline, in localStorage.
+import { CampoNumero } from "../components/CampoNumero.jsx";
 import { useState, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconPlus, IconClose, IconChevron, IconBarcode } from "../components/icons.jsx";
@@ -223,13 +224,13 @@ function AddFoodModal({ pasto, myFoods, recipes = [], onAdd, onClose, onRemoveMy
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
           <div style={{ flex: 1 }}><div style={lbl}>Kcal</div>
-            <input type="number" inputMode="decimal" value={f.kcal} onChange={e => set("kcal", e.target.value)} placeholder="165" style={field} /></div>
+            <CampoNumero value={f.kcal} onChange={e => set("kcal", e.target.value)} placeholder="165" style={field} /></div>
           <div style={{ flex: 1 }}><div style={{ ...lbl, color: C_CARB }}>Carb g</div>
-            <input type="number" inputMode="decimal" value={f.carb} onChange={e => set("carb", e.target.value)} placeholder="0" style={field} /></div>
+            <CampoNumero value={f.carb} onChange={e => set("carb", e.target.value)} placeholder="0" style={field} /></div>
           <div style={{ flex: 1 }}><div style={{ ...lbl, color: C_PROT }}>Prot g</div>
-            <input type="number" inputMode="decimal" value={f.prot} onChange={e => set("prot", e.target.value)} placeholder="31" style={field} /></div>
+            <CampoNumero value={f.prot} onChange={e => set("prot", e.target.value)} placeholder="31" style={field} /></div>
           <div style={{ flex: 1 }}><div style={{ ...lbl, color: C_GRAS }}>Gras g</div>
-            <input type="number" inputMode="decimal" value={f.gras} onChange={e => set("gras", e.target.value)} placeholder="3.6" style={field} /></div>
+            <CampoNumero value={f.gras} onChange={e => set("gras", e.target.value)} placeholder="3.6" style={field} /></div>
         </div>
 
         <CampiMicro valori={f} onChange={(k, v) => set(k, v)} />
@@ -346,12 +347,12 @@ function MisureGiorno({ dkey, oggi, bwLog, waistLog, logBw, logVita }) {
       <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
         <div style={{ flex: 1 }}>
           <div style={lbl}>Peso (kg)</div>
-          <input type="number" inputMode="decimal" step="0.1" value={kg} placeholder={pesoSalvato != null ? String(pesoSalvato) : "73.4"}
+          <CampoNumero step="0.1" value={kg} placeholder={pesoSalvato != null ? String(pesoSalvato) : "73.4"}
             onChange={e => setKg(e.target.value)} onKeyDown={e => e.key === "Enter" && salva()} style={field} />
         </div>
         <div style={{ flex: 1 }}>
           <div style={lbl}>Girovita (cm)</div>
-          <input type="number" inputMode="decimal" step="0.5" value={cm} placeholder={vitaSalvata != null ? String(vitaSalvata) : "82"}
+          <CampoNumero step="0.5" value={cm} placeholder={vitaSalvata != null ? String(vitaSalvata) : "82"}
             onChange={e => setCm(e.target.value)} onKeyDown={e => e.key === "Enter" && salva()} style={field} />
         </div>
         <button onClick={salva} disabled={kg === "" && cm === ""}
@@ -389,7 +390,7 @@ function EditQtaModal({ voce, onSalva, onClose }) {
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button onClick={() => setQ(String(Math.max(0, (numeroQta(q) || 0) - 10)))} aria-label="Diminuisci"
             style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", width: 40, height: 40, fontSize: 18, cursor: "pointer", fontFamily: "inherit" }}>−</button>
-          <input type="number" inputMode="decimal" value={q} onChange={e => setQ(e.target.value)} autoFocus
+          <CampoNumero value={q} onChange={e => setQ(e.target.value)} autoFocus
             style={{ ...field, flex: 1, textAlign: "center", fontFamily: "var(--font-display)", fontSize: 22 }} />
           <button onClick={() => setQ(String((numeroQta(q) || 0) + 10))} aria-label="Aumenta"
             style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", width: 40, height: 40, fontSize: 18, cursor: "pointer", fontFamily: "inherit" }}>+</button>
@@ -453,7 +454,7 @@ function RiepilogoVeloce({ dkey, valore, onSalva }) {
 
 // ─── Vista principale ────────────────────────────────────────────────────────
 export function NutritionView() {
-  const { setView, profile, setProfile, todayKeyNow, selectedDay, foodLog, myFoods, nutriGoals, setNutriGoals, addFood, removeFood, removeMyFood, sessions, bwLog, logBw, setRiepilogoGiorno, updateFoodQta,
+  const { setView, profile, setProfile, todayKeyNow, selectedDay, foodLog, myFoods, nutriGoals, setNutriGoals, addFood, removeFood, removeMyFood, sessions, bwLog, logBw, pesoAMano, setRiepilogoGiorno, updateFoodQta,
     updateMyFood, addMyFood, recipes, saveRecipe, removeRecipe, waistLog, logVita, copiaGiornoCibo } = useAppContext();
   // "cibi" non esiste più: chi ce l'aveva salvata in localStorage finirebbe su
   // Obiettivi senza capire perché.
@@ -890,8 +891,8 @@ export function NutritionView() {
                 <input type="number" inputMode="numeric" value={profile?.heightCm || ""} placeholder="175"
                   onChange={e => setProfile(p => ({ ...p, heightCm: Number(e.target.value) || 0 }))} style={field} /></div>
               <div style={{ flex: 1 }}><div style={lbl}>Peso (kg)</div>
-                <input type="number" inputMode="decimal" value={profile?.weight || ""} placeholder="75"
-                  onChange={e => setProfile(p => ({ ...p, weight: Number(e.target.value) || 0 }))} style={field} /></div>
+                <CampoNumero value={profile?.weight || ""} placeholder="75"
+                  onChange={e => setProfile(p => ({ ...p, weight: Number(e.target.value) || 0 }))} onBlur={() => pesoAMano(profile?.weight)} style={field} /></div>
               <div style={{ flex: 1 }}><div style={lbl}>Età</div>
                 <input type="number" inputMode="numeric" value={profile?.age || ""} placeholder="30"
                   onChange={e => setProfile(p => ({ ...p, age: Number(e.target.value) || 0 }))} style={field} /></div>
@@ -920,7 +921,7 @@ export function NutritionView() {
               Facoltativo. Serve a misurare quanto manca e a stimare quando ci arrivi.
             </div>
             <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 4 }}>
-              <input type="number" inputMode="decimal" step="0.1" value={profile?.pesoObiettivo || ""}
+              <CampoNumero step="0.1" value={profile?.pesoObiettivo || ""}
                 placeholder={profile?.weight ? String(Math.round((profile.weight - 4) * 10) / 10) : "75"}
                 onChange={e => setProfile(p => ({
                   ...p,

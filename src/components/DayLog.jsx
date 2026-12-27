@@ -918,8 +918,8 @@ import { carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi }
                        <>
                          <span style={{ fontSize: 12, fontWeight: 800, color: "#F0883E" }}>6RM</span>
                          <input
-                           type="number" inputMode="decimal" defaultValue={misurato ? six : (stimato || "")} placeholder="kg"
-                           onBlur={(e) => setSixRM(ex.lift, e.target.value)}
+                           type="text" inputMode="decimal" defaultValue={String(misurato ? six : (stimato || "")).replace(".", ",")} placeholder="kg"
+                           onBlur={(e) => setSixRM(ex.lift, e.target.value.replace(",", "."))}
                            style={{ width: 80, background: "#1A1A1D", color: misurato ? "#fff" : "#A1A1AA", border: `1px solid ${misurato ? "#3A3A3E" : "#F0883E66"}`, borderRadius: 8, padding: "6px 10px", fontSize: 14, fontFamily: "inherit" }}
                          />
                          <span style={{ fontSize: 11.5, color: "#71717A", flex: 1, minWidth: 150, lineHeight: 1.45 }}>

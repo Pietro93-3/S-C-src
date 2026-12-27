@@ -1,6 +1,7 @@
 // ─── MICRONUTRIENTI ───────────────────────────────────────────────────────────
 // Due pezzi: i campi facoltativi da compilare quando si registra un alimento,
 // e il riepilogo giornaliero confrontato con le assunzioni di riferimento.
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
 import { IconChevron } from "./icons.jsx";
 import {
@@ -45,7 +46,7 @@ export function CampiMicro({ valori, onChange }) {
                     <div style={{ ...lbl, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={m.label}>
                       {m.label.replace(/^(B\d+) · .*/, "$1")} <span style={{ color: "#4a4a4a" }}>{m.unita}</span>
                     </div>
-                    <input type="number" inputMode="decimal" step="any"
+                    <CampoNumero step="any"
                       value={valori?.[m.id] ?? ""} onChange={e => onChange(m.id, e.target.value)}
                       style={field} />
                   </div>

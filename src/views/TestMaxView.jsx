@@ -1,4 +1,5 @@
 // ─── TEST INDIRETTO DEI MASSIMALI ───────────────────────────────────────────
+import { CampoNumero } from "../components/CampoNumero.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState, useCallback, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -129,7 +130,7 @@ function TestPerEsercizio({ esercizio, corpo, onComplete, onSkip }) {
       <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
         <div style={{ flex: 2 }}>
           <label style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", display: "block", marginBottom: 4 }}>{corpo > 0 ? "Zavorra kg" : "Kg"}</label>
-          <input type="number" inputMode="decimal" step="0.5" value={kg}
+          <CampoNumero step="0.5" value={kg}
             placeholder={corpo > 0 ? "es. 20, 0 a corpo libero" : "es. 100"} onChange={e => setKg(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") addSerie(); }}
             style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box" }} />

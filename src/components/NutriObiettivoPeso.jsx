@@ -10,6 +10,7 @@
 // sceglie quanto correre, e la data viene fuori. È l'unico ordine onesto —
 // l'alternativa (scegli la data, ti dico il deficit) porta a chiedere ritmi che
 // il corpo non può reggere.
+import { oggiChiave } from "../lib/dateKeys.js";
 import { ANDATURE, ritmoConsigliato, ritmoMassimoPctSett } from "../lib/ritmoGrasso.js";
 import { ui, radiusUi, spaceUi } from "../lib/tokens.js";
 
@@ -71,7 +72,7 @@ export function NutriObiettivoPeso({ profile, nutriGoals, pesoTrend, kcalPiano, 
     ...p, pesoObiettivo: v,
     // La data di partenza serve al grafico del progresso: si scrive una volta,
     // quando l'obiettivo nasce, e non si tocca piu' finché non cambia.
-    pesoObiettivoDa: p.pesoObiettivoDa || new Date().toISOString().slice(0, 10),
+    pesoObiettivoDa: p.pesoObiettivoDa || oggiChiave(),
   }));
 
   return (

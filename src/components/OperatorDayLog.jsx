@@ -1,3 +1,4 @@
+import { CampoNumero } from "./CampoNumero.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -381,7 +382,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
 
         {/* Input nuova serie */}
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <input type="number" inputMode="decimal" placeholder="kg"
+          <CampoNumero placeholder="kg"
             value={inputKg} onChange={e => setInputKg(e.target.value)}
             onKeyDown={e => e.key === "Enter" && aggiungiSerie()}
             style={{ ...inputStyle, width: 90, flexShrink: 0 }} />

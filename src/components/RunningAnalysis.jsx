@@ -2,6 +2,7 @@
 // RunningAnalysis: pannello di sola lettura con passo, velocità, livello e
 // proiezioni di gara. RunningLog: input km + tempo (min/sec) con analisi inline,
 // usato nella card di condizionamento del diario.
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
 import { runningStats, fmtClock, fmtPace } from "../lib/runningStats.js";
 
@@ -76,7 +77,7 @@ export function RunningLog({ initial, onSave, cbi = true }) {
       <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
         <div style={{ flex: 1.2 }}>
           <div style={{ fontSize: 11, color: "#A1A1AA", marginBottom: 5 }}>Distanza (km)</div>
-          <input type="number" inputMode="decimal" min={0} step={0.1} placeholder="es. 8"
+          <CampoNumero min={0} step={0.1} placeholder="es. 8"
             value={km} onChange={e => setKm(e.target.value)} style={field} />
         </div>
         <div style={{ flex: 1 }}>

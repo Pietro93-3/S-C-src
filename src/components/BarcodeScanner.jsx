@@ -2,6 +2,7 @@
 // Usa BarcodeDetector, l'API nativa del browser: niente librerie esterne.
 // Dove non è disponibile (Safari iOS, desktop senza fotocamera) si digita il
 // codice a mano — stesso risultato, un passaggio in più.
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { IconClose } from "./icons.jsx";
 import {
@@ -175,7 +176,7 @@ export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
         </div>
 
         <div style={lbl}>Quantità (g o ml)</div>
-        <input type="number" inputMode="decimal" value={grammi} onChange={e => setGrammi(e.target.value)} style={field} />
+        <CampoNumero value={grammi} onChange={e => setGrammi(e.target.value)} style={field} />
         {prodotto.porzione && (
           <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 5 }}>Porzione indicata sulla confezione: {prodotto.porzione}</div>
         )}
@@ -222,7 +223,7 @@ export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
             {[["Kcal", "kcal"], ["Carb", "carb"], ["Prot", "prot"], ["Gras", "gras"]].map(([label, k]) => (
               <div key={k} style={{ flex: 1 }}>
                 <div style={lbl}>{label}</div>
-                <input type="number" inputMode="decimal" value={p[k]} onChange={e => setMacro(k, e.target.value)} style={field} />
+                <CampoNumero value={p[k]} onChange={e => setMacro(k, e.target.value)} style={field} />
               </div>
             ))}
           </div>

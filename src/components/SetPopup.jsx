@@ -1,4 +1,5 @@
 // ─── SETPOPUP ───────────────────────────────────────────────────────────
+import { CampoNumero } from "./CampoNumero.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useAppContext } from "../store/AppContext.jsx";
 
@@ -57,7 +58,7 @@ import { useAppContext } from "../store/AppContext.jsx";
        ].map(f => (
          <div key={f.key} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, width: "100%", boxSizing: "border-box" }}>
            <span style={{ color: "#aaa", fontSize: 13, width: 38, flexShrink: 0 }}>{f.lbl}</span>
-           <input type="number" step={f.step} min={0} max={f.max} value={f.val} placeholder={f.ph}
+           <CampoNumero value={f.val} placeholder={f.ph}
              onChange={e => set({ [f.key]: e.target.value })}
              style={{ flex: 1, minWidth: 0, background: "#242428", border: "none", borderBottom: `2px solid ${f.color}`, color: "#fff", fontSize: 18, fontWeight: 700, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box", fontVariantNumeric: "tabular-nums" }} />
            <span onClick={() => set({ [f.key]: Math.max(0, (Number(f.val) || 0) - f.step) })}

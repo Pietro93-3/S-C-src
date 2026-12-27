@@ -2,6 +2,7 @@
 // Gestione della libreria personale: alimenti singoli e ricette composte.
 // Una ricetta somma i suoi ingredienti e li divide per il numero di porzioni,
 // così al diario si aggiunge una porzione e non l'intera preparazione.
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useState, useMemo } from "react";
 import { IconPlus, IconClose } from "./icons.jsx";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
@@ -43,7 +44,7 @@ function AlimentoModal({ iniziale, onSalva, onClose }) {
           {[["Kcal", "kcal", "#fff"], ["Carb g", "carb", C_CARB], ["Prot g", "prot", C_PROT], ["Gras g", "gras", C_GRAS]].map(([label, k, col]) => (
             <div key={k} style={{ flex: 1 }}>
               <div style={{ ...lbl, color: col === "#fff" ? "#71717A" : col }}>{label}</div>
-              <input type="number" inputMode="decimal" value={f[k]} onChange={e => set(k, e.target.value)} style={field} />
+              <CampoNumero value={f[k]} onChange={e => set(k, e.target.value)} style={field} />
             </div>
           ))}
         </div>
@@ -135,7 +136,7 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
           {[["Kcal", "kcal"], ["C", "carb"], ["P", "prot"], ["G", "gras"]].map(([label, k]) => (
-            <input key={k} type="number" inputMode="decimal" value={nuovo[k]} onChange={e => setN(k, e.target.value)} placeholder={label} style={{ ...field, flex: 1 }} />
+            <CampoNumero key={k} value={nuovo[k]} onChange={e => setN(k, e.target.value)} placeholder={label} style={{ ...field, flex: 1 }} />
           ))}
         </div>
         <button onClick={() => ingValido && aggiungiIng({ ...nuovo, kcal: Number(nuovo.kcal) || 0, carb: Number(nuovo.carb) || 0, prot: Number(nuovo.prot) || 0, gras: Number(nuovo.gras) || 0 })}

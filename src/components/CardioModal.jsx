@@ -1,4 +1,5 @@
 // ─── CARDIOMODAL ───────────────────────────────────────────────────────────
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { cardioIconMap } from "./icons.jsx";
@@ -72,7 +73,7 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
          {typeMeta.hasDist && (
            <div style={{ flex: 1.1 }}>
              <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>Distanza (km)</div>
-             <input type="number" inputMode="decimal" min={0} step={0.1} placeholder="es. 8"
+             <CampoNumero min={0} step={0.1} placeholder="es. 8"
                value={d.distanzaKm} onChange={e => setCardioDraft(p => ({ ...p, distanzaKm: e.target.value }))} style={field} />
            </div>
          )}

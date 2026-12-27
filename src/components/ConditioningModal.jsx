@@ -89,7 +89,11 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
     if (isCountdown) {
       const remaining = wod.tipo === "EMOM" ? (roundSec - (elapsed % roundSec)) % roundSec : totalSec - elapsed;
       if (remaining === 3 && !beepedRef.current.has("warn:" + key)) { beepedRef.current.add("warn:" + key); beep(1100, 120); }
-      if (remaining === 0 && elapsed > 0) {
+      // Col telefono bloccato i secondi saltano: lo zero esatto può non passare mai
+      if (totalSec > 0 && elapsed >= totalSec) {
+        if (!beepedRef.current.has("end")) { beepedRef.current.add("end"); beep(440, 500); }
+        setRunning(false);
+      } else if (remaining === 0 && elapsed > 0) {
         if (wod.tipo === "EMOM" && elapsed < totalSec) { if (!beepedRef.current.has("round:" + key)) { beepedRef.current.add("round:" + key); beep(660, 250); } }
         else if (!beepedRef.current.has("end:" + key)) { beepedRef.current.add("end:" + key); beep(440, 500); setRunning(false); }
       }

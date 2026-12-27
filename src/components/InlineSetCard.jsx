@@ -1,4 +1,5 @@
 // ─── INLINESETCARD ───────────────────────────────────────────────────────────
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 
@@ -21,7 +22,10 @@ import { useAppContext } from "../store/AppContext.jsx";
  const lastSig = useRef(sig);
  const [pulse, setPulse] = useState(false);
  const pulseTimer = useRef(null);
+ // Entrare in un campo e uscirne senza scrivere non è aver svolto la serie
+ const toccato = useRef(false);
  if (lastSig.current !== sig) {
+   toccato.current = false;
    lastSig.current = sig;
    setKgL(isEmpty ? "" : String(s.kg));
    setRepsL((s.reps == null || isRepsRange) ? "" : String(s.reps));
@@ -42,9 +46,9 @@ import { useAppContext } from "../store/AppContext.jsx";
    const n = Number(v);
    return Number.isFinite(n) ? n : null; // null = input non valido, da ignorare
  };
- const commitKg = () => { const n = parseNum(kgL); if (n !== null && n > 0) updateSet(dkey, ei, si, { kg: n }); else if (n !== null && n <= 0) setKgL(""); else if (kgL.trim() === "") updateSet(dkey, ei, si, { kg: "" }); };
- const commitReps = () => { const n = parseNum(repsL); if (n !== null && n > 0) updateSet(dkey, ei, si, { reps: Math.round(n) }); else if (n !== null && n <= 0) setRepsL(""); };
- const commitSec = () => { const n = parseNum(secL); if (n !== null && n > 0) updateSet(dkey, ei, si, { sec: Math.round(n) }); else if (n !== null && n <= 0) setSecL(""); else if (secL.trim() === "") updateSet(dkey, ei, si, { sec: "" }); };
+ const commitKg = () => { if (!toccato.current) return; const n = parseNum(kgL); if (n !== null && n > 0) updateSet(dkey, ei, si, { kg: n }); else if (n !== null && n <= 0) setKgL(""); else if (kgL.trim() === "") updateSet(dkey, ei, si, { kg: "" }); };
+ const commitReps = () => { if (!toccato.current) return; const n = parseNum(repsL); if (n !== null && n > 0) updateSet(dkey, ei, si, { reps: Math.round(n) }); else if (n !== null && n <= 0) setRepsL(""); };
+ const commitSec = () => { if (!toccato.current) return; const n = parseNum(secL); if (n !== null && n > 0) updateSet(dkey, ei, si, { sec: Math.round(n) }); else if (n !== null && n <= 0) setSecL(""); else if (secL.trim() === "") updateSet(dkey, ei, si, { sec: "" }); };
  // Prima di azioni che toccano il diario (e quindi forzano la risincronizzazione del componente),
  // committo i valori inline ancora in stato locale, altrimenti la digitazione non salvata va persa.
  const flushPending = () => {
@@ -58,10 +62,14 @@ import { useAppContext } from "../store/AppContext.jsx";
    if (nk !== null && nk > 0 && diverso(nk, s.kg)) patch.kg = nk; else if (kgL.trim() === "" && s.kg !== "" && s.kg != null) patch.kg = "";
    if (nr !== null && nr > 0 && diverso(nr, s.reps)) patch.reps = Math.round(nr);
    if (ns !== null && ns > 0 && diverso(ns, s.sec)) patch.sec = Math.round(ns); else if (secL.trim() === "" && s.sec !== "" && s.sec != null) patch.sec = "";
-   if (Object.keys(patch).length) updateSet(dkey, ei, si, patch);
+   if (Object.keys(patch).length) updateSet(dkey, ei, si, patch, s._id);
  };
+ // Allo smontaggio serve la funzione dell'ultimo render: quella del primo vedeva i
+ // campi com'erano all'apertura, e ciò che si stava scrivendo andava perso.
+ const flushRef = useRef(flushPending);
+ flushRef.current = flushPending;
  // Commetti i valori locali allo smontaggio (navigazione via prima del blur).
- useEffect(() => () => { flushPending(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(() => () => { if (toccato.current) flushRef.current(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
  const cycleSforzo = () => {
    flushPending();
@@ -102,14 +110,14 @@ import { useAppContext } from "../store/AppContext.jsx";
        /* Esercizio a tempo (plank ecc.): un solo campo, i secondi di tenuta */
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3, marginBottom: 6 }}>
          <input type="number" inputMode="numeric" step="5" min={0} value={secL} placeholder={prev && prev.sec != null && prev.sec !== "" ? String(prev.sec) : "–"}
-           onChange={e => setSecL(e.target.value)} onBlur={commitSec}
+           onChange={e => { toccato.current = true; setSecL(e.target.value); }} onBlur={commitSec}
            onFocus={e => e.target.select()} style={{ ...inputStyle(secL !== ""), width: 44 }} />
          <span style={{ fontSize: 12, color: "#A1A1AA" }}>sec</span>
        </div>
      ) : (
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3 }}>
-         <input type="number" inputMode="decimal" step="2.5" min={0} value={kgL} placeholder={prevValid ? String(prev.kg) : "–"}
-           onChange={e => setKgL(e.target.value)} onBlur={commitKg}
+         <CampoNumero step="2.5" min={0} value={kgL} placeholder={prevValid ? String(prev.kg) : "–"}
+           onChange={e => { toccato.current = true; setKgL(e.target.value); }} onBlur={commitKg}
            onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(kgL !== ""),
              // "100.5" non ci stava: si leggeva 100, cioè un altro carico
              width: kgL.length > 4 ? 60 : kgL.length > 2 ? 52 : 46, fontSize: kgL.length > 4 ? 19 : 21 }} />
@@ -119,7 +127,7 @@ import { useAppContext } from "../store/AppContext.jsx";
      {!isAmrap && !timed && (
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3, marginTop: 2 }}>
          <input type="number" inputMode="numeric" step="1" min={0} value={repsL} placeholder={isRepsRange ? s.reps : (prevValid ? String(prev.reps) : "?")}
-           onChange={e => setRepsL(e.target.value)} onBlur={commitReps}
+           onChange={e => { toccato.current = true; setRepsL(e.target.value); }} onBlur={commitReps}
            onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(repsL !== ""), width: 40, fontSize: 16, fontWeight: 600, color: repsL !== "" ? "#B4B4BC" : "#555", letterSpacing: 0 }} />
          <span style={{ fontSize: 12, color: "#A1A1AA" }}>rep</span>
        </div>
