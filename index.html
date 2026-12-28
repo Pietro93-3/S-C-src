@@ -50,21 +50,34 @@
             controlla();
           }).catch(() => {});
         });
-        navigator.serviceWorker.addEventListener("message", (event) => {
-          if (event.data && event.data.type === "SW_UPDATED") {
+        // C'è una versione nuova. Se l'app è stata appena aperta o ripresa e non si sta
+        // facendo niente si ricarica da sola; altrimenti si chiede. Se quella che gira è
+        // già la nuova (con la rete si scarica subito) non serve dire niente.
+        var prima = !navigator.serviceWorker.controller, ripresa = Date.now(), toccata = false;
+        addEventListener("pointerdown", function () { toccata = true; }, true);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") { ripresa = Date.now(); toccata = false; }
+        });
+        navigator.serviceWorker.addEventListener("message", function (event) {
+          var v = event.data && event.data.type === "SW_UPDATED" && event.data.version;
+          if (!v) return;
+          if (prima) { prima = false; return; }   // prima installazione, non un aggiornamento
+          setTimeout(function () {
+            if (window.__scVersione === v) return;
+            var gia = null;
+            try { gia = sessionStorage.getItem("sc_ricaricata"); } catch (e) { gia = v; }
+            if (gia !== v && !toccata && Date.now() - ripresa < 10000 && window.__scLibera && window.__scLibera()) {
+              try { sessionStorage.setItem("sc_ricaricata", v); location.reload(); return; } catch (e) { /* si chiede */ }
+            }
             if (document.getElementById("sc-update-banner")) return;
-            var banner = document.createElement("div");
-            banner.id = "sc-update-banner";
-            banner.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#1a1a1e;border-bottom:2px solid #CFEF32;padding:16px 18px;font-family:system-ui,sans-serif;color:#eee;font-size:14px;line-height:1.5;box-shadow:0 4px 20px rgba(0,0,0,0.6);";
-            banner.innerHTML = '<div style="font-weight:800;color:#CFEF32;margin-bottom:6px;font-size:15px">Aggiornamento disponibile</div>'
-              + '<div style="color:#bbb;font-size:13px;margin-bottom:12px">È stata pubblicata una nuova versione dell\'app.<br>'
-              + 'Tocca <b>Aggiorna ora</b>: i tuoi dati restano dove sono.</div>'
-              + '<div style="display:flex;gap:8px">'
-              + '<button onclick="location.reload()" style="flex:1;background:#CFEF32;color:#1a1a00;border:none;border-radius:8px;padding:10px 0;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit">Aggiorna ora</button>'
-              + '<button onclick="this.parentNode.parentNode.remove()" style="background:transparent;color:#aaa;border:1px solid #3A3A40;border-radius:8px;padding:10px 14px;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit">Dopo</button>'
-              + '</div>';
-            document.body.appendChild(banner);
-          }
+            var b = document.createElement("div");
+            b.id = "sc-update-banner"; b.setAttribute("role", "status");
+            b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;z-index:99999;display:flex;align-items:center;gap:4px;background:#26282D;border-radius:16px;padding:8px 8px 8px 18px;font-family:-apple-system,system-ui,sans-serif;color:#F2F3F5;font-size:15px;box-shadow:0 12px 40px rgba(0,0,0,.6)";
+            b.innerHTML = '<span style="flex:1">C\'è una versione nuova</span>'
+              + '<button onclick="this.parentNode.remove()" style="min-height:44px;padding:0 10px;border:none;background:transparent;color:#A3A9B1;font:inherit">Dopo</button>'
+              + '<button onclick="location.reload()" style="min-height:44px;padding:0 16px;border:none;border-radius:12px;background:#CFEF32;color:#14160A;font:inherit;font-weight:700">Aggiorna</button>';
+            document.body.appendChild(b);
+          }, 300);
         });
       }
     </script>

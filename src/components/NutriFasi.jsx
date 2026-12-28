@@ -1,332 +1,136 @@
-// ─── FASE NUTRIZIONALE ────────────────────────────────────────────────────────
-// Sceglie una fase (massa, definizione, minicut, diet break, reverse,
-// mantenimento, ricomposizione) e ne ricava calorie e macro partendo dal
-// fabbisogno — meglio se quello reale misurato che quello teorico.
-// Applica da sé i limiti di sicurezza e confronta l'andamento reale del peso
-// con quello atteso dalla fase.
+// ─── FASE ─────────────────────────────────────────────────────────────────────
+// Si sceglie una fase, si vede cosa comporta, si parte. Una volta partita la
+// pagina risponde a una cosa sola: sta andando come previsto?
 import { useState } from "react";
-import { IconClose } from "./icons.jsx";
+import { MACRO, Segmento, card, primario, testo, titolo, virgola, conSegno } from "./NutriBase.jsx";
+import { CardOpzione } from "./NutriPrimitive.jsx";
+import { Dato, Grande } from "./NutriGrafici.jsx";
 import { FASI, LIVELLI_ESPERIENZA, calcolaFase, verificaAndamento, progressoFase } from "../lib/fasiNutrizionali.js";
 import { diagnosiFase } from "../lib/diagnosiFase.js";
+import { giorniTra } from "../lib/dateKeys.js";
+import { ui } from "../lib/tokens.js";
 
-const LIME = "#CFEF32", C_CARB = "#2BC4A3", C_PROT = "#5B8DFF", C_GRAS = "#E98B5B", ACQUA = "#2DD4BF";
-const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
-const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
-const lbl = { fontSize: 13, color: "#8B9199", marginBottom: 4 };
-const titolo = { ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700 };
+const link = { minHeight: 44, border: "none", background: "transparent", padding: 0, color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
+const trattino = ([a, b], f = virgola) => (a === b ? f(a) : `${f(a)} / ${f(b)}`);
+const durata = ([a, b]) => `${a}-${b} settimane`;
+const Avvisi = ({ avvisi }) => avvisi.map((a, i) => <p key={i} style={{ ...testo, marginTop: 10, color: a.livello === "alto" ? ui.orange : ui.t2 }}>{a.testo}</p>);
 
-const COL_FASE = { massa: "#B47FE0", definizione: "#58A6FF", minicut: "#F0883E", dietbreak: ACQUA, reverse: "#3FB950", mantenimento: "#A3A9B1", ricomposizione: LIME };
-
-export function FaseNutrizionale({ profile, stima, mantenimento, consiglio, onConsiglio, nutriGoals, onApplica, bwLog = {}, foodLog = {}, oggiKey, onCambiaPartenza }) {
-  const [aperto, setAperto] = useState(false);
-  const [modificaData, setModificaData] = useState(false);
-  const faseId = nutriGoals?.fase || null;
-  const livello = nutriGoals?.livello || profile?.livelloEsperienza || "intermedio";
-  const settimanaReverse = Number(nutriGoals?.settimanaReverse) || 1;
-
-  const peso = Number(profile?.weight) || 0;
-  const sesso = profile?.sex === "F" ? "F" : "M";
-  // Il fabbisogno reale misurato è più affidabile della formula: si preferisce quello
-  const base = mantenimento;
-  const daMisura = !!stima?.pronto;
-  const massaGrassa = daMisura ? stima.massaGrassa : null;
-
-  const calcolo = faseId && base > 0 && peso > 0
-    ? calcolaFase({ faseId, livello, tdee: base, pesoKg: peso, sesso, settimanaReverse, massaGrassa })
-    : null;
-  // Progresso misurato dal giorno di partenza della fase, non su una finestra mobile
-  const prog = calcolo ? progressoFase({ bwLog, faseDal: nutriGoals?.faseDal, oggiKey, calcolo }) : null;
-  // L'andamento è quello del peso di tendenza: la retta sulle pesate, nelle prime
-  // settimane, misura soprattutto acqua. Prima di due settimane non si giudica.
-  const trendDaUsare = daMisura && (prog?.giorni ?? 0) >= 14 ? stima.pendenzaKgSett : null;
-  const andamento = calcolo ? verificaAndamento({ calcolo, trendRealeKgSett: trendDaUsare }) : null;
-  // Diagnosi della fase: stallo, aderenza mancata, deficit troppo lungo.
-  const diagnosi = calcolo ? diagnosiFase({ calcolo, prog, foodLog, obiettivoKcal: nutriGoals?.kcal || calcolo.kcal, oggiKey }) : null;
-  // Quando la diagnosi dice di NON toccare le calorie — perché il piano non è
-  // stato seguito, o perché dopo mesi serve una pausa — la correzione calorica
-  // non va mostrata: due consigli opposti nella stessa schermata si annullano.
-  const diagnosiSostituisce = diagnosi && (diagnosi.id === 'aderenza' || diagnosi.id === 'diet_break');
-
-  // Senza i dati del profilo la card non ha nulla da dire, e la richiesta di
-  // compilarli è già scritta nella card qui sopra: ripeterla sarebbe rumore.
-  if (peso <= 0 || base <= 0) return null;
-
+function Anteprima({ id, dati, onIndietro, onParti }) {
+  const [livello, setLivello] = useState(dati.livello);
+  const c = calcolaFase({ ...dati, faseId: id, livello, settimanaReverse: 1 });
   return (
-    <div style={{ ...card, padding: 14, marginBottom: 12, borderColor: calcolo ? `${COL_FASE[faseId]}55` : "#2A2A2E" }}>
-      <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-        <span style={{ ...titolo, marginBottom: 0, flex: 1, color: calcolo ? COL_FASE[faseId] : "#8B9199" }}>Fase nutrizionale</span>
-        <button onClick={() => setAperto(true)}
-          style={{ background: "transparent", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, fontWeight: 600, minHeight: 44, padding: "0 16px", cursor: "pointer", fontFamily: "inherit" }}>
-          {calcolo ? "cambia" : "scegli"}
-        </button>
-      </div>
-
-      {!calcolo ? (
-        <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.6 }}>
-          Scegli una fase e l'app calcola calorie e macro dal tuo fabbisogno, applicando i limiti di sicurezza.
+    <>
+      <button onClick={onIndietro} style={link}>Tutte le fasi</button>
+      <h2 style={{ ...titolo, fontSize: 20, marginTop: 8 }}>{c.fase.nome}</h2>
+      <p style={{ ...testo, margin: "6px 0 18px" }}>{c.fase.sommario}.</p>
+      {c.fase.tipo === "surplus" && (
+        <div style={{ marginBottom: 20 }}>
+          <Segmento valore={livello} onChange={setLivello} opzioni={LIVELLI_ESPERIENZA.map(l => [l.id, l.label])} etichetta="Esperienza" />
+          <p style={{ ...testo, marginTop: 8 }}>{LIVELLI_ESPERIENZA.find(l => l.id === livello)?.desc}.</p>
         </div>
-      ) : (
-        <>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 7, flexWrap: "wrap" }}>
-            <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 600, color: COL_FASE[faseId] }}>{calcolo.fase.nome}</span>
-            {calcolo.fase.tipo === "surplus" && (
-              <span style={{ fontSize: 13, color: "#8B9199" }}>· {LIVELLI_ESPERIENZA.find(l => l.id === livello)?.label}</span>
-            )}
-          </div>
-          <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 3, lineHeight: 1.5 }}>{calcolo.fase.sommario}</div>
-
-          <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 10 }}>
-            <span style={{ fontFamily: "var(--font-display)", fontSize: 34, fontWeight: 600, color: LIME, lineHeight: 1 }}>{calcolo.kcal}</span>
-            <span style={{ fontSize: 13, color: "#8B9199" }}>kcal</span>
-            <span style={{ fontSize: 13, color: calcolo.scostamento > 0 ? "#3FB950" : calcolo.scostamento < 0 ? C_CARB : "#8B9199" }}>
-              {calcolo.scostamento > 0 ? "+" : ""}{calcolo.scostamento} sul fabbisogno
-            </span>
-          </div>
-          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>
-            Calcolate sul fabbisogno {daMisura ? "reale misurato" : "teorico"} di {base} kcal
-            {calcolo.intervallo && ` · intervallo utile ${calcolo.intervallo[0]}-${calcolo.intervallo[1]}`}
-          </div>
-
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            {[["Carb", calcolo.macro.carb, C_CARB], ["Prot", calcolo.macro.prot, C_PROT], ["Gras", calcolo.macro.gras, C_GRAS]].map(([n, v, c]) => (
-              <div key={n} style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "9px 6px", textAlign: "center" }}>
-                <div style={{ fontFamily: "var(--font-display)", fontSize: 20, color: c }}>{v}<span style={{ fontSize: 13, color: "#8B9199" }}> g</span></div>
-                <div style={{ fontSize: 13, color: "#8B9199" }}>{n}</div>
-              </div>
-            ))}
-          </div>
-          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 6 }}>
-            Proteine {calcolo.protPerKg} g per kg · durata consigliata {calcolo.durataSett[0]}-{calcolo.durataSett[1]} settimane
-          </div>
-
-          {calcolo.trendKgSett && (
-            <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 8, lineHeight: 1.5 }}>
-              Andamento atteso: <strong style={{ color: "#F2F3F5" }}>
-                {calcolo.trendKgSett[0] > 0 ? "+" : ""}{calcolo.trendKgSett[0]} / {calcolo.trendKgSett[1] > 0 ? "+" : ""}{calcolo.trendKgSett[1]} kg a settimana
-              </strong>
-            </div>
-          )}
-
-          {/* Da quando è iniziata la fase: settimana, peso di partenza, scostamento */}
-          {prog && (
-            <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "#0A0A0B", border: "1px solid #1f1f22" }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: prog.pronto ? 8 : 0 }}>
-                <span style={{ fontSize: 13, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700 }}>
-                  Settimana {prog.settimane}
-                  {calcolo.durataSett && <span style={{ fontWeight: 400 }}> di {calcolo.durataSett[0]}-{calcolo.durataSett[1]}</span>}
-                </span>
-                <button onClick={() => setModificaData(v => !v)}
-                  style={{ marginLeft: "auto", background: "transparent", border: "none", color: "#8B9199", fontSize: 13, cursor: "pointer", fontFamily: "inherit", padding: 0, textDecoration: "underline" }}>
-                  dal {prog.faseDal.split("-").reverse().join("/")}
-                </button>
-              </div>
-
-              {modificaData && (
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 9 }}>
-                  <input type="date" value={prog.faseDal} max={oggiKey}
-                    onChange={e => e.target.value && onCambiaPartenza?.(e.target.value)}
-                    style={{ ...field, flex: 1, colorScheme: "dark", fontSize: 13 }} />
-                  <button onClick={() => setModificaData(false)}
-                    style={{ background: "transparent", border: "1px solid #3A3A40", borderRadius: 8, color: "#A3A9B1", fontSize: 13, padding: "6px 10px", cursor: "pointer", fontFamily: "inherit" }}>ok</button>
-                </div>
-              )}
-
-              {prog.pronto ? (
-                <>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <div style={{ flex: 1, textAlign: "center" }}>
-                      <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "#A3A9B1" }}>{prog.pesoIniziale}</div>
-                      <div style={{ fontSize: 13, color: "#8B9199" }}>partenza</div>
-                    </div>
-                    <div style={{ flex: 1, textAlign: "center" }}>
-                      <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "#F2F3F5" }}>{prog.pesoAttuale}</div>
-                      <div style={{ fontSize: 13, color: "#8B9199" }}>oggi</div>
-                    </div>
-                    <div style={{ flex: 1, textAlign: "center" }}>
-                      <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: prog.deltaKg > 0 ? "#3FB950" : prog.deltaKg < 0 ? C_CARB : "#A3A9B1" }}>
-                        {prog.deltaKg > 0 ? "+" : ""}{prog.deltaKg}
-                      </div>
-                      <div style={{ fontSize: 13, color: "#8B9199" }}>kg</div>
-                    </div>
-                    <div style={{ flex: 1, textAlign: "center" }}>
-                      <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "#F2F3F5" }}>
-                        {prog.trendKgSett > 0 ? "+" : ""}{prog.trendKgSett}
-                      </div>
-                      <div style={{ fontSize: 13, color: "#8B9199" }}>kg/sett</div>
-                    </div>
-                  </div>
-                  {prog.attesoOra && (
-                    <div style={{ fontSize: 13, color: "#8B9199", marginTop: 8, lineHeight: 1.5 }}>
-                      Secondo la fase oggi dovresti essere fra <strong style={{ color: "#A3A9B1" }}>{prog.attesoOra[0]}</strong> e <strong style={{ color: "#A3A9B1" }}>{prog.attesoOra[1]} kg</strong>.
-                    </div>
-                  )}
-                  {prog.oltreDurata && (
-                    <div style={{ fontSize: 13, color: COL_FASE[faseId], marginTop: 6, lineHeight: 1.5 }}>
-                      Sei oltre la durata consigliata: valuta di cambiare fase.
-                      {calcolo.fase.avvisoDurata ? ` ${calcolo.fase.avvisoDurata}` : ""}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.5 }}>
-                  {prog.motivo}: pesati per vedere l'andamento da quando è iniziata la fase.
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Avvisi di sicurezza */}
-          {calcolo.avvisi.map((a, i) => (
-            <div key={i} style={{ fontSize: 13, color: a.livello === "alto" ? "#F85149" : "#F0883E", marginTop: 8, lineHeight: 1.55, background: a.livello === "alto" ? "rgba(248,81,73,0.07)" : "transparent", padding: a.livello === "alto" ? "8px 10px" : 0, borderRadius: 8 }}>
-              {a.testo}
-            </div>
-          ))}
-
-          {/* Diagnosi: viene PRIMA della correzione perché a volte dice di non
-              correggere affatto — quando il piano non è stato seguito, o quando
-              dopo mesi di deficit la risposta è una pausa e non un altro taglio. */}
-          {(() => {
-            const d = diagnosi;
-            if (!d) return null;
-            const colore = d.gravita === "consigliata" ? "#F0883E" : d.gravita === "attenzione" ? "#E8A838" : "#58A6FF";
-            return (
-              <div style={{ marginTop: 10, padding: "11px 12px", borderRadius: 10, background: `${colore}12`, border: `1px solid ${colore}55` }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: colore, lineHeight: 1.4 }}>{d.titolo}</div>
-                <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.6, marginTop: 4 }}>{d.testo}</div>
-                {d.azione?.fase && (
-                  <button onClick={() => onApplica({ soloSelezione: true, fase: d.azione.fase, livello, settimanaReverse })}
-                    style={{ width: "100%", marginTop: 9, background: colore, color: "#1a1a00", border: "none", borderRadius: 9, padding: "9px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                    {d.azione.etichetta}
-                  </button>
-                )}
-              </div>
-            );
-          })()}
-
-          {/* Correzione proposta quando l'andamento si scosta da quello atteso */}
-          {(() => {
-            if (diagnosiSostituisce) return null;
-            if (!consiglio) return null;
-            return (
-              <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(207,240,50,0.06)", border: `1px solid ${LIME}44` }}>
-                <div style={{ fontSize: 13, color: "#F2F3F5", lineHeight: 1.5 }}>{consiglio.saturato ? consiglio.motivo : `Porta l'obiettivo a ${consiglio.target} kcal.`}</div>
-                <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>Adesso è {nutriGoals?.kcal} kcal, ne consumi circa {Math.round(base / 10) * 10}.</div>
-                <button onClick={onConsiglio}
-                  style={{ width: "100%", marginTop: 9, background: LIME, color: "#1a1a00", border: "none", borderRadius: 9, padding: "9px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                  Applica {consiglio.delta > 0 ? "+" : ""}{consiglio.delta} kcal
-                </button>
-              </div>
-            );
-          })()}
-
-          {/* Confronto con l'andamento reale */}
-          {andamento && (
-            <div style={{ marginTop: 10, padding: "9px 11px", borderRadius: 8, background: andamento.stato === "in linea" ? "rgba(63,185,80,0.07)" : "rgba(240,136,62,0.07)", border: `1px solid ${andamento.stato === "in linea" ? "#3FB95044" : "#F0883E44"}` }}>
-              <div style={{ fontSize: 13, color: andamento.stato === "in linea" ? "#3FB950" : "#F0883E", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 3 }}>
-                Andamento {andamento.stato}
-              </div>
-              <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.55 }}>{andamento.testo}</div>
-            </div>
-          )}
-
-          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 10, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 8 }}>
-            {calcolo.fase.note}
-          </div>
-
-          <button onClick={() => onApplica({ kcal: calcolo.kcal, ...calcolo.macro, fase: faseId, livello, settimanaReverse })}
-            style={{ width: "100%", marginTop: 12, background: "transparent", border: `1px solid ${COL_FASE[faseId]}`, borderRadius: 10, color: COL_FASE[faseId], padding: "10px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-            Usa questi valori come obiettivo
-          </button>
-        </>
       )}
-
-      {aperto && (
-        <SceltaFase attuale={faseId} livello={livello} peso={peso} sesso={sesso} base={base} massaGrassa={massaGrassa}
-          settimanaReverse={settimanaReverse}
-          onChiudi={() => setAperto(false)}
-          onScegli={(id, liv, sett) => { onApplica({ fase: id, livello: liv, settimanaReverse: sett, soloSelezione: true }); setAperto(false); }} />
-      )}
-    </div>
+      <div style={{ ...card, padding: "16px 20px" }}>
+        <Grande valore={c.kcal} unita="kcal al giorno" sotto={Math.abs(c.scostamento) < 20 ? "Quante ne consumi" : `${conSegno(Math.round(c.scostamento / 10) * 10, 0)} rispetto a quante ne consumi`} />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, fontSize: 15, color: ui.t2 }}>
+          {MACRO.map(([k, nome]) => <div key={k}><span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>{c.macro[k]} g</span>{nome}</div>)}
+        </div>
+      </div>
+      <div style={{ marginTop: 8 }}>
+        <Dato nome="Quanto dura" valore={durata(c.durataSett)} />
+        {c.trendKgSett && <Dato nome="Peso atteso" valore={`${trattino(c.trendKgSett, n => conSegno(n, 2))} kg a settimana`} ultima />}
+      </div>
+      <Avvisi avvisi={c.avvisi} />
+      <p style={{ ...testo, marginTop: 10 }}>{c.fase.note}</p>
+      <button onClick={() => onParti({ fase: id, livello, kcal: c.kcal, ...c.macro })} style={{ ...primario, marginTop: 20 }}>Inizia con {c.kcal} kcal</button>
+      <p style={{ ...testo, fontSize: 13, marginTop: 12 }}>Sono valori medi per chi si allena coi pesi, non una prescrizione. Con un problema di salute, senti prima un medico.</p>
+    </>
   );
 }
 
-function SceltaFase({ attuale, livello, peso, sesso, base, massaGrassa, settimanaReverse, onChiudi, onScegli }) {
-  const [sel, setSel] = useState(attuale || "mantenimento");
-  const [liv, setLiv] = useState(livello);
-  const [sett, setSett] = useState(String(settimanaReverse));
-  const f = FASI.find(x => x.id === sel);
-  const anteprima = calcolaFase({ faseId: sel, livello: liv, tdee: base, pesoKg: peso, sesso, settimanaReverse: Number(sett) || 1, massaGrassa });
+export function FaseNutrizionale({ profile, stima, mantenimento, consiglio, onConsiglio, nutriGoals, onApplica, bwLog = {}, foodLog = {}, oggiKey, onCambiaPartenza }) {
+  const faseId = nutriGoals?.fase || null;
+  const [cambia, setCambia] = useState(false);
+  const [vista, setVista] = useState(null);
+  const pesoKg = Number(profile?.weight) || 0, sesso = profile?.sex === "F" ? "F" : "M";
+  if (pesoKg <= 0 || !(mantenimento > 0)) return <p style={testo}>Completa prima "I tuoi dati": le calorie della fase partono da lì.</p>;
+
+  const dal = nutriGoals?.faseDal;
+  const dati = { livello: nutriGoals?.livello || profile?.livelloEsperienza || "intermedio", tdee: mantenimento, pesoKg, sesso, massaGrassa: stima?.pronto ? stima.massaGrassa : null };
+  // Nella reverse diet le calorie salgono ogni settimana: la settimana la dice la data di inizio
+  const calcolo = faseId ? calcolaFase({ ...dati, faseId, settimanaReverse: dal ? Math.floor(Math.max(0, giorniTra(dal, oggiKey)) / 7) + 1 : 1 }) : null;
+
+  if (vista) return <Anteprima id={vista} dati={dati} onIndietro={() => setVista(null)} onParti={v => { onApplica(v); setVista(null); setCambia(false); }} />;
+  if (!calcolo || cambia) return (
+    <>
+      <p style={{ ...testo, marginBottom: 14 }}>Una fase decide calorie e macro per qualche settimana, e controlla che il peso la segua.</p>
+      {FASI.map(f => <CardOpzione key={f.id} titolo={f.nome} descrizione={f.sommario} selezionata={f.id === faseId} onClick={() => setVista(f.id)} />)}
+      {calcolo && (
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
+          <button onClick={() => setCambia(false)} style={link}>Resta in {calcolo.fase.nome.toLowerCase()}</button>
+          <button onClick={() => { onApplica({ fase: null, soloSelezione: true }); setCambia(false); }} style={{ ...link, color: ui.t2 }}>Nessuna fase</button>
+        </div>
+      )}
+    </>
+  );
+
+  const prog = progressoFase({ bwLog, faseDal: dal, oggiKey, calcolo });
+  // Nelle prime due settimane le pesate misurano soprattutto acqua: non si giudica
+  const presto = (prog?.giorni ?? 0) < 14;
+  const andamento = verificaAndamento({ calcolo, trendRealeKgSett: stima?.pronto && !presto ? stima.pendenzaKgSett : null });
+  const d = diagnosiFase({ calcolo, prog, foodLog, obiettivoKcal: nutriGoals?.kcal || calcolo.kcal, oggiKey });
+  // Se il piano non è stato seguito, o serve una pausa, correggere le calorie sarebbe
+  // il consiglio opposto: si mostra una cosa sola.
+  const primaLaDiagnosi = d && (["aderenza", "diet_break"].includes(d.id) || !consiglio);
+  const usa = (kcal, su) => <button onClick={su} style={{ ...primario, marginTop: 14 }}>Passa a {kcal} kcal</button>;
+  const daFase = calcolo.fase.tipo === "risalita" || !stima?.pronto;
 
   return (
-    <div onClick={onChiudi} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "90vh", overflowY: "auto", boxSizing: "border-box" }}>
-        <div style={{ display: "flex", alignItems: "center", marginBottom: 14 }}>
-          <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, flex: 1 }}>Scegli la fase</span>
-          <button onClick={onChiudi} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
-        </div>
+    <>
+      <h2 style={{ ...titolo, fontSize: 20 }}>{calcolo.fase.nome}</h2>
+      <p style={{ ...testo, marginTop: 4 }}>{prog ? `Settimana ${prog.settimane}, di solito dura ${durata(calcolo.durataSett)}` : `Di solito dura ${durata(calcolo.durataSett)}`}.</p>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 7, marginBottom: 14 }}>
-          {FASI.map(x => {
-            const s = sel === x.id;
-            return (
-              <button key={x.id} onClick={() => setSel(x.id)}
-                style={{ textAlign: "left", background: s ? "rgba(255,255,255,0.03)" : "transparent", border: `1.5px solid ${s ? COL_FASE[x.id] : "#2A2A2E"}`, borderRadius: 11, padding: "10px 12px", cursor: "pointer", fontFamily: "inherit" }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: s ? COL_FASE[x.id] : "#F2F3F5" }}>{x.nome}</div>
-                <div style={{ fontSize: 13, color: "#8B9199", marginTop: 2, lineHeight: 1.45 }}>{x.sommario}</div>
-              </button>
-            );
-          })}
-        </div>
-
-        {f?.tipo === "surplus" && (
+      <div style={{ ...card, padding: "16px 20px", margin: "18px 0 8px" }}>
+        {primaLaDiagnosi ? (
           <>
-            <div style={titolo}>Livello di esperienza</div>
-            <div style={{ fontSize: 13, color: "#8B9199", marginBottom: 7, lineHeight: 1.5 }}>
-              Il surplus utile si riduce con l'esperienza: chi è avanzato costruisce muscolo più lentamente e con un surplus ampio guadagnerebbe soprattutto grasso.
-            </div>
-            <select value={liv} onChange={e => setLiv(e.target.value)} style={{ ...field, marginBottom: 14, cursor: "pointer" }}>
-              {LIVELLI_ESPERIENZA.map(l => <option key={l.id} value={l.id}>{l.label} — {l.desc}</option>)}
-            </select>
+            <h3 style={titolo}>{d.titolo}</h3>
+            <p style={{ ...testo, marginTop: 6 }}>{d.testo}</p>
+            {d.azione?.fase && <button onClick={() => setVista(d.azione.fase)} style={{ ...primario, marginTop: 14 }}>{d.azione.etichetta}</button>}
+          </>
+        ) : consiglio ? (
+          <>
+            <h3 style={titolo}>{andamento && andamento.stato !== "in linea" ? "Il peso non segue la fase" : "Le calorie vanno ritoccate"}</h3>
+            <p style={{ ...testo, marginTop: 6 }}>{consiglio.saturato ? consiglio.motivo : `Adesso sono ${nutriGoals?.kcal} e ne consumi circa ${Math.round(mantenimento / 10) * 10}.`}</p>
+            {usa(consiglio.target, onConsiglio)}
+          </>
+        ) : daFase && Math.abs(calcolo.kcal - (nutriGoals?.kcal || 0)) >= 30 ? (
+          <>
+            <h3 style={titolo}>{calcolo.fase.tipo === "risalita" ? "Questa settimana si sale" : "Le calorie sono cambiate"}</h3>
+            <p style={{ ...testo, marginTop: 6 }}>Adesso sono {nutriGoals?.kcal || 0}.</p>
+            {usa(calcolo.kcal, () => onApplica({ fase: faseId, livello: dati.livello, kcal: calcolo.kcal, ...calcolo.macro }))}
+          </>
+        ) : (
+          <>
+            <h3 style={titolo}>{andamento ? (andamento.stato === "in linea" ? "Sta andando come previsto" : "Il peso non segue la fase") : "È presto per dirlo"}</h3>
+            <p style={{ ...testo, marginTop: 6 }}>{andamento ? andamento.testo.replace(/(\d)\.(\d)/g, "$1,$2") : "Servono almeno due settimane di pesate: prima si vede soprattutto l'acqua."}</p>
           </>
         )}
-
-        {f?.tipo === "risalita" && (
-          <>
-            <div style={titolo}>Settimana di risalita</div>
-            <div style={{ fontSize: 13, color: "#8B9199", marginBottom: 7, lineHeight: 1.5 }}>
-              Le calorie salgono di circa il 7% a settimana fino a tornare al mantenimento. Aggiorna questo numero ogni settimana.
-            </div>
-            <input type="number" inputMode="numeric" min="1" max="12" value={sett} onChange={e => setSett(e.target.value)} style={{ ...field, marginBottom: 14 }} />
-          </>
-        )}
-
-        {anteprima && (
-          <div style={{ background: "#0A0A0B", borderRadius: 12, padding: 12, marginBottom: 14 }}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-              <span style={{ fontFamily: "var(--font-display)", fontSize: 26, color: LIME, lineHeight: 1 }}>{anteprima.kcal}</span>
-              <span style={{ fontSize: 13, color: "#8B9199" }}>kcal</span>
-              <span style={{ marginLeft: "auto", fontSize: 13, color: "#A3A9B1" }}>
-                C {anteprima.macro.carb} · P {anteprima.macro.prot} · G {anteprima.macro.gras}
-              </span>
-            </div>
-            {anteprima.correttaAlLimite && (
-              <div style={{ fontSize: 13, color: "#F85149", marginTop: 7, lineHeight: 1.5 }}>
-                Alzate al limite di sicurezza di {anteprima.limite} kcal.
-              </div>
-            )}
-          </div>
-        )}
-
-        <button onClick={() => onScegli(sel, liv, Number(sett) || 1)}
-          style={{ width: "100%", background: LIME, color: "#1a1a00", border: "none", borderRadius: 10, padding: "13px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
-          Imposta {f?.nome}
-        </button>
-
-        <div style={{ fontSize: 13, color: "#8B9199", marginTop: 12, lineHeight: 1.55 }}>
-          Valori di riferimento tratti dalle raccomandazioni per atleti natural. Sono medie di popolazione, non prescrizioni
-          individuali: verifica sul campo e regola in base a come risponde il tuo peso. In caso di condizioni mediche, senti un professionista.
-        </div>
       </div>
-    </div>
+
+      {prog?.pronto && (
+        <>
+          <Dato nome="Peso all'inizio" valore={`${virgola(prog.pesoIniziale)} kg`} />
+          <Dato nome="Ultima pesata" valore={`${virgola(prog.pesoAttuale)} kg`} sotto={prog.attesoOra ? `Previsto fra ${virgola(Math.min(...prog.attesoOra))} e ${virgola(Math.max(...prog.attesoOra))}` : null} />
+        </>
+      )}
+      <Dato nome="Calorie al giorno" valore={`${nutriGoals?.kcal || calcolo.kcal} kcal`} />
+      <label style={{ display: "flex", alignItems: "center", minHeight: 52, fontSize: 15, color: ui.t1 }}>
+        <span style={{ flex: 1 }}>Iniziata il</span>
+        <input type="date" value={dal || oggiKey} max={oggiKey} onChange={e => e.target.value && onCambiaPartenza?.(e.target.value)}
+          style={{ background: "transparent", border: "none", color: ui.accent, fontSize: 15, fontWeight: 600, minHeight: 44, padding: 0, textAlign: "right", fontFamily: "inherit", colorScheme: "dark" }} />
+      </label>
+      <Avvisi avvisi={calcolo.avvisi} />
+      <p style={{ ...testo, margin: "10px 0 18px" }}>{calcolo.fase.note}</p>
+      <button onClick={() => setCambia(true)} style={{ ...primario, background: ui.card2, color: ui.t1 }}>Cambia fase</button>
+    </>
   );
 }

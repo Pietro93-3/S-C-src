@@ -161,7 +161,7 @@ function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
   );
 }
 
-export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consiglio, onConsiglio, ctx }) {
+export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu = 0, digiuni = [], consiglio, onConsiglio, ctx }) {
   const { foodLog, myFoods, recipes, profile, bwLog, waistLog, logBw, logVita, addFood, removeFood, removeMyFood, saveRecipe, updateFoodQta, copiaGiornoCibo, setRiepilogoGiorno } = ctx;
   const [aggiungi, setAggiungi] = useState(null);       // pasto a cui aggiungere
   const [editQta, setEditQta] = useState(null);
@@ -201,6 +201,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
           );
         }}>
         <Quanto tot={tot} kcalTarget={digiuno ? 0 : kcalTarget} target={digiuno ? {} : target} />
+        {inPiu > 0 && <p style={{ ...testo, margin: "-8px 0 16px" }}>{inPiu} kcal in più {digiuni.length > 1 ? `per ${digiuni.length} digiuni` : `per il digiuno di ${new Date(digiuni[0] + "T00:00:00").toLocaleDateString("it-IT", { weekday: "long" })}`}.</p>}
 
         {consiglio && dkey === oggiKey && (
           <button onClick={onConsiglio}
@@ -223,7 +224,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
             <div style={{ ...card, minHeight: 64, display: "flex", alignItems: "center", padding: "0 18px" }}>
               <span style={{ flex: 1, padding: "10px 0" }}>
                 <span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>{digiuno ? "Digiuno" : "Totale della giornata"}</span>
-                {digiuno && <span style={{ display: "block", marginTop: 2, fontSize: 13, color: ui.t2 }}>Conta come zero. Se poi mangi, segnalo e si toglie da solo.</span>}
+                {digiuno && <span style={{ display: "block", marginTop: 2, fontSize: 13, color: ui.t2 }}>{profile?.digiunoDaSolo === true ? "Conta come zero." : "Le sue calorie vanno nei prossimi sei giorni."} Se poi mangi, segnalo e si toglie da solo.</span>}
               </span>
               {digiuno
                 ? <button onClick={() => removeFood(dkey, riepilogo.id)} style={{ minWidth: TAP_MIN, minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Togli</button>

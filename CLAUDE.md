@@ -43,7 +43,8 @@ Rilascio:
 
 1. `npm run build`
 2. copiare `dist/index.html` e `dist/assets/*` dentro `S-C-repo/`
-3. **incrementare `CACHE_VERSION` in `S-C-repo/sw.js`** (v38 → v39, …)
+3. **incrementare `CACHE_VERSION` in `public/sw.js` prima della build** (v38 → v39, …) e copiare anche `dist/sw.js`:
+   la build scrive quel numero nell'app, e `index.html` lo confronta con quello del service worker
 4. commit e push da `S-C-repo`
 
 Il passo 3 non è opzionale. La build produce nomi di file fissi
@@ -52,8 +53,9 @@ fra una versione e l'altra, quindi il browser confronta il service worker byte p
 byte per decidere se c'è un aggiornamento. Se `sw.js` è identico, l'utente continua a
 vedere la versione vecchia anche dopo il push.
 
-Dopo il deploy servono due ricariche: la prima installa il nuovo service worker, la
-seconda serve i file nuovi.
+Basta riaprire l'app: il service worker chiede i file saltando la cache del browser, e se l'app era
+rimasta aperta `index.html` la ricarica da sola quando non si perde niente (`window.__scLibera` in
+`App.jsx`), altrimenti mostra "Aggiorna". Con rete lenta dopo 3 secondi parte la copia salvata.
 
 ---
 
@@ -148,6 +150,8 @@ src/
   confrontarle). Il minimo di calorie è `pavimentoCalorico()`, mai kcal/kg da sole. Con una fase scelta la direzione è sua.
 - **Giorno vuoto ≠ digiuno**: `kcalGiorno()` dà null se non è segnato e 0 se c'è una voce `digiuno`. Non usare `kcal > 0` per
   sapere se un giorno è compilato.
+- **Digiuno e obiettivo** (`lib/digiuno.js`): le calorie di un digiuno vanno nei sei giorni dopo. L'obiettivo di un giorno è
+  `kcalDi(k)` in `NutritionView`; `g.kcal` è la media, ed è quella che usano stime, fasi e proiezioni.
 - **Condividere** (`lib/condividi.js`): l'allenamento sta nel link dopo `#ricevi=`. Quello che arriva è di qualcun altro: ogni campo
   passa da `apriPacchetto`, che prende solo ciò che conosce. Aggiungendo un campo a serie o circuiti, aggiungerlo anche lì.
   La dieta (`lib/dieta.js`) usa lo stesso link, più un testo leggibile senza app; peso e obiettivi non partono mai.

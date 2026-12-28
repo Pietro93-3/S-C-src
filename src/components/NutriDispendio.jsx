@@ -1,371 +1,43 @@
-// ─── DISPENDIO ────────────────────────────────────────────────────────────────
-// Il dispendio energetico reale, stimato da peso e calorie registrate.
-//
-// SCELTE GRAFICHE, e perché. La prima versione di questa scheda era un cruscotto
-// tecnico: etichette da 10 px maiuscole, lime su ogni numero, bordi netti,
-// quattro dati per riga. Leggibile, ma sembrava uno strumento di diagnostica.
-//
-//  1. Un solo numero protagonista, in bianco; tutto il resto scende di un
-//     gradino. Se tre numeri gridano insieme, nessuno viene letto.
-//  2. L'accento è raro. Il lime resta la firma dell'app, ma qui marca solo la
-//     linea di tendenza e il target proposto — cioè le due cose su cui si
-//     decide. Un accento ovunque non è un accento, è un colore di sfondo.
-//  3. Card piatte senza bordo, raggio 24: le stesse del resto di Nutrizione.
-//     Prima questa scheda aveva un suo stile (bordo, raggio 18, gradiente) e
-//     dentro la stessa schermata convivevano due tipi di card.
-//  4. Il grafico è il protagonista, non una miniatura. 180 px, riempimento
-//     sfumato sotto la linea, punto finale in evidenza.
-//  5. Le etichette sono in tondo, non maiuscolo. Il maiuscoletto spaziato dice
-//     "pannello di controllo"; il tondo dice "prodotto".
+// ─── QUANTO CONSUMI ───────────────────────────────────────────────────────────
+// Il numero, il suo margine e quanto fidarsi. `stima` arriva da NutritionView:
+// ricalcolarla qui dava, col girovita, un altro numero.
 import { useMemo, useState } from "react";
-import { suggerimentoCalorie, proiezionePeso } from "../lib/tdeeAdattivo.js";
-import { fabbisognoReale, r0 } from "../lib/nutrizione.js";
-import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
+import { Segmento, testo } from "./NutriBase.jsx";
+import { GraficoLinea, Grande, Dato, mancaDati } from "./NutriGrafici.jsx";
+import { fabbisognoReale } from "../lib/nutrizione.js";
+import { ui } from "../lib/tokens.js";
 
-const LIME = ui.accent, BLU = ui.blue, VERDE = ui.green, ARANCIO = ui.orange, ROSSO = ui.red;
-const T1 = ui.t1, T2 = ui.t2, T3 = ui.t3;
+const PERIODI = [[30, "1 mese"], [90, "3 mesi"], [0, "Tutto"]];
 
-// Stessa superficie del resto di Nutrizione: card piatta senza bordo, raggio 24.
-// La versione precedente aveva bordo e raggio 18, e dentro la stessa schermata
-// convivevano due stili di card — la cosa che si nota per prima.
-const superficie = {
-  background: ui.card,
-  borderRadius: radiusUi.card,
-  padding: spaceUi.card,
-  marginBottom: spaceUi.gap,
-};
-
-const etichetta = { ...typeUi.section, color: T1 };
-const num = { fontFamily: "var(--font-display)", fontVariantNumeric: "tabular-nums" };
-
-// ─── Pastiglia di variazione ──────────────────────────────────────────────────
-
-// ─── Barra di confidenza ──────────────────────────────────────────────────────
-
-// ─── Selettore di periodo ─────────────────────────────────────────────────────
-export function Periodo({ valore, onChange, opzioni }) {
-  return (
-    <div style={{ display: "flex", gap: 2, background: ui.inset, borderRadius: 999, padding: 3 }}>
-      {opzioni.map(([v, label]) => {
-        const sel = valore === v;
-        return (
-          <button key={v} onClick={() => onChange(v)}
-            style={{
-              border: "none", cursor: "pointer", fontFamily: "inherit",
-              background: sel ? ui.card2 : "transparent",
-              color: sel ? T1 : T3, fontWeight: sel ? 700 : 500,
-              fontSize: 13, padding: "5px 11px", borderRadius: 999,
-              boxShadow: sel ? "0 1px 2px rgba(0,0,0,0.4)" : "none",
-              transition: "background 160ms ease-out, color 160ms ease-out",
-            }}>
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-// ─── Grafico ──────────────────────────────────────────────────────────────────
-
-// ─── Dato secondario ──────────────────────────────────────────────────────────
-function Dato({ label, valore, unita, colore = T1, nota }) {
-  return (
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 13, color: T3, marginBottom: 5 }}>{label}</div>
-      <div style={{ ...num, fontSize: 20, color: colore, lineHeight: 1.1 }}>
-        {valore}
-        {unita && <span style={{ fontSize: 13, color: T3, marginLeft: 3, fontFamily: "inherit" }}>{unita}</span>}
-      </div>
-      {nota && <div style={{ fontSize: 13, color: T3, marginTop: 4, lineHeight: 1.4 }}>{nota}</div>}
-    </div>
-  );
-}
-
-// ─── Grafico del dispendio ────────────────────────────────────────────────────
-// Banda del margine come rettangolo pieno, linea con marcatori quadrati, scala
-// a destra. La banda non è decorativa: il dispendio è una stima, e disegnarlo
-// come una linea sola farebbe credere a una precisione che non c'è.
-function GraficoDispendio({ serie, sd }) {
-  if (!serie.length) return null;
-  const W = 320, H = 168, padT = 10, padB = 22, padR = 42;
-
-  const valori = serie.map(p => p.tdee);
-  const minV = Math.min(...valori), maxV = Math.max(...valori);
-  const margine = Math.max(sd * 0.9, 20);
-  const lo = minV - margine, hi = maxV + margine;
-  const span = Math.max(1, hi - lo);
-
-  const x = i => (i / Math.max(1, serie.length - 1)) * (W - padR);
-  const y = v => padT + (1 - (v - lo) / span) * (H - padT - padB);
-
-  const d = serie.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.tdee).toFixed(1)}`).join(" ");
-  const tick = [hi, (hi + lo) / 2, lo];
-  const passo = Math.max(1, Math.floor(serie.length / 7));
-  const giornoIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { weekday: "short" });
-
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} style={{ display: "block", overflow: "visible" }}
-      role="img" aria-label={`Dispendio da ${r0(valori[0])} a ${r0(valori[valori.length - 1])} kcal`}>
-      {tick.map((v, i) => (
-        <g key={i}>
-          <line x1="0" y1={y(v)} x2={W - padR} y2={y(v)} stroke="#232327" strokeWidth="1"
-            strokeDasharray={i === 1 ? "3 3" : undefined} />
-          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="12" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
-            {r0(v)}
-          </text>
-        </g>
-      ))}
-
-      {/* banda del margine: dove la stima può stare */}
-      <rect x={x(0)} y={y(maxV + margine * 0.55)} width={Math.max(1, x(serie.length - 1) - x(0))}
-        height={Math.max(2, y(minV - margine * 0.55) - y(maxV + margine * 0.55))}
-        fill={LIME} opacity="0.10" rx="4" />
-
-      <path d={d} fill="none" stroke={LIME} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-
-      {serie.filter((_, i) => i % passo === 0 || i === serie.length - 1).map(p => {
-        const i = serie.indexOf(p);
-        return <rect key={p.key} x={x(i) - 2.6} y={y(p.tdee) - 2.6} width="5.2" height="5.2" rx="1"
-          fill={LIME} stroke="#101114" strokeWidth="1.4" />;
-      })}
-
-      {serie.filter((_, i) => i % passo === 0).slice(0, 7).map(p => {
-        const i = serie.indexOf(p);
-        return (
-          <text key={p.key} x={x(i)} y={H - 4} fontSize="12" fill={T3} textAnchor="middle">
-            {giornoIt(p.key)}
-          </text>
-        );
-      })}
-    </svg>
-  );
-}
-
-// ─── Vista ────────────────────────────────────────────────────────────────────
-
-// `stima` arriva da NutritionView: ricalcolarla qui dava, col girovita, un altro numero
-export function DispendioTab({ stima, foodLog, bwLog, profile, todayKeyNow, obiettivoKcal, ritmoPctSett = 0 }) {
-  const oggiKey = todayKeyNow();
+export function DispendioTab({ stima, foodLog, bwLog, oggiKey }) {
   const [periodo, setPeriodo] = useState(90);
+  const conto = useMemo(() => fabbisognoReale({ foodLog, bwLog, oggiKey, finestra: 21 }), [foodLog, bwLog, oggiKey]);
 
-  const finestra = useMemo(
-    () => fabbisognoReale({ foodLog, bwLog, oggiKey, finestra: 21 }),
-    [foodLog, bwLog, oggiKey]
-  );
-
-  const suggerimento = useMemo(
-    () => suggerimentoCalorie({ stima, targetAttuale: obiettivoKcal || 0, ritmoPctSett, profile }),
-    [stima, obiettivoKcal, ritmoPctSett, profile]
-  );
-
-  const proiezione = useMemo(
-    () => proiezionePeso({ stima, kcalTarget: obiettivoKcal || stima.tdee, giorni: 30 }),
-    [stima, obiettivoKcal]
-  );
-
-  // Il periodo taglia solo la vista: la stima usa sempre tutta la storia.
-  const serieVista = useMemo(() => {
-    if (!stima.pronto) return [];
-    return periodo === 0 ? stima.serie : stima.serie.slice(-periodo);
-  }, [stima, periodo]);
-
-  // ── Non pronto ──────────────────────────────────────────────────────────────
-  if (!stima.pronto) {
-    return (
-      <div style={superficie}>
-        <div style={{ ...etichetta, marginBottom: 10 }}>Dispendio reale</div>
-        <div style={{ fontSize: 15, color: T1, lineHeight: 1.5, marginBottom: 12, fontWeight: 500 }}>
-          {stima.motivo ? stima.motivo[0].toUpperCase() + stima.motivo.slice(1) + "." : "Dati insufficienti."}
-        </div>
-        <div style={{ fontSize: 13, color: T2, lineHeight: 1.6 }}>
-          Servono il peso e i pasti registrati per qualche settimana. Fino ad
-          allora vale la stima da formula
-          {stima.prior ? <> — <b style={{ color: T1 }}>{stima.prior} kcal</b>, con un margine ampio</> : null}.
-        </div>
-        {(stima.giorni > 0 || stima.pesate > 0) && (
-          <div style={{ display: "flex", gap: 16, marginTop: 18, paddingTop: 16, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-            <Dato label="Storia" valore={stima.giorni} unita="gg" />
-            <Dato label="Pesate" valore={stima.pesate} />
-            <Dato label="Col diario" valore={stima.giorniKcal} unita="gg" />
-          </div>
-        )}
+  if (!stima?.pronto) return (
+    <>
+      <p style={testo}>{mancaDati(stima)}{stima?.prior ? ` Per ora uso la formula: circa ${Math.round(stima.prior / 10) * 10} kcal al giorno.` : ""}</p>
+      <div style={{ marginTop: 14 }}>
+        <Dato nome="Pesate" valore={stima?.pesate || 0} />
+        <Dato nome="Giorni con il cibo segnato" valore={stima?.giorniKcal || 0} ultima />
       </div>
-    );
-  }
-
-  const scarto = finestra.pronto ? stima.tdee - finestra.kcalStimate : null;
-  const opzioniPeriodo = [[30, "30g"], [90, "90g"], [0, "Tutto"]].filter(
-    ([v]) => v === 0 || v <= stima.giorni + 15
+    </>
   );
 
-
-  // ── Periodo, media, differenza ──────────────────────────────────────────────
-  const PERIODI = [[7, "1S"], [30, "1M"], [90, "3M"], [180, "6M"], [365, "1A"], [0, "Tutto"]];
-  const periodiUtili = PERIODI.filter(([v]) => v === 0 || v <= stima.giorni + 30);
-  const serie = serieVista.length ? serieVista : stima.serie;
-  const media = Math.round(serie.reduce((s, p) => s + p.tdee, 0) / serie.length);
-  const differenza = serie.length > 1 ? Math.round(serie[serie.length - 1].tdee - serie[0].tdee) : 0;
-  const dataIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
-
-  // Variazioni su più orizzonti. "In attesa" quando la storia non basta: un
-  // numero calcolato su tre giorni di dati non è una variazione, è rumore.
-  const variazioni = [3, 7, 14, 30, 90].map(n => {
-    if (stima.serie.length <= n) return { n, pronto: false };
-    const a = stima.serie[stima.serie.length - 1 - n].tdee;
-    const b = stima.serie[stima.serie.length - 1].tdee;
-    return { n, pronto: true, delta: Math.round(b - a) };
-  });
-
-  // Lo stato dice se la stima si sta aggiornando o è ferma per mancanza di dati.
-  const inAttesa = stima.confidenza < 35;
-  const stato = inAttesa ? "In attesa" : stima.ultimoCambio ? "Riallineata" : "Attiva";
-  const statoTesto = inAttesa
-    ? "Servono almeno tre giorni di diario e una pesata a settimana perché la stima si aggiorni. Sotto quella soglia resta ferma invece di inseguire il rumore."
-    : stima.ultimoCambio
-      ? `Il ${stima.ultimoCambio} qualcosa è cambiato nell'andamento e la stima si è riallineata più in fretta del solito.`
-      : "La stima si aggiorna ogni giorno con le pesate e il diario.";
-
+  const serie = periodo ? stima.serie.slice(-periodo) : stima.serie;
+  const ferma = stima.confidenza < 35;
+  const vicini = conto.pronto && Math.abs(stima.tdee - conto.kcalStimate) < 150;
   return (
     <>
-      {/* ── Intestazione: media, differenza, intervallo ───────────────────── */}
-      <div style={{ display: "flex", gap: 28, marginBottom: 6 }}>
-        <div>
-          <div style={{ ...typeUi.meta, color: T3 }}>Media</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-            <span style={{ fontSize: 34, fontWeight: 650, color: T1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{r0(media)}</span>
-            <span style={{ ...typeUi.meta, color: T3 }}>kcal</span>
-          </div>
-        </div>
-        <div>
-          <div style={{ ...typeUi.meta, color: T3 }}>Differenza</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-            <span style={{ fontSize: 34, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums",
-              color: differenza === 0 ? T1 : differenza > 0 ? ARANCIO : BLU }}>
-              {differenza > 0 ? "+" : ""}{differenza}
-            </span>
-            <span style={{ ...typeUi.meta, color: T3 }}>kcal</span>
-          </div>
-        </div>
+      <Grande valore={Math.round(stima.tdee / 10) * 10} unita="kcal al giorno" sotto={`Potrebbero essere ${stima.sd} in più o in meno. Lo ricavo da quello che mangi e da come si muove il peso.`} />
+      <Segmento valore={periodo} onChange={setPeriodo} opzioni={PERIODI} etichetta="Periodo" />
+      <div style={{ height: 18 }} />
+      <GraficoLinea punti={serie.map(p => ({ key: p.key, v: p.tdee }))} banda={stima.sd} respiro={20} formato={v => Math.round(v / 10) * 10} etichetta="Calorie consumate nel tempo, col margine" />
+      <div style={{ margin: "14px 0 18px" }}>
+        <Dato nome="Quanto fidarsi" valore={`${stima.confidenza}%`} sotto={ferma && stima.giorniKcal < 14 ? "Servono almeno tre giorni di cibo e una pesata a settimana" : stima.ultimoCambio ? "Di recente qualcosa è cambiato: mi sto riallineando" : `${stima.pesate} pesate, ${stima.giorniKcal} giorni di cibo`} />
+        {conto.pronto && <Dato nome="Controprova" valore={`${Math.round(conto.kcalStimate / 10) * 10} kcal`} ultima
+          sotto={vicini ? "Un conto più semplice, su 21 giorni, dà quasi lo stesso" : "Un conto più semplice, su 21 giorni: è lontano, spesso per l'acqua"} />}
       </div>
-      <div style={{ ...typeUi.meta, color: T3, marginBottom: 18 }}>
-        {dataIt(serie[0].key)} – {dataIt(serie[serie.length - 1].key)}
-      </div>
-
-      {/* ── Grafico del dispendio ─────────────────────────────────────────── */}
-      <GraficoDispendio serie={serie} sd={stima.sd} />
-
-      {/* ── Periodo ───────────────────────────────────────────────────────── */}
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 18, marginBottom: 14 }}>
-        <Periodo valore={periodo} onChange={setPeriodo} opzioni={periodiUtili} />
-      </div>
-
-      {/* ── Legenda ───────────────────────────────────────────────────────── */}
-      <div style={{ display: "flex", justifyContent: "center", gap: 18, flexWrap: "wrap",
-        background: ui.card, borderRadius: radiusUi.tight, padding: "12px 14px", marginBottom: spaceUi.block }}>
-        <span style={{ ...typeUi.meta, color: T2, display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ width: 12, height: 8, borderRadius: 2, background: `${LIME}33` }} /> Margine
-        </span>
-        <span style={{ ...typeUi.meta, color: T2, display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ width: 12, height: 2, background: LIME }} /> Dispendio
-        </span>
-        <span style={{ ...typeUi.meta, color: T2, display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ width: 8, height: 8, borderRadius: 2, border: `1.5px solid ${T3}` }} /> {stato}
-        </span>
-      </div>
-
-      {/* ── Dati e analisi ────────────────────────────────────────────────── */}
-      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
-        Dati e analisi
-      </div>
-
-      <div style={{ background: ui.card, borderRadius: radiusUi.card, padding: spaceUi.card, marginBottom: spaceUi.gap }}>
-        <div style={{ ...typeUi.section, color: T1, marginBottom: 14 }}>Variazioni del dispendio</div>
-        {variazioni.map((v, i) => (
-          <div key={v.n} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0",
-            borderTop: i > 0 ? `1px solid ${ui.hairline}` : "none" }}>
-            <span style={{ ...typeUi.meta, color: T3, width: 54, flexShrink: 0 }}>{v.n} giorni</span>
-            <span style={{ flex: 1, height: 2, background: v.pronto ? LIME : "rgba(255,255,255,.10)", borderRadius: 999 }} />
-            <span style={{ fontSize: 13, fontWeight: 550, color: v.pronto ? T1 : T3,
-              fontVariantNumeric: "tabular-nums", width: 66, textAlign: "right" }}>
-              {v.pronto ? `${v.delta > 0 ? "+" : ""}${v.delta} kcal` : "—"}
-            </span>
-            <span style={{ ...typeUi.meta, color: v.pronto ? (Math.abs(v.delta) < 30 ? T3 : v.delta > 0 ? ARANCIO : BLU) : T3,
-              width: 74, textAlign: "right", flexShrink: 0 }}>
-              {!v.pronto ? "in attesa" : Math.abs(v.delta) < 30 ? "stabile" : v.delta > 0 ? "in salita" : "in calo"}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: spaceUi.gap }}>
-        <div style={{ background: ui.card, borderRadius: radiusUi.card, padding: 18 }}>
-          <div style={{ fontSize: 26, fontWeight: 650, color: T1, letterSpacing: "-0.025em", fontVariantNumeric: "tabular-nums" }}>
-            {r0(stima.tdee)}
-          </div>
-          <div style={{ ...typeUi.meta, color: T3, marginTop: 2 }}>kcal</div>
-          <div style={{ ...typeUi.section, color: T1, marginTop: 14, fontSize: 15 }}>Dispendio attuale</div>
-          <div style={{ ...typeUi.meta, color: T3, marginTop: 6, lineHeight: 1.55 }}>
-            La stima di oggi, con un margine di ± {stima.sd} kcal. Viene dal peso tendenziale e dalle calorie registrate.
-          </div>
-        </div>
-        <div style={{ background: ui.card, borderRadius: radiusUi.card, padding: 18 }}>
-          <div style={{ fontSize: 17, fontWeight: 650, color: inAttesa ? ARANCIO : VERDE, letterSpacing: "-0.02em" }}>
-            {stato}
-          </div>
-          <div style={{ ...typeUi.meta, color: T3, marginTop: 2 }}>confidenza {stima.confidenza}%</div>
-          <div style={{ ...typeUi.section, color: T1, marginTop: 14, fontSize: 15 }}>Stato della stima</div>
-          <div style={{ ...typeUi.meta, color: T3, marginTop: 6, lineHeight: 1.55 }}>{statoTesto}</div>
-        </div>
-      </div>
-
-      {/* ── Controprova ───────────────────────────────────────────────────── */}
-      <div style={{ background: ui.card, borderRadius: radiusUi.card, padding: spaceUi.card, marginBottom: spaceUi.gap }}>
-        <div style={{ ...typeUi.section, color: T1, marginBottom: 14 }}>Controprova</div>
-        {finestra.pronto ? (
-          <>
-            <div style={{ display: "flex", gap: 20 }}>
-              <Dato label="Metodo a finestra" valore={r0(finestra.kcalStimate)} unita="kcal" />
-              <Dato label="Scarto" valore={(scarto > 0 ? "+" : "") + r0(scarto)} unita="kcal"
-                colore={Math.abs(scarto) < 150 ? VERDE : ARANCIO} />
-            </div>
-            <div style={{ ...typeUi.meta, color: T2, lineHeight: 1.6, marginTop: 14 }}>
-              {Math.abs(scarto) < 150
-                ? "Due metodi diversi arrivano vicini: è un buon segno."
-                : "I due metodi divergono. Di solito significa che il peso si è mosso per acqua, oppure che qualcosa è cambiato di recente e la media su 21 giorni deve ancora accorgersene."}
-            </div>
-          </>
-        ) : (
-          <div style={{ ...typeUi.meta, color: T2, lineHeight: 1.6 }}>{finestra.motivo || "Non ancora disponibile"}.</div>
-        )}
-      </div>
-
-      {/* ── Storico giorno per giorno ─────────────────────────────────────── */}
-      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
-        Giorno per giorno
-      </div>
-      <div style={{ background: ui.card, borderRadius: radiusUi.card, overflow: "hidden", marginBottom: spaceUi.gap }}>
-        {[...serie].reverse().slice(0, 10).map((p, i) => (
-          <div key={p.key} style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px",
-            borderTop: i > 0 ? `1px solid ${ui.hairline}` : "none" }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 15, fontWeight: 550, color: T1, fontVariantNumeric: "tabular-nums" }}>
-                {r0(p.tdee)} <span style={{ ...typeUi.meta, color: T3, fontWeight: 400 }}>kcal</span>
-              </div>
-              <div style={{ ...typeUi.meta, color: T3, marginTop: 2 }}>{dataIt(p.key)}</div>
-            </div>
-            <span style={{ ...typeUi.meta, color: p.rifiutata ? ROSSO : p.cambio ? ARANCIO : T3 }}>
-              {p.rifiutata ? "pesata scartata" : p.cambio ? "riallineata" : `± ${p.sd}`}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.65, padding: "4px 4px 12px" }}>
-        La stima si basa su quanto registri. Se il diario è incompleto il numero
-        è più basso del dispendio reale — ma resta utile per impostare
-        l'obiettivo, perché anche l'obiettivo è nella stessa scala.
-      </div>
+      <p style={{ ...testo, color: ui.t2 }}>Se dimentichi di segnare qualcosa il numero esce più basso del vero, ma l'obiettivo resta giusto: è sulla stessa scala.</p>
     </>
   );
 }

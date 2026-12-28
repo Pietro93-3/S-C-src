@@ -19,6 +19,8 @@ import { AnnoView } from "./views/AnnoView.jsx";
 import { Ricevi } from "./components/Condivisione.jsx";
 import { TestMaxView } from "./views/TestMaxView.jsx";
 import { DebugGestureHUD } from "./components/DebugGestureHUD.jsx";
+import { getTimerSession } from "./lib/timerStore.js";
+import { getRecupero } from "./lib/recupero.js";
 import { useAppState } from "./store/useAppState.js";
 import { AppContext } from "./store/AppContext.jsx";
 import { nomeFile, mandaFuori, statoCopia, segnaCopia, ESITI } from "./lib/salvataggio.js";
@@ -232,6 +234,13 @@ function PowerbuildingApp({ storagePrefix }) {
     }
   }, [view, showBackup,
       exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro, ricevuto]);
+
+  // Si può ricaricare senza far perdere niente? Lo chiede index.html quando arriva una
+  // versione nuova: solo dal diario di oggi, senza fogli aperti né tempi che corrono.
+  useEffect(() => {
+    window.__scLibera = () => view === "calendar" && appState.selectedDay === appState.todayKeyNow() && !overlayOpenRef.current && !appState.setPopup
+      && !getTimerSession() && !getRecupero() && !document.querySelector('[role="dialog"]') && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  });
 
   // Push ONE guard entry when entering any sub-view; reset when returning to root
   useEffect(() => {

@@ -200,7 +200,7 @@ export function serieGiorni({ foodLog = {}, bwLog = {}, sessions = {}, oggiKey, 
 const media = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : 0;
 
 // Riepilogo statistico della finestra.
-export function analisiPeriodo({ foodLog = {}, bwLog = {}, sessions = {}, oggiKey, giorni = 30, obiettivo = null }) {
+export function analisiPeriodo({ foodLog = {}, bwLog = {}, sessions = {}, oggiKey, giorni = 30, obiettivo = null, obiettivoDi = () => obiettivo }) {
   const serie = serieGiorni({ foodLog, bwLog, sessions, oggiKey, giorni });
   const conKcal = serie.filter(g => g.kcal != null);
   const conPeso = serie.filter(g => g.kg != null);
@@ -222,11 +222,11 @@ export function analisiPeriodo({ foodLog = {}, bwLog = {}, sessions = {}, oggiKe
   // Aderenza: quanti giorni cadono entro ±10% dell'obiettivo
   let aderenza = null;
   if (obiettivo > 0 && conKcal.length) {
-    const dentro = conKcal.filter(g => Math.abs(g.kcal - obiettivo) <= obiettivo * 0.1).length;
+    const dentro = conKcal.filter(g => Math.abs(g.kcal - obiettivoDi(g.k)) <= obiettivoDi(g.k) * 0.1).length;
     aderenza = {
       pct: Math.round(dentro / conKcal.length * 100),
       dentro, totale: conKcal.length,
-      scartoMedio: Math.round(media(conKcal.map(g => g.kcal - obiettivo))),
+      scartoMedio: Math.round(media(conKcal.map(g => g.kcal - obiettivoDi(g.k)))),
     };
   }
 

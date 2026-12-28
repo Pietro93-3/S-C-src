@@ -3,7 +3,7 @@
 // funzionando (Andamento), dove voglio arrivare (Piano). Qui stanno i calcoli
 // che le tre condividono, così mostrano sempre lo stesso numero.
 // Nessun database di alimenti precaricato, tutto offline in localStorage.
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { NutriOggi } from "../components/NutriOggi.jsx";
 import { NutriAndamento } from "../components/NutriAndamento.jsx";
@@ -13,6 +13,7 @@ import { metabolismoBasale, fabbisogno, macroConsigliati } from "../lib/nutrizio
 import { calcolaFase, faseAttiva, ritmoDiFase, DIREZIONE_FASE } from "../lib/fasiNutrizionali.js";
 import { ritmoConsigliato, grassoDaVita } from "../lib/ritmoGrasso.js";
 import { direzionePeso } from "../lib/verdettoPeso.js";
+import { obiettivoGiorno, recuperoDigiuni } from "../lib/digiuno.js";
 import { ui } from "../lib/tokens.js";
 
 const SCHEDE = [["oggi", "Oggi"], ["andamento", "Andamento"], ["piano", "Piano"]];
@@ -77,7 +78,10 @@ export function NutritionView() {
   // Finché la stima non è pronta il riferimento è la formula
   const daFormula = !stima?.pronto && nutriGoals && tdee > 0 && Math.abs(tdee - g.kcal) >= 50;
 
-  const kcalTarget = (Number(g.kcal) || 0) + (sessions?.[dkey]?.sessione?.length ? Number(g.bonusAllenamento) || 0 : 0);
+  const dividi = profile?.digiunoDaSolo !== true;
+  const kcalDi = useCallback(k => obiettivoGiorno({ g: { kcal: g.kcal, bonusAllenamento: g.bonusAllenamento }, foodLog, sessions, dkey: k, dividi }), [g.kcal, g.bonusAllenamento, foodLog, sessions, dividi]);
+  const kcalTarget = kcalDi(dkey);
+  const dopoDigiuno = dividi ? recuperoDigiuni(foodLog, dkey) : { fattore: 1, giorni: [] };
   const scala = g.kcal > 0 ? kcalTarget / g.kcal : 1;
   const target = { carb: Math.round(g.carb * scala), prot: Math.round(g.prot * scala), gras: Math.round(g.gras * scala) };
 
@@ -98,13 +102,13 @@ export function NutritionView() {
       {scheda === "oggi" ? (
         <div className="pb-giorni-wrap">
           <NutriOggi dkey={dkey} oggiKey={oggiKey} onGiorno={k => setGiorno(k === oggiKey ? null : k)}
-            kcalTarget={kcalTarget} target={target} consiglio={consiglio} onConsiglio={() => vai("andamento")} ctx={ctx} />
+            kcalTarget={kcalTarget} target={target} inPiu={Math.round((Number(g.kcal) || 0) * (dopoDigiuno.fattore - 1))} digiuni={dopoDigiuno.giorni} consiglio={consiglio} onConsiglio={() => vai("andamento")} ctx={ctx} />
         </div>
       ) : (
         <div className="pb-screen-scroll" key={scheda}>
           {scheda === "andamento" ? (
             <NutriAndamento stima={stima} direzione={direzione} kgSettPiano={kgSettPiano} consiglio={consiglio} onApplica={() => portaA(consiglio.target)}
-              kcalTarget={kcalTarget} g={g} ritmoPctSett={ritmo.pctSett} oggiKey={oggiKey} onVai={vai} ctx={ctx} />
+              kcalDi={kcalDi} g={g} oggiKey={oggiKey} onVai={vai} ctx={ctx} />
           ) : (
             <NutriPiano stima={stima} direzione={direzione} ritmo={ritmo} kgSettPiano={kgSettPiano} pesoOra={pesoOra} g={g} setG={setG}
               consigliate={consiglio?.target || (daFormula ? tdee : 0)} onUsaConsigliate={() => (consiglio ? portaA(consiglio.target) : setG({ kcal: tdee, ...auto }))}

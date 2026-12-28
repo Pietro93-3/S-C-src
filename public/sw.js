@@ -11,7 +11,7 @@
 // IMPORTANTE: CACHE_VERSION va incrementata a ogni release del progetto. È l'unico modo per far sì
 // che il browser scarichi il nuovo sw.js (lo confronta byte per byte con quello già installato: se
 // il file è identico, anche con codice diverso altrove, NON lo considera un aggiornamento).
-const CACHE_VERSION = "v106";
+const CACHE_VERSION = "v107";
 const CACHE_NAME = `powerbuilding-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -47,6 +47,28 @@ self.addEventListener("activate", (event) => {
   });
 });
 
+// Rete senza passare dalla cache del browser: GitHub Pages dice di tenere i file dieci
+// minuti, e in quel tempo si riapriva la versione vecchia. Se la rete c'è ma non risponde
+// (la palestra) dopo tre secondi si parte con la copia salvata, e la nuova si salva intanto.
+let lentaFino = 0;
+function dallaRete(event, riserva) {
+  const { request } = event;
+  const rete = fetch(request, { cache: "no-cache" }).then((response) => {
+    if (response && response.status === 200) {
+      const clone = response.clone();
+      event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)));
+    }
+    return response;
+  });
+  event.waitUntil(rete.catch(() => {}));
+  const salvata = () => caches.match(request).then((c) => c || (riserva ? caches.match(riserva) : undefined));
+  const attesa = new Promise((ok) => setTimeout(ok, Date.now() < lentaFino ? 200 : 3000)).then(salvata).then((c) => {
+    if (c) lentaFino = Date.now() + 20000;
+    return c || rete;
+  });
+  return Promise.race([rete, attesa]).catch(() => salvata().then((c) => c || Response.error()));
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -58,17 +80,7 @@ self.addEventListener("fetch", (event) => {
   // Navigazione (apertura/refresh della pagina): network-first. Prova sempre la rete per primo, così
   // l'utente vede l'ultima versione pubblicata; cade sulla cache solo se è offline.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
-    );
+    event.respondWith(dallaRete(event, "./index.html"));
     return;
   }
 
@@ -76,17 +88,7 @@ self.addEventListener("fetch", (event) => {
   // contiene un hash del contenuto, quindi lo stesso URL serve versioni diverse nel tempo: chiedere
   // prima alla rete è l'unico modo per non restare su un bundle vecchio. Offline si usa la cache.
   if (/\/assets\/index\.(js|css)$/.test(new URL(request.url).pathname)) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
+    event.respondWith(dallaRete(event));
     return;
   }
 

@@ -4,34 +4,23 @@
 import { useState } from "react";
 import { PaginaInterna, RigaPagina, primario, testo, titolo, virgola, conSegno } from "./NutriBase.jsx";
 import { PesoTab, GraficoPeso } from "./NutriPeso.jsx";
-import { ObiettivoProgressoTab } from "./NutriObiettivo.jsx";
-import { BilancioTab } from "./NutriBilancio.jsx";
 import { AnalisiTab } from "./NutriAnalisi.jsx";
 import { DispendioTab } from "./NutriDispendio.jsx";
 import { verdettoPeso, mediaKcal } from "../lib/verdettoPeso.js";
 import { kcalGiorno } from "../lib/nutrizione.js";
 import { giorniPrima } from "../lib/dateKeys.js";
-import { ui, spaceUi } from "../lib/tokens.js";
+import { ui } from "../lib/tokens.js";
 
-export function NutriAndamento({ stima, direzione, kgSettPiano, consiglio, onApplica, kcalTarget, g, ritmoPctSett, oggiKey, onVai, ctx }) {
-  const { foodLog, bwLog, waistLog, profile, sessions, todayKeyNow } = ctx;
+export function NutriAndamento({ stima, direzione, kgSettPiano, consiglio, onApplica, kcalDi, g, oggiKey, onVai, ctx }) {
+  const { foodLog, bwLog, waistLog, profile, sessions } = ctx;
   const [pagina, setPagina] = useState(null);
   const interna = (nome, contenuto) => <PaginaInterna indietro="Andamento" nome={nome} onIndietro={() => setPagina(null)}>{contenuto}</PaginaInterna>;
   const obiettivo = Number(profile?.pesoObiettivo) || 0;
 
-  if (pagina === "peso") return interna("Peso", <>
-    <PesoTab stima={stima} obiettivoKcal={kcalTarget} onVai={onVai} />
-    <div style={{ height: spaceUi.block }} />
-    <ObiettivoProgressoTab stima={stima} bwLog={bwLog} pesoObiettivo={obiettivo} dataInizio={profile?.pesoObiettivoDa || null} oggiKey={oggiKey} onVai={onVai} />
-  </>);
-  if (pagina === "calorie") return interna("Calorie, macro e girovita", <>
-    <AnalisiTab foodLog={foodLog} bwLog={bwLog} sessions={sessions} todayKeyNow={todayKeyNow}
-      obiettivoKcal={g.kcal} obiettivoProt={g.prot} waistLog={waistLog} profile={profile} />
-    <div style={{ height: spaceUi.block }} />
-    <BilancioTab stima={stima} foodLog={foodLog} target={kcalTarget} oggiKey={oggiKey} />
-  </>);
-  if (pagina === "consumo") return interna("Quanto consumi", <DispendioTab stima={stima} foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
-    obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} />);
+  if (pagina === "peso") return interna("Peso", <PesoTab stima={stima} bwLog={bwLog} obiettivo={obiettivo} dal={profile?.pesoObiettivoDa || null} obiettivoKcal={g.kcal} oggiKey={oggiKey} onVai={onVai} />);
+  if (pagina === "calorie") return interna("Calorie, macro e girovita", <AnalisiTab foodLog={foodLog} bwLog={bwLog} sessions={sessions} oggiKey={oggiKey}
+    obiettivoKcal={g.kcal} kcalDi={kcalDi} stima={stima} waistLog={waistLog} profile={profile} />);
+  if (pagina === "consumo") return interna("Quanto consumi", <DispendioTab stima={stima} foodLog={foodLog} bwLog={bwLog} oggiKey={oggiKey} />);
 
   const verdetto = verdettoPeso({ stima, direzione, kgSettPiano });
   const media = mediaKcal(k => kcalGiorno(foodLog[k]), oggiKey, giorniPrima);
@@ -66,7 +55,7 @@ export function NutriAndamento({ stima, direzione, kgSettPiano, consiglio, onApp
             <h2 style={titolo}>Peso, ultimo mese</h2>
             {obiettivo > 0 && <span style={{ fontSize: 15, color: ui.t2 }}>obiettivo {virgola(obiettivo)} kg</span>}
           </div>
-          <GraficoPeso serie={serie} colore={ui.accent} />
+          <GraficoPeso serie={serie} />
           <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
             <Numero v={virgola(stima.pesoTrend)} sotto="kg oggi" />
             <Numero v={conSegno(stima.pendenzaKgSett)} sotto="kg a settimana" />

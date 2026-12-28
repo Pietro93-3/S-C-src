@@ -10,6 +10,7 @@ import { CardOpzione } from "./NutriPrimitive.jsx";
 import { Interruttore } from "./Recupero.jsx";
 import { LIVELLI_ATTIVITA, OBIETTIVI_PESO, PASTI_DEFAULT, pastiSoliti, kcalDaMacro } from "../lib/nutrizione.js";
 import { direzionePeso } from "../lib/verdettoPeso.js";
+import { DIREZIONE_FASE, faseAttiva, getFase } from "../lib/fasiNutrizionali.js";
 import { fasciaDi } from "../lib/ritmoGrasso.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { ui } from "../lib/tokens.js";
@@ -101,7 +102,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
     </>
   ));
   const soliti = pastiSoliti(profile);
-  if (pagina === "pasti") return interna("Pasti che fai", (
+  if (pagina === "pasti") return interna("Pasti e digiuni", (
     <>
       <p style={{ ...testo, margin: "0 0 14px" }}>Le calorie che restano si dividono solo fra questi. Se salti sempre la colazione, spegnila: la puoi comunque segnare il giorno che la fai.</p>
       {["Colazione", "Pranzo", "Spuntino", "Cena"].map(p => {
@@ -109,16 +110,21 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
         return <Interruttore key={p} nome={p} sotto={ultimo ? "Almeno uno resta acceso" : null} on={on}
           onClick={() => !ultimo && prof({ pastiSaltati: PASTI_DEFAULT.filter(x => (x === p ? on : !soliti.includes(x))) })} />;
       })}
+      <Interruttore nome="Dividi un digiuno sugli altri giorni" sotto="Le sue calorie vanno nei sei giorni dopo, così dimagrisci al ritmo del piano" on={profile?.digiunoDaSolo !== true}
+        onClick={() => prof({ digiunoDaSolo: profile?.digiunoDaSolo !== true })} />
     </>
   ));
   if (pagina === "fase") return interna("Fase", (
-    <FaseNutrizionale profile={profile} foodLog={foodLog} bwLog={bwLog} oggiKey={oggiKey} nutriGoals={g}
+    <FaseNutrizionale profile={profile} foodLog={foodLog} bwLog={bwLog} oggiKey={oggiKey} nutriGoals={{ ...g, fase: fase?.id || null }}
       stima={stima} mantenimento={mantenimento} consiglio={fase ? consiglio : null} onConsiglio={onApplica}
       onApplica={v => {
         // Cambiando fase si registra il giorno di partenza: da lì si misura il peso
-        const faseDal = v.fase !== g.fase ? oggiKey : (g.faseDal || oggiKey);
-        const base = { fase: v.fase, livello: v.livello, settimanaReverse: v.settimanaReverse, faseDal };
-        setG(v.soloSelezione ? base : { ...base, kcal: v.kcal, carb: v.carb, prot: v.prot, gras: v.gras });
+        const faseDal = v.fase !== (fase?.id || null) ? oggiKey : (g.faseDal || oggiKey);
+        if (v.soloSelezione) return setG({ fase: v.fase, faseDal });
+        // Un peso da raggiungere dalla parte opposta la spegnerebbe subito
+        const scritta = Number(profile?.pesoObiettivo) > 0 ? direzionePeso(profile, pesoOra) : null;
+        if (!faseAttiva({ faseId: v.fase, direzioneScritta: scritta })) prof({ pesoObiettivo: 0, obiettivoPeso: DIREZIONE_FASE[getFase(v.fase).tipo] });
+        setG({ fase: v.fase, livello: v.livello, faseDal, kcal: v.kcal, carb: v.carb, prot: v.prot, gras: v.gras });
       }}
       onCambiaPartenza={faseDal => setG({ faseDal })} />
   ));
@@ -176,7 +182,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
         <RigaPagina label="I tuoi dati" valore={dati || "da completare"} onClick={() => setPagina("dati")} />
         <RigaPagina label="Massa grassa" valore={fascia?.label || "da scegliere"} onClick={() => setPagina("grasso")} />
         <RigaPagina label="Giorni di allenamento" valore={`+${g.bonusAllenamento || 0} kcal`} onClick={() => setPagina("allenamento")} />
-        <RigaPagina label="Pasti che fai" valore={soliti.length === PASTI_DEFAULT.length ? "tutti" : `${soliti.length} al giorno`} onClick={() => setPagina("pasti")} />
+        <RigaPagina label="Pasti e digiuni" valore={soliti.length === PASTI_DEFAULT.length ? "tutti" : `${soliti.length} al giorno`} onClick={() => setPagina("pasti")} />
         <RigaPagina label="Fase" valore={fase?.nome || "nessuna"} onClick={() => setPagina("fase")} ultima />
       </div>
     </>
