@@ -10,9 +10,9 @@ export const DISCHI = [25, 20, 15, 10, 5, 2.5, 1.25]; // coppie, dal più grande
 const PASSO = 2.5;
 
 // Le varianti dei fondamentali sono col bilanciere anche se il nome non lo dice
-const VARIANTI = new Set(["Varianti di Squat", "Varianti di Panca Piana", "Varianti di Stacco"]
+const VARIANTI = new Set(["Varianti di Squat", "Varianti di Panca Piana", "Varianti di Stacco", "Pesistica"]
   .flatMap(c => EXERCISE_CATEGORIES[c] || []).map(n => n.toLowerCase()));
-const ALTRO_ATTREZZO = /manubri|kettlebell|\bkb\b|\bez\b|sagomato|cav[oi]\b|macchina|multipower|bulgar|unilaterale|goblet|jump|air squat/;
+const ALTRO_ATTREZZO = /manubri|kettlebell|\bkb\b|\bez\b|sagomato|cav[oi]\b|macchina|multipower|bulgar|unilaterale|goblet|jump|air squat|trapbar|una gamba/;
 const COL_BILANCIERE = /bilanciere|^(back |front )?squat\b|^panca\b|^bench press|^stacco\b|^deadlift|^military press|^hip thrust/;
 
 export function colBilanciere(nome) {

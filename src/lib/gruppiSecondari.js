@@ -34,7 +34,7 @@ const REGOLE = [
   },
   // ── Spinte verticali: spalle bersaglio, tricipiti dietro
   {
-    test: /\b(military|overhead press|arnold|push press|thruster\w*|lento avanti|handstand push)\b/i,
+    test: /\b(military|overhead press|shoulder press|z press|arnold|push press|jerk|thruster\w*|lento avanti|handstand push)\b/i,
     escludi: /\b(alzate|curl)\b/i,
     secondari: ["Arms"],
   },
@@ -58,7 +58,7 @@ const REGOLE = [
   },
   // ── Stacchi e catena posteriore: la schiena lavora, ma non è il bersaglio
   {
-    test: /\b(stacc\w*|deadlift\w*|good morning|rdl|romen\w*|rumen\w*)\b/i,
+    test: /\b(stacc\w*|deadlift\w*|good morning|rdl|romen\w*|rumen\w*|iperestension\w*)\b/i,
     escludi: null,
     secondari: ["Back"],
   },

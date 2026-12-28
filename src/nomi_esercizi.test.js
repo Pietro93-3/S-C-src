@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { nomeEn, testoEn, chiaveNome, corrisponde } from './lib/nomiEsercizi.js';
-import { EXERCISE_LIBRARY } from './data/exercises.jsx';
+import { EXERCISE_LIBRARY, EXERCISE_CATEGORIES, EXERCISE_GROUP, isTimedExercise } from './data/exercises.jsx';
+import { gruppiSecondari } from './lib/gruppiSecondari.js';
+import { colBilanciere } from './lib/riscaldamento.js';
+import { liftOf } from './lib/liftOf.js';
+import { eZavorrato } from './lib/carichiRiferimento.js';
 import { PROTOCOLLI } from './data/protocols.js';
 import { COND_WORKOUTS } from './data/conditioning.js';
 
@@ -45,5 +49,30 @@ describe('Nomi degli esercizi in inglese', () => {
     expect(corrisponde('Panca Piana', 'panca')).toBe(true);
     expect(chiaveNome('bench press', EXERCISE_LIBRARY)).toBe('Panca Piana');
     expect(chiaveNome('Mio esercizio', EXERCISE_LIBRARY)).toBe('Mio esercizio');
+  });
+
+  it('ogni esercizio ha un gruppo, e i nomi non si ripetono cambiando solo le maiuscole', () => {
+    expect(EXERCISE_LIBRARY.filter(n => !EXERCISE_GROUP[n])).toEqual([]);
+    const lib = [...new Set(EXERCISE_LIBRARY)];
+    expect(new Set(lib.map(n => n.toLowerCase())).size).toBe(lib.length);
+  });
+
+  it('gli esercizi nuovi finiscono nel posto giusto nei conti', () => {
+    const g = n => [EXERCISE_GROUP[n], ...gruppiSecondari(n, EXERCISE_GROUP[n]).sort()].join(' ');
+    expect(g('Panca inclinata con bilanciere')).toBe('Chest Arms Shoulders');
+    expect(g('Pulley basso')).toBe('Back Arms Shoulders');
+    expect(g('Shoulder press alla macchina')).toBe('Shoulders Arms');
+    expect(g('Face pull')).toBe('Shoulders');
+    expect(g('Curl panca Scott')).toBe('Arms');
+    expect(g('Iperestensioni')).toBe('Legs Back');
+    expect(g('Wall sit')).toBe('Legs');
+    expect(['Dead hang', 'Copenhagen plank', 'Wall sit'].every(isTimedExercise)).toBe(true);
+    // il calcolo dei dischi solo dove c'è un bilanciere da 20
+    expect(['Stacco sumo', 'Power clean', 'Affondi con bilanciere'].every(colBilanciere)).toBe(true);
+    expect(['Hack squat', 'Squat al multipower', 'Stacco con trapbar', 'Panca declinata con manubri', 'Leg press 45°'].some(colBilanciere)).toBe(false);
+    // le varianti non entrano nei massimali dei tre fondamentali, le macchine non sono zavorra
+    const nuovi = Object.values(EXERCISE_CATEGORIES).flat().filter(n => !['Squat', 'Panca Piana', 'Deadlift'].includes(n));
+    expect(nuovi.filter(n => liftOf(n))).toEqual([]);
+    expect(eZavorrato('Macchina per dip da seduto')).toBe(false);
   });
 });
