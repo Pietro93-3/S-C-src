@@ -1,9 +1,10 @@
 // ─── RECUPERO FRA LE SERIE: CONTEGGIO E PANNELLO ──────────────────────────────
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
-import { segnala } from "../lib/suonoTimer.js";
+import { fraseSerie } from "../lib/voceGuida.js";
+import { segnala, dici } from "../lib/suonoTimer.js";
 import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, cambiaPrefRecupero, durataRecupero, impostaRecupero, gruppoSuperset, PASSO } from "../lib/recupero.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
 import { Foglio } from "./Foglio.jsx";
@@ -20,12 +21,24 @@ const vibra = () => { try { navigator.vibrate?.([500, 150, 500, 150, 500]); } ca
 export function useRecupero(cede) {
   const r = useSyncExternalStore(subscribeRecupero, getRecupero);
   const [, batti] = useState(0);
+  const { sessions } = useAppContext();
+  const diario = useRef(sessions); diario.current = sessions;
+  const detto = useRef(null);
   useEffect(() => {
     if (!r) return;
     if (cede) { fermaRecupero(); return; }
     const controlla = () => {
       const resta = restaRecupero(getRecupero());
-      if (resta > 0) { batti(x => x + 1); return; }
+      if (resta > 0) {
+        batti(x => x + 1);
+        // A 10 secondi dalla fine: cosa c'è da fare, in tempo per caricare i dischi
+        if (resta <= 10 && detto.current !== r.startTs) {
+          detto.current = r.startTs;
+          const sess = diario.current?.[r.dkey], p = prossimaSerie(sess, r.ei), ex = p && sess.sessione[p.ei];
+          if (ex) dici(fraseSerie(ex.nome, p.si, ex.serie[p.si], p.ei === r.ei));
+        }
+        return;
+      }
       // Riaprendo l'app molto dopo, un avviso scaduto sarebbe solo un disturbo
       if (resta > -10) {
         const pref = prefRecupero();

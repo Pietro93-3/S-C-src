@@ -15,6 +15,8 @@ import { CalendarView } from "./views/CalendarView.jsx";
 import { ConditioningView } from "./views/ConditioningView.jsx";
 import { NutritionView } from "./views/NutritionView.jsx";
 import { TimerView } from "./views/TimerView.jsx";
+import { AnnoView } from "./views/AnnoView.jsx";
+import { Ricevi } from "./components/Condivisione.jsx";
 import { TestMaxView } from "./views/TestMaxView.jsx";
 import { DebugGestureHUD } from "./components/DebugGestureHUD.jsx";
 import { useAppState } from "./store/useAppState.js";
@@ -180,6 +182,8 @@ function PowerbuildingApp({ storagePrefix }) {
     setExNote,
     lastTimeView,
     setLastTimeView,
+    ricevuto,
+    setRicevuto,
   } = appState;
 
   // Foglio "Altro" della barra in basso. Sta qui e non dentro BarraSezioni
@@ -201,9 +205,11 @@ function PowerbuildingApp({ storagePrefix }) {
   // Keep defaultBackRef current (runs after every relevant state change)
   useEffect(() => {
     overlayOpenRef.current = !!(showBackup
-      || exPicker || copyFrom || cardioModal || exNote || lastTimeView || menuAltro);
+      || exPicker || copyFrom || cardioModal || exNote || lastTimeView || menuAltro || ricevuto);
     // I più esterni per primi: se due sono aperti, indietro chiude quello sopra.
-    if (menuAltro) {
+    if (ricevuto) {
+      defaultBackRef.current = () => { setRicevuto(null); return true; };
+    } else if (menuAltro) {
       defaultBackRef.current = () => { setMenuAltro(false); return true; };
     } else if (exPicker) {
       defaultBackRef.current = () => { setExPicker(null); return true; };
@@ -217,18 +223,20 @@ function PowerbuildingApp({ storagePrefix }) {
       defaultBackRef.current = () => { setLastTimeView(null); return true; };
     } else if (showBackup) {
       defaultBackRef.current = () => { setShowBackup(false); setBackupMsg(null); return true; };
+    } else if (view === "anno") {
+      defaultBackRef.current = () => { setView("dashboard"); return true; };
     } else if (view !== "calendar") {
       defaultBackRef.current = () => { setView("calendar"); return false; };
     } else {
       defaultBackRef.current = null;
     }
   }, [view, showBackup,
-      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro]);
+      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro, ricevuto]);
 
   // Push ONE guard entry when entering any sub-view; reset when returning to root
   useEffect(() => {
     const inSub = view !== "calendar" || showBackup
-      || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView || !!menuAltro;
+      || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView || !!menuAltro || !!ricevuto;
     if (inSub && !guardPushedRef.current) {
       history.pushState({ sc_guard: true }, "");
       guardPushedRef.current = true;
@@ -236,7 +244,7 @@ function PowerbuildingApp({ storagePrefix }) {
       guardPushedRef.current = false;
     }
   }, [view, showBackup,
-      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro]);
+      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro, ricevuto]);
 
   // Stable popstate listener — reads refs, never re-registered
   useEffect(() => {
@@ -324,6 +332,7 @@ function PowerbuildingApp({ storagePrefix }) {
       {view === "conditioning" && <ConditioningView />}
       {view === "nutrizione" && <NutritionView />}
       {view === "timer" && <TimerView />}
+      {view === "anno" && <AnnoView />}
       {view === "testmax" && <TestMaxView />}
       {view === "feedback" && <ProtocolliView backHandlerRef={backHandlerRef} />}
 
@@ -336,6 +345,7 @@ function PowerbuildingApp({ storagePrefix }) {
       <LastTimeModal />
       <ExNoteModal />
       <CopyFromModal />
+      <Ricevi />
 
       {showBackup && (() => {
         const cur = backupSummary(buildBackup());

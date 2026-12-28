@@ -7,10 +7,11 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { ProgForza } from "../components/ProgForza.jsx";
 import { ProgMuscoli } from "../components/ProgMuscoli.jsx";
 import { ProgCardio } from "../components/ProgCardio.jsx";
-import { primario, testo } from "../components/NutriBase.jsx";
+import { primario, testo, RigaPagina } from "../components/NutriBase.jsx";
 import { sessionsToArray } from "../lib/progressStats.js";
 import { tutteLeAlzate } from "../lib/statsAlzate.js";
 import { riepilogoSettimana } from "../lib/settimana.js";
+import { annoDaRaccontare } from "../lib/anno.js";
 import { ui } from "../lib/tokens.js";
 
 // "ipertrofia" resta l'identificativo salvato in localStorage; a schermo è Muscoli
@@ -40,6 +41,7 @@ export function Dashboard() {
     );
   }
 
+  const anno = annoDaRaccontare(oggi);
   return (
     <div style={{ padding: "10px 0 28px" }}>
       <div role="tablist" aria-label="Progressi" style={{ display: "flex", gap: 4, marginBottom: 20 }}>
@@ -51,9 +53,16 @@ export function Dashboard() {
           );
         })}
       </div>
+      {anno && (
+        <button onClick={() => setView("anno")} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, marginBottom: 20, padding: "10px 18px", border: "none", borderRadius: 16, background: ui.accent, color: "#1A1A00", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+          <span style={{ flex: 1 }}><span style={{ display: "block", fontSize: 17, fontWeight: 700 }}>Il tuo {anno}</span><span style={{ display: "block", fontSize: 13, marginTop: 1 }}>I numeri di tutto l'anno, da sfogliare</span></span>
+          <span aria-hidden="true" style={{ fontSize: 20 }}>›</span>
+        </button>
+      )}
       {scheda === "forza" ? <ProgForza alzate={alzate} oggi={oggi} />
         : scheda === "ipertrofia" ? <ProgMuscoli sessArr={sessArr} oggi={oggi} settimana={settimana} />
         : <ProgCardio sessArr={sessArr} sessions={sessions} cardioLog={cardioLog} oggi={oggi} />}
+      {!anno && <div style={{ marginTop: 24, borderTop: `1px solid ${ui.hairline}` }}><RigaPagina label="Il tuo anno" onClick={() => setView("anno")} ultima /></div>}
     </div>
   );
 }

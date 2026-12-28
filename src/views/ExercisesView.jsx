@@ -10,7 +10,8 @@ import { CARDIO_TYPES, BOZZA_CARDIO } from "../data/cardio.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { useAggiungiCircuito } from "../components/useAggiungiCircuito.js";
 import { cardioIconMap } from "../components/icons.jsx";
-import { versioni, VersionePicker } from "../components/VersionePicker.jsx";
+import { VersionePicker } from "../components/VersionePicker.jsx";
+import { versioni } from "../lib/versioni.js";
 
 const COLORE_AEROBICA = "#CFEF32";
 

@@ -24,6 +24,8 @@ import { compilaProtocollo } from "../lib/metodi.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
 import { serieSvolta } from "../lib/serieSvolta.js";
+import { versioni } from "../lib/versioni.js";
+import { liftOf } from "../lib/liftOf.js";
 import { eFinisher, giriDalTimer } from "../lib/finisher.js";
 import { avviaRecupero, recuperoDopoAggiunta, togliRecuperoDi } from "../lib/recupero.js";
 import { sbloccaAudio } from "../lib/suonoTimer.js";
@@ -352,6 +354,10 @@ const salvaCircuito = dati => {
   setMieiCircuiti(prev => (prev.some(x => x.id === c.id) ? prev.map(x => (x.id === c.id ? c : x)) : [c, ...prev]));
   return c;
 };
+// I traguardi (lib/traguardi.js) e un allenamento arrivato da un link
+const [traguardi, setTraguardi] = useState(() => loadLS("pb_traguardi", []));
+useEffect(() => { saveP("pb_traguardi", traguardi); }, [traguardi]);
+const [ricevuto, setRicevuto] = useState(null);
 const eliminaCircuito = id => setMieiCircuiti(prev => prev.filter(x => x.id !== id));
 const salvaProtocollo = (p) => setMieiProtocolli(prev =>
   prev.some(x => x.id === p.id) ? prev.map(x => (x.id === p.id ? p : x)) : [...prev, p]);
@@ -1041,29 +1047,39 @@ const cancellaProtocollo = () => {
     });
   };
   // === addConditioningToDay ===
-  const addConditioningToDay = (key, workout, versione) => {
-    setSessions(prev => {
-      const base = prev[key] ? deepClone(prev[key]) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
-      base.sessione.push({
-        nome: workout.nome, lift: null, rec: "", rir: "", serie: [],
-        // Gruppo prevalente della categoria, quando esiste: i finisher sono
-        // addome. recalcSession lo raccoglie e la giornata compare sotto
-        // l'etichetta giusta invece che senza.
-        gruppo: GRUPPO_PER_CATEGORIA[workout.categoria] || null,
-        // Parte da zero giri: nei progressi entra quello che si segna, non quello
-        // che era previsto.
-        ...(workout.categoria === "finisher" ? { finisher: { fatti: 0 } } : {}),
-        condData: {
-          condId: workout.id, categoria: workout.categoria, schema: workout.schema || [],
-          versione: versione ? versione.id : "classica",
-          versioneLabel: versione ? versione.label : "Classica",
-          versioneTesto: versione ? versione.testo : null,
-          ...(workout.mio ? { mio: workout.mio } : {}),
-        },
-      });
-      return { ...prev, [key]: recalcSession(base) };
-    });
-  };
+  const daCircuito = (workout, versione) => ({
+    nome: workout.nome, lift: null, rec: "", rir: "", serie: [],
+    // Gruppo prevalente della categoria, quando esiste: i finisher sono
+    // addome. recalcSession lo raccoglie e la giornata compare sotto
+    // l'etichetta giusta invece che senza.
+    gruppo: GRUPPO_PER_CATEGORIA[workout.categoria] || null,
+    // Parte da zero giri: nei progressi entra quello che si segna, non quello
+    // che era previsto.
+    ...(workout.categoria === "finisher" ? { finisher: { fatti: 0 } } : {}),
+    condData: {
+      condId: workout.id, categoria: workout.categoria, schema: workout.schema || [],
+      versione: versione ? versione.id : "classica",
+      versioneLabel: versione ? versione.label : "Classica",
+      versioneTesto: versione ? versione.testo : null,
+      ...(workout.mio ? { mio: workout.mio } : {}),
+    },
+  });
+  const addConditioningToDay = (key, workout, versione) => setSessions(prev => {
+    const base = prev[key] ? deepClone(prev[key]) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
+    base.sessione.push(daCircuito(workout, versione));
+    return { ...prev, [key]: recalcSession(base) };
+  });
+  // Un allenamento ricevuto (lib/condividi.js, già controllato) si aggiunge a quello che c'è
+  const importaSeduta = (key, esercizi) => setSessions(prev => {
+    const base = prev[key] ? deepClone(prev[key]) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
+    for (const e of esercizi) {
+      const ss = e.superset ? { superset: true } : {};
+      base.sessione.push(e.workout
+        ? { ...daCircuito(e.workout, e.workout.mio ? { id: "classica", label: null, testo: null } : versioni(e.workout).find(v => v.id === e.versione)), ...ss }
+        : { nome: e.nome, lift: liftOf(e.nome) || null, rec: e.rec, rir: e.rir, ...ss, serie: e.serie.map(s => ({ _id: newSerieId(), kg: s.kg, reps: s.reps, ...(s.sec ? { sec: s.sec } : {}), sforzo: null, daFare: true })) });
+    }
+    return { ...prev, [key]: recalcSession(base) };
+  });
   // === addSeToDay ===
   const addSeToDay = (key, cluster) => {
     setSessions(prev => {
@@ -1331,7 +1347,7 @@ const cancellaProtocollo = () => {
     removeSession, addFreeSession, reorderDayExercises, logBw, pesoAMano, logWod, removeWod, setSixRM,
     operatorState, setOperatorState,
     seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo,
-    mieiCircuiti, salvaCircuito, eliminaCircuito, circuitoBozza, setCircuitoBozza,
+    mieiCircuiti, salvaCircuito, eliminaCircuito, traguardi, setTraguardi, ricevuto, setRicevuto, importaSeduta, circuitoBozza, setCircuitoBozza,
     mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,
   };
 }

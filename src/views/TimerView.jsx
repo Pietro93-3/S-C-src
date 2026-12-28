@@ -20,7 +20,8 @@ import { TimerFasi } from "../components/TimerFasi.jsx";
 import { SuonoTimer } from "../components/SuonoTimer.jsx";
 import { EditorEsercizi, EditorMinuti, ListaEsercizi } from "../components/EserciziTimer.jsx";
 import { minutiEmom, daMinuti, insieme } from "../lib/emom.js";
-import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
+import { fraseEsercizi, esercizioTabata } from "../lib/voceGuida.js";
+import { sbloccaAudio, segnala, dici } from "../lib/suonoTimer.js";
 import { giriDaIstanti, statisticheGiri, letturaDeriva, fmtGiro } from "../lib/giri.js";
 
 const PREP_SEC = 10;
@@ -450,6 +451,9 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
     if (!running) return;
     const k = String(sec);
     const once = (id, evento, n) => { if (!beeped.current.has(id)) { beeped.current.add(id); segnala(evento, n); } };
+    const annuncia = (id, lista, prima) => { if (!beeped.current.has(id)) { beeped.current.add(id); dici(fraseEsercizi(lista, prima)); } };
+    const primi = mode === "emom" ? minuti[0] : mode === "tabata" ? [esercizioTabata(esercizi, 0, 0, cfg)].filter(Boolean) : esercizi?.length <= 4 ? esercizi : null;
+    if (t < 0 && -sec >= 6 && primi?.length) annuncia("primo", primi, "Si parte con");
     if (t < 0) { if (-sec <= 3) once("prep:" + k, "conta", -sec); return; }
     if (sec === 0) once("go", "via");
     if (mode === "amrap") {
@@ -505,6 +509,8 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         const inInt = inMacro2 % cfg.emomIntSec;
         const rem = cfg.emomIntSec - inInt;
         if (rem <= 3 && sec < totalSec) once("warn:" + k, "conta", rem);
+        // Con più minuti diversi si dice il prossimo, in tempo per finire prima del 3-2-1
+        if (rem === 9 && minuti.length > 1 && inMacro2 + rem < emOneSec) annuncia("poi:" + k, minuti[(Math.floor(inMacro2 / cfg.emomIntSec) + 1) % minuti.length]);
         if (sec > 0 && inInt === 0 && sec < totalSec) once("round:" + k, minuti.length > 1 && !minuti[Math.floor(inMacro2 / cfg.emomIntSec) % minuti.length].length ? "riposo" : "via");
         if (inInt === Math.floor(cfg.emomIntSec / 2) && sec < totalSec) once("half:" + k, "meta");
       }
@@ -523,7 +529,11 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         } else {
           const inCiclo = inMacro2 % ciclo;
           if (inMacro2 > 0 && inCiclo === 0) once("work:" + k, "via");
-          if (inCiclo === cfg.tabWorkSec) once("rest:" + k, "riposo");
+          if (inCiclo === cfg.tabWorkSec) {
+            once("rest:" + k, "riposo");
+            const r = Math.floor(inMacro2 / ciclo) + 1, fineSet = r >= cfg.tabRounds;
+            if (esercizi?.length > 1 && !(fineSet && macroIdx2 >= tabSets - 1)) annuncia("poi:" + k, [esercizioTabata(esercizi, fineSet ? 0 : r, macroIdx2 + (fineSet ? 1 : 0), cfg)]);
+          }
           const remPhase = inCiclo < cfg.tabWorkSec ? cfg.tabWorkSec - inCiclo : ciclo - inCiclo;
           if (remPhase <= 3) once("warn:" + k, "conta", remPhase);
         }
@@ -679,6 +689,15 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
 
       {/* Altri modi con esercizi: lista fissa del round sotto il cronometro */}
       {mode !== "emom" && esercizi?.length > 0 && !inPrep && <ListaEsercizi esercizi={esercizi} />}
+      {mode === "tabata" && esercizi?.length > 1 && !inPrep && !done && (() => {
+        const ciclo = cfg.tabWorkSec + cfg.tabRestSec, macro = tabOneSec + tabSetRest;
+        const set = tabSets > 1 ? Math.min(tabSets - 1, Math.floor(t / macro)) : 0, dentro = t - set * macro;
+        const r = Math.min(cfg.tabRounds, Math.floor(dentro / ciclo)), pausa = r >= cfg.tabRounds || dentro % ciclo >= cfg.tabWorkSec;
+        const fineSet = pausa && r + 1 >= cfg.tabRounds;
+        if (fineSet && set >= tabSets - 1) return null;
+        const e = esercizioTabata(esercizi, fineSet ? 0 : pausa ? r + 1 : r, set + (fineSet ? 1 : 0), cfg);
+        return <div style={{ marginTop: 12, fontSize: 17, fontWeight: 700, color: pausa ? "#58A6FF" : def.colore }}>{pausa ? "Poi " : ""}{testoEn(e.nome)}</div>;
+      })()}
 
       {/* La scheda resta sotto gli occhi anche a cronometro avviato: e' li'
           che serve leggerla, non prima di partire. */}

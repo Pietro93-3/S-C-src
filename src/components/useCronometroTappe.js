@@ -2,7 +2,8 @@
 // avvisi a ogni cambio, pausa e salto. `eventi`: { tipo di fase: evento da segnalare }, "via" se manca.
 import { useEffect, useRef, useState } from "react";
 import { setTimerSession } from "../lib/timerStore.js";
-import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
+import { fraseFase } from "../lib/voceGuida.js";
+import { sbloccaAudio, segnala, dici } from "../lib/suonoTimer.js";
 import { posizione, saltaTappa, segnaTappa, riapriTappa, allungaTappa } from "../lib/afterburner.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
 
@@ -38,6 +39,7 @@ export function useCronometroTappe({ tappe, startTs, pausedAt }, { eventi }) {
       else {
         const evento = eventi[tappe[i]?.tipo] || "via";
         segnala(evento);
+        dici(fraseFase(tappe, i));
         vibra(evento === "riposo" || evento === "lento" ? 200 : [300, 100, 300]);
       }
       return;

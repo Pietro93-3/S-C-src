@@ -6,6 +6,8 @@ import { ConfirmDialog } from "./ConfirmDialog.jsx";
 import { useAggiungiCircuito } from "./useAggiungiCircuito.js";
 import { risultatiDiCircuito } from "../lib/storicoCondizionamento.js";
 import { riassunto, righeEsercizi, comeWorkout, versioneMio, NOME_MAX } from "../lib/mieiCircuiti.js";
+import { pacchettoCircuito } from "../lib/condividi.js";
+import { FoglioInvia } from "./Condivisione.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { ui, radiusUi, typeUi, TAP_MIN } from "../lib/tokens.js";
 
@@ -60,6 +62,7 @@ export function SchedaMia({ c, giorno, onModifica }) {
   const aggiungi = useAggiungiCircuito();
   const [aperta, setAperta] = useState(false);
   const [conferma, setConferma] = useState(false);
+  const [invia, setInvia] = useState(false);
   const volte = risultatiDiCircuito(timerWodLog, c.id);
   const bottone = { minHeight: 46, borderRadius: radiusUi.chip, border: "none", fontSize: 15, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" };
   return (
@@ -88,7 +91,9 @@ export function SchedaMia({ c, giorno, onModifica }) {
             <button onClick={() => { aggiungi(giorno, comeWorkout(c), versioneMio); setView("calendar"); }} style={{ ...bottone, flex: 2, background: ui.accent, color: "#0B0C0D" }}>+ Aggiungi al diario</button>
             <button onClick={() => { if (c.mode === "fasi") { onModifica(c); return; } setCircuitoBozza(c); setTimerDkey(null); setView("timer"); }} style={{ ...bottone, flex: 1, background: "#1F2126", color: ui.t1 }}>Modifica</button>
           </div>
+          <button onClick={() => setInvia(true)} style={{ ...bottone, width: "100%", marginTop: 8, background: "#1F2126", color: ui.t1 }}>Condividi</button>
           <button onClick={() => setConferma(true)} style={{ width: "100%", minHeight: TAP_MIN, marginTop: 4, background: "transparent", border: "none", color: ui.red, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Elimina circuito</button>
+          {invia && <FoglioInvia titolo={c.nome} prepara={() => ({ dati: pacchettoCircuito(c) })} onClose={() => setInvia(false)} />}
         </div>
       )}
       <ConfirmDialog open={conferma} danger confirmLabel="Elimina" message={`Elimino «${c.nome}»? Le volte già in diario restano.`} onConfirm={() => eliminaCircuito(c.id)} onClose={() => setConferma(false)} />

@@ -148,6 +148,10 @@ src/
   confrontarle). Il minimo di calorie è `pavimentoCalorico()`, mai kcal/kg da sole. Con una fase scelta la direzione è sua.
 - **Giorno vuoto ≠ digiuno**: `kcalGiorno()` dà null se non è segnato e 0 se c'è una voce `digiuno`. Non usare `kcal > 0` per
   sapere se un giorno è compilato.
+- **Condividere** (`lib/condividi.js`): l'allenamento sta nel link dopo `#ricevi=`. Quello che arriva è di qualcun altro: ogni campo
+  passa da `apriPacchetto`, che prende solo ciò che conosce. Aggiungendo un campo a serie o circuiti, aggiungerlo anche lì.
+- **Traguardi** (`lib/traguardi.js`, `pb_traguardi`): si salva cosa si vuole, a che punto si è lo dicono i dati. **Il tuo anno**
+  (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
   (classe `tocco`), non si conta sul fatto che su Android funzioni.
 - **Un massimale solo per esercizio**: in Progressi viene da `lib/statsAlzate.js` ed è lo stesso

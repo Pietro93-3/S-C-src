@@ -177,6 +177,32 @@ export function segnala(evento, n) {
   }
 }
 
+// ── La voce che dice cosa viene dopo ──
+// Si aggiunge al suono scelto, qualunque sia. `pezzi`: [[testo, "it" | "en"], …], vedi
+// lib/voceGuida.js. Si mette in coda: non taglia "Riposo" se la voce lo sta dicendo.
+const CHIAVE_VOCE = "pb_timer_voce";
+let _voce = null;
+export const voceGuida = () => (_voce ??= loadLS(CHIAVE_VOCE, false) === true);
+export function impostaVoceGuida(si) {
+  _voce = !!si;
+  try { saveLS(CHIAVE_VOCE, _voce); } catch { /* vale fino alla chiusura */ }
+  return _voce;
+}
+export const cePerParlare = () => typeof window !== "undefined" && !!window.speechSynthesis && !!window.SpeechSynthesisUtterance;
+export function dici(pezzi) {
+  try {
+    if (!pezzi?.length || !voceGuida() || volumeTimer() <= 0 || !cePerParlare()) return false;
+    const synth = window.speechSynthesis, voci = synth.getVoices?.() || [];
+    for (const [testo, lingua] of pezzi) {
+      const u = new window.SpeechSynthesisUtterance(testo), v = voci.find(x => x.lang?.toLowerCase().startsWith(lingua));
+      u.lang = lingua === "en" ? "en-US" : "it-IT"; u.rate = 1.1; u.volume = Math.min(1, volumeTimer() * 1.6);
+      if (v) u.voice = v;
+      synth.speak(u);
+    }
+    return true;
+  } catch { return false; }
+}
+
 // Prova per la regolazione: partenza e poi riposo, i due da distinguere.
 let _prova = null;
 export function provaSuono() {

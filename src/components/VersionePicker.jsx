@@ -1,14 +1,7 @@
 // ─── SCELTA DELLA VERSIONE DI UN CIRCUITO ─────────────────────────────────────
 // Usata da Condizionamento e dalla scheda Aerobica di "Aggiungi".
 import { ui, radiusUi, typeUi } from "../lib/tokens.js";
-
-export function versioni(w) {
-  const v = [{ id: "classica", label: "Classica", colore: ui.accent, testo: null }];
-  if (w.base)        v.push({ id: "base",        label: "Base",        colore: ui.t2, testo: w.base });
-  if (w.avanzata)    v.push({ id: "avanzata",    label: "Avanzata",    colore: ui.t2, testo: w.avanzata });
-  if (w.alternativa) v.push({ id: "alternativa", label: "Alternativa", colore: ui.t2, testo: w.alternativa });
-  return v;
-}
+import { versioni } from "../lib/versioni.js";
 
 export function VersionePicker({ workout, onSelect, onCancel }) {
   const vs = versioni(workout);

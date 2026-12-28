@@ -23,7 +23,9 @@
 //    Ora stanno nel menù "⋯", con la conferma dentro il menù stesso.
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
-import { IconChevron, IconMove, IconTrash } from "../components/icons.jsx";
+import { IconChevron, IconMove, IconTrash, IconEsporta, IconCopy } from "../components/icons.jsx";
+import { FoglioInvia } from "../components/Condivisione.jsx";
+import { pacchettoSeduta } from "../lib/condividi.js";
 import { ui } from "../lib/tokens.js";
 
 const GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
@@ -43,9 +45,10 @@ function etichettaData(dkey, oggiKey) {
 export function BottomNav() {
   const {
     view, selectedDay, calOpen, setCalOpen, goToday, todayKeyNow,
-    setMovingDay, setLogExpanded, removeSession,
+    setMovingDay, setLogExpanded, removeSession, sessions, setRicevuto,
   } = useAppContext();
   const [menu, setMenu] = useState(false);
+  const [invia, setInvia] = useState(false);
   const [confermaElimina, setConfermaElimina] = useState(false);
 
   if (view !== "calendar") return null;
@@ -87,6 +90,10 @@ export function BottomNav() {
         )}
       </div>
 
+      {invia && (
+        <FoglioInvia seduta prepara={o => pacchettoSeduta(sessions[selectedDay], o)} onClose={() => setInvia(false)}
+          haPesi={(sessions?.[selectedDay]?.sessione || []).some(e => e.serie?.some(s => Number(s.kg) > 0))} />
+      )}
       {menu && (
         <>
           <div onClick={chiudiMenu} style={{ position: "fixed", inset: 0, zIndex: 330 }} />
@@ -96,6 +103,13 @@ export function BottomNav() {
               <IconMove size={18} color={ui.t2} />
               <span style={{ fontSize: 15, fontWeight: 550, color: ui.t1, letterSpacing: "-0.01em" }}>Sposta allenamento</span>
             </button>
+            {[...(sessions?.[selectedDay]?.sessione?.length ? [["Condividi allenamento", IconEsporta, () => setInvia(true)]] : []), ["Incolla un allenamento", IconCopy, () => setRicevuto("incolla")]].map(([nome, Ic, fai]) => (
+              <button key={nome} onClick={() => { chiudiMenu(); fai(); }}
+                style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", background: "transparent", border: "none", borderRadius: 12, padding: "12px 13px", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+                <Ic size={18} color={ui.t2} />
+                <span style={{ fontSize: 15, fontWeight: 550, color: ui.t1, letterSpacing: "-0.01em" }}>{nome}</span>
+              </button>
+            ))}
 
             {/* La conferma resta dentro il menù: prima sostituiva i tasti della
                 testata con Sì/No e la riga cambiava larghezza sotto il dito. */}

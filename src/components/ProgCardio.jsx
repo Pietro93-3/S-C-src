@@ -8,6 +8,7 @@ import { riepilogoCardio, distribuzioneIntensita, minutiPerSettimana, settimanaC
 import { runningSummary, fmtPace, fmtClock } from "../lib/runningStats.js";
 import { caricoAcutoCronico, minutiCardioPerGiorno, volumePerGiorno } from "../lib/caricoAcutoCronico.js";
 import { conditioningStats } from "../lib/progressStats.js";
+import { Traguardi } from "./Traguardi.jsx";
 import { CARDIO_INTENSITIES } from "../data/cardio.js";
 import { giorniPrima, lunediDi } from "../lib/dateKeys.js";
 import { ui } from "../lib/tokens.js";
@@ -105,7 +106,8 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
           {attivita.map(([id, t]) => <Riga key={id} label={t.label} centro={[volte(t.sessioni), t.km > 0 && `${virgola(t.km)} km`].filter(Boolean).join(", ")} valore={`${t.minuti} min`} />)}
         </>
       )}
-      <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: attivita.length ? 0 : 24 }}>
+      <Traguardi tipo="corsa" oggi={oggi} />
+      <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 24 }}>
         {corsa && <RigaPagina label="Passo e tempi di corsa" valore={`${fmtPace(corsa.bestPace)} al km`} onClick={() => setPagina("corsa")} />}
         <RigaPagina label="Intensità e carico" onClick={() => setPagina("carico")} ultima />
       </div>

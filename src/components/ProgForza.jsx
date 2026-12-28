@@ -3,6 +3,7 @@
 // una si apre la sua storia. I conti stanno in lib/statsAlzate.js.
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
+import { Traguardi } from "./Traguardi.jsx";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { TermineTecnico } from "./Glossario.jsx";
 import { BilancioTitano } from "./BilancioTitano.jsx";
@@ -251,7 +252,8 @@ export function ProgForza({ alzate, oggi }) {
         <TermineTecnico termine="1RM">Massimale stimato</TermineTecnico><span>ultimi 3 mesi</span>
       </div>
       {principali.map(a => <RigaAlzata key={a.chiave} a={a} sotto={sotto(a)} oggi={oggi} onApri={() => setPagina({ chiave: a.chiave })} />)}
-      <div style={{ borderTop: `1px solid ${ui.hairline}` }}>
+      <Traguardi tipo="forza" alzate={alzate} oggi={oggi} />
+      <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 24 }}>
         <RigaPagina label="Tutti gli altri esercizi" valore={altri.length || null} onClick={() => setPagina("altri")} />
         <RigaPagina label="Livello ed equilibrio" onClick={() => setPagina("livello")} ultima />
       </div>

@@ -3,7 +3,8 @@
 // arriva oltre l'unità e il tasto di prova permette di tararlo mentre suona.
 // Suono: lo stile vale per tutti i timer, recupero e Afterburner compresi.
 import { useState } from "react";
-import { volumeTimer, impostaVolumeTimer, provaSuono, STILI, stileSuono, impostaStileSuono } from "../lib/suonoTimer.js";
+import { volumeTimer, impostaVolumeTimer, provaSuono, STILI, stileSuono, impostaStileSuono, voceGuida, impostaVoceGuida, cePerParlare, dici, sbloccaAudio } from "../lib/suonoTimer.js";
+import { Interruttore } from "./Recupero.jsx";
 import { Foglio } from "./Foglio.jsx";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
@@ -11,6 +12,7 @@ export function SuonoTimer() {
   const [vol, setVol] = useState(() => volumeTimer());
   const [stile, setStile] = useState(() => stileSuono());
   const [aperto, setAperto] = useState(false);
+  const [voce, setVoce] = useState(() => voceGuida());
   const pct = Math.round(vol * 100);
   const cambia = (v) => setVol(impostaVolumeTimer(v));
   return (
@@ -31,6 +33,10 @@ export function SuonoTimer() {
         <span>Suono</span>
         <span style={{ color: ui.t1, fontWeight: 600 }}>{STILI.find(s => s.id === stile).nome} <span style={{ color: ui.t3 }}>›</span></span>
       </button>
+      {cePerParlare() && (
+        <Interruttore nome="Dimmi cosa viene dopo" sotto="Una voce annuncia il prossimo esercizio" on={voce}
+          onClick={() => { sbloccaAudio(); if (impostaVoceGuida(!voce)) dici([["Poi, 5", "it"], ["Pull-up", "en"]]); setVoce(!voce); }} />
+      )}
       {aperto && (
         <Foglio titolo="Suono dei timer" sotto="Tocca per sentire la partenza e il riposo" onClose={() => setAperto(false)}>
           <div role="radiogroup" aria-label="Suono dei timer" style={{ marginTop: 10 }}>
