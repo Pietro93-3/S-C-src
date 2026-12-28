@@ -11,6 +11,7 @@ import {
 import { getProtocollo, registraProtocolli } from "../data/protocols.js";
 import { BOZZA_CARDIO } from "../data/cardio.js";
 import { GRUPPO_PER_CATEGORIA } from "../data/conditioning.js";
+import { creaCircuito, comeWorkout } from "../lib/mieiCircuiti.js";
 import { generaSlotCalendario, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
 import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/metodoEvat.js";
 import { carichi605 } from "../lib/metodo605.js";
@@ -339,6 +340,18 @@ useEffect(() => { saveP("pb_protocol_state", protocolState); }, [protocolState])
 const [mieiProtocolli, setMieiProtocolli] = useState(() => loadLS("pb_miei_protocolli", []));
 registraProtocolli(mieiProtocolli.map(compilaProtocollo));
 useEffect(() => { saveP("pb_miei_protocolli", mieiProtocolli); }, [mieiProtocolli]);
+
+// I circuiti creati dall'utente (lib/mieiCircuiti.js)
+const [mieiCircuiti, setMieiCircuiti] = useState(() => loadLS("pb_miei_circuiti", []));
+useEffect(() => { saveP("pb_miei_circuiti", mieiCircuiti); }, [mieiCircuiti]);
+// Quello che si sta creando ({}) o modificando: lo legge il Timer quando si apre
+const [circuitoBozza, setCircuitoBozza] = useState(null);
+const salvaCircuito = dati => {
+  const c = creaCircuito(dati);
+  setMieiCircuiti(prev => (prev.some(x => x.id === c.id) ? prev.map(x => (x.id === c.id ? c : x)) : [c, ...prev]));
+  return c;
+};
+const eliminaCircuito = id => setMieiCircuiti(prev => prev.filter(x => x.id !== id));
 const salvaProtocollo = (p) => setMieiProtocolli(prev =>
   prev.some(x => x.id === p.id) ? prev.map(x => (x.id === p.id ? p : x)) : [...prev, p]);
 const eliminaProtocollo = (id) => {
@@ -1044,6 +1057,7 @@ const cancellaProtocollo = () => {
           versione: versione ? versione.id : "classica",
           versioneLabel: versione ? versione.label : "Classica",
           versioneTesto: versione ? versione.testo : null,
+          ...(workout.mio ? { mio: workout.mio } : {}),
         },
       });
       return { ...prev, [key]: recalcSession(base) };
@@ -1187,8 +1201,38 @@ const cancellaProtocollo = () => {
   const logTimerWod = (dateKey, entry) => {
     const e = { id: "twod_" + Date.now() + "_" + Math.floor(Math.random() * 1e6), ...entry, ts: Date.now() };
     setTimerWodLog(prev => ({ ...prev, [dateKey]: [...(prev[dateKey] || []), e] }));
+    if (entry.cond?.id) segnaCircuitoFatto(dateKey, entry);
   };
+  // Il circuito nel diario diventa svolto. Uno dei miei, avviato dal Timer senza
+  // essere in programma, ci entra ora; e se conta come cardio i minuti sono quelli
+  // del cronometro.
+  const segnaCircuitoFatto = (dateKey, { cond, durataSec }) => setSessions(prev => {
+    const sess = prev[dateKey];
+    const suo = ex => ex.condData?.condId === cond.id;
+    let ei = (sess?.sessione || []).findIndex(ex => suo(ex) && !ex.fatto);
+    if (ei < 0 && !cond.mio) return prev;
+    const base = sess ? deepClone(sess) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
+    if (ei < 0) {
+      const w = comeWorkout({ id: cond.id, nome: cond.nome, cardio: cond.mio.cardio, ...cond.mio.timer });
+      ei = base.sessione.push({ nome: w.nome, lift: null, rec: "", rir: "", serie: [], gruppo: null, condData: { condId: w.id, categoria: w.categoria, schema: w.schema, versione: "classica", versioneLabel: null, versioneTesto: null, mio: w.mio } }) - 1;
+    }
+    const ex = base.sessione[ei];
+    ex.fatto = true;
+    const sec = Math.round(durataSec || 0);
+    if (cond.mio?.cardio && sec >= 60 && !ex.runData?.sec) {
+      ex.runData = { tipo: "altro", sec, km: null, intensita: cond.mio.cardio, nota: "", ts: Date.now() };
+    }
+    return { ...prev, [dateKey]: recalcSession(base) };
+  });
   const removeTimerWod = (dateKey, id) => {
+    const tolto = (timerWodLog[dateKey] || []).find(e => e.id === id)?.cond?.id;
+    if (tolto && !(timerWodLog[dateKey] || []).some(e => e.id !== id && e.cond?.id === tolto)) {
+      setSessions(prev => {
+        const sess = prev[dateKey];
+        if (!sess?.sessione?.some(ex => ex.fatto && ex.condData?.condId === tolto)) return prev;
+        return { ...prev, [dateKey]: { ...sess, sessione: sess.sessione.map(ex => { if (ex.condData?.condId !== tolto) return ex; const { fatto, ...resto } = ex; return resto; }) } }; // eslint-disable-line no-unused-vars
+      });
+    }
     setTimerWodLog(prev => {
       const list = (prev[dateKey] || []).filter(e => e.id !== id);
       if (!list.length) { const c = { ...prev }; delete c[dateKey]; return c; }
@@ -1281,6 +1325,7 @@ const cancellaProtocollo = () => {
     removeSession, addFreeSession, reorderDayExercises, logBw, pesoAMano, logWod, removeWod, setSixRM,
     operatorState, setOperatorState,
     seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo,
+    mieiCircuiti, salvaCircuito, eliminaCircuito, circuitoBozza, setCircuitoBozza,
     mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,
   };
 }

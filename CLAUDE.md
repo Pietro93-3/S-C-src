@@ -121,6 +121,9 @@ src/
 - **Record** (`lib/recordSerie.js`, `lib/recordCardio.js`): la stellina si calcola, non si salva. Nel cardio
   solo passo, distanza e circuiti a tempo o AMRAP; mai la durata, mai l'Afterburner. Il timer salva i
   risultati come testo ("12:30"): leggerli con `valoreRisultato`.
+- **I miei circuiti** (`lib/mieiCircuiti.js`, `pb_miei_circuiti`): si creano e si modificano nella schermata del
+  Timer (`circuitoBozza`). Nel diario ne resta una copia in `condData.mio`; `prova` dice se due risultati
+  sono confrontabili. `ex.fatto` = circuito con un risultato, lo scrive `logTimerWod`.
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
   descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
   formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.

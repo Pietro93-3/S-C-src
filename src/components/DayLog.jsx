@@ -27,10 +27,13 @@ import { eFinisher, FINISHER_FONDO } from "../lib/finisher.js";
 import { PannelloCarichi } from "./PannelloCarichi.jsx";
 import { Riscaldamento } from "./Riscaldamento.jsx";
 import { recordDelGiorno } from "../lib/recordSerie.js";
+import { comeWorkout, condDelMio } from "../lib/mieiCircuiti.js";
 import { riscaldamento } from "../lib/riscaldamento.js";
 
 // ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
 function CondSwapModal({ currentId, onPick, onClose }) {
+  const { mieiCircuiti } = useAppContext();
+  const miei = mieiCircuiti.map(comeWorkout);
   const [q, setQ] = useState("");
   const ql = q.trim().toLowerCase();
   return createPortal(
@@ -42,8 +45,8 @@ function CondSwapModal({ currentId, onPick, onClose }) {
         <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Cerca un workout…"
           style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 12 }} />
         <div style={{ overflowY: "auto", flex: 1 }}>
-          {Object.entries(COND_CATEGORIE).map(([cat, meta]) => {
-            const items = COND_WORKOUTS.filter(w => w.categoria === cat && (!ql || w.nome.toLowerCase().includes(ql)));
+          {[["mio", { sigla: "Miei" }], ...Object.entries(COND_CATEGORIE)].map(([cat, meta]) => {
+            const items = [...miei, ...COND_WORKOUTS].filter(w => w.categoria === cat && (!ql || w.nome.toLowerCase().includes(ql)));
             if (!items.length) return null;
             return (
               <div key={cat} style={{ marginBottom: 12 }}>
@@ -91,7 +94,7 @@ function StoricoCircuito({ condId }) {
   const confronto = confrontabile(risultati[0]) ? confrontoUltimo(risultati.filter(r => stessaProva(r, risultati[0]))) : null;
   const etichetta = (r) => {
     const v = valoreRisultato(r);
-    if (!v) return "—";
+    if (!v) return "fatto"; // EMOM e Tabata: finiti, senza un numero
     return testoValore(v);
   };
   const dataBreve = (d) => { const [, m, g] = d.split("-"); return `${Number(g)}/${Number(m)}`; };
@@ -191,7 +194,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
   // Timer già impostato sul formato del circuito: AMRAP, EMOM, Tabata, death by
   // o cronometro vengono dedotti dal testo del lavoro, così partire è un tocco
   // invece di riconfigurare la modalità a mano ogni volta.
-  const timerDi = (ex) => timerDaCondizionamento({
+  const timerDi = (ex) => ex.condData?.mio?.timer || timerDaCondizionamento({
     nome: ex.nome, schema: schemaDi(ex.condData),
     corpo: ex.condData?.versioneTesto ? [ex.condData.versioneTesto] : [],
   });
@@ -202,7 +205,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
     // è il motivo per cui viaggia anche quando il parser non ha capito il
     // formato: meglio un cronometro semplice con la scheda sotto gli occhi che
     // un cronometro perfetto e nessuna idea di cosa fare.
-    const cond = {
+    const cond = ex.condData?.mio ? condDelMio({ id: ex.condData.condId, nome: ex.nome, mio: ex.condData.mio }) : {
       id: ex.condData?.condId || null,
       nome: ex.nome,
       categoria: ex.condData?.categoria || null,
@@ -239,7 +242,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
       if (!sess?.sessione?.[ei]) return prev;
       const old = sess.sessione[ei];
       const nuovo = {
-        ...old, nome: w.nome, commento: "", aft: undefined,
+        ...old, nome: w.nome, commento: "", aft: undefined, fatto: undefined,
         gruppo: GRUPPO_PER_CATEGORIA[w.categoria] || null,
         // I giri segnati erano del vecchio circuito
         finisher: w.categoria === "finisher" ? { fatti: 0 } : undefined,
@@ -247,6 +250,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
           condId: w.id, categoria: w.categoria, schema: w.schema || [],
           versione: "classica", versioneLabel: "Classica",
           versioneTesto: (w.corpo || []).join(" "),
+          ...(w.mio ? { mio: w.mio, versioneLabel: null } : {}),
         },
       };
       // Se il titolo della sessione cita il vecchio workout, aggiornalo
@@ -660,7 +664,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
              <div style={{ background: "#12140C", border: "1px solid rgba(207,239,50,0.25)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
                  <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
-                   {COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
+                   {ex.condData.mio ? "Mio" : COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
                  </div>
                  <div style={{ display: "flex", gap: 6 }}>
                    {(() => {

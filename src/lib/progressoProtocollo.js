@@ -32,7 +32,7 @@ export function sedutaFatta(sess) {
 
   const generata = !!(sess.fromProtocol || sess.fromHybrid || sess.tipoHybrid);
   return (sess.sessione || []).some(ex => {
-    if (ex.finisher?.fatti > 0) return true;
+    if (ex.finisher?.fatti > 0 || ex.fatto) return true; // `fatto`: circuito con un risultato
     if (ex.runData?.sec || ex.runData?.minuti || ex.enduranceData?.minuti) return true;
     return (ex.serie || []).some(s => {
       if (s.daFare) return false;

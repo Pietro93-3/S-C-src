@@ -13,7 +13,9 @@ import { InterruttoreRecupero } from "../components/Recupero.jsx";
 import { TimerTappe } from "../components/TimerTappe.jsx";
 import { IconPlay } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
-import { nomeAmrap } from "../lib/timerDaCondizionamento.js";
+import { SalvaCircuito, ScegliCircuito } from "../components/MieiCircuiti.jsx";
+import { riassunto, comeWorkout, condDelMio, sessioneTimer, soloDelModo } from "../lib/mieiCircuiti.js";
+import { nomeAmrap, nomeDeathby } from "../lib/timerDaCondizionamento.js";
 import { sbloccaAudio, beep, volumeTimer, impostaVolumeTimer, provaSuono } from "../lib/suonoTimer.js";
 import { giriDaIstanti, statisticheGiri, letturaDeriva, fmtGiro } from "../lib/giri.js";
 
@@ -244,7 +246,7 @@ function SchedaCircuito({ cond, colore }) {
   );
 }
 
-function RunningTimer({ session, onExit, onSave }) {
+function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
   const { mode, cfg, startTs, pausedAt, marks, fermato, esercizi, cond } = session;
   const prepSec = Math.min(cfg.prepSec ?? PREP_SEC, 10);
   const def = modoDef(mode);
@@ -567,7 +569,7 @@ function RunningTimer({ session, onExit, onSave }) {
     return (
       <div style={{ background: ui.card, border: "none", borderRadius: 24, padding: "22px 18px", textAlign: "center" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
-          <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: def.colore, letterSpacing: 0 }}>{def.label}</span>
+          <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: def.colore, letterSpacing: 0 }}>{cond?.mio && <span style={{ display: "block", color: ui.t1, fontSize: 15 }}>{cond.nome}</span>}{cond?.mio ? riassunto(session) : def.label}</span>
           <button onClick={onExit} aria-label="Chiudi timer"
             style={{ background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: "2px 4px" }}>✕</button>
         </div>
@@ -583,7 +585,7 @@ function RunningTimer({ session, onExit, onSave }) {
           Tempo totale: <span style={{ color: "#F2F3F5", fontWeight: 700 }}>0:00</span>
         </div>
         <SchedaCircuito cond={cond} colore={def.colore} />
-        {!cond && esercizi?.length > 0 && (
+        {(!cond || cond.mio) && esercizi?.length > 0 && (
           <div style={{ marginTop: 16, background: ui.inset, border: "none", borderRadius: 14, padding: "13px 14px", textAlign: "left" }}>
             {esercizi.map((e, i) => (
               <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13 }}>
@@ -633,7 +635,7 @@ function RunningTimer({ session, onExit, onSave }) {
   return (
     <div style={{ background: ui.card, border: "none", borderRadius: 24, padding: "22px 18px", textAlign: "center", boxShadow: running ? `0 0 0 1px ${colore}33, 0 10px 40px ${colore}14` : "none", transition: "box-shadow 300ms ease" }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
-        <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: colore, letterSpacing: 0 }}>{sub}</span>
+        <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: colore, letterSpacing: 0, minWidth: 0, overflowWrap: "anywhere" }}>{cond?.mio && <span style={{ display: "block", color: ui.t1, fontSize: 15 }}>{cond.nome}</span>}{sub}</span>
         <button onClick={onExit} aria-label="Chiudi timer"
           style={{ background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: "2px 4px" }}>✕</button>
       </div>
@@ -781,7 +783,7 @@ function RunningTimer({ session, onExit, onSave }) {
                 mode === "fortime" ? (cfg.capMin > 0 ? `FOR TIME · cap ${cfg.capMin}'${ftSets > 1 ? ` × ${ftSets} set` : ""}` : "FOR TIME") :
                 mode === "emom"    ? `EMOM ${fmtSec(cfg.emomIntSec)} × ${cfg.emomRounds}${emSets > 1 ? ` × ${emSets} set` : ""}` :
                 mode === "tabata"  ? `TABATA ${fmtSecLbl(cfg.tabWorkSec)}/${fmtSecLbl(cfg.tabRestSec)} × ${cfg.tabRounds}${(cfg.tabSets || 1) > 1 ? ` × ${cfg.tabSets} set` : ""}` :
-                /* deathby */        `DEATH BY · ogni ${fmtSec(cfg.dbIntSec)}`;
+                /* deathby */        nomeDeathby(cfg);
               // Se il timer è stato aperto da un WOD, il risultato torna al WOD in formato strutturato
               const wodRisultato = session.wod ? (
                 mode === "amrap"
@@ -796,10 +798,17 @@ function RunningTimer({ session, onExit, onSave }) {
                 wod: session.wod || null, wodRisultato,
                 cond: session.cond || null,
                 giri: giriDaIstanti(marks, fermato != null ? fermato : t),
+                durataSec: Math.round(Math.min(fermato != null ? fermato : t, totalSec)), // a telefono bloccato t va oltre la fine
               });
             }}
               style={{ width: "100%", marginTop: 12, background: ui.accent, color: "#0A0A0B", border: "none", borderRadius: 14, padding: "16px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
               {session.wod ? `Salva risultato · ${session.wod.nome}` : "Salva nel diario"}
+            </button>
+          )}
+          {onSalvaCircuito && !session.wod && !cond && (
+            <button onClick={onSalvaCircuito}
+              style={{ width: "100%", marginTop: 8, minHeight: 48, background: ui.card2, color: ui.t1, border: "none", borderRadius: 14, fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+              Salva anche come circuito
             </button>
           )}
         </>
@@ -830,9 +839,14 @@ const OPT_SET_REST   = [15, 30, 45, 60, 90, 120, 150, 180, 240, 300];
 
 // ── Vista principale ──────────────────────────────────────────────────────────
 export function TimerView() {
-  const { setView, todayKeyNow, timerDkey, setTimerDkey, logTimerWod, logWodResult } = useAppContext();
+  const { setView, todayKeyNow, timerDkey, setTimerDkey, logTimerWod, logWodResult, mieiCircuiti, salvaCircuito, circuitoBozza, setCircuitoBozza } = useAppContext();
   const session = useSyncExternalStore(subscribeTimerSession, getTimerSession);
-  const [mode, setMode] = useState("amrap");
+  // Creazione o modifica di un circuito: la stessa schermata, senza toccare le
+  // impostazioni abituali del Timer. Uscendo si perde solo la bozza.
+  const [bozza] = useState(circuitoBozza);
+  useEffect(() => { setCircuitoBozza(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [foglio, setFoglio] = useState(null); // "salva" | "scegli"
+  const [mode, setMode] = useState(bozza?.mode || "amrap");
   // Config persistita: le impostazioni (inclusa la preparazione) si ritrovano al prossimo avvio.
   const [cfg, setCfg] = useState(() => ({
     amrapMin: 12, amrapExtra: [],
@@ -842,9 +856,9 @@ export function TimerView() {
     dbIntSec: 60, dbStartRep: 1,
     prepSec: PREP_SEC,
     esercizi: [],
-    ...loadLS("pb_timer_cfg", {}),
+    ...(bozza ? { ...bozza.cfg, esercizi: bozza.esercizi || [] } : loadLS("pb_timer_cfg", {})),
   }));
-  const up = patch => setCfg(c => { const next = { ...c, ...patch }; saveLS("pb_timer_cfg", next); return next; });
+  const up = patch => setCfg(c => { const next = { ...c, ...patch }; if (!bozza) saveLS("pb_timer_cfg", next); return next; });
   const def = modoDef(mode);
   const [picker, setPicker] = useState(null);
   const prep = Math.min(cfg.prepSec ?? PREP_SEC, 10); // max 10": i vecchi valori salvati vengono limitati
@@ -872,6 +886,18 @@ export function TimerView() {
       startTs: null,
       pausedAt: null, marks: [], fermato: null,
     });
+  };
+
+  const giorno = () => timerDkey || todayKeyNow();
+  const attuale = { mode, cfg: soloDelModo(mode, cfg) };
+  const alSalva = ({ nome, cardio }) => {
+    // A timer finito il circuito nasce da quello che si è appena fatto
+    const s = !bozza && getTimerSession();
+    const c = salvaCircuito({ id: bozza?.id, nome, cardio, ...(s ? { mode: s.mode, cfg: s.cfg, esercizi: s.esercizi } : { mode, cfg, esercizi }) });
+    setFoglio(null);
+    if (s) setTimerSession(x => ({ ...x, cond: condDelMio(comeWorkout(c)) }));
+    if (bozza) setView("conditioning");
+    return c;
   };
 
   // Salva il workout completato nel diario del giorno da cui è partito il timer
@@ -935,14 +961,22 @@ export function TimerView() {
 
   return (
     <div style={{ padding: "16px 0 24px" }}>
-      {session ? (
+      {session && !bozza ? (
         <>
           <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 18 }}>Timer</div>
-          {session.mode === "tappe" ? <TimerTappe session={session} /> : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} />}
+          {session.mode === "tappe" ? <TimerTappe session={session} /> : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} onSalvaCircuito={() => setFoglio("salva")} />}
         </>
       ) : (
         <>
-          <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 20 }}>Timer</div>
+          <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: bozza ? "none" : "uppercase", marginBottom: bozza ? 6 : 16, overflowWrap: "anywhere" }}>{!bozza ? "Timer" : bozza.id ? "Modifica" : "Nuovo circuito"}</div>
+          {bozza && <div style={{ fontSize: 15, color: ui.t2, marginBottom: 18 }}>{bozza.id ? bozza.nome : "Scegli il formato e aggiungi gli esercizi."}</div>}
+          {!bozza && mieiCircuiti.length > 0 && (
+            <button onClick={() => setFoglio("scegli")}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 52, padding: "0 16px", marginBottom: 14, background: ui.card, border: "none", borderRadius: 14, cursor: "pointer", fontFamily: "inherit", fontSize: 15 }}>
+              <span style={{ color: ui.t1, fontWeight: 600 }}>I miei circuiti</span>
+              <span style={{ color: ui.t2 }}>{mieiCircuiti.length} ›</span>
+            </button>
+          )}
           {/* Selettore modalità — 2 righe da 3 */}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 24 }}>
             {MODI.map(m => {
@@ -1134,17 +1168,44 @@ export function TimerView() {
             <VolumeTimer />
           </div>
 
+          {bozza ? (
+            <>
+              <button onClick={() => setFoglio("salva")}
+                style={{ width: "100%", marginTop: 20, background: ui.accent, color: "#0A0A0B", border: "none", borderRadius: 16, padding: "17px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+                Continua
+              </button>
+              <button onClick={() => setView("conditioning")}
+                style={{ width: "100%", minHeight: 48, marginTop: 8, background: "transparent", border: "none", color: ui.t2, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                Annulla
+              </button>
+            </>
+          ) : (
+            <>
           <button onClick={avvia}
             style={{ width: "100%", marginTop: 20, background: def.colore, color: "#0A0A0B", border: "none", borderRadius: 16, padding: "17px", fontWeight: 700, fontSize: 15, letterSpacing: "-0.01em", cursor: "pointer", fontFamily: "inherit" }}>
             Avvia il timer
+          </button>
+          <button onClick={() => setFoglio("salva")}
+            style={{ width: "100%", minHeight: 48, marginTop: 8, background: ui.card2, color: ui.t1, border: "none", borderRadius: 16, fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+            Salva come circuito
           </button>
           <div style={{ fontSize: 13, color: ui.t3, textAlign: "center", marginTop: 8 }}>
             Dopo l'avvio: ▶ tocca per iniziare{prep > 0 ? ` · poi ${prep}" di preparazione` : ""} · beep sugli ultimi 3 secondi
           </div>
           <InterruttoreRecupero />
+            </>
+          )}
         </>
       )}
 
+      {foglio === "salva" && (
+        <SalvaCircuito iniziale={bozza || {}} onSalva={alSalva} onClose={() => setFoglio(null)}
+          sotto={[riassunto(session && !bozza ? session : attuale), (n => n > 0 && `${n} ${n === 1 ? "esercizio" : "esercizi"}`)(((session && !bozza ? session.esercizi : esercizi) || []).length)].filter(Boolean).join(" · ")} />
+      )}
+      {foglio === "scegli" && (
+        <ScegliCircuito circuiti={mieiCircuiti} onClose={() => setFoglio(null)}
+          onScegli={c => { sbloccaAudio(); setTimerSession(sessioneTimer(c, { dkey: giorno(), prepSec: prep })); setFoglio(null); }} />
+      )}
       {pk && (
         <PickerModal title={pk.title} options={pk.options} value={pk.value} colore={def.colore} custom={pk.custom}
           onPick={v => pk.set(v)} onClose={() => setPicker(null)} />

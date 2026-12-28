@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { recordCircuiti, confrontabile, valoreRisultato, testoValore } from "../lib/recordCardio.js";
-import { nomeAmrap, NOME_DEATHBY } from "../lib/timerDaCondizionamento.js";
+import { nomeAmrap, nomeDeathby } from "../lib/timerDaCondizionamento.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { RigaRecord } from "./RigaRecord.jsx";
 import { ui, TAP_MIN } from "../lib/tokens.js";
@@ -42,9 +42,9 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
     const salva = () => {
       if (fatto) removeTimerWod(dkey, fatto.id);
       logTimerWod(dkey, {
-        mode, sub: mode === "amrap" ? nomeAmrap(conf.cfg) : mode === "deathby" ? NOME_DEATHBY : "FOR TIME",
+        mode, sub: mode === "amrap" ? nomeAmrap(conf.cfg) : mode === "deathby" ? nomeDeathby(conf.cfg) : "FOR TIME",
         esercizi: null, risultato: testo, giri: [], aMano: true,
-        cond: { id: condId, nome: ex.nome, categoria: ex.condData.categoria, versione: ex.condData.versioneLabel || null },
+        cond: { id: condId, nome: ex.nome, categoria: ex.condData.categoria, versione: ex.condData.versioneLabel || null, ...(ex.condData.mio ? { mio: ex.condData.mio } : {}) },
       });
       setBozza(null);
     };

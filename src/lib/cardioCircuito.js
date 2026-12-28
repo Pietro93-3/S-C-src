@@ -7,7 +7,7 @@ import { BOZZA_CARDIO } from "../data/cardio.js";
 
 // Finisher e Power restano fuori: sono addominali e potenza, non lavoro aerobico.
 const CATEGORIE = new Set(["cbi", "cai", "wc"]);
-export const siRegistraComeCardio = ex => !!ex?.enduranceData || CATEGORIE.has(ex?.condData?.categoria);
+export const siRegistraComeCardio = ex => !!ex?.enduranceData || !!ex?.condData?.mio?.cardio || CATEGORIE.has(ex?.condData?.categoria);
 
 export const tipoCardio = rd => rd?.tipo || "corsa";
 
@@ -28,8 +28,8 @@ function ultimoMezzo(ex, sessions) {
 export function bozzaCardio(ex, sessions = {}) {
   const cat = ex.condData?.categoria;
   const rd = ex.runData;
-  const predefinito = cat === "wc" ? "altro" : /CARRY|RUCK/i.test(ex.nome || "") ? "camminata" : "corsa";
-  const intensita = rd?.intensita || (cat === "cai" || cat === "wc" ? "intensa" : "facile");
+  const predefinito = cat === "wc" || cat === "mio" ? "altro" : /CARRY|RUCK/i.test(ex.nome || "") ? "camminata" : "corsa";
+  const intensita = rd?.intensita || ex.condData?.mio?.cardio || (cat === "cai" || cat === "wc" ? "intensa" : "facile");
   if (!rd) return { ...BOZZA_CARDIO, tipo: ultimoMezzo(ex, sessions) || predefinito, intensita };
   return {
     tipo: tipoCardio(rd), intensita,

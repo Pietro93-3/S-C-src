@@ -7,7 +7,7 @@
 import { bozzaCardio, tipoCardio } from "./cardioCircuito.js";
 import { CARDIO_TYPES } from "../data/cardio.js";
 
-export const eAfterburner = ex => !!ex?.condData && (ex.condData.condId === "cbi-4" || /^AFTERBURNER/i.test(ex.nome || ""));
+export const eAfterburner = ex => !!ex?.condData && (ex.condData.condId === "cbi-4" || (!ex.condData.mio && /^AFTERBURNER/i.test(ex.nome || "")));
 export const nomeMezzo = tipo => CARDIO_TYPES.find(t => t.id === tipo)?.label || "Altro";
 export const minuti = sec => Math.round((Number(sec) || 0) / 60);
 

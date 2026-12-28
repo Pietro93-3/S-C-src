@@ -8,6 +8,7 @@ import { COND_WORKOUTS, COND_CATEGORIE } from "../data/conditioning.js";
 import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { versioni, VersionePicker } from "../components/VersionePicker.jsx";
+import { PannelloMiei } from "../components/MieiCircuiti.jsx";
 import { WodPanel } from "../components/ConditioningModal.jsx";
 
 function VersioneBox({ label, testo, colore }) {
@@ -76,9 +77,9 @@ function CondCard({ workout, index, accent, onAdd }) {
 }
 
 export function ConditioningView() {
-  const { setView, selectedDay, todayKeyNow } = useAppContext();
+  const { setView, selectedDay, todayKeyNow, mieiCircuiti } = useAppContext();
   const aggiungi = useAggiungiCircuito();
-  const [tab, setTab] = useState("cbi");
+  const [tab, setTab] = useState(mieiCircuiti.length ? "mio" : "cbi");
   const targetDay = selectedDay || todayKeyNow();
 
   const handleAdd = (workout, versione) => {
@@ -94,7 +95,7 @@ export function ConditioningView() {
   // Scorrimento orizzontale fra le schede: le sigle sono corte e la riga
   // scorre, quindi la scheda successiva spesso non si vede nemmeno. Trascinare
   // è il gesto che ci si aspetta quando i contenuti sono affiancati.
-  const schede = ["cbi", "cai", "wc", "power", "finisher", "wod"];
+  const schede = ["mio", "cbi", "cai", "wc", "power", "finisher", "wod"];
   const swipe = useSwipeOrizzontale(
     () => setTab(t => scorriScheda(schede, t, -1)),
     () => setTab(t => scorriScheda(schede, t, +1)),
@@ -106,12 +107,12 @@ export function ConditioningView() {
     <div style={{ padding: "16px 0 24px" }} {...swipe}>
       {/* Tab bar */}
       <div style={{ display: "flex", gap: 2, marginBottom: spaceUi.row, overflowX: "auto", background: ui.inset, borderRadius: radiusUi.pill, padding: 3, scrollbarWidth: "none" }}>
-        {Object.entries(COND_CATEGORIE).map(([key, meta]) => {
+        {[["mio", { sigla: "MIEI" }], ...Object.entries(COND_CATEGORIE)].map(([key, meta]) => {
           const active = tab === key;
           return (
             <button key={key} onClick={() => setTab(key)}
               style={{
-                padding: "8px 12px", borderRadius: 999, flexGrow: 1, border: "none",
+                padding: "8px 9px", borderRadius: 999, flexGrow: 1, border: "none",
                 background: active ? ui.card2 : "transparent",
                 color: active ? ui.accent : ui.t3, fontSize: 13, fontWeight: active ? 650 : 500,
                 cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0,
@@ -126,7 +127,7 @@ export function ConditioningView() {
             ("che lavoro metabolico faccio oggi?"): sono una scheda come le altre. */}
         <button onClick={() => setTab("wod")}
           style={{
-            padding: "8px 12px", borderRadius: 999, flexGrow: 1, border: "none",
+            padding: "8px 9px", borderRadius: 999, flexGrow: 1, border: "none",
             background: inWod ? ui.card2 : "transparent",
             color: inWod ? ui.accent : ui.t3, fontSize: 13, fontWeight: inWod ? 650 : 500,
             cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0,
@@ -137,7 +138,7 @@ export function ConditioningView() {
         </button>
       </div>
 
-      {inWod ? <WodPanel /> : (<>
+      {inWod ? <WodPanel /> : tab === "mio" ? <PannelloMiei giorno={targetDay} /> : (<>
       {/* Category header */}
       <div style={{ fontSize: 20, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 10 }}>
         {catMeta.label}

@@ -6,6 +6,7 @@ import { tipoCardio } from "./cardioCircuito.js";
 import { fmtPace } from "./runningStats.js";
 import { fmtGiro } from "./giri.js";
 import { eAfterburner } from "./afterburner.js";
+import { eMio } from "./mieiCircuiti.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
 
 const SIMILE = 0.1;    // 5 km si confronta con 4,5–5,5 km
@@ -98,6 +99,7 @@ export function valoreRisultato(entry) {
 export function stessaProva(a, b) {
   if (!a?.cond?.id || a.cond.id !== b?.cond?.id || a.mode !== b.mode) return false;
   if ((a.cond.versione || "Classica") !== (b.cond.versione || "Classica")) return false;
+  if ((a.cond.mio?.prova || "") !== (b.cond.mio?.prova || "")) return false;   // tempi o esercizi cambiati
   if (a.mode === "fortime") {
     const n = e => (e.giri || []).filter(g => g.completo).length;
     return !n(a) || !n(b) || n(a) === n(b);
@@ -105,7 +107,7 @@ export function stessaProva(a, b) {
   return (a.sub || "") === (b.sub || "");
 }
 
-export const confrontabile = e => ["amrap", "deathby"].includes(e?.mode) || (e?.mode === "fortime" && A_TEMPO.has(e.cond?.id));
+export const confrontabile = e => ["amrap", "deathby"].includes(e?.mode) || (e?.mode === "fortime" && (A_TEMPO.has(e.cond?.id) || eMio(e.cond?.id)));
 export const testoValore = v => (v.unita === "s" ? fmtGiro(v.valore) : `${v.valore} ${v.unita}${v.extra ? ` + ${v.extra} rip.` : ""}`);
 export const meglioDi = (a, b) => {
   const p = v => v.valore + (v.extra || 0) / 10000;

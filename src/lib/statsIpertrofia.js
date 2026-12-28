@@ -90,7 +90,7 @@ export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, tod
       // Il nome prima, il gruppo salvato sulla voce come riserva: i circuiti di
       // condizionamento hanno nomi propri ("AB TRIAD") che nessuna mappa
       // riconosce, ma portano già scritto il gruppo che allenano.
-      const g = groupOf(ex.nome) || ex.gruppo || null;
+      const g = ex.condData?.mio ? null : groupOf(ex.nome) || ex.gruppo || null; // il nome di un circuito mio è libero
       let serie = serieAllenanti(ex);
       let dure = serie.filter(eDura).length;
 
