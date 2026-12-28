@@ -16,6 +16,7 @@ import { ui } from "../lib/tokens.js";
 import { SalvaCircuito, ScegliCircuito } from "../components/MieiCircuiti.jsx";
 import { riassunto, comeWorkout, condDelMio, sessioneTimer, soloDelModo } from "../lib/mieiCircuiti.js";
 import { nomeAmrap, nomeDeathby } from "../lib/timerDaCondizionamento.js";
+import { TimerFasi } from "../components/TimerFasi.jsx";
 import { SuonoTimer } from "../components/SuonoTimer.jsx";
 import { EditorEsercizi, EditorMinuti, ListaEsercizi } from "../components/EserciziTimer.jsx";
 import { minutiEmom, daMinuti, insieme } from "../lib/emom.js";
@@ -922,7 +923,7 @@ export function TimerView() {
       {session && !bozza ? (
         <>
           <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 18 }}>Timer</div>
-          {session.mode === "tappe" ? <TimerTappe session={session} /> : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} onSalvaCircuito={() => setFoglio("salva")} />}
+          {session.mode === "tappe" ? (session.cond ? <TimerFasi session={session} /> : <TimerTappe session={session} />) : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} onSalvaCircuito={() => setFoglio("salva")} />}
         </>
       ) : (
         <>

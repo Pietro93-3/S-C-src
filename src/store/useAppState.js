@@ -1220,7 +1220,7 @@ const cancellaProtocollo = () => {
     ex.fatto = true;
     const sec = Math.round(durataSec || 0);
     if (cond.mio?.cardio && sec >= 60 && !ex.runData?.sec) {
-      ex.runData = { tipo: "altro", sec, km: null, intensita: cond.mio.cardio, nota: "", ts: Date.now() };
+      ex.runData = { tipo: cond.mio.timer.cfg.mezzo || "altro", sec, km: null, intensita: cond.mio.cardio, nota: "", ts: Date.now() };
     }
     return { ...prev, [dateKey]: recalcSession(base) };
   });

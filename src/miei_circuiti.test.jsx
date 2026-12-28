@@ -49,6 +49,7 @@ describe('Circuito mio: nell\'app', () => {
     vaiA(container, 'Condizionamento');
     fireEvent.click(getByText('MIEI'));
     fireEvent.click(getByText('+ Crea circuito'));
+    fireEvent.click(getByText('Circuito con esercizi'));
     fireEvent.click(getByText('EMOM'));
     fireEvent.change(getByPlaceholderText('es. Pull-up'), { target: { value: 'Swing' } });
     fireEvent.keyDown(getByPlaceholderText('es. Pull-up'), { key: 'Enter' });

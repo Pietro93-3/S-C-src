@@ -14,7 +14,7 @@ export function TimerWodList({ dkey }) {
 
   // I risultati scritti a mano si vedono già nella scheda del loro circuito
   const inScheda = new Set((sessions?.[dkey]?.sessione || []).map(ex => ex.condData?.condId));
-  const list = (timerWodLog?.[dkey] || []).filter(w => !(w.aMano && inScheda.has(w.cond?.id)));
+  const list = (timerWodLog?.[dkey] || []).filter(w => !((w.aMano || w.mode === "fasi") && inScheda.has(w.cond?.id)));
   const record = useMemo(() => recordCircuiti(timerWodLog, dkey), [timerWodLog, dkey]);
   if (!list.length) return null;
   return (

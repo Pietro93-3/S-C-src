@@ -3,6 +3,7 @@
 // Lo stesso oggetto serve al Timer (parte con quei tempi) e a Condizionamento (si
 // mette in diario). Nel diario ne resta una copia dentro `condData`, così
 // modificarlo o eliminarlo non cambia quello che si è già fatto.
+import { riassuntoFasi, righeFasi, tappeFasi, eCostante, nomeMezzo, testoDurata, totaleFasi } from "./fasi.js";
 import { minutiEmom, nomeMinuto, testoEsercizio } from "./emom.js";
 import { nomeAmrap } from "./timerDaCondizionamento.js";
 
@@ -17,6 +18,7 @@ const CAMPI = {
   emom: ["emomRounds", "emomIntSec", "emomSets", "emomSetRest", "emomMinuti"],
   tabata: ["tabWorkSec", "tabRestSec", "tabRounds", "tabSets", "tabSetRest"],
   deathby: ["dbIntSec", "dbStartRep"],
+  fasi: ["mezzo", "tipo", "riscaldamento", "blocchi", "defaticamento"], // cardio CBI/CAI, lib/fasi.js
 };
 export const soloDelModo = (mode, cfg = {}) =>
   Object.fromEntries((CAMPI[mode] || []).filter(k => cfg[k] !== undefined).map(k => [k, cfg[k]]));
@@ -35,6 +37,7 @@ const durata = s => (s % 60 === 0 ? `${s / 60}'` : s > 60 ? `${Math.floor(s / 60
 const perSet = n => (n > 1 ? ` × ${n} set` : "");
 
 export function riassunto({ mode, cfg }) {
+  if (mode === "fasi") return riassuntoFasi(cfg);
   if (mode === "amrap") return nomeAmrap(cfg);
   if (mode === "emom") return `Ogni ${durata(cfg.emomIntSec)} × ${cfg.emomRounds}${perSet(cfg.emomSets)}`;
   if (mode === "tabata") return `Tabata ${cfg.tabRounds} × ${cfg.tabWorkSec}/${cfg.tabRestSec}${perSet(cfg.tabSets)}`;
@@ -52,11 +55,15 @@ export function firmaProva({ mode, cfg = {}, esercizi }) {
 }
 
 export function righeEsercizi({ mode, cfg, esercizi }) {
+  if (mode === "fasi") return righeFasi(cfg);
   const minuti = mode === "emom" ? minutiEmom(esercizi, cfg.emomMinuti) : [];
   if (minuti.length < 2 || !esercizi?.length) return (esercizi || []).map(testoEsercizio);
   return minuti.map((g, i) => `${nomeMinuto(i, cfg)}: ${g.map(testoEsercizio).join(" + ") || "riposo"}`);
 }
-const righe = c => [riassunto(c), ...righeEsercizi(c)];
+// Per un cardio a intervalli il riassunto ripeterebbe i blocchi: basta mezzo e durata
+const righe = c => (c.mode === "fasi" && !eCostante(c.cfg)
+  ? [`${nomeMezzo(c.cfg.mezzo)}, ${testoDurata(totaleFasi(c.cfg))}`, ...righeFasi(c.cfg).slice(0, -1)]
+  : [riassunto(c), ...righeEsercizi(c)]);
 
 // Nella forma dei circuiti del catalogo, per diario, sostituzione e storico
 export function comeWorkout(c) {
@@ -74,6 +81,10 @@ export function condDelMio(workout) {
 
 export function sessioneTimer(c, { dkey, prepSec = 10 }) {
   const w = comeWorkout(c);
+  // Un cardio a fasi parte subito, col conto alla rovescia: è il cronometro a tappe
+  if (c.mode === "fasi") {
+    return { mode: "tappe", cfg: { prepSec }, tappe: tappeFasi(c.cfg), cond: condDelMio(w), dkey, startTs: Date.now() + prepSec * 1000, pausedAt: null, marks: [], fermato: null };
+  }
   return {
     mode: c.mode, cfg: { prepSec, ...c.cfg }, esercizi: c.esercizi?.length ? c.esercizi : null,
     cond: condDelMio(w), dkey, startTs: null, pausedAt: null, marks: [], fermato: null,

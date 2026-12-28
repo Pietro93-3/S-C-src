@@ -116,6 +116,7 @@ export function etichettaTimer(conf) {
   if (!conf) return "Timer";
   if (conf.parte) return `Parte ${conf.parte} · ${etichettaTimer({ ...conf, parte: null })}`;
   const { mode, cfg } = conf;
+  if (mode === "fasi") return "Avvia";
   if (mode === "amrap") return cfg.amrapExtra?.length ? `${cfg.amrapExtra.length + 1} × AMRAP ${cfg.amrapMin}'` : `AMRAP ${cfg.amrapMin}'`;
   if (mode === "emom") return `EMOM ${cfg.emomRounds}'`;
   if (mode === "tabata") return `Tabata ${cfg.tabRounds * (cfg.tabSets || 1)}×`;

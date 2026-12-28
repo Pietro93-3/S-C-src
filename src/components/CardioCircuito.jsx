@@ -16,9 +16,15 @@ import { TAP_MIN } from "../lib/tokens.js";
 const LIME = "#CFEF32";
 
 export function CardioCircuito({ ex, dkey, ei }) {
-  const { sessions, cardioLog, setCardioDraft, setCardioModal, salvaCardioEsercizio } = useAppContext();
+  const { sessions, cardioLog, timerWodLog, removeTimerWod, setCardioDraft, setCardioModal, salvaCardioEsercizio } = useAppContext();
   const apri = () => { setCardioDraft(bozzaCardio(ex, sessions)); setCardioModal({ dkey, ei }); };
   const rd = ex.runData;
+  // Di un cardio a fasi il risultato È questo: togliendolo se ne va anche dallo storico
+  const togli = () => {
+    salvaCardioEsercizio(dkey, ei, null);
+    const suo = ex.condData?.mio?.timer?.mode === "fasi" && (timerWodLog?.[dkey] || []).filter(e => e.cond?.id === ex.condData.condId).at(-1);
+    if (suo) removeTimerWod(dkey, suo.id);
+  };
   const record = useMemo(() => (ex.runData?.km > 0 ? recordAttivita(cardioLog, sessions, dkey)[`ex-${ei}`] : null), [ex, cardioLog, sessions, dkey, ei]);
 
   if (!rd?.sec) {
@@ -54,7 +60,7 @@ export function CardioCircuito({ ex, dkey, ei }) {
             <RigaRecord testo={record} />
           </span>
         </button>
-        <button onClick={() => salvaCardioEsercizio(dkey, ei, null)} aria-label="Rimuovi cardio dal circuito"
+        <button onClick={togli} aria-label="Rimuovi cardio dal circuito"
           style={{ width: TAP_MIN, height: TAP_MIN, background: "transparent", border: "none", color: "#A3A9B1", cursor: "pointer", flexShrink: 0 }}>
           <IconTrash size={17} />
         </button>

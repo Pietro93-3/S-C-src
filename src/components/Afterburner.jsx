@@ -69,7 +69,7 @@ export function AfterburnerCard({ ex, dkey, ei }) {
 
   const piano = pianoAfterburner(ex, sessions, dkey);
   const oggi = oggiChiave();
-  const inCorso = cronometro?.mode === "tappe" && cronometro.dkey === dkey && !cronometro.esito;
+  const inCorso = cronometro?.mode === "tappe" && !cronometro.cond && cronometro.dkey === dkey && !cronometro.esito;
   const avvia = () => {
     if (!inCorso) {
       setTimerSession({

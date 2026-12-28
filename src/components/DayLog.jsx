@@ -14,7 +14,7 @@ import { siRegistraComeCardio } from "../lib/cardioCircuito.js";
 import { getProtocollo } from "../data/protocols.js";
 import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
 import { tabellaMetodo } from "../lib/tabelleMetodi.js";
-import { setTimerSession } from "../lib/timerStore.js";
+import { getTimerSession, setTimerSession } from "../lib/timerStore.js";
 import { timerDaCondizionamento, etichettaTimer } from "../lib/timerDaCondizionamento.js";
 import { risultatiDiCircuito, miglioreConfrontabile, confrontoUltimo, valoreRisultato } from "../lib/storicoCondizionamento.js";
 import { RisultatoCircuito } from "../components/RisultatoCircuito.jsx";
@@ -27,7 +27,8 @@ import { eFinisher, FINISHER_FONDO } from "../lib/finisher.js";
 import { PannelloCarichi } from "./PannelloCarichi.jsx";
 import { Riscaldamento } from "./Riscaldamento.jsx";
 import { recordDelGiorno } from "../lib/recordSerie.js";
-import { comeWorkout, condDelMio } from "../lib/mieiCircuiti.js";
+import { sbloccaAudio } from "../lib/suonoTimer.js";
+import { comeWorkout, condDelMio, sessioneTimer } from "../lib/mieiCircuiti.js";
 import { riscaldamento } from "../lib/riscaldamento.js";
 
 // ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
@@ -94,7 +95,7 @@ function StoricoCircuito({ condId }) {
   const confronto = confrontabile(risultati[0]) ? confrontoUltimo(risultati.filter(r => stessaProva(r, risultati[0]))) : null;
   const etichetta = (r) => {
     const v = valoreRisultato(r);
-    if (!v) return "fatto"; // EMOM e Tabata: finiti, senza un numero
+    if (!v) return r.mode === "fasi" ? r.risultato : "fatto"; // EMOM e Tabata: finiti, senza un numero
     return testoValore(v);
   };
   const dataBreve = (d) => { const [, m, g] = d.split("-"); return `${Number(g)}/${Number(m)}`; };
@@ -214,6 +215,16 @@ import { oggiChiave } from "../lib/dateKeys.js";
       testo: ex.condData?.versioneTesto || null,
     };
     setTimerDkey(dkey);
+    if (conf?.mode === "fasi") {
+      // Se è già in corso si torna lì, invece di ripartire da capo
+      const s = getTimerSession();
+      if (!(s?.mode === "tappe" && s.cond?.id === cond.id && s.dkey === dkey && !s.esito)) {
+        setTimerSession(sessioneTimer({ id: cond.id, nome: ex.nome, cardio: ex.condData.mio.cardio, ...conf }, { dkey }));
+      }
+      sbloccaAudio();
+      setView("timer");
+      return;
+    }
     if (!conf) {
       // Formato non riconosciuto: cronometro libero, ma con la scheda.
       setTimerSession({
@@ -664,7 +675,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
              <div style={{ background: "#12140C", border: "1px solid rgba(207,239,50,0.25)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
                  <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
-                   {ex.condData.mio ? "Mio" : COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
+                   {ex.condData.mio ? ex.condData.mio.timer.cfg.tipo || "Mio" : COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
                  </div>
                  <div style={{ display: "flex", gap: 6 }}>
                    {(() => {

@@ -2,55 +2,18 @@
 // Per l'Afterburner: Zona 2, sprint, riposo, sprint… Conta alla rovescia, avvisa a
 // ogni cambio e alla fine registra il cardio da solo. Come gli altri timer il
 // tempo deriva dall'orologio: cambiare schermata o chiudere l'app non lo ferma.
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { setTimerSession } from "../lib/timerStore.js";
-import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
-import { eAfterburner, posizione, saltaTappa, finisciQui, risultatoTappe, testoRiposo, nomeMezzo, minuti } from "../lib/afterburner.js";
-import { useSchermoAcceso } from "./useSchermoAcceso.js";
+import { eAfterburner, finisciQui, risultatoTappe, testoRiposo, nomeMezzo, minuti } from "../lib/afterburner.js";
+import { useCronometroTappe, tasto, fmtTappa } from "./useCronometroTappe.js";
 import { ProfiloAfterburner } from "./Afterburner.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
 
-const fmt = s => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
-const vibra = p => { try { navigator.vibrate?.(p); } catch { /* facoltativa */ } };
-const tasto = (sfondo, colore) => ({ flex: 1, minHeight: 52, border: "none", borderRadius: 12, background: sfondo, color: colore, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
-
 export function TimerTappe({ session }) {
   const { sessions, salvaCardioEsercizio, setView, setTimerDkey, setSelectedDay } = useAppContext();
-  const { tappe, startTs, pausedAt, piano, dkey, ei, esito } = session;
-  const [, setTick] = useState(0);
-  const t = pausedAt != null ? pausedAt : (Date.now() - startTs) / 1000;
-  const { i, resta, finito } = posizione(tappe, t);
-  const inPausa = pausedAt != null && !finito;
-  const corre = !inPausa && !finito;
-
-  useEffect(() => {
-    if (!corre) return;
-    const batti = () => setTick(x => x + 1);
-    const id = setInterval(batti, 200);
-    document.addEventListener("visibilitychange", batti);
-    return () => { clearInterval(id); document.removeEventListener("visibilitychange", batti); };
-  }, [corre]);
-
-  useSchermoAcceso(corre);
-
-  // Segnali: tre colpi prima del cambio, uno lungo al cambio
-  const prima = useRef(i);
-  const avviso = useRef(null);
-  const restaSec = Math.ceil(resta);
-  useEffect(() => {
-    if (i !== prima.current) {
-      prima.current = i;
-      if (finito) { segnala("fine"); vibra([200, 100, 200, 100, 400]); }
-      else if (tappe[i]?.tipo === "riposo") { segnala("riposo"); vibra(200); }
-      else { segnala("via"); vibra([300, 100, 300]); }
-      return;
-    }
-    if (corre && restaSec <= 3 && restaSec > 0 && avviso.current !== `${i}:${restaSec}`) {
-      avviso.current = `${i}:${restaSec}`;
-      segnala("conta", restaSec);
-    }
-  }, [i, restaSec, corre, finito, tappe]);
+  const { tappe, piano, dkey, ei, esito } = session;
+  const { i, resta, finito, inPausa, pausa, riprendi, salta } = useCronometroTappe(session, { eventi: { riposo: "riposo" } });
 
   // Alla fine si registra da solo, una volta. L'esercizio può essere stato spostato.
   useEffect(() => {
@@ -65,13 +28,6 @@ export function TimerTappe({ session }) {
   }, [finito, esito, sessions, dkey, ei, tappe, piano, salvaCardioEsercizio]);
 
   const alDiario = () => { setTimerSession(null); setTimerDkey(null); setSelectedDay?.(dkey); setView("calendar"); };
-  const adesso = () => (Date.now() - startTs) / 1000;
-  const pausa = () => setTimerSession(s => ({ ...s, pausedAt: adesso() }));
-  const riprendi = () => { setTimerSession(s => ({ ...s, startTs: Date.now() - s.pausedAt * 1000, pausedAt: null })); sbloccaAudio(); };
-  const salta = () => {
-    if (i < 0) setTimerSession(s => ({ ...s, startTs: Date.now() }));
-    else setTimerSession(s => ({ ...s, tappe: saltaTappa(s.tappe, adesso()) }));
-  };
 
   const scatola = { background: ui.card, borderRadius: 24, padding: "24px 20px 20px", textAlign: "center" };
 
@@ -96,7 +52,7 @@ export function TimerTappe({ session }) {
   const colore = i >= 0 && tappa.tipo !== "sprint" ? "#CFEF32" : "#F5A268";
   const dopo = i < 0 ? `Si parte con la Zona 2, ${nomeMezzo(piano.tipo).toLowerCase()}`
     : !poi ? "È l'ultimo" : poi.tipo === "riposo" ? `Poi ${testoRiposo(poi.sec)} di riposo` : `Poi sprint da ${poi.sec} s`;
-  const cifre = fmt(resta);
+  const cifre = fmtTappa(resta);
 
   return (
     <div style={scatola}>

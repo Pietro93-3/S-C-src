@@ -8,7 +8,8 @@ import { COND_WORKOUTS, COND_CATEGORIE } from "../data/conditioning.js";
 import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { versioni, VersionePicker } from "../components/VersionePicker.jsx";
-import { PannelloMiei } from "../components/MieiCircuiti.jsx";
+import { FormFasi } from "../components/FormFasi.jsx";
+import { PannelloMiei, MieiDelTipo } from "../components/MieiCircuiti.jsx";
 import { WodPanel } from "../components/ConditioningModal.jsx";
 
 function VersioneBox({ label, testo, colore }) {
@@ -77,7 +78,8 @@ function CondCard({ workout, index, accent, onAdd }) {
 }
 
 export function ConditioningView() {
-  const { setView, selectedDay, todayKeyNow, mieiCircuiti } = useAppContext();
+  const { setView, selectedDay, todayKeyNow, mieiCircuiti, salvaCircuito } = useAppContext();
+  const [forma, setForma] = useState(null); // cardio in creazione o modifica
   const aggiungi = useAggiungiCircuito();
   const [tab, setTab] = useState(mieiCircuiti.length ? "mio" : "cbi");
   const targetDay = selectedDay || todayKeyNow();
@@ -102,6 +104,12 @@ export function ConditioningView() {
   );
   const accent = ui.accent;
   const workouts = inWod ? [] : COND_WORKOUTS.filter(w => w.categoria === tab);
+
+  if (forma) return (
+    <div style={{ padding: "8px 0 24px" }}>
+      <FormFasi iniziale={forma} onAnnulla={() => setForma(null)} onSalva={c => { salvaCircuito(c); setForma(null); }} />
+    </div>
+  );
 
   return (
     <div style={{ padding: "16px 0 24px" }} {...swipe}>
@@ -138,7 +146,7 @@ export function ConditioningView() {
         </button>
       </div>
 
-      {inWod ? <WodPanel /> : tab === "mio" ? <PannelloMiei giorno={targetDay} /> : (<>
+      {inWod ? <WodPanel /> : tab === "mio" ? <PannelloMiei giorno={targetDay} onForma={setForma} /> : (<>
       {/* Category header */}
       <div style={{ fontSize: 20, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 10 }}>
         {catMeta.label}
@@ -148,6 +156,8 @@ export function ConditioningView() {
           <p style={{ ...typeUi.body, color: ui.t2, margin: 0 }}>{catMeta.intro}</p>
         </div>
       )}
+
+      {(tab === "cbi" || tab === "cai") && <MieiDelTipo tipo={tab} giorno={targetDay} onForma={setForma} />}
 
       {/* Workout cards */}
       {workouts.map((w, i) => (

@@ -137,7 +137,9 @@ const SUONI = {
   },
 };
 
-const PAROLE = { via: "Via!", riposo: "Riposo", fine: "Finito", recupero: "Recupero finito" };
+const PAROLE = { via: "Via!", riposo: "Riposo", fine: "Finito", recupero: "Recupero finito", veloce: "Veloce", lento: "Lento" };
+// Eventi che hanno una parola loro ma il suono di un altro
+const COME = { recupero: "via", veloce: "via", lento: "riposo" };
 const NUMERI = { 1: "uno", 2: "due", 3: "tre" };
 function parla(testo) {
   const synth = window.speechSynthesis;
@@ -157,7 +159,7 @@ function parla(testo) {
 export function segnala(evento, n) {
   try {
     if (volumeTimer() <= 0) return false;          // muto: si esce senza creare nodi
-    const base = evento === "recupero" ? "via" : evento;
+    const base = COME[evento] || evento;
     let stile = stileSuono();
     if (stile === "voce") {
       const testo = evento === "conta" ? NUMERI[n] : PAROLE[evento];

@@ -4,6 +4,7 @@
 // fatto davvero: { tipo, sec, km, intensita, nota, ts }. Le voci più vecchie hanno
 // solo { km, sec } ed erano tutte corse.
 import { BOZZA_CARDIO } from "../data/cardio.js";
+import { totaleFasi } from "./fasi.js";
 
 // Finisher e Power restano fuori: sono addominali e potenza, non lavoro aerobico.
 const CATEGORIE = new Set(["cbi", "cai", "wc"]);
@@ -28,8 +29,11 @@ function ultimoMezzo(ex, sessions) {
 export function bozzaCardio(ex, sessions = {}) {
   const cat = ex.condData?.categoria;
   const rd = ex.runData;
+  const fasi = ex.condData?.mio?.timer?.mode === "fasi" ? ex.condData.mio.timer.cfg : null;
   const predefinito = cat === "wc" || cat === "mio" ? "altro" : /CARRY|RUCK/i.test(ex.nome || "") ? "camminata" : "corsa";
   const intensita = rd?.intensita || ex.condData?.mio?.cardio || (cat === "cai" || cat === "wc" ? "intensa" : "facile");
+  // Un cardio a fasi mio dice già mezzo e minuti
+  if (!rd && fasi) return { ...BOZZA_CARDIO, tipo: fasi.mezzo, intensita, durataMin: String(Math.floor(totaleFasi(fasi) / 60)), durataSec: totaleFasi(fasi) % 60 ? String(totaleFasi(fasi) % 60) : "" };
   if (!rd) return { ...BOZZA_CARDIO, tipo: ultimoMezzo(ex, sessions) || predefinito, intensita };
   return {
     tipo: tipoCardio(rd), intensita,
