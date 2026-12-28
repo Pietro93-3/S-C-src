@@ -4,6 +4,7 @@
 import { useAppContext } from "../store/AppContext.jsx";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { bozzaCardio, tipoCardio } from "../lib/cardioCircuito.js";
+import { oggiChiave } from "../lib/dateKeys.js";
 import { fmtClock } from "../lib/runningStats.js";
 import { cardioIconMap, IconTrash } from "./icons.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
@@ -17,6 +18,8 @@ export function CardioCircuito({ ex, dkey, ei }) {
   const rd = ex.runData;
 
   if (!rd?.sec) {
+    // Un giorno che deve arrivare si programma, non si registra
+    if (dkey > oggiChiave()) return null;
     return (
       <button onClick={apri}
         style={{ marginTop: 12, width: "100%", minHeight: TAP_MIN, background: "rgba(45,212,191,0.14)", border: `1px solid ${TEAL}80`, borderRadius: 10, color: TEAL, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>

@@ -111,9 +111,10 @@ export function generateRandomWOD(seed = Date.now()) {
 export function wodToTimerConfig(wod, scaling) {
   const desc = (scaling === "scaled" ? wod.scaled : wod.rx) || "";
   const movPart = desc.split("—")[0].split(/ripeti per|il più veloce/i)[0];
-  const esercizi = (wod.movimenti && wod.movimenti.length
+  // `movimenti` è la versione RX: per la Scaled si legge il suo testo
+  const esercizi = (scaling !== "scaled" && wod.movimenti?.length
     ? wod.movimenti
-    : movPart.split(",").map(s => s.trim()).filter(Boolean)
+    : movPart.split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean)
   ).map(piece => {
     const m = String(piece).match(/^(\d+)\s+(.+)/);
     return m ? { reps: Number(m[1]), nome: m[2] } : { reps: null, nome: String(piece).trim() };

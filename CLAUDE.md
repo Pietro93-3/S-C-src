@@ -107,6 +107,9 @@ src/
 - **Recupero fra le serie** (`lib/recupero.js`, `Recupero.jsx`): lo avvia `updateSet` quando una serie
   di oggi passa da "da fare" a "fatta", non i componenti. Si vede nella voce Timer della barra e cede
   a un cronometro vero (`timerOccupato`).
+- **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
+  descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
+  formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.
 - **Per i decimali usare `<CampoNumero>`, mai `<input type="number">`**: quest'ultimo legge la
   virgola secondo la lingua del browser, e "82,5" diventava 825.
 - **`sw.js` deve precaricare anche `assets/index.js` e `.css`**, o la prima apertura offline dopo

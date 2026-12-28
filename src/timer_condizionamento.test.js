@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { timerDaCondizionamento, etichettaTimer } from './lib/timerDaCondizionamento.js';
 import { COND_WORKOUTS } from './data/conditioning.js';
+import { FAMOUS_WODS, generateRandomWOD, wodToTimerConfig } from './data/wods.js';
 
 const w = (nome, schema = [], corpo = []) => ({ nome, schema, corpo });
 
@@ -100,5 +101,51 @@ describe('Applicato al catalogo vero', () => {
     expect(perNome('GC#20 — DEATH BY BURPEE').mode).toBe('deathby');
     expect(perNome('CORE EMOM 12').mode).toBe('emom');
     expect(perNome('ABC CORE').mode).toBe('amrap');
+  });
+});
+
+describe('Circuiti che aprivano il timer sbagliato', () => {
+  const di = (id, corpo) => {
+    const wk = COND_WORKOUTS.find(x => x.id === id);
+    return timerDaCondizionamento({ nome: wk.nome, schema: wk.schema, corpo });
+  };
+  it.each([
+    ['wc-6', "3 × AMRAP 5'"], ['wc-40', "AMRAP 30'"], ['wc-30', "EMOM 30'"], ['fin-1', 'Tabata 8×'],
+    ['wc-9', "Parte A · AMRAP 10'"], ['wc-10', 'Parte B · Tabata 4×'], ['wc-18', "Parte B · AMRAP 3'"],
+    ['cai-4', "A tempo 30'"], ['cai-38', "A tempo 30'"],
+  ])('%s → %s', (id, atteso) => expect(etichettaTimer(di(id))).toBe(atteso));
+
+  it('tempi e riposi sono quelli scritti', () => {
+    expect(di('wc-6').cfg.amrapExtra).toEqual([{ rest: 60, min: 5 }, { rest: 60, min: 5 }]);
+    expect(di('wc-10').cfg).toMatchObject({ tabWorkSec: 30, tabRestSec: 10 });
+    expect(di('fin-1').cfg).toMatchObject({ tabRounds: 4, tabSets: 2, tabSetRest: 60 });
+  });
+
+  it('la descrizione non cambia il formato, la durata della versione sì', () => {
+    for (const wk of COND_WORKOUTS) {
+      const senza = di(wk.id), con = di(wk.id, [wk.corpo.join(' ')]);
+      expect(con.mode, wk.id).toBe(senza.mode);
+    }
+    expect(di('cai-38', ['Timer 120 minuti senza pause, pesi oltre 20 kg.']).cfg.capMin).toBe(120);
+  });
+
+  it('nessuna riga di soli numeri fra gli esercizi', () => {
+    for (const wk of COND_WORKOUTS) for (const e of timerDaCondizionamento(wk).esercizi)
+      expect(e.nome, wk.id).toMatch(/[a-z]{2}/i);
+  });
+
+  it('la virgola fra parentesi non spezza un esercizio dei WOD', () => {
+    for (const x of FAMOUS_WODS) for (const s of ['rx', 'scaled']) for (const e of wodToTimerConfig(x, s).esercizi) {
+      expect((e.nome.match(/\(/g) || []).length, `${x.nome}: ${e.nome}`).toBe((e.nome.match(/\)/g) || []).length);
+    }
+  });
+
+  it('un WOD generato, scelto Scaled, porta al timer i movimenti Scaled', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const x = generateRandomWOD(seed);
+      const nomi = s => wodToTimerConfig(x, s).esercizi.map(e => `${e.reps} ${e.nome}`).join(', ');
+      expect(x.scaled.startsWith(nomi('scaled')), x.scaled).toBe(true);
+      expect(x.rx.startsWith(nomi('rx')), x.rx).toBe(true);
+    }
   });
 });

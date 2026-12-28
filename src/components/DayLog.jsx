@@ -185,11 +185,12 @@ import { oggiChiave } from "../lib/dateKeys.js";
   // Timer già impostato sul formato del circuito: AMRAP, EMOM, Tabata, death by
   // o cronometro vengono dedotti dal testo del lavoro, così partire è un tocco
   // invece di riconfigurare la modalità a mano ogni volta.
+  const timerDi = (ex) => timerDaCondizionamento({
+    nome: ex.nome, schema: schemaDi(ex.condData),
+    corpo: ex.condData?.versioneTesto ? [ex.condData.versioneTesto] : [],
+  });
   const apriTimerCond = (ex) => {
-    const conf = timerDaCondizionamento({
-      nome: ex.nome, schema: schemaDi(ex.condData),
-      corpo: ex.condData?.versioneTesto ? [ex.condData.versioneTesto] : [],
-    });
+    const conf = timerDi(ex);
     // Identità e SCHEDA del circuito. L'identità serve allo storico ('GC#22
     // oggi contro GC#22 fra un anno'); lo schema serve mentre ci si allena, ed
     // è il motivo per cui viaggia anche quando il parser non ha capito il
@@ -649,7 +650,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                  </div>
                  <div style={{ display: "flex", gap: 6 }}>
                    {(() => {
-                     const conf = timerDaCondizionamento({ nome: ex.nome, schema: schemaDi(ex.condData) });
+                     const conf = timerDi(ex);
                      return (
                        <button onClick={() => apriTimerCond(ex)}
                          style={{ background: "rgba(45,212,191,0.14)", border: "1px solid rgba(45,212,191,0.5)", borderRadius: 6, color: "#2DD4BF", fontSize: 10.5, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -737,7 +738,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                <div style={{ color: "#A1A1AA", fontSize: 12, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
                  {ex.wodData.tipo}{ex.wodData.durataMin != null ? ` · ~${ex.wodData.durataMin} min` : ""} · <span style={{ color: ex.wodData.scaling === "rx" ? "#3FB950" : "#58A6FF" }}>{ex.wodData.scaling === "rx" ? "RX" : "Scaled"}</span>
                </div>
-               {ex.wodData.movimenti ? (
+               {ex.wodData.movimenti && ex.wodData.scaling !== "scaled" ? (
                  <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>
                    {ex.wodData.movimenti.map((m, i) => <div key={i}>• {testoEn(m)}</div>)}
                  </div>
@@ -749,7 +750,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                    ✓ {ex.wodData.risultato.tipo === "time" ? `${ex.wodData.risultato.min}:${String(ex.wodData.risultato.sec).padStart(2, "0")}` : `${ex.wodData.risultato.rounds} round${ex.wodData.risultato.reps ? ` +${ex.wodData.risultato.reps}` : ""}`}
                  </div>
                ) : (
-                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Risultato non ancora registrato — aprilo da Altro › Conditioning per salvarlo.</div>
+                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Risultato non ancora registrato — aprilo da Altro › Condizionamento › WOD per salvarlo.</div>
                )}
              </div>
            </div>

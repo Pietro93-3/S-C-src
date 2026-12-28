@@ -60,13 +60,18 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
   const startTs = conditioningModal?.timerStartTs ?? null;
   const marks = conditioningModal?.rounds || [];
   const setRunning = (v) => setConditioningModal(p => ({ ...p, timerRunning: typeof v === "function" ? v(p?.timerRunning) : v }));
-  const [elapsed, setElapsed] = useState(() => startTs ? Math.floor((Date.now() - startTs) / 1000) : 0);
+  const [elapsed, setElapsed] = useState(() => !startTs ? 0 : running ? Math.floor((Date.now() - startTs) / 1000) : (conditioningModal?.timerFermoA ?? 0));
   const beepedRef = useRef(new Set());
 
   useEffect(() => {
     if (startTs && !running) return;
     if (startTs) setElapsed(Math.floor((Date.now() - startTs) / 1000));
   }, [startTs]);
+
+  // Il punto in cui è fermo: senza, uscire e rientrare contava anche la pausa
+  useEffect(() => {
+    if (startTs && !running) setConditioningModal(p => (p?.timerFermoA === elapsed ? p : { ...p, timerFermoA: elapsed }));
+  }, [startTs, running, elapsed]);
 
   useEffect(() => {
     if (!running || !startTs) return;
@@ -165,7 +170,7 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
         {/* Prima il comando, poi l'audio: se lo sblocco audio fallisce (su iOS
             può succedere) la pausa è già stata applicata. */}
-        <button onClick={() => { setConditioningModal(p => { const nowRunning = !p?.timerRunning; return { ...p, timerRunning: nowRunning, timerStartTs: nowRunning ? (p?.timerStartTs ? Date.now() - elapsed * 1000 : Date.now() + PREP_SEC * 1000) : p?.timerStartTs }; }); sbloccaAudio(); }}
+        <button onClick={() => { setConditioningModal(p => { const nowRunning = !p?.timerRunning; return { ...p, timerWodId: wod.id, timerRunning: nowRunning, timerStartTs: nowRunning ? (p?.timerStartTs ? Date.now() - elapsed * 1000 : Date.now() + PREP_SEC * 1000) : p?.timerStartTs }; }); sbloccaAudio(); }}
           style={{ flex: 2, background: running ? "#2A2A2E" : colore, color: running ? "#aaa" : "#0A0A0B", border: "none", borderRadius: 10, padding: "12px", fontWeight: 900, fontSize: 14, cursor: "pointer", fontFamily: "inherit", transition: "all 200ms ease" }}>
           {running ? "⏸ Pausa" : startTs ? "▶ Riprendi" : "▶ Avvia"}
         </button>
@@ -188,11 +193,14 @@ function ResultInput({ wod, onSave, suggestedRounds = 0 }) {
   // I round contati col tap durante l'AMRAP finiscono già compilati qui.
   useEffect(() => { if (suggestedRounds > 0) setRounds(String(suggestedRounds)); }, [suggestedRounds]);
   const timeBased = isTimeBased(wod);
-  const canSave = timeBased ? (min !== "" || sec !== "") : (rounds !== "" || reps !== "");
+  const intero = v => Math.max(0, Math.floor(Number(v) || 0));
+  const totSec = intero(min) * 60 + intero(sec);
+  // 0:00 sarebbe il miglior tempo di sempre
+  const canSave = timeBased ? totSec > 0 : intero(rounds) + intero(reps) > 0;
   const doSave = () => {
     const risultato = timeBased
-      ? { tipo: "time", min: Number(min) || 0, sec: Number(sec) || 0 }
-      : { tipo: "rounds", rounds: Number(rounds) || 0, reps: Number(reps) || 0 };
+      ? { tipo: "time", min: Math.floor(totSec / 60), sec: totSec % 60 }
+      : { tipo: "rounds", rounds: intero(rounds), reps: intero(reps) };
     onSave(wod, scaling, risultato);
     setMin(""); setSec(""); setRounds(""); setReps("");
   };
@@ -236,6 +244,7 @@ export function WodPanel() {
     removeWod,
     wodLog,
     todayKeyNow,
+    selectedDay,
     setSessions,
     setView,
     setTimerDkey,
@@ -262,8 +271,11 @@ export function WodPanel() {
   const tab = stato.tab || "famosi";
   const setTab = t => setConditioningModal(p => ({ ...p, tab: t, wod: null, addScaling: null }));
   const selectedWod = stato.wod || null;
-  const selectWod = w => setConditioningModal(p => ({ ...p, wod: p?.wod?.id === w.id ? null : w, addScaling: null }));
-  const reroll = () => setConditioningModal(p => ({ ...p, wod: generateRandomWOD(Date.now()), addScaling: null, timerRunning: false, timerStartTs: null }));
+  // Il cronometro e i round contati sono del WOD su cui si è premuto Avvia: aprendone
+  // un altro non devono passare a lui.
+  const timerPulito = (p, id) => (p?.timerWodId && p.timerWodId !== id ? { timerRunning: false, timerStartTs: null, timerFermoA: null, timerWodId: null, rounds: [] } : {});
+  const selectWod = w => setConditioningModal(p => (p?.wod?.id === w.id ? { ...p, wod: null, addScaling: null } : { ...p, ...timerPulito(p, w.id), wod: w, addScaling: null }));
+  const reroll = () => setConditioningModal(p => ({ ...p, wod: generateRandomWOD(Date.now()), addScaling: null, timerRunning: false, timerStartTs: null, timerFermoA: null, timerWodId: null, rounds: [] }));
 
   const lvlIdx = null;
   const todayKey = todayKeyNow();
@@ -312,8 +324,8 @@ export function WodPanel() {
 
           {isRandom ? (
             <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.7 }}>
-              <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: 4 }}>{wod.schema}</div>
-              {wod.movimenti.map((m, i) => <div key={i}>• {testoEn(m)}</div>)}
+              <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: 4 }}>{wod.tipo === "AMRAP" ? `Più giri possibili in ${wod.durataMin} minuti` : `Un giro nel minor tempo possibile, al massimo ${wod.durataMin} minuti`}</div>
+              {(chosenScaling === "scaled" ? wod.scaled.split(" — ")[0].split(", ") : wod.movimenti).map((m, i) => <div key={i}>• {testoEn(m)}</div>)}
             </div>
           ) : (
             <div style={{ display: "grid", gap: 6 }}>
@@ -349,7 +361,7 @@ export function WodPanel() {
 
         {/* ── Zona 2: il timer, protagonista ── */}
         <div style={{ padding: "0 14px" }}>
-          <WodTimer key="wod-timer" wod={wod} conditioningModal={conditioningModal} setConditioningModal={setConditioningModal} />
+          <WodTimer key={`wod-timer-${wod.id}`} wod={wod} conditioningModal={conditioningModal} setConditioningModal={setConditioningModal} />
         </div>
 
         {/* ── Zona 3: azioni ── */}
@@ -365,7 +377,7 @@ export function WodPanel() {
             {advice.note ? ` — ${advice.note}` : ""}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={() => { addWodToDay(todayKey, wod, chosenScaling); setView("calendar"); }}
+            <button onClick={() => { addWodToDay(selectedDay || todayKey, wod, chosenScaling); setView("calendar"); }}
               style={{ flex: 1, background: "rgba(207,240,50,0.14)", color: "#CFEF32", border: "1px solid rgba(207,240,50,0.5)", borderRadius: 10, padding: "12px 8px", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
               + Aggiungi al diario
             </button>
@@ -374,7 +386,7 @@ export function WodPanel() {
               ▶ Avvia col timer
             </button>
           </div>
-          <ResultInput key="result-input" wod={wod} onSave={saveWodResult} suggestedRounds={wod.tipo === "AMRAP" ? (conditioningModal?.rounds || []).length : 0} />
+          <ResultInput key={`result-${wod.id}`} wod={wod} onSave={saveWodResult} suggestedRounds={wod.tipo === "AMRAP" ? (conditioningModal?.rounds || []).length : 0} />
         </div>
       </div>
     );
@@ -451,7 +463,8 @@ export function WodPanel() {
           return wodNames.map(nome => {
             const entries = byWod[nome];
             const colore = tipoColore(entries[0].tipo);
-            const prEntry = bestResult(wodLog, entries[0].wodId);
+            // Quelli generati sono lavori diversi con lo stesso nome: niente record in comune
+            const prEntry = entries[0].wodId?.startsWith("random_") ? null : bestResult(wodLog, entries[0].wodId);
             return (
               <div key={nome} style={{ background: "#1A1A1E", borderRadius: 12, padding: "12px 14px", marginBottom: 10, border: "1px solid #26262B" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
