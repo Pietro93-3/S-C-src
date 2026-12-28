@@ -69,11 +69,23 @@ export function caricoSpostato(s, ex, sess, pesoAlGiorno) {
   return s.ts || s.eseguita || s.sforzo || (s.rir !== "" && s.rir != null) ? pesoAlGiorno : null;
 }
 
+// Un test dei massimali più basso del previsto, che l'utente ha scelto di usare
+// (`riparti`): per quell'esercizio le serie dei giorni prima non contano più.
+// → { [chiave]: "YYYY-MM-DD" }, l'ultimo fino a `oggi`
+export function ripartenze(sessions = {}, oggi = oggiChiave()) {
+  const out = {};
+  for (const [data, sess] of Object.entries(sessions || {})) {
+    if (data > oggi) continue;
+    for (const ex of sess?.sessione || []) if (ex.riparti) { const k = chiaveEsercizio(ex.nome); if (!(out[k] > data)) out[k] = data; }
+  }
+  return out;
+}
+
 // Riferimenti ricavati dai log. Ritorna { [lift]: { valore, data } } con il
 // migliore per ciascun lift e il giorno in cui è stato ottenuto.
 export function riferimentiDaiLog(sessions = {}, { profile = {}, bwLog = null, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
   const oggi = todayKey || oggiChiave();
-  const dal = giorniPrima(oggi, giorni);
+  const dal = giorniPrima(oggi, giorni), daCapo = ripartenze(sessions, oggi);
   const out = {};
   for (const [data, sess] of Object.entries(sessions || {})) {
     if (data < dal || data > oggi) continue;
@@ -84,7 +96,7 @@ export function riferimentiDaiLog(sessions = {}, { profile = {}, bwLog = null, g
       // ma si fanno più leggere, e prenderle per riferimento abbasserebbe tutti i
       // carichi dei metodi.
       const lift = LIFT_DA_NOME[String(ex.nome || "").trim().toLowerCase()];
-      if (!lift) continue;
+      if (!lift || data < daCapo[lift]) continue;
       for (const s of ex.serie || []) {
         const reps = Number(s.reps);
         if (!reps || reps > REPS_MAX_STIMA || !serieSvolta(s, ex, sess)) continue;
@@ -180,7 +192,7 @@ export function riferimentiTutti(sessions = {}, profile = {}, { todayKey, bwLog 
 // `storico` è la migliore serie dell'ultima seduta utile fuori finestra.
 export function indiceEsercizi(sessions = {}, { profile = {}, bwLog = null, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
   const oggi = todayKey || oggiChiave();
-  const dal = giorniPrima(oggi, giorni);
+  const dal = giorniPrima(oggi, giorni), daCapo = ripartenze(sessions, oggi);
   const out = {};
   for (const data of Object.keys(sessions || {}).sort()) {
     if (data > oggi) continue;
@@ -188,6 +200,7 @@ export function indiceEsercizi(sessions = {}, { profile = {}, bwLog = null, gior
     const peso = bodyweightAt(bwLog, profile, data);
     for (const ex of sess?.sessione || []) {
       const k = chiaveEsercizio(ex.nome);
+      if (data < daCapo[k]) continue;
       for (const s of ex.serie || []) {
         const reps = Number(s.reps);
         if (!(reps > 0) || reps > REPS_MAX_INDICATIVA || !serieSvolta(s, ex, sess)) continue;

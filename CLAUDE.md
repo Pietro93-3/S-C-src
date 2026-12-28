@@ -155,6 +155,8 @@ src/
   (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
   (classe `tocco`), non si conta sul fatto che su Android funzioni.
+- **Test dei massimali** (`lib/testMassimale.js`, `TestMaxView`): in corso sta in `pb_test_max`. Finisce nel diario come serie normali;
+  `ex.riparti` = da quel giorno le serie di prima non contano più per quell'esercizio (`ripartenze`).
 - **Un massimale solo per esercizio**: in Progressi viene da `lib/statsAlzate.js` ed è lo stesso
   dei carichi di riferimento (30 giorni, solo serie svolte, trazioni e dip col peso di quel
   giorno). Non tornare a mostrare accanto il valore del profilo o il record come se fossero lui.

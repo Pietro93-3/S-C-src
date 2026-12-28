@@ -137,6 +137,14 @@ export function recuperoDopoAggiunta(sess, dkey, ei) {
   return ultima && ultima.ei === ei ? avviaRecupero(sess, dkey, ultima.ei, ultima.si, ultima.ts) : false;
 }
 
+// Una pausa senza seduta (test dei massimali): stessa voce nella barra, stesso avviso
+export function avviaPausa(nome, sec) {
+  if (prefRecupero().off || timerOccupato(getTimerSession())) return false;
+  const chiave = `${nome}|test`;
+  metti({ dkey: "", ei: -1, si: -1, serieId: null, nome, chiave, startTs: Date.now(), sec: prefRecupero().tempi[chiave] ?? sec });
+  return true;
+}
+
 export function togliRecuperoDi(dkey, ei, si, serieId) {
   const r = getRecupero();
   if (r && r.dkey === dkey && (serieId && r.serieId ? r.serieId === serieId : r.ei === ei && r.si === si)) fermaRecupero();

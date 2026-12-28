@@ -45,12 +45,14 @@ export function storicoEsercizi(sessions = {}, { profile = {}, bwLog = null, tod
         if (reps <= REPS_MAX_STIMA) g.forte = Math.max(g.forte, stima);
         if (reps <= REPS_MAX_INDICATIVA) g.medio = Math.max(g.medio, stima);
       }
+      if (ex.riparti) g.riparti = true;
       if (!g.serie.length && !g.rip && !g.sec) continue;
       const v = (out[k] ||= { nome: ex.nome, zavorra: eZavorrato(ex.nome), giorni: [] });
       const ultimo = v.giorni.at(-1);
       if (ultimo?.data === data) {                       // lo stesso esercizio due volte nel giorno
         for (const c of ["forte", "medio", "rip", "sec"]) ultimo[c] = Math.max(ultimo[c], g[c]);
         ultimo.serie.push(...g.serie);
+        if (g.riparti) ultimo.riparti = true;
       } else v.giorni.push(g);
     }
   }
@@ -59,7 +61,9 @@ export function storicoEsercizi(sessions = {}, { profile = {}, bwLog = null, tod
 
 // Il numero che si vedeva a una certa data
 function valoreAl(giorni, data, metrica) {
-  const dal = giorniPrima(data, GIORNI_RIFERIMENTO);
+  // Come nei carichi: un test scelto come nuovo punto di partenza cancella i giorni prima
+  const test = giorni.filter(g => g.riparti && g.data <= data).at(-1)?.data || "";
+  const mese = giorniPrima(data, GIORNI_RIFERIMENTO), dal = test > mese ? test : mese;
   const w = giorni.filter(g => g.data >= dal && g.data <= data);
   const max = c => w.reduce((m, g) => Math.max(m, g[c]), 0);
   return metrica === "kg" ? max("forte") || max("medio") : max(metrica);

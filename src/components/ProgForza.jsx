@@ -255,6 +255,7 @@ export function ProgForza({ alzate, oggi }) {
       <Traguardi tipo="forza" alzate={alzate} oggi={oggi} />
       <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 24 }}>
         <RigaPagina label="Tutti gli altri esercizi" valore={altri.length || null} onClick={() => setPagina("altri")} />
+        <RigaPagina label="Fai un test dei massimali" onClick={() => ctx.setView("testmax")} />
         <RigaPagina label="Livello ed equilibrio" onClick={() => setPagina("livello")} ultima />
       </div>
     </>
