@@ -3,7 +3,7 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 
-  export function InlineSetCard({ s, si, dkey, ei, isAmrap, prev, timed, fatta = false, futuro = false }) {
+  export function InlineSetCard({ s, si, dkey, ei, isAmrap, prev, timed, fatta = false, futuro = false, record = null }) {
   const {
     SFORZO,
     setSetPopup,
@@ -84,7 +84,7 @@ import { useAppContext } from "../store/AppContext.jsx";
  };
  const openPopup = () => {
    flushPending();
-   setSetPopup({ di: dkey, ei, si, kg: s.kg, reps: s.reps, sforzo: s.sforzo || "normal", rir: s.rir ?? "", nota: s.nota || "", prevKg: prevValid ? prev.kg : null, prevReps: prevValid ? prev.reps : null });
+   setSetPopup({ di: dkey, ei, si, kg: s.kg, reps: s.reps, sforzo: s.sforzo || "normal", rir: s.rir ?? "", nota: s.nota || "", prevKg: prevValid ? prev.kg : null, prevReps: prevValid ? prev.reps : null, record: done ? record : null });
  };
  const sf = s.sforzo ? SFORZO[s.sforzo] : null;
  const inputStyle = (filled) => ({
@@ -120,6 +120,12 @@ import { useAppContext } from "../store/AppContext.jsx";
        role="button" tabIndex={0} aria-label="Cambia livello di sforzo"
        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleSforzo(); } }}
        style={{ position: "absolute", top: 6, left: 6, width: 13, height: 13, borderRadius: "50%", background: sf ? sf.color : "#444", cursor: "pointer", border: "2px solid #242428", boxSizing: "content-box", padding: 2 }} />
+     {done && record && (
+       <span role="img" aria-label={`Nuovo record: ${record}`} title={`Nuovo record: ${record}`}
+         style={{ position: "absolute", top: 5, left: 0, right: 0, margin: "0 auto", width: 16, height: 16, pointerEvents: "none" }}>
+         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ display: "block" }}><path fill="#CFEF32" d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z" /></svg>
+       </span>
+     )}
      {/* menu serie completo (RIR/note/elimina) */}
      <span onClick={openPopup}
        style={{ position: "absolute", top: 3, right: 5, color: "#8B9199", fontSize: 15, cursor: "pointer", lineHeight: 1, padding: 2 }}>⋯</span>

@@ -115,6 +115,9 @@ src/
   proposito, così non entra nei backup. Chrome su Android non condivide i `.json`: si mandano come `.txt`.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
   suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie.
+- **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni
+  sono un'altra cosa e vanno chiamati così.
+- **Record** (`lib/recordSerie.js`): la stellina si calcola, non si salva.
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
   descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
   formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.

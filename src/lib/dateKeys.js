@@ -21,6 +21,12 @@ export function giorniPrima(chiave, n) {
   return chiaveData(d);
 }
 
+// Il lunedì della settimana di `chiave`: le settimane vanno da lunedì a domenica.
+export function lunediDi(chiave) {
+  const k = chiave || oggiChiave();
+  return giorniPrima(k, (new Date(k + "T00:00:00").getDay() + 6) % 7);
+}
+
 // Giorni di distanza fra due chiavi, positivo se `a` precede `b`.
 export function giorniTra(a, b) {
   return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);

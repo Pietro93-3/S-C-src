@@ -11,7 +11,7 @@
 // e una quota minore ad alta, non un blocco unico a intensità media.
 import { CARDIO_TYPES } from "../data/cardio.js";
 import { minutiCardioPerGiorno } from "./caricoAcutoCronico.js";
-import { giorniPrima } from "./dateKeys.js";
+import { giorniPrima, lunediDi } from "./dateKeys.js";
 
 export const LINEE_GUIDA = { moderatiMin: 150, moderatiMax: 300 };
 
@@ -19,7 +19,7 @@ const LABEL_TIPO = Object.fromEntries(CARDIO_TYPES.map(t => [t.id, t.label]));
 
 const minutiDi = (e) => (Number(e.durataMin) || 0) + (Number(e.durataSec) || 0) / 60;
 
-// RIEPILOGO su una finestra di giorni: minuti per intensità, sessioni, km per tipo.
+// RIEPILOGO su una finestra di giorni (o da `dal` a todayKey): minuti per intensità, sessioni, km per tipo.
 //
 // Il lavoro aerobico nell'app arriva da tre strade, e vanno lette tutte e tre o
 // il riepilogo dice "niente" a chi si è appena allenato:
@@ -29,8 +29,8 @@ const minutiDi = (e) => (Number(e.durataMin) || 0) + (Number(e.durataSec) || 0) 
 // Dove manca l'intensità (sedute dei protocolli, corse delle versioni vecchie) contano nel volume totale e, non
 // potendo sapere quanto fossero dure, restano fuori dal conteggio della soglia
 // esattamente come il lavoro facile.
-export function riepilogoCardio(cardioLog = {}, { giorni = 28, todayKey, sessions = {} } = {}) {
-  const da = giorniPrima(todayKey, giorni - 1);
+export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, sessions = {} } = {}) {
+  const da = dal || giorniPrima(todayKey, giorni - 1);
   const perIntensita = { facile: 0, moderata: 0, intensa: 0 };
   const perTipo = {};
   let sessioni = 0, minuti = 0, km = 0, minutiSenzaIntensita = 0;
@@ -120,20 +120,32 @@ export function distribuzioneIntensita(perIntensita = {}) {
   let commento;
   if (quotaFacile >= 75) commento = "distribuzione polarizzata: la base è ampia";
   else if (quotaFacile >= 50) commento = "poco lavoro facile: la base aerobica cresce piano";
+  else if (intensa <= moderata) commento = "quasi tutto a intensità media: aggiungi lavoro facile per la base";
   else commento = "quasi tutto ad alta intensità: recupero a rischio";
   return { totale: Math.round(totale), quotaFacile, quotaAlta, commento };
 }
 
-// SERIE STORICA per settimana, dalla più vecchia alla più recente.
+// LA SETTIMANA DI ADESSO e il tuo solito. "Questa settimana" parte da lunedì: con
+// gli ultimi sette giorni, di lunedì mostrava il cardio di quella prima. La media
+// è sulle quattro settimane intere già chiuse, o i primi giorni la abbasserebbero.
+export function settimanaCardio(cardioLog = {}, { todayKey, sessions = {} } = {}) {
+  const lunedi = lunediDi(todayKey);
+  const questa = riepilogoCardio(cardioLog, { giorni: 7, dal: lunedi, todayKey, sessions });
+  const prima = riepilogoCardio(cardioLog, { giorni: 28, todayKey: giorniPrima(lunedi, 1), sessions });
+  return { fatti: questa.equivalentiSettimana, minuti: questa.minuti, media: prima.equivalentiSettimana };
+}
+
+// SERIE STORICA per settimana (lunedì–domenica), dalla più vecchia a quella in corso.
 export function minutiPerSettimana(cardioLog = {}, { settimane = 8, todayKey, sessions = {} } = {}) {
   const out = [];
   const perGiorno = Object.entries(minutiCardioPerGiorno(cardioLog, sessions));
   for (let i = settimane - 1; i >= 0; i--) {
-    const fine = giorniPrima(todayKey, i * 7);
-    const inizio = giorniPrima(fine, 6);
+    const inizio = giorniPrima(lunediDi(todayKey), i * 7);
+    const domenica = giorniPrima(inizio, -6);
+    const fine = todayKey && domenica > todayKey ? todayKey : domenica;
     let minuti = 0;
     for (const [data, m] of perGiorno) if (data >= inizio && data <= fine) minuti += m;
-    out.push({ fine, minuti: Math.round(minuti) });
+    out.push({ inizio, fine, minuti: Math.round(minuti) });
   }
   return out;
 }

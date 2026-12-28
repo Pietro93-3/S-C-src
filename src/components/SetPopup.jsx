@@ -14,7 +14,7 @@ import { useAppContext } from "../store/AppContext.jsx";
   } = useAppContext();
 
  if (!setPopup) return null;
- const { di, ei, si, kg, reps, sforzo, rir, nota, prevKg, prevReps } = setPopup;
+ const { di, ei, si, kg, reps, sforzo, rir, nota, prevKg, prevReps, record } = setPopup;
  const set = (patch) => setSetPopup(p => ({ ...p, ...patch }));
  const save = () => {
    // Stessa regola di InlineSetCard: kg/reps non positivi non vengono mai persistiti.
@@ -42,6 +42,7 @@ import { useAppContext } from "../store/AppContext.jsx";
            <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: prevKg != null ? 8 : 12 }}>{nomeEn(sessions[di]?.sessione[ei]?.nome)}</div>
          </div>
        </div>
+       {record && <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginBottom: 12 }}>★ Record: {record}</div>}
        {prevKg != null && (
          <div onClick={() => set({ kg: String(prevKg), reps: String(prevReps ?? reps) })}
            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(207,240,50,0.08)", border: "1px solid rgba(207,240,50,0.3)", borderRadius: 8, padding: "6px 10px", marginBottom: 12, cursor: "pointer" }}>

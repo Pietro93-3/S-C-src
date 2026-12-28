@@ -24,6 +24,7 @@ import { FinisherCard, StrisciaFinisher } from "./FinisherCard.jsx";
 import { eFinisher, FINISHER_FONDO } from "../lib/finisher.js";
 import { PannelloCarichi } from "./PannelloCarichi.jsx";
 import { Riscaldamento } from "./Riscaldamento.jsx";
+import { recordDelGiorno } from "../lib/recordSerie.js";
 import { riscaldamento } from "../lib/riscaldamento.js";
 
 // ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
@@ -282,6 +283,8 @@ import { oggiChiave } from "../lib/dateKeys.js";
     () => indiceEsercizi(sessions, { profile, bwLog }),
     [sessions, profile, bwLog]
   );
+
+  const recordOggi = useMemo(() => recordDelGiorno(sessions, dkey, { profile, bwLog }), [sessions, dkey, profile, bwLog]);
 
   const [rmOpenMap, setRmOpenMap] = useState({});
   const [riscOpenMap, setRiscOpenMap] = useState({});
@@ -772,7 +775,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                const isAmrap = s.amrap || ex.amrap;
                const prev = lastSerie ? (lastSerie[si] || lastSerie[lastSerie.length - 1]) : null;
                return <InlineSetCard key={s._id ?? si} s={s} si={si} dkey={dkey} ei={ei} isAmrap={isAmrap} prev={prev} timed={isTimedExercise(ex.nome)}
-                 fatta={serieDaMostrareFatta(s, ex, sess)} futuro={dkey > oggiChiave()} />;
+                 fatta={serieDaMostrareFatta(s, ex, sess)} futuro={dkey > oggiChiave()} record={recordOggi[`${ei}-${si}`]} />;
              });
 
              // ── Banner Test AMRAP (Titano 2/4): ricalcolo del 1RM dal risultato ──
