@@ -11,7 +11,7 @@
 // IMPORTANTE: CACHE_VERSION va incrementata a ogni release del progetto. È l'unico modo per far sì
 // che il browser scarichi il nuovo sw.js (lo confronta byte per byte con quello già installato: se
 // il file è identico, anche con codice diverso altrove, NON lo considera un aggiornamento).
-const CACHE_VERSION = "v95";
+const CACHE_VERSION = "v96";
 const CACHE_NAME = `powerbuilding-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -22,8 +22,8 @@ const PRECACHE_URLS = [
   "./assets/index.js",
   "./assets/index.css",
   "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
+  "./icona-192.png",
+  "./icona-512.png",
 ];
 
 self.addEventListener("install", (event) => {
