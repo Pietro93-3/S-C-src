@@ -436,7 +436,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
              <IconPlus size={14} /> Aggiungi
            </button>
          </div>
-         <button onClick={() => setCopyFrom({ toKey: dkey })}
+         <button className="tocco" onClick={() => setCopyFrom({ toKey: dkey })}
            style={{ display: "inline-flex", alignItems: "center", gap: 5, margin: "12px auto 0", background: "transparent", color: "#A3A9B1", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
            <IconCopy size={14} /> Copia da un altro giorno
          </button>
@@ -684,13 +684,13 @@ import { oggiChiave } from "../lib/dateKeys.js";
                    {(() => {
                      const conf = timerDi(ex);
                      return (
-                       <button onClick={() => apriTimerCond(ex)}
+                       <button className="tocco" onClick={() => apriTimerCond(ex)}
                          style={{ background: "rgba(207,239,50,0.14)", border: "1px solid rgba(207,239,50,0.5)", borderRadius: 6, color: "#CFEF32", fontSize: 13, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
                          ▶ {etichettaTimer(conf)}
                        </button>
                      );
                    })()}
-                   <button onClick={() => setSwapCond(ei)}
+                   <button className="tocco" onClick={() => setSwapCond(ei)}
                      style={{ background: "transparent", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 6, color: "#CFEF32", fontSize: 13, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
                      <IconSwap size={13} /> Sostituisci
                    </button>
@@ -1117,7 +1117,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
          <IconPlus size={16} /> Aggiungi
        </button>
      </div>
-     <button onClick={() => setCopyFrom({ toKey: dkey })}
+     <button className="tocco" onClick={() => setCopyFrom({ toKey: dkey })}
        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, background: "transparent", color: "#A3A9B1", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
        <IconCopy size={14} /> Copia da un altro giorno
      </button>

@@ -113,13 +113,15 @@ import { useAppContext } from "../store/AppContext.jsx";
    updateSet(dkey, ei, si, patch);
    try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* no-op */ }
  };
+ const angolo = { position: "absolute", top: -8, width: 43, height: 40, padding: 0, background: "transparent", border: "none", cursor: "pointer", zIndex: 1 };
  return (
    <div className={pulse ? "set-saved-pulse" : undefined} style={{ minWidth: 78, padding: futuro ? "6px" : "6px 6px 0", paddingTop: 24, borderRadius: 8, background: isAmrap ? "rgba(207,240,50,0.12)" : done ? "rgba(63,185,80,0.10)" : "#242428", border: isAmrap ? "1px solid rgba(207,240,50,0.5)" : done ? "1px solid rgba(63,185,80,0.45)" : "1px solid #222226", textAlign: "center", position: "relative", transition: "background 140ms ease, border-color 140ms ease" }}>
      {/* pallino sforzo: tap per ciclare */}
-     <span onClick={cycleSforzo} title="Tocca per cambiare lo sforzo"
-       role="button" tabIndex={0} aria-label="Cambia livello di sforzo"
-       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleSforzo(); } }}
-       style={{ position: "absolute", top: 6, left: 6, width: 13, height: 13, borderRadius: "50%", background: sf ? sf.color : "#444", cursor: "pointer", border: "2px solid #242428", boxSizing: "content-box", padding: 2 }} />
+     {/* Il cerchio è piccolo, l'area da toccare no: su iPhone il dito deve cadere
+         proprio dentro, Chrome su Android invece aggancia il bersaglio più vicino. */}
+     <button type="button" onClick={cycleSforzo} aria-label="Cambia livello di sforzo" style={{ ...angolo, left: -4 }}>
+       <span style={{ position: "absolute", top: 13, left: 12, width: 17, height: 17, borderRadius: "50%", background: sf ? sf.color : "#4A4A50" }} />
+     </button>
      {done && record && (
        <span role="img" aria-label={`Nuovo record: ${record}`} title={`Nuovo record: ${record}`}
          style={{ position: "absolute", top: 5, left: 0, right: 0, margin: "0 auto", width: 16, height: 16, pointerEvents: "none" }}>
@@ -127,8 +129,9 @@ import { useAppContext } from "../store/AppContext.jsx";
        </span>
      )}
      {/* menu serie completo (RIR/note/elimina) */}
-     <span onClick={openPopup}
-       style={{ position: "absolute", top: 3, right: 5, color: "#8B9199", fontSize: 15, cursor: "pointer", lineHeight: 1, padding: 2 }}>⋯</span>
+     <button type="button" onClick={openPopup} aria-label="Apri la serie" style={{ ...angolo, right: -4 }}>
+       <span style={{ position: "absolute", top: 13, right: 11, color: "#8B9199", fontSize: 15, lineHeight: 1 }}>⋯</span>
+     </button>
      {isAmrap ? (
        // Il carico va visto prima di sollevarlo: con la sola scritta AMRAP
        // bisognava aprire il menu per sapere quanto mettere sul bilanciere.

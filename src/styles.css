@@ -96,6 +96,11 @@ button:active:not(:disabled) {
   transform: scale(0.97);
   filter: brightness(0.92);
 }
+/* Bersaglio più grande del disegno. Safari su iPhone vuole il dito dentro l'elemento,
+   Chrome su Android aggancia il più vicino: un tasto da 24px "su Android va". */
+.tocco { position: relative; }
+.tocco::after { content: ""; position: absolute; inset: -9px -4px; }
+.tocco-largo::after { inset: -14px; }
 /* Hover (solo dispositivi con puntatore: non interferisce col touch) */
 @media (hover: hover) {
   button:hover:not(:disabled) {

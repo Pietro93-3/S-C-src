@@ -30,8 +30,8 @@ export function NutriAndamento({ stima, direzione, kgSettPiano, consiglio, onApp
     <div style={{ height: spaceUi.block }} />
     <BilancioTab stima={stima} foodLog={foodLog} target={kcalTarget} oggiKey={oggiKey} />
   </>);
-  if (pagina === "consumo") return interna("Quanto consumi", <DispendioTab foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
-    obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} waistLog={waistLog} />);
+  if (pagina === "consumo") return interna("Quanto consumi", <DispendioTab stima={stima} foodLog={foodLog} bwLog={bwLog} profile={profile} todayKeyNow={todayKeyNow}
+    obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} />);
 
   const verdetto = verdettoPeso({ stima, direzione, kgSettPiano });
   const media = mediaKcal(k => totaliVoci(foodLog[k] || []).kcal, oggiKey, giorniPrima);

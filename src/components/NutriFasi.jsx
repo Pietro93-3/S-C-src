@@ -6,7 +6,7 @@
 // con quello atteso dalla fase.
 import { useState } from "react";
 import { IconClose } from "./icons.jsx";
-import { FASI, LIVELLI_ESPERIENZA, LIMITE_KCAL_KG, calcolaFase, verificaAndamento, progressoFase, suggerimentoAggiustamento } from "../lib/fasiNutrizionali.js";
+import { FASI, LIVELLI_ESPERIENZA, calcolaFase, verificaAndamento, progressoFase } from "../lib/fasiNutrizionali.js";
 import { diagnosiFase } from "../lib/diagnosiFase.js";
 
 const LIME = "#CFEF32", C_CARB = "#2BC4A3", C_PROT = "#5B8DFF", C_GRAS = "#E98B5B", ACQUA = "#2DD4BF";
@@ -15,19 +15,9 @@ const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius
 const lbl = { fontSize: 13, color: "#8B9199", marginBottom: 4 };
 const titolo = { ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700 };
 
-// Applicando una correzione alle calorie i macro vanno ricalcolati: le proteine
-// restano legate al peso, i grassi alla quota della fase, i carboidrati assorbono
-// la differenza — è lì che ha senso togliere o aggiungere energia.
-function macroPerKcal(kcal, calcolo, peso) {
-  const prot = Math.round(peso * calcolo.fase.protPerKg);
-  const gras = Math.max(Math.round(peso * 0.5), Math.round(kcal * (calcolo.fase.grassiPct / 100) / 9));
-  const carb = Math.max(0, Math.round((kcal - prot * 4 - gras * 9) / 4));
-  return { carb, prot, gras };
-}
-
 const COL_FASE = { massa: "#B47FE0", definizione: "#58A6FF", minicut: "#F0883E", dietbreak: ACQUA, reverse: "#3FB950", mantenimento: "#A3A9B1", ricomposizione: LIME };
 
-export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKgSett, nutriGoals, onApplica, bwLog = {}, foodLog = {}, oggiKey, onCambiaPartenza }) {
+export function FaseNutrizionale({ profile, stima, mantenimento, consiglio, onConsiglio, nutriGoals, onApplica, bwLog = {}, foodLog = {}, oggiKey, onCambiaPartenza }) {
   const [aperto, setAperto] = useState(false);
   const [modificaData, setModificaData] = useState(false);
   const faseId = nutriGoals?.fase || null;
@@ -37,16 +27,18 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
   const peso = Number(profile?.weight) || 0;
   const sesso = profile?.sex === "F" ? "F" : "M";
   // Il fabbisogno reale misurato è più affidabile della formula: si preferisce quello
-  const base = tdeeReale > 0 ? tdeeReale : tdeeTeorico;
-  const daMisura = tdeeReale > 0;
+  const base = mantenimento;
+  const daMisura = !!stima?.pronto;
+  const massaGrassa = daMisura ? stima.massaGrassa : null;
 
   const calcolo = faseId && base > 0 && peso > 0
-    ? calcolaFase({ faseId, livello, tdee: base, pesoKg: peso, sesso, settimanaReverse })
+    ? calcolaFase({ faseId, livello, tdee: base, pesoKg: peso, sesso, settimanaReverse, massaGrassa })
     : null;
   // Progresso misurato dal giorno di partenza della fase, non su una finestra mobile
   const prog = calcolo ? progressoFase({ bwLog, faseDal: nutriGoals?.faseDal, oggiKey, calcolo }) : null;
-  // Se la fase ha una partenza, il confronto usa il suo andamento reale
-  const trendDaUsare = prog?.pronto && prog.trendKgSett != null ? prog.trendKgSett : trendRealeKgSett;
+  // L'andamento è quello del peso di tendenza: la retta sulle pesate, nelle prime
+  // settimane, misura soprattutto acqua. Prima di due settimane non si giudica.
+  const trendDaUsare = daMisura && (prog?.giorni ?? 0) >= 14 ? stima.pendenzaKgSett : null;
   const andamento = calcolo ? verificaAndamento({ calcolo, trendRealeKgSett: trendDaUsare }) : null;
   // Diagnosi della fase: stallo, aderenza mancata, deficit troppo lungo.
   const diagnosi = calcolo ? diagnosiFase({ calcolo, prog, foodLog, obiettivoKcal: nutriGoals?.kcal || calcolo.kcal, oggiKey }) : null;
@@ -58,8 +50,6 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
   // Senza i dati del profilo la card non ha nulla da dire, e la richiesta di
   // compilarli è già scritta nella card qui sopra: ripeterla sarebbe rumore.
   if (peso <= 0 || base <= 0) return null;
-
-  const limite = Math.round(peso * LIMITE_KCAL_KG[sesso] / 10) * 10;
 
   return (
     <div style={{ ...card, padding: 14, marginBottom: 12, borderColor: calcolo ? `${COL_FASE[faseId]}55` : "#2A2A2E" }}>
@@ -216,19 +206,14 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
           {/* Correzione proposta quando l'andamento si scosta da quello atteso */}
           {(() => {
             if (diagnosiSostituisce) return null;
-            const sugg = suggerimentoAggiustamento({ calcolo, prog, kcalAttuali: nutriGoals?.kcal });
-            if (!sugg?.serve) return null;
+            if (!consiglio) return null;
             return (
               <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(207,240,50,0.06)", border: `1px solid ${LIME}44` }}>
-                <div style={{ fontSize: 13, color: "#F2F3F5", lineHeight: 1.5 }}>{sugg.testo}</div>
-                <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>{sugg.dettaglio}</div>
-                <button onClick={() => onApplica({
-                  kcal: sugg.nuoveKcal,
-                  ...macroPerKcal(sugg.nuoveKcal, calcolo, peso),
-                  fase: faseId, livello, settimanaReverse,
-                })}
+                <div style={{ fontSize: 13, color: "#F2F3F5", lineHeight: 1.5 }}>{consiglio.saturato ? consiglio.motivo : `Porta l'obiettivo a ${consiglio.target} kcal.`}</div>
+                <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>Adesso è {nutriGoals?.kcal} kcal, ne consumi circa {Math.round(base / 10) * 10}.</div>
+                <button onClick={onConsiglio}
                   style={{ width: "100%", marginTop: 9, background: LIME, color: "#1a1a00", border: "none", borderRadius: 9, padding: "9px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                  Applica {sugg.delta > 0 ? "+" : ""}{sugg.delta} kcal
+                  Applica {consiglio.delta > 0 ? "+" : ""}{consiglio.delta} kcal
                 </button>
               </div>
             );
@@ -256,7 +241,7 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
       )}
 
       {aperto && (
-        <SceltaFase attuale={faseId} livello={livello} peso={peso} sesso={sesso} base={base} limite={limite}
+        <SceltaFase attuale={faseId} livello={livello} peso={peso} sesso={sesso} base={base} massaGrassa={massaGrassa}
           settimanaReverse={settimanaReverse}
           onChiudi={() => setAperto(false)}
           onScegli={(id, liv, sett) => { onApplica({ fase: id, livello: liv, settimanaReverse: sett, soloSelezione: true }); setAperto(false); }} />
@@ -265,12 +250,12 @@ export function FaseNutrizionale({ profile, tdeeReale, tdeeTeorico, trendRealeKg
   );
 }
 
-function SceltaFase({ attuale, livello, peso, sesso, base, limite, settimanaReverse, onChiudi, onScegli }) {
+function SceltaFase({ attuale, livello, peso, sesso, base, massaGrassa, settimanaReverse, onChiudi, onScegli }) {
   const [sel, setSel] = useState(attuale || "mantenimento");
   const [liv, setLiv] = useState(livello);
   const [sett, setSett] = useState(String(settimanaReverse));
   const f = FASI.find(x => x.id === sel);
-  const anteprima = calcolaFase({ faseId: sel, livello: liv, tdee: base, pesoKg: peso, sesso, settimanaReverse: Number(sett) || 1 });
+  const anteprima = calcolaFase({ faseId: sel, livello: liv, tdee: base, pesoKg: peso, sesso, settimanaReverse: Number(sett) || 1, massaGrassa });
 
   return (
     <div onClick={onChiudi} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
@@ -326,7 +311,7 @@ function SceltaFase({ attuale, livello, peso, sesso, base, limite, settimanaReve
             </div>
             {anteprima.correttaAlLimite && (
               <div style={{ fontSize: 13, color: "#F85149", marginTop: 7, lineHeight: 1.5 }}>
-                Alzate al limite di sicurezza di {limite} kcal ({LIMITE_KCAL_KG[sesso]} kcal per kg).
+                Alzate al limite di sicurezza di {anteprima.limite} kcal.
               </div>
             )}
           </div>

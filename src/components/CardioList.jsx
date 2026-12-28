@@ -58,7 +58,7 @@ import { IconTrash } from "../components/icons.jsx";
                <RigaRecord testo={record[c.id]} />
              </div>
            </button>
-           <button onClick={() => removeCardio(dkey, c.id)} aria-label="Rimuovi attività"
+           <button onClick={() => removeCardio(dkey, c.id)} aria-label="Rimuovi attività" className="tocco"
              style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: "6px 14px 6px 6px" }}>
              <IconTrash size={17} />
            </button>

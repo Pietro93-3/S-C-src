@@ -1759,3 +1759,17 @@ Quello che questo sistema **non** fa, e che è bene sia scritto:
 Un sistema che dichiara i propri limiti è più utile di uno che promette
 precisione che non ha: l'utente che capisce cosa sta guardando prende decisioni
 migliori di quello a cui viene mostrato un numero senza contesto.
+
+---
+
+## Prove su tre anni (`coorti.mjs`)
+
+`simulazione.mjs` dura 180 giorni e genera i dati con le stesse formule del filtro:
+per questo non aveva visto i guasti che compaiono dopo. `coorti.mjs` fa vivere 14
+persone per tre anni fra definizione, mantenimento e massa, con un corpo che usa
+altre equazioni (Hall, Forbes, adattamento metabolico, glicogeno, ciclo, vacanze).
+
+    node docs/nutrizione-adattiva/coorti.mjs                       # seguendo Andamento
+    node docs/nutrizione-adattiva/coorti.mjs src/lib '{"modo":"fase"}'
+
+Le soglie stanno in `src/coorti_nutrizione.test.js`.

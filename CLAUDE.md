@@ -141,6 +141,11 @@ src/
   funzionando?), Piano (dove voglio arrivare). I calcoli comuni stanno in `NutritionView.jsx`; le
   analisi si aprono da una riga, non si aggiungono in fila. La direzione (perdere/mantenere/
   aumentare) si deduce dal peso da raggiungere: `direzionePeso()`.
+- **Quanto si consuma viene da `stimaAdattiva` e basta**, calcolata una volta in `NutritionView`. Prima di toccarne i
+  parametri: `node docs/nutrizione-adattiva/coorti.mjs` (tre anni simulati; accetta la cartella di un'altra versione per
+  confrontarle). Il minimo di calorie è `pavimentoCalorico()`, mai kcal/kg da sole. Con una fase scelta la direzione è sua.
+- **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
+  (classe `tocco`), non si conta sul fatto che su Android funzioni.
 - **Un massimale solo per esercizio**: in Progressi viene da `lib/statsAlzate.js` ed è lo stesso
   dei carichi di riferimento (30 giorni, solo serie svolte, trazioni e dip col peso di quel
   giorno). Non tornare a mostrare accanto il valore del profilo o il record come se fossero lui.

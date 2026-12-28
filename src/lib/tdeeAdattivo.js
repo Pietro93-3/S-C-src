@@ -33,8 +33,11 @@ import { totaliVoci, metabolismoBasale, LIVELLI_ATTIVITA } from "./nutrizione.js
 
 // ─── Costanti energetiche ─────────────────────────────────────────────────────
 
-const KCAL_KG_GRASSO = 7700;   // tessuto adiposo
-const KCAL_KG_MAGRO = 1800;    // tessuto magro, acqua compresa
+// Hall 2008: 39,5 e 7,6 MJ/kg. Il primo è grasso puro, perché è quello che la relazione
+// di Forbes divide dal magro. Le famose 7700 kcal sono di un chilo di tessuto adiposo,
+// acqua compresa: usarle qui faceva sembrare il consumo più basso durante un cut.
+const KCAL_KG_GRASSO = 9440;
+const KCAL_KG_MAGRO = 1816;
 
 // Parametri di rumore del filtro. Tarati per ricerca a griglia su coorti
 // simulate (vedi docs/nutrizione-adattiva/simulazione.mjs).
@@ -48,13 +51,15 @@ const SD_G = 0.20;      // kg/giorno — ampiezza delle escursioni idriche
 const SD_E = 9;         // kcal/giorno — deriva del metabolismo (~49 kcal al mese)
 const SD_Y = 0.13;      // kg — rumore di misura della bilancia
 const PHI = 0.70;       // ritorno a zero dei fluidi: emivita ~2 giorni
+const SD_IMPUTATA = 900; // kcal — un giorno non segnato è spesso una festa o una vacanza, non
+                        // un giorno qualunque: se vale poco, quei chili diventano "consumo più basso"
 const SD_E0 = 260;      // kcal — incertezza della formula predittiva iniziale
 
 const HUBER_C = 2.5;    // oltre: l'osservazione pesa meno
 const RIFIUTO_C = 6;    // oltre: errore grossolano, non si applica
 const CUSUM_K = 0.30;
 const CUSUM_H = 3.0;
-const BOOST = 30;       // quanto si apre la banda di E a cambio rilevato
+const BOOST = 10;       // quanto si apre la banda di E a cambio rilevato
 const BOOST_GIORNI = 7;
 
 const BETA_CARB = 0.0015;   // kg di acqua per grammo di carboidrati in più
@@ -85,7 +90,7 @@ export function densitaEnergetica(massaGrassaKg, bilancioLevigato = 0) {
   const rhoDeficit = p * KCAL_KG_GRASSO + (1 - p) * KCAL_KG_MAGRO;
   const rhoSurplus = pSurplus * KCAL_KG_GRASSO + (1 - pSurplus) * KCAL_KG_MAGRO;
   const rho = (1 - wSurplus) * rhoDeficit + wSurplus * rhoSurplus;
-  return Math.min(7700, Math.max(4000, rho));
+  return Math.min(8800, Math.max(4000, rho));
 }
 
 // ─── Algebra 3×3 ──────────────────────────────────────────────────────────────
@@ -162,6 +167,7 @@ function passoFiltro(stato, giorno) {
   const s = stato;
 
   // ── ingressi ────────────────────────────────────────────────────────────────
+  // `giorno.kcal` è di IERI: la pesata del mattino non può sapere cosa si mangerà oggi
   const imputato = giorno.kcal == null;
   const I = imputato ? s.kcalEwma : giorno.kcal;
   if (!imputato) s.kcalEwma = 0.85 * s.kcalEwma + 0.15 * giorno.kcal;
@@ -178,7 +184,7 @@ function passoFiltro(stato, giorno) {
 
   // Quando le calorie sono imputate l'ingresso è molto più incerto: va detto al
   // filtro, altrimenti tratta un'invenzione come un dato.
-  let qL = SD_L * SD_L + (imputato ? Math.pow(350 / rho, 2) : 0);
+  let qL = SD_L * SD_L + (imputato ? Math.pow(SD_IMPUTATA / rho, 2) : 0);
   let qE = imputato ? Math.pow(SD_E * 0.3, 2) : SD_E * SD_E;
   if (s.boost > 0) { qE *= BOOST; s.boost -= 1; }
 
@@ -202,7 +208,19 @@ function passoFiltro(stato, giorno) {
       // fisiologico rapido va rallentato, non buttato.
       rifiutata = true;
       s.anomalie.push(giorno.key);
+      // Tre pesate di fila d'accordo fra loro non sono un errore: ha torto il filtro
+      // (settimane senza dati, una bilancia nuova). Si riparte da lì.
+      s.fuori.push(giorno.peso);
+      if (s.fuori.length >= 3) {
+        const ult = s.fuori.slice(-3);
+        if (Math.max(...ult) - Math.min(...ult) < 2.5) {
+          s.x = [ult[1], 0, s.x[2]];
+          s.P = [[0.5, 0, 0], [0, 0.25, 0], [0, 0, Math.max(s.P[2][2], 150 * 150)]];
+          s.fuori = [];
+        }
+      }
     } else {
+      s.fuori = [];
       // Si riduce il peso dell'osservazione invece di tagliarne il valore:
       // tagliare introdurrebbe un bias sistematico, perché gli spike del peso
       // sono quasi sempre verso l'alto.
@@ -338,7 +356,10 @@ export function stimaAdattiva({
   }
 
   const prior = priorFormula(profile);
-  const pesoIniziale = Number(bwLog[primaPesata].kg);
+  // La prima pesata DELLA FINESTRA, non la prima di sempre: dopo sei mesi quella può
+  // stare a dieci chili da qui, e il filtro scartava tutte le pesate vere.
+  const prime = griglia.slice(0, 10).map(g => g.peso).filter(v => v != null).slice(0, 5).sort((a, b) => a - b);
+  const pesoIniziale = prime.length ? prime[Math.floor(prime.length / 2)] : griglia.find(g => g.peso != null)?.peso ?? Number(bwLog[chiaviPeso.at(-1)].kg);
   const kcalIniziale = prior || 2200;
 
   const stato = {
@@ -350,13 +371,15 @@ export function stimaAdattiva({
     kcalEwma: kcalIniziale,
     carbEwma: 250,
     bilancioEwma: 0,
-    cusumPos: 0, cusumNeg: 0, boost: 0,
+    cusumPos: 0, cusumNeg: 0, boost: 0, fuori: [],
     innov: [], anomalie: [], pesate: 0, ultimoCambio: null,
   };
 
   const serie = [];
-  for (const giorno of griglia) {
-    const r = passoFiltro(stato, giorno);
+  for (const [i, giorno] of griglia.entries()) {
+    // Il cibo entra il giorno dopo: così quello di oggi, segnato a metà, non conta mai
+    const ieri = griglia[i - 1];
+    const r = passoFiltro(stato, { ...giorno, kcal: ieri?.kcal ?? null, carb: ieri?.carb ?? null });
     serie.push({
       key: giorno.key,
       pesoTrend: Math.round(stato.x[0] * 100) / 100,
@@ -371,10 +394,13 @@ export function stimaAdattiva({
   }
 
   const sdE = Math.sqrt(stato.P[2][2]);
+  // La copertura si guarda sull'ultimo mese: un diario smesso da tempo non rassicura.
+  // Oggi non conta, può essere ancora vuoto.
+  const mese = griglia.slice(-29, -1);
   const conf = confidenza({
     sdE,
-    coperturaPesate: pesate / griglia.length,
-    coperturaKcal: giorniKcal / Math.min(griglia.length, 14),
+    coperturaPesate: mese.filter(g => g.peso != null).length / mese.length,
+    coperturaKcal: mese.filter(g => g.kcal != null).length / mese.length,
     madInnov: mad(stato.innov),
     giorni: griglia.length,
   });
@@ -425,10 +451,29 @@ export function stimaAdattiva({
 //   zona morta      → elimina il ritocco insignificante
 //   limite di passo → protegge dagli errori grossolani della stima
 //   pavimento       → protegge l'utente dal proprio obiettivo
-const ZONA_MORTA_KCAL = 60;
-const ZONA_MORTA_PCT = 0.025;
+const ZONA_MORTA_KCAL = 100;    // la stima stessa ha ±100: sotto, si inseguirebbe il rumore
+const ZONA_MORTA_PCT = 0.045;
 const PASSO_MAX_KCAL = 200;
 const PASSO_MAX_PCT = 0.08;
+// Quando la stima è solida il salto è voluto (da massa a definizione): farlo a pezzi
+// da 200 voleva dire premere lo stesso tasto tre volte.
+const CONF_SOLIDA = 60;
+const PASSO_SOLIDO_PCT = 0.30;
+
+// ─── Pavimento calorico ───────────────────────────────────────────────────────
+
+// Sotto non si scende. 25 kcal per kg (22 per una donna) vanno bene per chi è giovane,
+// attivo e normopeso; su 130 kg facevano 3250 kcal, più di quante se ne consumano, e
+// la "definizione" faceva ingrassare. Due correzioni: conta la massa magra (31 kcal/kg,
+// che a corporature normali dà lo stesso numero) e un deficit del 25% resta sempre
+// possibile, ma mai sotto 1500/1200 kcal.
+export function pavimentoCalorico({ pesoKg, sesso = "M", massaGrassa = null, tdee = 0 }) {
+  const f = sesso === "F", peso = Number(pesoKg) || 0;
+  let min = (f ? 22 : 25) * peso;
+  if (massaGrassa > 0 && massaGrassa < peso) min = Math.min(min, 31 * (peso - massaGrassa));
+  if (tdee > 0) min = Math.min(min, 0.75 * tdee);
+  return Math.round(Math.max(f ? 1200 : 1500, min));
+}
 
 export function suggerimentoCalorie({
   stima,
@@ -448,7 +493,7 @@ export function suggerimentoCalorie({
   const bilancioRichiesto = (ritmoKgSett * rho) / 7;
 
   let delta = stima.tdee + bilancioRichiesto - targetAttuale;
-  delta *= 0.30 + 0.70 * (stima.confidenza / 100);
+  delta *= Math.min(1, 0.30 + 0.70 * (stima.confidenza / CONF_SOLIDA));
 
   const zonaMorta = Math.max(ZONA_MORTA_KCAL, ZONA_MORTA_PCT * targetAttuale);
   if (Math.abs(delta) < zonaMorta) {
@@ -456,14 +501,13 @@ export function suggerimentoCalorie({
       motivo: "il piano sta funzionando: nessuna modifica necessaria" };
   }
 
-  const passoMax = Math.min(PASSO_MAX_KCAL, PASSO_MAX_PCT * targetAttuale);
+  const passoMax = stima.confidenza >= CONF_SOLIDA
+    ? PASSO_SOLIDO_PCT * targetAttuale
+    : Math.min(PASSO_MAX_KCAL, PASSO_MAX_PCT * targetAttuale);
   delta = Math.max(-passoMax, Math.min(passoMax, delta));
 
-  // Pavimenti di sicurezza. Sono gli stessi già usati dalle fasi nutrizionali:
-  // sotto quella soglia calano ormoni, prestazione e massa magra, senza
-  // vantaggi sul dimagrimento.
-  const minKcalKg = profile?.sex === "F" ? 22 : 25;
-  const pavimento = Math.round(minKcalKg * peso);
+  // Lo stesso pavimento delle fasi nutrizionali
+  const pavimento = pavimentoCalorico({ pesoKg: peso, sesso: profile?.sex, massaGrassa: stima.massaGrassa, tdee: stima.tdee });
   const tetto = stima.tdee + 700;
 
   const grezzo = targetAttuale + delta;

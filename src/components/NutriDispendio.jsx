@@ -18,7 +18,7 @@
 //  5. Le etichette sono in tondo, non maiuscolo. Il maiuscoletto spaziato dice
 //     "pannello di controllo"; il tondo dice "prodotto".
 import { useMemo, useState } from "react";
-import { stimaAdattiva, suggerimentoCalorie, proiezionePeso } from "../lib/tdeeAdattivo.js";
+import { suggerimentoCalorie, proiezionePeso } from "../lib/tdeeAdattivo.js";
 import { fabbisognoReale, r0 } from "../lib/nutrizione.js";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 
@@ -144,26 +144,10 @@ function GraficoDispendio({ serie, sd }) {
 
 // ─── Vista ────────────────────────────────────────────────────────────────────
 
-export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKcal, ritmoPctSett = 0, waistLog = {} }) {
+// `stima` arriva da NutritionView: ricalcolarla qui dava, col girovita, un altro numero
+export function DispendioTab({ stima, foodLog, bwLog, profile, todayKeyNow, obiettivoKcal, ritmoPctSett = 0 }) {
   const oggiKey = todayKeyNow();
   const [periodo, setPeriodo] = useState(90);
-
-  // La percentuale di grasso dà solo un punto di partenza a ρ: se non c'è la
-  // circonferenza vita si parte da una stima per sesso, e il filtro la corregge
-  // giorno per giorno.
-  const percentualeGrasso = useMemo(() => {
-    const chiavi = Object.keys(waistLog).filter(k => Number(waistLog[k]?.cm) > 0).sort();
-    if (!chiavi.length || !profile?.heightCm) return null;
-    const vita = Number(waistLog[chiavi[chiavi.length - 1]].cm);
-    const costante = profile?.sex === "F" ? 76 : 64;
-    const pct = costante - 20 * (Number(profile.heightCm) / vita);
-    return pct > 3 && pct < 60 ? pct : null;
-  }, [waistLog, profile]);
-
-  const stima = useMemo(
-    () => stimaAdattiva({ foodLog, bwLog, profile, oggiKey, percentualeGrasso }),
-    [foodLog, bwLog, profile, oggiKey, percentualeGrasso]
-  );
 
   const finestra = useMemo(
     () => fabbisognoReale({ foodLog, bwLog, oggiKey, finestra: 21 }),

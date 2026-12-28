@@ -9,7 +9,6 @@ import { FaseNutrizionale } from "./NutriFasi.jsx";
 import { CardOpzione } from "./NutriPrimitive.jsx";
 import { LIVELLI_ATTIVITA, OBIETTIVI_PESO, kcalDaMacro } from "../lib/nutrizione.js";
 import { direzionePeso } from "../lib/verdettoPeso.js";
-import { FASI } from "../lib/fasiNutrizionali.js";
 import { fasciaDi } from "../lib/ritmoGrasso.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { ui } from "../lib/tokens.js";
@@ -49,7 +48,7 @@ const arrivo = (kg, kgSett) => {
   return d.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
 };
 
-export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, setG, consigliate, onUsaConsigliate, tdee, auto, reale, oggiKey, ctx }) {
+export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, setG, consigliate, onUsaConsigliate, tdee, auto, fase, mantenimento, consiglio, onApplica, oggiKey, ctx }) {
   const { profile, setProfile, pesoAMano, bwLog, foodLog } = ctx;
   const [pagina, setPagina] = useState(null);
   const prof = patch => setProfile(p => ({ ...p, ...patch }));
@@ -102,7 +101,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
   ));
   if (pagina === "fase") return interna("Fase", (
     <FaseNutrizionale profile={profile} foodLog={foodLog} bwLog={bwLog} oggiKey={oggiKey} nutriGoals={g}
-      tdeeReale={reale.pronto ? reale.kcalStimate : 0} tdeeTeorico={tdee} trendRealeKgSett={reale.pronto ? reale.trendKgSett : null}
+      stima={stima} mantenimento={mantenimento} consiglio={fase ? consiglio : null} onConsiglio={onApplica}
       onApplica={v => {
         // Cambiando fase si registra il giorno di partenza: da lì si misura il peso
         const faseDal = v.fase !== g.fase ? oggiKey : (g.faseDal || oggiKey);
@@ -113,7 +112,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
   ));
 
   const target = Number(profile?.pesoObiettivo) || Math.round(pesoOra * 2) / 2;
-  const quando = arrivo(target - pesoOra, kgSettPiano);
+  const quando = (target - pesoOra) * kgSettPiano > 0 ? arrivo(target - pesoOra, kgSettPiano) : null;
   const fascia = fasciaDi(profile?.bodyFat, profile?.sex === "F" ? "F" : "M");
   const dati = [profile?.heightCm && `${profile.heightCm} cm`, profile?.age && `${profile.age} anni`].filter(Boolean).join(", ");
 
@@ -122,7 +121,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
       <h2 style={{ ...titolo, marginTop: 10 }}>Peso da raggiungere</h2>
       {pesoOra > 0 ? (
         <PesoDaRaggiungere target={target} pesoOra={pesoOra}
-          onCambia={v => prof({ pesoObiettivo: v, pesoObiettivoDa: profile?.pesoObiettivoDa || oggiChiave(), obiettivoPeso: direzionePeso({ pesoObiettivo: v }, pesoOra) })} />
+          onCambia={v => { if (fase) setG({ fase: null }); prof({ pesoObiettivo: v, pesoObiettivoDa: profile?.pesoObiettivoDa || oggiChiave(), obiettivoPeso: direzionePeso({ pesoObiettivo: v }, pesoOra) }); }} />
       ) : <p style={{ ...testo, marginTop: 8 }}>Scrivi prima il tuo peso in "I tuoi dati", qui sotto.</p>}
 
       {!(Number(profile?.pesoObiettivo) > 0) && direzione !== "mantenere" && (
@@ -131,7 +130,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
       {direzione === "perdere" && (
         <>
           <h2 style={{ ...titolo, margin: "26px 0 12px" }}>Quanto in fretta</h2>
-          <Segmento valore={g.andatura || "standard"} onChange={a => setG({ andatura: a })} opzioni={ANDATURE} etichetta="Quanto in fretta" />
+          <Segmento valore={fase ? null : g.andatura || "standard"} onChange={a => setG({ andatura: a, fase: null })} opzioni={ANDATURE} etichetta="Quanto in fretta" />
         </>
       )}
       {direzione !== "mantenere" && kgSettPiano !== 0 && (
@@ -165,7 +164,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
         <RigaPagina label="I tuoi dati" valore={dati || "da completare"} onClick={() => setPagina("dati")} />
         <RigaPagina label="Massa grassa" valore={fascia?.label || "da scegliere"} onClick={() => setPagina("grasso")} />
         <RigaPagina label="Giorni di allenamento" valore={`+${g.bonusAllenamento || 0} kcal`} onClick={() => setPagina("allenamento")} />
-        <RigaPagina label="Fase" valore={FASI.find(f => f.id === g.fase)?.nome || "nessuna"} onClick={() => setPagina("fase")} ultima />
+        <RigaPagina label="Fase" valore={fase?.nome || "nessuna"} onClick={() => setPagina("fase")} ultima />
       </div>
     </>
   );

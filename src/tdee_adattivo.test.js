@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   stimaAdattiva, suggerimentoCalorie, proiezionePeso, grigliaGiorni,
-  densitaEnergetica, quotaGrasso, confidenza, classificaRegime, priorFormula,
+  pavimentoCalorico, densitaEnergetica, quotaGrasso, confidenza, classificaRegime, priorFormula,
 } from "./lib/tdeeAdattivo.js";
 import { giorniPrima } from "./lib/dateKeys.js";
 
@@ -36,7 +36,7 @@ function generaUtente({
     const tdee = typeof tdeeVero === "function" ? tdeeVero(i) : tdeeVero;
 
     const p = quotaGrasso(fm);
-    const rho = p * 7700 + (1 - p) * 1800;
+    const rho = p * 9440 + (1 - p) * 1816;
     const dL = (kcal - tdee) / rho;
     L += dL;
     fm = Math.max(3, fm + p * dL);
@@ -85,7 +85,7 @@ describe("densità energetica del tessuto", () => {
 
   it("resta dentro limiti fisiologici anche con ingressi assurdi", () => {
     expect(densitaEnergetica(0, 0)).toBeGreaterThanOrEqual(4000);
-    expect(densitaEnergetica(1e6, -1e6)).toBeLessThanOrEqual(7700);
+    expect(densitaEnergetica(1e6, -1e6)).toBeLessThanOrEqual(8800);
   });
 });
 
@@ -291,7 +291,9 @@ describe("suggerimentoCalorie — progettato per stare fermo", () => {
 
   it("non fa salti oltre il limite di passo", () => {
     const r = suggerimentoCalorie({ stima: stimaFinta({ tdee: 4000 }), targetAttuale: 2000, ritmoPctSett: 0, profile: PROFILO });
-    expect(Math.abs(r.delta)).toBeLessThanOrEqual(200);
+    expect(Math.abs(r.delta)).toBeLessThanOrEqual(600);           // stima solida: al più il 30%
+    const incerta = suggerimentoCalorie({ stima: stimaFinta({ tdee: 4000, confidenza: 45 }), targetAttuale: 2000, profile: PROFILO });
+    expect(incerta.delta).toBe(160);
   });
 
   it("con confidenza bassa non tocca il target", () => {
@@ -302,10 +304,11 @@ describe("suggerimentoCalorie — progettato per stare fermo", () => {
 
   it("applica il pavimento di sicurezza e lo dichiara", () => {
     const r = suggerimentoCalorie({
-      stima: stimaFinta({ tdee: 1900 }), targetAttuale: 2200,
+      stima: stimaFinta({ tdee: 1900 }), targetAttuale: 2000,
       ritmoPctSett: -2, profile: PROFILO,     // obiettivo irrealistico
     });
-    expect(r.target).toBeGreaterThanOrEqual(25 * 85 - 10);
+    expect(r.target).toBeGreaterThanOrEqual(1500);
+    expect(r.target).toBeGreaterThanOrEqual(pavimentoCalorico({ pesoKg: 85, tdee: 1900 }) - 10);
     if (r.cambia) expect(r.saturato).toBe(true);
   });
 

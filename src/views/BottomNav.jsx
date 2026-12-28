@@ -60,7 +60,7 @@ export function BottomNav() {
 
         {/* La data apre e chiude il calendario: è il gesto di Calendario di Apple
             e di Fantastical, e toglie un'icona dalla fila a destra. */}
-        <button onClick={() => setCalOpen(o => !o)} aria-expanded={calOpen} aria-label={calOpen ? "Chiudi calendario" : "Apri calendario"}
+        <button onClick={() => setCalOpen(o => !o)} aria-expanded={calOpen} aria-label={calOpen ? "Chiudi calendario" : "Apri calendario"} className="tocco"
           style={{ display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", padding: "6px 4px 6px 0", cursor: "pointer", fontFamily: "inherit", minWidth: 0 }}>
           <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {etichettaData(selectedDay, oggiKey)}
@@ -79,7 +79,7 @@ export function BottomNav() {
                 Oggi
               </button>
             )}
-            <button onClick={() => (menu ? chiudiMenu() : setMenu(true))} aria-label="Azioni sul giorno" aria-expanded={menu}
+            <button onClick={() => (menu ? chiudiMenu() : setMenu(true))} aria-label="Azioni sul giorno" className="tocco" aria-expanded={menu}
               style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, background: "transparent", border: "none", color: menu ? ui.t1 : ui.t2, cursor: "pointer", borderRadius: 10, fontSize: 20, lineHeight: 1, fontFamily: "inherit" }}>
               ⋯
             </button>

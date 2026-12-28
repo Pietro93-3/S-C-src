@@ -38,7 +38,7 @@ export function TimerWodList({ dkey }) {
                 </div>
               )}
             </div>
-            <button onClick={() => removeTimerWod(dkey, w.id)} aria-label="Rimuovi workout"
+            <button onClick={() => removeTimerWod(dkey, w.id)} aria-label="Rimuovi workout" className="tocco"
               style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 6 }}>
               <IconTrash size={17} />
             </button>

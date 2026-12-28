@@ -352,9 +352,9 @@ export function CalendarView() {
             <div data-cal-grid onTouchStart={onCalTouchStart} onTouchEnd={onCalTouchEnd} style={{ marginBottom: 8 }}>
               {/* Titolo mese con frecce di navigazione */}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingLeft: 8, paddingRight: 8, marginBottom: 8 }}>
-                <button onClick={prevMonth} aria-label="Mese precedente" style={{ color: "#A3A9B1", fontSize: 20, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>‹</button>
+                <button onClick={prevMonth} aria-label="Mese precedente" className="tocco tocco-largo" style={{ color: "#A3A9B1", fontSize: 20, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>‹</button>
                 <span style={{ color: "#F2F3F5", fontSize: 17, fontWeight: 500, letterSpacing: -0.3 }}>{monthNames[m]} {y}</span>
-                <button onClick={nextMonth} aria-label="Mese successivo" style={{ color: "#A3A9B1", fontSize: 20, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>›</button>
+                <button onClick={nextMonth} aria-label="Mese successivo" className="tocco tocco-largo" style={{ color: "#A3A9B1", fontSize: 20, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>›</button>
               </div>
               {/* Intestazione giorni della settimana, attaccata alla griglia */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 4, padding: "0 4px" }}>

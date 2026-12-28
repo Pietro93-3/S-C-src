@@ -8,13 +8,15 @@
 //  1. Il surplus utile si riduce con l'esperienza: un neofita costruisce
 //     muscolo in fretta e regge un surplus ampio, un avanzato guadagnerebbe
 //     soprattutto grasso.
-//  2. Esiste un pavimento calorico sotto cui non si scende (25 kcal/kg per un
-//     uomo giovane e attivo, 22 per una donna): sotto quella soglia calano
-//     ormoni, prestazione e massa magra, senza vantaggi sul dimagrimento.
+//  2. Esiste un pavimento calorico sotto cui non si scende (`pavimentoCalorico`):
+//     sotto quella soglia calano ormoni, prestazione e massa magra, senza
+//     vantaggi sul dimagrimento.
 //  3. I grassi non scendono mai sotto ~0,5 g/kg: servono all'assetto ormonale.
 //
 // Sono riferimenti di popolazione, non prescrizioni individuali: la risposta
 // varia da persona a persona e i dati vanno verificati sul campo.
+
+import { pavimentoCalorico, densitaEnergetica } from "./tdeeAdattivo.js";
 
 export const LIVELLI_ESPERIENZA = [
   { id: "neofita",    label: "Neofita",    desc: "Meno di 1 anno di allenamento serio" },
@@ -22,8 +24,6 @@ export const LIVELLI_ESPERIENZA = [
   { id: "avanzato",   label: "Avanzato",   desc: "Oltre 3 anni, vicino al proprio potenziale" },
 ];
 
-// Pavimento calorico per soggetti giovani e attivi (kcal per kg di peso)
-export const LIMITE_KCAL_KG = { M: 25, F: 22 };
 // Sotto questa quota di grassi l'assetto ormonale ne risente
 export const MIN_GRASSI_G_KG = 0.5;
 
@@ -124,7 +124,7 @@ const arrotonda10 = v => Math.round(v / 10) * 10;
 
 // Calcola calorie e macro di una fase, applicando i limiti di sicurezza.
 // `tdee` è il fabbisogno di partenza: usare quello reale misurato quando c'è.
-export function calcolaFase({ faseId, livello = "intermedio", tdee, pesoKg, sesso = "M", settimanaReverse = 1 }) {
+export function calcolaFase({ faseId, livello = "intermedio", tdee, pesoKg, sesso = "M", settimanaReverse = 1, massaGrassa = null }) {
   const f = getFase(faseId);
   const peso = Number(pesoKg) || 0;
   const base = Number(tdee) || 0;
@@ -149,13 +149,13 @@ export function calcolaFase({ faseId, livello = "intermedio", tdee, pesoKg, sess
   kcal = arrotonda10(kcal);
 
   // 2. Pavimento calorico: sotto questa soglia non si scende
-  const limite = arrotonda10(peso * (LIMITE_KCAL_KG[sesso] ?? LIMITE_KCAL_KG.M));
+  const limite = arrotonda10(pavimentoCalorico({ pesoKg: peso, sesso, massaGrassa, tdee: base }));
   const avvisi = [];
   let corretta = false;
   if (kcal < limite) {
     avvisi.push({
       livello: "alto",
-      testo: `Il calcolo dava ${kcal} kcal, sotto il limite di ${limite} kcal (${LIMITE_KCAL_KG[sesso] ?? 25} kcal per kg). L'obiettivo è stato alzato al limite: scendere oltre compromette ormoni, prestazione e massa magra senza accelerare il dimagrimento.`,
+      testo: `Il calcolo dava ${kcal} kcal, sotto il limite di ${limite} kcal. L'obiettivo è stato alzato al limite: scendere oltre compromette ormoni, prestazione e massa magra senza accelerare il dimagrimento.`,
     });
     kcal = limite;
     corretta = true;
@@ -203,6 +203,23 @@ export function calcolaFase({ faseId, livello = "intermedio", tdee, pesoKg, sess
   };
 }
 
+// La fase scelta comanda finché non la contraddice il peso da raggiungere: scrivere 75 kg
+// pesandone 82 e restare in "Massa" vuol dire che la fase è vecchia. Le pause (diet break,
+// mantenimento…) invece valgono anche a metà di una definizione.
+export function faseAttiva({ faseId, direzioneScritta }) {
+  const f = getFase(faseId);
+  if (!f) return null;
+  if (f.tipo === "deficit" && direzioneScritta === "aumentare") return null;
+  if (f.tipo === "surplus" && direzioneScritta === "perdere") return null;
+  return f;
+}
+export const DIREZIONE_FASE = { deficit: "perdere", surplus: "aumentare", mantenimento: "mantenere", risalita: "mantenere" };
+
+// Il ritmo (% del peso a settimana) che corrisponde alle calorie della fase: così il
+// consiglio di Andamento e la pagina Fase portano allo stesso numero.
+export const ritmoDiFase = ({ calcolo, pesoKg, massaGrassa }) =>
+  (calcolo && pesoKg > 0 ? calcolo.scostamento * 7 / densitaEnergetica(massaGrassa || pesoKg * 0.22, 0) / pesoKg * 100 : 0);
+
 // Verifica se l'andamento reale del peso è in linea con quello atteso dalla fase.
 export function verificaAndamento({ calcolo, trendRealeKgSett }) {
   if (!calcolo?.trendKgSett || trendRealeKgSett == null) return null;
@@ -216,15 +233,15 @@ export function verificaAndamento({ calcolo, trendRealeKgSett }) {
     return {
       stato: "sopra",
       testo: calcolo.fase.tipo === "deficit"
-        ? `Stai perdendo meno del previsto (${t > 0 ? "+" : ""}${t} contro ${min}/${max} kg a settimana). Verifica l'accuratezza del diario prima di tagliare le calorie.`
-        : `Stai salendo più in fretta del previsto (+${t} contro ${min}/${max} kg a settimana): parte del guadagno è grasso. Riduci il surplus di 100-200 kcal.`,
+        ? `Stai perdendo meno del previsto (${t > 0 ? "+" : ""}${t} contro ${min}/${max} kg a settimana). Verifica l'accuratezza del diario prima di tutto.`
+        : `Stai salendo più in fretta del previsto (+${t} contro ${min}/${max} kg a settimana): parte del guadagno è grasso.`,
     };
   }
   return {
     stato: "sotto",
     testo: calcolo.fase.tipo === "deficit"
-      ? `Stai perdendo più in fretta del previsto (${t} contro ${min}/${max} kg a settimana): rischi di intaccare la massa magra. Alza le calorie di 100-200.`
-      : `Il peso non sale come previsto (${t > 0 ? "+" : ""}${t} contro ${min}/${max} kg a settimana). Aumenta le calorie di 100-200 e riverifica fra due settimane.`,
+      ? `Stai perdendo più in fretta del previsto (${t} contro ${min}/${max} kg a settimana): rischi di intaccare la massa magra.`
+      : `Il peso non sale come previsto (${t > 0 ? "+" : ""}${t} contro ${min}/${max} kg a settimana).`,
   };
 }
 
@@ -296,71 +313,5 @@ export function progressoFase({ bwLog = {}, faseDal, oggiKey, calcolo }) {
     ...base, pronto: true, motivo: null,
     pesoIniziale, pesoAttuale, deltaKg, trendKgSett, attesoOra, settimaneRimaste,
     oltreDurata: calcolo?.durataSett ? settimane > calcolo.durataSett[1] : false,
-  };
-}
-
-// ─── AGGIUSTAMENTO DELLE CALORIE ──────────────────────────────────────────────
-// Quando l'andamento reale si scosta da quello atteso, propone una correzione
-// concreta invece di limitarsi a segnalare lo scostamento.
-//
-// Prudenza deliberata: si interviene solo dopo almeno due settimane di dati
-// (prima il peso si muove per glicogeno e acqua, non per grasso o muscolo) e la
-// correzione è di 100-200 kcal, mai di più: aggiustamenti bruschi fanno
-// rincorrere il rumore invece della tendenza.
-
-export const MIN_SETTIMANE_AGGIUSTAMENTO = 2;
-
-export function suggerimentoAggiustamento({ calcolo, prog, kcalAttuali }) {
-  if (!calcolo?.trendKgSett || !prog?.pronto || prog.trendKgSett == null) return null;
-  const attuali = Number(kcalAttuali) || calcolo.kcal;
-  if (attuali <= 0) return null;
-
-  // Troppo presto per giudicare: le prime settimane il peso non è informativo
-  if (prog.settimane < MIN_SETTIMANE_AGGIUSTAMENTO) {
-    return {
-      serve: false,
-      motivo: `Servono almeno ${MIN_SETTIMANE_AGGIUSTAMENTO} settimane prima di correggere: all'inizio il peso si muove anche per glicogeno e acqua.`,
-    };
-  }
-
-  const [min, max] = calcolo.trendKgSett;
-  const t = prog.trendKgSett;
-  const tolleranza = 0.1;
-  if (t >= min - tolleranza && t <= max + tolleranza) {
-    return { serve: false, motivo: "L'andamento è in linea con la fase: non serve correggere." };
-  }
-
-  // Quanto si è fuori decide se bastano 100 kcal o ne servono 200
-  const scarto = t > max ? t - max : min - t;
-  const delta = scarto > 0.25 ? 200 : 100;
-  const deficit = calcolo.fase.tipo === "deficit";
-
-  // La regola è unica: un peso che sale più dell'atteso significa troppe
-  // calorie, sia che tu stia ingrassando troppo in massa, sia che tu stia
-  // dimagrendo troppo poco in definizione. Sotto l'atteso, il contrario.
-  const sopraAtteso = t > max;
-  const segno = sopraAtteso ? -1 : +1;
-
-  const nuove = Math.round((attuali + segno * delta) / 10) * 10;
-
-  // Il pavimento calorico vale anche qui: non si scende sotto il limite
-  if (nuove < calcolo.limite) {
-    return {
-      serve: false,
-      motivo: `Le calorie andrebbero ridotte, ma sei già al limite di sicurezza di ${calcolo.limite} kcal. Meglio aumentare l'attività che scendere ancora.`,
-    };
-  }
-
-  const verso = segno > 0 ? "Aumenta" : "Riduci";
-  const perche = deficit
-    ? (sopraAtteso ? "stai perdendo meno del previsto" : "stai perdendo troppo in fretta e rischi la massa magra")
-    : (sopraAtteso ? "stai salendo troppo in fretta e parte del guadagno è grasso" : "il peso non sale come previsto");
-
-  return {
-    serve: true,
-    delta: segno * delta,
-    nuoveKcal: nuove,
-    testo: `${verso} di ${delta} kcal: ${perche}.`,
-    dettaglio: `Da ${attuali} a ${nuove} kcal. Riverifica fra due settimane.`,
   };
 }

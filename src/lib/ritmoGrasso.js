@@ -82,6 +82,14 @@ export function fasciaDi(bfPct, sesso = "M") {
   return fasce.find(f => p >= f.min && p <= f.max) || (p < fasce[0].min ? fasce[0] : fasce[fasce.length - 1]);
 }
 
+// Dalla vita e dall'altezza (RFM), quando la percentuale non è stata scelta.
+export function grassoDaVita({ waistLog = {}, profile }) {
+  const k = Object.keys(waistLog).filter(d => Number(waistLog[d]?.cm) > 0).sort().at(-1);
+  if (!k || !(Number(profile?.heightCm) > 0)) return null;
+  const pct = (profile?.sex === "F" ? 76 : 64) - 20 * (Number(profile.heightCm) / Number(waistLog[k].cm));
+  return pct > 3 && pct < 60 ? pct : null;
+}
+
 // Massa grassa in kg. Null se manca un dato: meglio nessuna risposta di una
 // risposta costruita su un peso o una percentuale che non ci sono.
 export function massaGrassaKg({ pesoKg, bfPct }) {

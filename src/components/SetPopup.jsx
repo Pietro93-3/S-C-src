@@ -63,9 +63,9 @@ import { useAppContext } from "../store/AppContext.jsx";
              onChange={e => set({ [f.key]: e.target.value })}
              style={{ flex: 1, minWidth: 0, background: "#242428", border: "none", borderBottom: `2px solid #A3A9B1`, color: "#F2F3F5", fontSize: 17, fontWeight: 700, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box", fontVariantNumeric: "tabular-nums" }} />
            <span onClick={() => set({ [f.key]: Math.max(0, (Number(f.val) || 0) - f.step) })}
-             style={{ background: "#2A2A2E", color: "#F2F3F5", width: 34, height: 34, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, cursor: "pointer", flexShrink: 0 }}>−</span>
+             style={{ background: "#2A2A2E", color: "#F2F3F5", width: 44, height: 44, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, cursor: "pointer", flexShrink: 0 }}>−</span>
            <span onClick={() => set({ [f.key]: f.max ? Math.min(f.max, (Number(f.val) || 0) + f.step) : (Number(f.val) || 0) + f.step })}
-             style={{ background: "#2A2A2E", color: "#F2F3F5", width: 34, height: 34, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, cursor: "pointer", flexShrink: 0 }}>+</span>
+             style={{ background: "#2A2A2E", color: "#F2F3F5", width: 44, height: 44, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, cursor: "pointer", flexShrink: 0 }}>+</span>
          </div>
        ))}
 
@@ -74,7 +74,7 @@ import { useAppContext } from "../store/AppContext.jsx";
          {[["warmup","RISC."],["easy","FACILE"],["normal","MEDIO"],["hard","DIFFICILE"]].map(([k, lbl]) => (
            <button key={k} onClick={() => set({ sforzo: k })}
              style={{
-               flex: 1, padding: "8px 4px", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: "inherit",
+               flex: 1, minHeight: 44, padding: "8px 2px", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: "inherit",
                fontWeight: 700, fontSize: 13,
                background: sforzo === k ? SFORZO[k].color : "#2A2A2E",
                color: sforzo === k ? "#F2F3F5" : "#8B9199",

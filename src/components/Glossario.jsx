@@ -36,7 +36,7 @@ export function TermineTecnico({ termine, children }) {
       <span>{children || termine}</span>
       <button
         type="button"
-        onClick={() => setAperto(a => !a)}
+        className="tocco tocco-largo" onClick={() => setAperto(a => !a)}
         aria-label={`Cosa significa ${termine}`}
         aria-expanded={aperto}
         style={{

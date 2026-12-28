@@ -118,7 +118,7 @@ export function ConditioningView() {
         {[["mio", { sigla: "MIEI" }], ...Object.entries(COND_CATEGORIE)].map(([key, meta]) => {
           const active = tab === key;
           return (
-            <button key={key} onClick={() => setTab(key)}
+            <button key={key} className="tocco" onClick={() => setTab(key)}
               style={{
                 padding: "8px 9px", borderRadius: 999, flexGrow: 1, border: "none",
                 background: active ? ui.card2 : "transparent",
@@ -133,7 +133,7 @@ export function ConditioningView() {
         })}
         {/* I WOD benchmark rispondono alla stessa domanda delle altre categorie
             ("che lavoro metabolico faccio oggi?"): sono una scheda come le altre. */}
-        <button onClick={() => setTab("wod")}
+        <button className="tocco" onClick={() => setTab("wod")}
           style={{
             padding: "8px 9px", borderRadius: 999, flexGrow: 1, border: "none",
             background: inWod ? ui.card2 : "transparent",

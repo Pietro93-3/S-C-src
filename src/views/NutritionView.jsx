@@ -9,8 +9,9 @@ import { NutriOggi } from "../components/NutriOggi.jsx";
 import { NutriAndamento } from "../components/NutriAndamento.jsx";
 import { NutriPiano } from "../components/NutriPiano.jsx";
 import { suggerimentoCalorie, stimaAdattiva } from "../lib/tdeeAdattivo.js";
-import { metabolismoBasale, fabbisogno, macroConsigliati, fabbisognoReale } from "../lib/nutrizione.js";
-import { ritmoConsigliato } from "../lib/ritmoGrasso.js";
+import { metabolismoBasale, fabbisogno, macroConsigliati } from "../lib/nutrizione.js";
+import { calcolaFase, faseAttiva, ritmoDiFase, DIREZIONE_FASE } from "../lib/fasiNutrizionali.js";
+import { ritmoConsigliato, grassoDaVita } from "../lib/ritmoGrasso.js";
 import { direzionePeso } from "../lib/verdettoPeso.js";
 import { ui } from "../lib/tokens.js";
 
@@ -22,7 +23,7 @@ const schedaDa = t => (SCHEDE.some(([id]) => id === t) ? t : MIGRA[t] || "oggi")
 
 export function NutritionView() {
   const ctx = useAppContext();
-  const { profile, todayKeyNow, foodLog, bwLog, nutriGoals, setNutriGoals, sessions } = ctx;
+  const { profile, todayKeyNow, foodLog, bwLog, waistLog, nutriGoals, setNutriGoals, sessions } = ctx;
   const oggiKey = todayKeyNow();
   const [scheda, setScheda] = useState(() => { try { return schedaDa(localStorage.getItem("pb_nutri_tab")); } catch { return "oggi"; } });
   const vai = t => { const s = schedaDa(t); setScheda(s); try { localStorage.setItem("pb_nutri_tab", s); } catch { /* no-op */ } };
@@ -33,23 +34,30 @@ export function NutritionView() {
 
   // Stima di quanto si consuma davvero, da calorie registrate e andamento del peso
   const stima = useMemo(
-    () => stimaAdattiva({ foodLog, bwLog, profile, oggiKey, percentualeGrasso: Number(profile?.bodyFat) || undefined }),
-    [foodLog, bwLog, profile, oggiKey]
+    () => stimaAdattiva({ foodLog, bwLog, profile, oggiKey, percentualeGrasso: Number(profile?.bodyFat) || grassoDaVita({ waistLog, profile }) }),
+    [foodLog, bwLog, waistLog, profile, oggiKey]
   );
   const pesoOra = (stima?.pronto && stima.pesoTrend) || Number(profile?.weight) || 0;
-  const direzione = direzionePeso(profile, pesoOra);
+  // Con una fase scelta (definizione, diet break…) è lei a dire dove si va
+  const scritta = direzionePeso(profile, pesoOra);
+  const fase = faseAttiva({ faseId: nutriGoals?.fase, direzioneScritta: Number(profile?.pesoObiettivo) > 0 ? scritta : null });
+  const direzione = fase ? DIREZIONE_FASE[fase.tipo] : scritta;
 
   // Il piano: quello scelto, o quello calcolato dal profilo finché non si sceglie
   const mb = metabolismoBasale({ pesoKg: profile?.weight, altezzaCm: profile?.heightCm, eta: profile?.age, sesso: profile?.sex });
   const tdee = fabbisogno({ mb, attivita: profile?.attivita || "moderato", obiettivo: direzione });
+  const mantenimento = stima?.pronto ? stima.tdee : fabbisogno({ mb, attivita: profile?.attivita || "moderato", obiettivo: "mantenere" });
   const auto = macroConsigliati({ kcal: tdee, pesoKg: profile?.weight });
   const g = nutriGoals || { kcal: tdee, ...auto, bonusAllenamento: 0 };
   const setG = patch => setNutriGoals({ ...g, ...patch });
 
-  const ritmo = useMemo(() => ritmoConsigliato({
-    pesoKg: pesoOra, bfPct: Number(profile?.bodyFat) || null, sesso: profile?.sex === "F" ? "F" : "M",
-    direzione, andatura: nutriGoals?.andatura || "standard",
-  }), [pesoOra, profile, direzione, nutriGoals]);
+  const ritmo = useMemo(() => {
+    const sesso = profile?.sex === "F" ? "F" : "M";
+    const r = ritmoConsigliato({ pesoKg: pesoOra, bfPct: Number(profile?.bodyFat) || null, sesso, direzione, andatura: nutriGoals?.andatura || "standard" });
+    if (!fase) return r;
+    const calcolo = calcolaFase({ faseId: fase.id, livello: nutriGoals?.livello || profile?.livelloEsperienza, tdee: mantenimento, pesoKg: pesoOra, sesso, massaGrassa: stima?.massaGrassa });
+    return { ...r, pctSett: fase.tipo === "risalita" ? 0 : ritmoDiFase({ calcolo, pesoKg: pesoOra, massaGrassa: stima?.massaGrassa }) };
+  }, [pesoOra, profile, direzione, nutriGoals, fase, mantenimento, stima]);
   const kgSettPiano = (ritmo.pctSett / 100) * pesoOra;
 
   // Il consiglio non si applica da solo: il numero di Oggi cambia quando lo si
@@ -57,16 +65,17 @@ export function NutritionView() {
   // se stessa.
   const s = useMemo(() => suggerimentoCalorie({ stima, targetAttuale: Number(g.kcal) || 0, ritmoPctSett: ritmo.pctSett, profile }),
     [stima, g.kcal, ritmo, profile]);
-  const consiglio = s?.cambia && g.kcal > 0 ? s : null;
+  // Nella reverse diet le calorie salgono a scaglioni: li decide la fase
+  const consiglio = s?.cambia && g.kcal > 0 && fase?.tipo !== "risalita" ? s : null;
   const portaA = kcal => {
-    const r = g.kcal > 0 ? kcal / g.kcal : 1;
-    setG({ kcal: Math.round(kcal), carb: Math.round(g.carb * r), prot: Math.round(g.prot * r), gras: Math.round(g.gras * r) });
+    // Le proteine restano: servono di più proprio quando si taglia. Cambiano grassi e carboidrati.
+    const r = g.kcal > 0 ? kcal / g.kcal : 1, prot = Math.round(g.prot);
+    const gras = Math.max(Math.round(pesoOra * 0.5), Math.round(g.gras * r)), carb = Math.round((kcal - prot * 4 - gras * 9) / 4);
+    setG(carb >= 50 ? { kcal: Math.round(kcal), carb, prot, gras }
+      : { kcal: Math.round(kcal), carb: Math.round(g.carb * r), prot: Math.round(g.prot * r), gras: Math.round(g.gras * r) });
   };
   // Finché la stima non è pronta il riferimento è la formula
   const daFormula = !stima?.pronto && nutriGoals && tdee > 0 && Math.abs(tdee - g.kcal) >= 50;
-
-  const reale = useMemo(() => fabbisognoReale({ foodLog, bwLog, oggiKey, finestra: Number(nutriGoals?.finestra) || 21 }),
-    [foodLog, bwLog, oggiKey, nutriGoals]);
 
   const kcalTarget = (Number(g.kcal) || 0) + (sessions?.[dkey]?.sessione?.length ? Number(g.bonusAllenamento) || 0 : 0);
   const scala = g.kcal > 0 ? kcalTarget / g.kcal : 1;
@@ -99,7 +108,7 @@ export function NutritionView() {
           ) : (
             <NutriPiano stima={stima} direzione={direzione} ritmo={ritmo} kgSettPiano={kgSettPiano} pesoOra={pesoOra} g={g} setG={setG}
               consigliate={consiglio?.target || (daFormula ? tdee : 0)} onUsaConsigliate={() => (consiglio ? portaA(consiglio.target) : setG({ kcal: tdee, ...auto }))}
-              tdee={tdee} auto={auto} reale={reale} oggiKey={oggiKey} ctx={ctx} />
+              tdee={tdee} auto={auto} fase={fase} mantenimento={mantenimento} consiglio={consiglio} onApplica={() => portaA(consiglio.target)} oggiKey={oggiKey} ctx={ctx} />
           )}
           <div style={{ height: 28 }} />
         </div>

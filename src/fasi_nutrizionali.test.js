@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calcolaFase, verificaAndamento, progressoFase, suggerimentoAggiustamento, FASI, LIMITE_KCAL_KG, MIN_GRASSI_G_KG } from "./lib/fasiNutrizionali.js";
+import { calcolaFase, faseAttiva, ritmoDiFase, verificaAndamento, progressoFase, FASI, MIN_GRASSI_G_KG } from "./lib/fasiNutrizionali.js";
 
 const UOMO = { tdee: 2640, pesoKg: 64.7, sesso: "M" };
 
@@ -29,16 +29,32 @@ describe("surplus per livello di esperienza", () => {
 
 describe("pavimento calorico", () => {
   it("non scende sotto 25 kcal/kg per un uomo", () => {
-    const c = calcolaFase({ faseId: "minicut", tdee: 1900, pesoKg: 80, sesso: "M" });
+    const c = calcolaFase({ faseId: "minicut", tdee: 2700, pesoKg: 80, sesso: "M" });
     expect(c.kcal).toBe(2000);           // 80 × 25
     expect(c.correttaAlLimite).toBe(true);
     expect(c.avvisi[0].livello).toBe("alto");
   });
 
   it("non scende sotto 22 kcal/kg per una donna", () => {
-    const c = calcolaFase({ faseId: "minicut", tdee: 1600, pesoKg: 55, sesso: "F" });
+    const c = calcolaFase({ faseId: "minicut", tdee: 1650, pesoKg: 55, sesso: "F" });
     expect(c.kcal).toBe(1210);           // 55 × 22
     expect(c.correttaAlLimite).toBe(true);
+  });
+
+  it("una definizione fa dimagrire anche chi pesa molto e si muove poco", () => {
+    // 25 kcal/kg su 130 kg erano 3250 kcal: più del consumo, e il "deficit" ingrassava
+    const c = calcolaFase({ faseId: "definizione", tdee: 2640, pesoKg: 130, sesso: "M", massaGrassa: 52 });
+    expect(c.kcal).toBe(2110);
+    expect(calcolaFase({ faseId: "definizione", tdee: 2050, pesoKg: 110, sesso: "F" }).kcal).toBe(1640);
+    expect(calcolaFase({ faseId: "minicut", tdee: 1500, pesoKg: 50, sesso: "F" }).kcal).toBeGreaterThanOrEqual(1200);
+  });
+
+  it("la fase comanda, ma non contro il peso scritto", () => {
+    expect(faseAttiva({ faseId: "definizione", direzioneScritta: null }).id).toBe("definizione");
+    expect(faseAttiva({ faseId: "dietbreak", direzioneScritta: "perdere" }).id).toBe("dietbreak");
+    expect(faseAttiva({ faseId: "massa", direzioneScritta: "perdere" })).toBeNull();
+    const calcolo = calcolaFase({ faseId: "definizione", tdee: 2700, pesoKg: 80 });
+    expect(ritmoDiFase({ calcolo, pesoKg: 80, massaGrassa: 16 })).toBeCloseTo(-0.79, 1);
   });
 
   it("non interviene quando il calcolo sta già sopra il limite", () => {
@@ -48,7 +64,7 @@ describe("pavimento calorico", () => {
   });
 
   it("usa il limite maschile come riferimento se il sesso non è indicato", () => {
-    const c = calcolaFase({ faseId: "minicut", tdee: 1500, pesoKg: 80 });
+    const c = calcolaFase({ faseId: "minicut", tdee: 2700, pesoKg: 80 });
     expect(c.limite).toBe(2000);
   });
 });
@@ -198,61 +214,3 @@ describe("progressoFase", () => {
   });
 });
 
-describe("suggerimentoAggiustamento", () => {
-  const massa = calcolaFase({ faseId: "massa", livello: "intermedio", ...UOMO });   // atteso +0.15/+0.3
-  const cut = calcolaFase({ faseId: "definizione", ...UOMO });                       // atteso -0.65/-0.32
-  const P = (settimane, trendKgSett) => ({ pronto: true, settimane, trendKgSett });
-
-  it("in massa, se sali troppo propone di ridurre", () => {
-    const s = suggerimentoAggiustamento({ calcolo: massa, prog: P(4, 0.6), kcalAttuali: 2850 });
-    expect(s.serve).toBe(true);
-    expect(s.delta).toBe(-200);
-    expect(s.nuoveKcal).toBe(2650);
-  });
-
-  it("in massa, se il peso è fermo propone di aumentare", () => {
-    const s = suggerimentoAggiustamento({ calcolo: massa, prog: P(4, 0), kcalAttuali: 2850 });
-    expect(s.delta).toBeGreaterThan(0);
-  });
-
-  it("in definizione, se perdi poco propone di ridurre", () => {
-    const s = suggerimentoAggiustamento({ calcolo: cut, prog: P(4, -0.1), kcalAttuali: 2080 });
-    expect(s.serve).toBe(true);
-    expect(s.delta).toBeLessThan(0);
-    expect(s.testo).toMatch(/perdendo meno/);
-  });
-
-  it("in definizione, se perdi troppo in fretta propone di aumentare", () => {
-    const s = suggerimentoAggiustamento({ calcolo: cut, prog: P(4, -1.5), kcalAttuali: 2080 });
-    expect(s.delta).toBeGreaterThan(0);
-    expect(s.testo).toMatch(/massa magra/);
-  });
-
-  it("non corregge quando l'andamento è in linea", () => {
-    expect(suggerimentoAggiustamento({ calcolo: massa, prog: P(4, 0.22), kcalAttuali: 2850 }).serve).toBe(false);
-  });
-
-  it("non corregge prima di due settimane", () => {
-    const s = suggerimentoAggiustamento({ calcolo: massa, prog: P(1, 0.8), kcalAttuali: 2850 });
-    expect(s.serve).toBe(false);
-    expect(s.motivo).toMatch(/glicogeno/);
-  });
-
-  it("la correzione è di 100 o 200 kcal, mai di più", () => {
-    [0.35, 0.6, 1.2, -0.5].forEach(t => {
-      const s = suggerimentoAggiustamento({ calcolo: massa, prog: P(4, t), kcalAttuali: 2850 });
-      if (s.serve) expect([100, 200]).toContain(Math.abs(s.delta));
-    });
-  });
-
-  it("non scende sotto il pavimento calorico nemmeno correggendo", () => {
-    const s = suggerimentoAggiustamento({ calcolo: cut, prog: P(4, -0.1), kcalAttuali: cut.limite + 50 });
-    expect(s.serve).toBe(false);
-    expect(s.motivo).toMatch(/limite di sicurezza/);
-  });
-
-  it("non si pronuncia senza progresso misurato", () => {
-    expect(suggerimentoAggiustamento({ calcolo: massa, prog: null, kcalAttuali: 2850 })).toBe(null);
-    expect(suggerimentoAggiustamento({ calcolo: massa, prog: { pronto: false }, kcalAttuali: 2850 })).toBe(null);
-  });
-});
