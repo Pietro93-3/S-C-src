@@ -36,12 +36,12 @@ const scrivi = ({ n, u, una }) => {
     const t = n >= 20 ? Math.ceil(n / 10 - 1e-6) * 10 : Math.ceil(n - 1e-6);
     return t >= 1000 ? `${it(t / 1000)} ${u === "g" ? "kg" : "l"}` : `${t} ${u}`;
   }
-  const t = Math.ceil(n * 2 - 1e-6) / 2;
-  return `${it(t)}${u ? ` ${t <= 1 && una ? una : u}` : ""}`;
+  const t = Math.ceil(n - 1e-6);
+  return `${t}${u ? ` ${t <= 1 && una ? una : u}` : ""}`;
 };
 
 // → [{ id, nome, qta }] in ordine alfabetico; qta vuota se non c'è un numero
-export function listaSpesa(giorni, { ricette = [], persone = 1 } = {}) {
+export function listaSpesa(giorni, { ricette = [], volte = 1 } = {}) {
   const cibi = new Map();
   for (const { voci } of giorni) for (const v of voci) {
     if (v.riepilogo) continue;
@@ -51,7 +51,7 @@ export function listaSpesa(giorni, { ricette = [], persone = 1 } = {}) {
       if (!cibi.has(id)) cibi.set(id, { id, nome: nome[0].toUpperCase() + nome.slice(1), somme: new Map() });
       if (!m) continue;
       const { somme } = cibi.get(id), s = somme.get(m.u) || { n: 0, u: m.u, una: null };
-      somme.set(m.u, { ...s, n: s.n + m.n * i.volte * persone, una: s.una || m.una });
+      somme.set(m.u, { ...s, n: s.n + m.n * i.volte * volte, una: s.una || m.una });
     }
   }
   return [...cibi.values()].map(({ id, nome, somme }) => ({ id, nome, qta: [...somme.values()].map(scrivi).join(" + ") }))

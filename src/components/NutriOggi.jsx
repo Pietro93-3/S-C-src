@@ -6,7 +6,7 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
 import { FoglioDieta } from "./Condivisione.jsx";
 import { FoglioSpesa } from "./FoglioSpesa.jsx";
-import { giorniDieta } from "../lib/dieta.js";
+import { settimanaCibo, settimanaDaChiudere, MIN_STIMA } from "../lib/settimanaCibo.js";
 import { SwipeGiorni } from "./SwipeGiorni.jsx";
 import { RiepilogoMicro } from "./NutriMicro.jsx";
 import { AddFoodModal, EditQtaModal, RiepilogoVeloce } from "./NutriModali.jsx";
@@ -16,7 +16,11 @@ import { totaliMicro } from "../lib/micronutrienti.js";
 import { kcalPerPastoVuoto, pastoDellOra } from "../lib/verdettoPeso.js";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
+const VISTA = "sc_settimana_vista";   // il lunedì dell'ultima settimana già guardata
+
 const giornoLungo = k => { const t = new Date(k + "T00:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
+
+const giornoCorto = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" });
 
 function TestataGiorno({ dkey, oggiKey, maxKey, registrati, onScegli }) {
   const [calendario, setCalendario] = useState(false);
@@ -163,15 +167,21 @@ function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
   );
 }
 
-export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu = 0, digiuni = [], consiglio, onConsiglio, ctx }) {
+export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi, inPiu = 0, digiuni = [], consiglio, onConsiglio, ctx }) {
   const { foodLog, myFoods, recipes, profile, bwLog, waistLog, logBw, logVita, addFood, removeFood, removeMyFood, saveRecipe, updateFoodQta, copiaGiornoCibo, setRiepilogoGiorno } = ctx;
   const [aggiungi, setAggiungi] = useState(null);       // pasto a cui aggiungere
   const [editQta, setEditQta] = useState(null);
   const [copiaDa, setCopiaDa] = useState(false);
   const [invia, setInvia] = useState(false);
   const [spesa, setSpesa] = useState(false);
-  const settimana = useMemo(() => giorniDieta(foodLog, dkey, 7), [foodLog, dkey]);
-  const segnati = settimana.filter(g => g.voci.some(v => !v.riepilogo)).length;
+  // Oggi è a metà: si guarda fino a ieri, a meno che non ci sia altro
+  const ultimi = useMemo(() => (dkey >= oggiKey && settimanaCibo({ foodLog, fino: shiftKey(oggiKey, -1), kcalDi })) || settimanaCibo({ foodLog, fino: dkey, kcalDi }), [foodLog, dkey, oggiKey, kcalDi]);
+  const [vista, setVista] = useState(() => { try { return localStorage.getItem(VISTA); } catch { return null; } });
+  const chiusa = useMemo(() => {
+    const q = settimanaDaChiudere(oggiKey), s = q && settimanaCibo({ foodLog, fino: q.fino, quanti: q.quanti, kcalDi });
+    return s?.segnati >= MIN_STIMA ? { ...s, lunedi: q.lunedi } : null;
+  }, [foodLog, oggiKey, kcalDi]);
+  const nascondi = () => { setVista(chiusa.lunedi); try { localStorage.setItem(VISTA, chiusa.lunedi); } catch { /* ricompare domani */ } };
   const domani = shiftKey(oggiKey, 1);                  // la giornata si può preparare la sera prima
   const voci = foodLog[dkey] || [];
   const tot = totaliVoci(voci);
@@ -216,6 +226,16 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu =
           </button>
         )}
 
+        {chiusa && dkey === oggiKey && vista !== chiusa.lunedi && (
+          <button onClick={() => setSpesa("settimana")} style={{ ...card, width: "100%", minHeight: 64, display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "10px 18px", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+            <span style={{ flex: 1 }}>
+              <span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>La tua settimana</span>
+              <span style={{ display: "block", marginTop: 2, fontSize: 15, color: ui.t2 }}>{chiusa.segnati < 7 ? "Circa " : ""}{virgola(chiusa.kcal)} kcal al giorno{chiusa.cibi ? ", e la spesa è pronta" : ""}</span>
+            </span>
+            <span style={{ color: ui.accent, fontSize: 15, fontWeight: 600 }}>Vedi</span>
+          </button>
+        )}
+
         {!voci.length && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
             {nIeri > 0 && <button onClick={() => copiaGiornoCibo(ieri, dkey)} style={secondario}>Ripeti il giorno prima</button>}
@@ -246,7 +266,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu =
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
           {voci.length > 0 && <button onClick={() => setInvia(true)} style={secondario}>Condividi la dieta</button>}
           <button onClick={() => ctx.setRicevuto("incolla")} style={secondario}>Incolla ricevuta</button>
-          {segnati > 0 && <button onClick={() => setSpesa(true)} style={{ ...secondario, flex: "1 0 100%" }}>Lista della spesa</button>}
+          {ultimi?.cibi > 0 && <button onClick={() => setSpesa("ultimi")} style={{ ...secondario, flex: "1 0 100%" }}>Lista della spesa</button>}
         </div>
         <div style={{ marginTop: 8 }}>
           <Misure key={dkey} dkey={dkey} oggiKey={oggiKey} bwLog={bwLog} waistLog={waistLog} logBw={logBw} logVita={logVita} />
@@ -265,8 +285,9 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu =
       <button onClick={() => setAggiungi(dkey === oggiKey ? pastoDellOra(new Date().getHours(), soliti) : soliti.find(p => !veri.some(v => v.pasto === p)) || "Spuntino")}
         style={{ ...primario, flexShrink: 0, margin: "10px 0 30px" }}>Aggiungi cibo</button>
 
-      {spesa && <FoglioSpesa giorni={settimana} ricette={recipes} onClose={() => setSpesa(false)}
-        sotto={`Per rifare gli ultimi 7 giorni${segnati < 7 ? `. Ne hai segnati ${segnati}: conta solo ${segnati === 1 ? "quello" : "quelli"}` : ""}`} />}
+      {spesa === "ultimi" && ultimi && <FoglioSpesa giorni={ultimi.giorni} settimana={ultimi} ricette={recipes} sotto={ultimi.giorni.at(-1).data < dkey || dkey < oggiKey ? "Dai pasti degli ultimi 7 giorni" : "Dai pasti di oggi"} onClose={() => setSpesa(false)} />}
+      {spesa === "settimana" && chiusa && <FoglioSpesa titolo="La tua settimana" giorni={chiusa.giorni} settimana={chiusa} ricette={recipes} onClose={() => { setSpesa(false); nascondi(); }}
+        sotto={`Dal ${giornoCorto(chiusa.lunedi)} al ${giornoCorto(shiftKey(chiusa.lunedi, 6))}`} />}
       {invia && <FoglioDieta foodLog={foodLog} dkey={dkey} onClose={() => setInvia(false)} />}
       {editQta && (
         <EditQtaModal voce={editQta} onClose={() => setEditQta(null)}

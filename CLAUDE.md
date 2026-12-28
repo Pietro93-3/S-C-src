@@ -157,6 +157,8 @@ src/
   La dieta (`lib/dieta.js`) usa lo stesso link, più un testo leggibile senza app; peso e obiettivi non partono mai.
 - **Lista della spesa** (`lib/spesa.js`): somma le quantità scritte a mano per nome e misura, apre le ricette negli ingredienti,
   arrotonda in su. Quello che non ha un numero resta in lista senza quantità: non inventarne una.
+- **La tua settimana** (`lib/settimanaCibo.js`): da domenica a martedì compare in Oggi, con la spesa pronta. I giorni non segnati valgono
+  la media degli altri; `sc_settimana_vista` ricorda quella già guardata.
 - **Traguardi** (`lib/traguardi.js`, `pb_traguardi`): si salva cosa si vuole, a che punto si è lo dicono i dati. **Il tuo anno**
   (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area

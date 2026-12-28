@@ -102,7 +102,7 @@ export function NutritionView() {
       {scheda === "oggi" ? (
         <div className="pb-giorni-wrap">
           <NutriOggi dkey={dkey} oggiKey={oggiKey} onGiorno={k => setGiorno(k === oggiKey ? null : k)}
-            kcalTarget={kcalTarget} target={target} inPiu={Math.round((Number(g.kcal) || 0) * (dopoDigiuno.fattore - 1))} digiuni={dopoDigiuno.giorni} consiglio={consiglio} onConsiglio={() => vai("andamento")} ctx={ctx} />
+            kcalTarget={kcalTarget} target={target} kcalDi={kcalDi} inPiu={Math.round((Number(g.kcal) || 0) * (dopoDigiuno.fattore - 1))} digiuni={dopoDigiuno.giorni} consiglio={consiglio} onConsiglio={() => vai("andamento")} ctx={ctx} />
         </div>
       ) : (
         <div className="pb-screen-scroll" key={scheda}>
