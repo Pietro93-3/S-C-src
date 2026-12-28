@@ -167,6 +167,7 @@ src/
   "Mangiato": così non contano in nessun calcolo. Non metterli mai in `foodLog` con un segno da filtrare.
 - **Traguardi** (`lib/traguardi.js`, `pb_traguardi`): si salva cosa si vuole, a che punto si è lo dicono i dati. **Il tuo anno**
   (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
+- **I tuoi soliti** (`lib/soliti.js`): in cima a ogni gruppo nella scelta esercizi. Si calcolano dai giorni svolti degli ultimi 90, non si salvano.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
   (classe `tocco`), non si conta sul fatto che su Android funzioni.
 - **Test dei massimali** (`lib/testMassimale.js`, `TestMaxView`): in corso sta in `pb_test_max`. Finisce nel diario come serie normali;

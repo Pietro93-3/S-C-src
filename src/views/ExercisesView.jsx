@@ -2,7 +2,7 @@
 // Vista consultabile di tutti gli esercizi: libreria standard per categoria +
 // sezione "I tuoi esercizi" per quelli personalizzati (salvati in localStorage).
 import { nomeEn, chiaveNome, corrisponde } from "../lib/nomiEsercizi.js";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { useCustomExercises } from "../lib/useCustomExercises.js";
 import { EXERCISE_LIBRARY, EXERCISE_CATEGORIES, GROUP_COLORS, EXERCISE_GROUP } from "../data/exercises.jsx";
@@ -12,6 +12,8 @@ import { useAggiungiCircuito } from "../components/useAggiungiCircuito.js";
 import { cardioIconMap } from "../components/icons.jsx";
 import { VersionePicker } from "../components/VersionePicker.jsx";
 import { versioni } from "../lib/versioni.js";
+import { soliti } from "../lib/soliti.js";
+import { oggiChiave } from "../lib/dateKeys.js";
 
 const COLORE_AEROBICA = "#CFEF32";
 
@@ -133,7 +135,7 @@ function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
   );
 }
 
-function CategorySection({ cat, items, selezione, scelti, onTocca }) {
+function CategorySection({ cat, items, gruppo, selezione, scelti, onTocca }) {
   if (!items.length) return null;
   return (
     <div style={{ marginBottom: 14 }}>
@@ -141,7 +143,7 @@ function CategorySection({ cat, items, selezione, scelti, onTocca }) {
         {cat}
       </div>
       {items.map(name => (
-        <ExerciseRow key={name} name={name} group={EXERCISE_GROUP[name]}
+        <ExerciseRow key={name} name={name} group={gruppo || EXERCISE_GROUP[name]}
           selezione={selezione} scelto={scelti?.includes(name)} onTocca={onTocca} />
       ))}
     </div>
@@ -224,7 +226,7 @@ const EX_TABS = [
 ];
 
 export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = null, soloPesi = false }) {
-  const { setCardioDraft, setCardioModal, selectedDay, todayKeyNow } = useAppContext();
+  const { setCardioDraft, setCardioModal, selectedDay, todayKeyNow, sessions } = useAppContext();
   const aggiungiCircuito = useAggiungiCircuito();
   const [scelti, setScelti] = useState([]);
   const inSelezione = selezione === "multi" || selezione === "singola";
@@ -252,6 +254,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   };
   const { customExercises, addCustomExercise, removeCustomExercise } = useCustomExercises();
   const [q, setQ] = useState("");
+  const tuoi = useMemo(() => soliti(sessions, customExercises, oggiChiave()), [sessions, customExercises]);
   const ql = q.trim().toLowerCase();
   const [tab, setTab] = useState(() => {
     try { return localStorage.getItem("pb_ex_tab") || "Legs"; } catch { return "Legs"; }
@@ -338,10 +341,14 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
           selezione={selezione} scelti={scelti} onTocca={tocca} />
       ) : (
         // Un gruppo muscolare: sotto-categorie con i soli esercizi di quel gruppo
-        Object.entries(EXERCISE_CATEGORIES).map(([cat, exs]) => (
-          <CategorySection key={cat} cat={cat} items={exs.filter(n => EXERCISE_GROUP[n] === tabEff)}
+        <>
+          <CategorySection cat="I tuoi soliti" items={tuoi[tabEff] || []} gruppo={tabEff}
             selezione={selezione} scelti={scelti} onTocca={tocca} />
-        ))
+          {Object.entries(EXERCISE_CATEGORIES).map(([cat, exs]) => (
+            <CategorySection key={cat} cat={cat} items={exs.filter(n => EXERCISE_GROUP[n] === tabEff)}
+              selezione={selezione} scelti={scelti} onTocca={tocca} />
+          ))}
+        </>
       )}
 
 
