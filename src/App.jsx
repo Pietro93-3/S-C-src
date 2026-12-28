@@ -15,6 +15,7 @@ import { CalendarView } from "./views/CalendarView.jsx";
 import { ConditioningView } from "./views/ConditioningView.jsx";
 import { NutritionView } from "./views/NutritionView.jsx";
 import { TimerView } from "./views/TimerView.jsx";
+import { BloccoView } from "./views/BloccoView.jsx";
 import { AnnoView } from "./views/AnnoView.jsx";
 import { Ricevi } from "./components/Condivisione.jsx";
 import { TestMaxView } from "./views/TestMaxView.jsx";
@@ -225,7 +226,7 @@ function PowerbuildingApp({ storagePrefix }) {
       defaultBackRef.current = () => { setLastTimeView(null); return true; };
     } else if (showBackup) {
       defaultBackRef.current = () => { setShowBackup(false); setBackupMsg(null); return true; };
-    } else if (view === "anno") {
+    } else if (view === "anno" || view === "blocco") {
       defaultBackRef.current = () => { setView("dashboard"); return true; };
     } else if (view !== "calendar") {
       defaultBackRef.current = () => { setView("calendar"); return false; };
@@ -346,6 +347,7 @@ function PowerbuildingApp({ storagePrefix }) {
       {view === "nutrizione" && <NutritionView />}
       {view === "timer" && <TimerView />}
       {view === "anno" && <AnnoView />}
+      {view === "blocco" && <BloccoView />}
       {view === "testmax" && <TestMaxView />}
       {view === "feedback" && <ProtocolliView backHandlerRef={backHandlerRef} />}
 

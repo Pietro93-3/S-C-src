@@ -18,7 +18,7 @@ import { ui } from "../lib/tokens.js";
 const SCHEDE = [["forza", "Forza"], ["ipertrofia", "Muscoli"], ["cardio", "Cardio"]];
 
 export function Dashboard() {
-  const { profile, sessions, bwLog, cardioLog, setView, todayKeyNow } = useAppContext();
+  const { timerWodLog, profile, sessions, bwLog, cardioLog, setView, todayKeyNow } = useAppContext();
   const oggi = todayKeyNow();
   const [scheda, setScheda] = useState(() => {
     try { const t = localStorage.getItem("pb_dash_tab"); return SCHEDE.some(([id]) => id === t) ? t : "forza"; } catch { return "forza"; }
@@ -59,9 +59,12 @@ export function Dashboard() {
           <span aria-hidden="true" style={{ fontSize: 20 }}>›</span>
         </button>
       )}
+      <button onClick={() => setView("blocco")} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 52, marginBottom: 22, padding: "8px 18px", border: "none", borderRadius: 16, background: ui.card, color: ui.t1, fontSize: 15, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+        <span style={{ flex: 1, fontWeight: 600 }}>Le tue settimane</span><span style={{ color: ui.t2 }}>tutti i grafici</span><span aria-hidden="true" style={{ color: ui.t2, fontSize: 20 }}>›</span>
+      </button>
       {scheda === "forza" ? <ProgForza alzate={alzate} oggi={oggi} />
         : scheda === "ipertrofia" ? <ProgMuscoli sessArr={sessArr} oggi={oggi} settimana={settimana} />
-        : <ProgCardio sessArr={sessArr} sessions={sessions} cardioLog={cardioLog} oggi={oggi} />}
+        : <ProgCardio sessArr={sessArr} sessions={sessions} cardioLog={cardioLog} timerWodLog={timerWodLog} oggi={oggi} />}
       {!anno && <div style={{ marginTop: 24, borderTop: `1px solid ${ui.hairline}` }}><RigaPagina label="Il tuo anno" onClick={() => setView("anno")} ultima /></div>}
     </div>
   );

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { raccontaAnno, annoDaRaccontare } from "../lib/anno.js";
 import { sessionsToArray } from "../lib/progressStats.js";
+import { mandaImmagine } from "../lib/mandaImmagine.js";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { virgola, primario, testo } from "../components/NutriBase.jsx";
 import { IconClose } from "../components/icons.jsx";
@@ -73,16 +74,7 @@ export function disegnaAnno(r, crea = () => document.createElement("canvas")) {
 
 async function manda(r) {
   try { await document.fonts?.load?.("700 100px Oswald"); } catch { /* resta il carattere di sistema */ }
-  const blob = await new Promise(ok => disegnaAnno(r).toBlob(ok, "image/png"));
-  if (!blob) return "errore";
-  const file = new File([blob], `Il mio ${r.anno}.png`, { type: "image/png" });
-  try {
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return "ok"; }
-  } catch (e) { if (e?.name === "AbortError") return "ok"; }
-  const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return "scaricata";
+  return mandaImmagine(disegnaAnno(r), `Il mio ${r.anno}`);
 }
 
 export function AnnoView() {

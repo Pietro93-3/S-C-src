@@ -106,8 +106,18 @@ export function schedaAlzata(voce, { riferimento = null, peso = 0, todayKey, gio
     : settimaneFerma >= SETTIMANE_FERMA ? "ferma"
     : delta > 0 ? "cresce" : "stabile";
 
-  return { nome: voce?.nome, zavorra: !!voce?.zavorra, metrica, valore, daProfilo, delta, stato, settimaneFerma, punti, record, ultima, giorniDaUltima, peso, serie: serieMigliori(utili),
+  return { nome: voce?.nome, zavorra: !!voce?.zavorra, metrica, valore, daProfilo, delta, stato, settimaneFerma, punti, record, ultima, giorniDaUltima, peso, serie: serieMigliori(utili), carichi: carichiSedute(g, !!voce?.zavorra),
     ultime: g.filter(x => x.fatte.length).slice(-5).reverse().map(x => ({ data: x.data, serie: x.fatte })), lavoro: lavoroRecente(g, oggi) };
+}
+
+// La serie più pesante di ogni seduta: quello che c'era davvero sul bilanciere, non una stima
+function carichiSedute(giorni, zavorra) {
+  const out = [];
+  for (const x of giorni) {
+    const top = x.fatte.filter(s => s.reps > 0 && (s.kg > 0 || zavorra)).reduce((m, s) => (!m || s.kg > m.kg || (s.kg === m.kg && s.reps > m.reps) ? s : m), null);
+    if (top) out.push({ data: x.data, kg: top.kg, reps: top.reps });
+  }
+  return out;
 }
 
 // Le serie fatte nelle ultime 4 settimane e nelle 4 prima, senza i riscaldamenti.
@@ -132,14 +142,14 @@ function serieMigliori(giorni) {
 }
 
 // { principali: [{ chiave, ...scheda }], altri: [...] }
-export function tutteLeAlzate(sessions, profile, { bwLog = null, todayKey } = {}) {
+export function tutteLeAlzate(sessions, profile, { bwLog = null, todayKey, giorni = 90 } = {}) {
   const storico = storicoEsercizi(sessions, { profile, bwLog, todayKey });
   const rif = carichiRiferimento(sessions, profile, { bwLog, todayKey, dettaglio: true });
   const indice = indiceEsercizi(sessions, { profile, bwLog, todayKey });
   const peso = latestBodyweight(bwLog, profile) || 0;
   const scheda = (chiave, voce) => {
     const i = indice[chiave] || {};
-    return { chiave, ...schedaAlzata(voce, { riferimento: rif[chiave] || i.recente || i.indicativo || i.storico, peso, todayKey }) };
+    return { chiave, ...schedaAlzata(voce, { riferimento: rif[chiave] || i.recente || i.indicativo || i.storico, peso, todayKey, giorni }) };
   };
   const chiavi = new Set(ALZATE.map(([k]) => k));
   return {

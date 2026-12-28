@@ -149,3 +149,16 @@ export function minutiPerSettimana(cardioLog = {}, { settimane = 8, todayKey, se
   }
   return out;
 }
+
+// I chilometri settimana per settimana, un tipo di cardio alla volta: sommare corsa e bici
+// non direbbe niente. → [{ tipo, label, totale, sett: [{ inizio, v }] }], prima il più fatto
+export function kmPerSettimana(cardioLog = {}, { settimane = 8, todayKey, sessions = {} } = {}) {
+  const inizi = Array.from({ length: settimane }, (_, i) => giorniPrima(lunediDi(todayKey), (settimane - 1 - i) * 7));
+  const pezzi = inizi.map(dal => { const dom = giorniPrima(dal, -6); return riepilogoCardio(cardioLog, { dal, todayKey: dom > todayKey ? todayKey : dom, sessions }).perTipo; });
+  const tipi = {};
+  for (const p of pezzi) for (const [k, t] of Object.entries(p)) if (t.km > 0) { tipi[k] ||= { tipo: k, label: t.label, volte: 0 }; tipi[k].volte += t.sessioni; }
+  return Object.values(tipi).map(({ volte, ...t }) => {
+    const sett = pezzi.map((p, i) => ({ inizio: inizi[i], v: Math.round((p[t.tipo]?.km || 0) * 10) / 10 }));
+    return { ...t, volte, sett, totale: Math.round(sett.reduce((a, w) => a + w.v, 0) * 10) / 10 };
+  }).sort((a, b) => (b.tipo === "corsa") - (a.tipo === "corsa") || b.volte - a.volte);
+}

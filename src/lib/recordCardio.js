@@ -13,7 +13,7 @@ const SIMILE = 0.1;    // 5 km si confronta con 4,5–5,5 km
 const it = n => String(Math.round(n * 100) / 100).replace(".", ",");
 
 // ── Attività: distanza e, per la corsa, passo ─────────────────────────────────
-function attivita(cardioLog, sessions, data) {
+export function attivita(cardioLog, sessions, data) {
   const out = [];
   for (const e of cardioLog[data] || []) {
     out.push({ rif: e.id, tipo: e.tipo, km: Number(e.distanzaKm) || 0, sec: (Number(e.durataMin) || 0) * 60 + (Number(e.durataSec) || 0) });

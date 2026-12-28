@@ -3,8 +3,11 @@
 import { useState, useMemo } from "react";
 import { TermineTecnico } from "./Glossario.jsx";
 import { Sparkline, BarreSettimane } from "./ProgressCharts.jsx";
-import { PaginaInterna, RigaPagina, testo, titolo, virgola } from "./NutriBase.jsx";
-import { riepilogoCardio, distribuzioneIntensita, minutiPerSettimana, settimanaCardio, LINEE_GUIDA } from "../lib/statsCardio.js";
+import { GraficoLinea } from "./NutriGrafici.jsx";
+import { BarreProve } from "./GraficiConfronto.jsx";
+import { corseRipetute, circuitiRipetuti } from "../lib/blocco.js";
+import { PaginaInterna, RigaPagina, Segmento, testo, titolo, virgola } from "./NutriBase.jsx";
+import { riepilogoCardio, distribuzioneIntensita, minutiPerSettimana, kmPerSettimana, settimanaCardio, LINEE_GUIDA } from "../lib/statsCardio.js";
 import { runningSummary, fmtPace, fmtClock } from "../lib/runningStats.js";
 import { caricoAcutoCronico, minutiCardioPerGiorno, volumePerGiorno } from "../lib/caricoAcutoCronico.js";
 import { conditioningStats } from "../lib/progressStats.js";
@@ -25,7 +28,33 @@ function Riga({ label, centro, valore, colore }) {
   );
 }
 
-export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
+const Scelta = ({ voci, valore, onChange, etichetta }) => (
+  <div role="group" aria-label={etichetta} style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+    {voci.map(([id, l]) => <button key={id} onClick={() => onChange(id)} aria-pressed={id === valore} style={{ minHeight: 44, padding: "0 14px", border: "none", borderRadius: 12, background: id === valore ? "#1F2126" : "transparent", color: id === valore ? ui.t1 : ui.t2, fontSize: 15, fontWeight: id === valore ? 600 : 500, cursor: "pointer", fontFamily: "inherit" }}>{l}</button>)}
+  </div>
+);
+
+// Il tempo sulla stessa distanza, una distanza alla volta
+function StessaDistanza({ gruppi }) {
+  const [i, setI] = useState(0);
+  const g = gruppi[i] || gruppi[0], migliore = g.corse.reduce((m, c) => (c.passo < m.passo ? c : m));
+  return (
+    <>
+      <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Stessa distanza</h2>
+      <p style={{ ...testo, marginBottom: 12 }}>Il tuo tempo: più scende la linea, più sei veloce.</p>
+      {gruppi.length > 1 && <Scelta etichetta="Distanza" valore={gruppi.indexOf(g)} onChange={setI} voci={gruppi.slice(0, 4).map((x, n) => [n, `${virgola(x.km)} km`])} />}
+      <GraficoLinea punti={g.corse.map(c => ({ key: c.data, v: c.sec, grezzo: c.sec }))} respiro={8} formato={v => fmtClock(v)} etichetta={`${virgola(g.km)} km, da ${fmtClock(g.corse[0].sec)} a ${fmtClock(g.corse.at(-1).sec)}`} />
+      <div style={{ marginTop: 10 }}><Riga label="La migliore" centro={`${fmtPace(migliore.passo)} al km`} valore={fmtClock(migliore.sec)} /><Riga label="L'ultima" centro={`${fmtPace(g.corse.at(-1).passo)} al km`} valore={fmtClock(g.corse.at(-1).sec)} /></div>
+    </>
+  );
+}
+
+export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) {
+  const [unita, setUnita] = useState("min");
+  const [tipoKm, setTipoKm] = useState(null);
+  const km = useMemo(() => kmPerSettimana(cardioLog, { settimane: 8, todayKey: oggi, sessions }), [cardioLog, sessions, oggi]);
+  const ripetute = useMemo(() => corseRipetute(cardioLog, sessions, { a: oggi }), [cardioLog, sessions, oggi]);
+  const circuiti = useMemo(() => circuitiRipetuti(timerWodLog, { a: oggi }), [timerWodLog, oggi]);
   const [pagina, setPagina] = useState(null);
   // Le stesse ultime quattro colonne del grafico: questa settimana e le tre prima
   const r = useMemo(() => riepilogoCardio(cardioLog, { giorni: 28, dal: giorniPrima(lunediDi(oggi), 21), todayKey: oggi, sessions }), [cardioLog, sessions, oggi]);
@@ -40,10 +69,16 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
       <Riga label="Ultima corsa" valore={`${fmtPace(corsa.recentPace)} al km`} />
       <Riga label="Chilometri" centro={volte(corsa.count)} valore={`${virgola(corsa.totalKm)} km`} />
       <Riga label="Livello" valore={corsa.level.label} />
-      {corsa.speedSeries.length > 1 && <><h2 style={{ ...titolo, margin: "26px 0 10px" }}>Velocità nel tempo</h2><Sparkline values={corsa.speedSeries} color={ui.accent} height={56} /></>}
+      {ripetute.length > 0 ? <StessaDistanza gruppi={ripetute} /> : corsa.speedSeries.length > 1 && <><h2 style={{ ...titolo, margin: "26px 0 10px" }}>Velocità nel tempo</h2><Sparkline values={corsa.speedSeries} color={ui.accent} height={56} /><p style={{ ...testo, marginTop: 10 }}>Quando rifai una distanza, qui vedi i tempi a confronto.</p></>}
       <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Tempi che puoi fare</h2>
       {corsa.projections.map(p => <Riga key={p.label} label={p.label} valore={fmtClock(p.sec)} />)}
       <p style={{ ...testo, marginTop: 10 }}>Stima dalla tua corsa migliore, se la gara la corri al massimo.</p>
+    </PaginaInterna>
+  );
+  if (pagina === "circuiti") return (
+    <PaginaInterna indietro="Cardio" nome="Circuiti" onIndietro={indietro}>
+      <p style={testo}>Quelli rifatti uguali. Barra più lunga, risultato migliore.</p>
+      {circuiti.map((c, i) => <div key={i} style={{ marginTop: 24 }}><h2 style={{ ...titolo, marginBottom: 4 }}>{c.nome}</h2><BarreProve prove={c.prove.slice(-6)} /></div>)}
     </PaginaInterna>
   );
   if (pagina === "carico") {
@@ -74,6 +109,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
   }
 
   const fatti = ora.fatti, niente = !r.sessioni, minimo = LINEE_GUIDA.moderatiMin;
+  const kmOra = km.find(t => t.tipo === tipoKm) || km[0];
   const attivita = Object.entries(r.perTipo).sort((a, b) => b[1].minuti - a[1].minuti);
   return (
     <>
@@ -89,8 +125,10 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
 
       {sett.some(s => s.minuti > 0) && (
         <>
-          <h2 style={{ ...titolo, margin: "28px 0 14px" }}>Minuti per settimana, tutti</h2>
-          <BarreSettimane dati={sett.map(s => ({ inizio: s.inizio, v: s.minuti }))} />
+          <h2 style={{ ...titolo, margin: "28px 0 14px" }}>{unita === "km" && kmOra ? "Chilometri per settimana" : "Minuti per settimana, tutti"}</h2>
+          {kmOra && <div style={{ marginBottom: 14 }}><Segmento valore={unita} onChange={setUnita} opzioni={[["min", "Minuti"], ["km", "Chilometri"]]} etichetta="Unità" /></div>}
+          {unita === "km" && km.length > 1 && <Scelta etichetta="Tipo di cardio" valore={kmOra.tipo} onChange={setTipoKm} voci={km.slice(0, 4).map(t => [t.tipo, t.label])} />}
+          <BarreSettimane dati={unita === "km" && kmOra ? kmOra.sett : sett.map(s => ({ inizio: s.inizio, v: s.minuti }))} />
         </>
       )}
       {attivita.length > 0 && (
@@ -102,6 +140,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
       <Traguardi tipo="corsa" oggi={oggi} />
       <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 24 }}>
         {corsa && <RigaPagina label="Passo e tempi di corsa" valore={`${fmtPace(corsa.bestPace)} al km`} onClick={() => setPagina("corsa")} />}
+        {circuiti.length > 0 && <RigaPagina label="Circuiti a confronto" valore={circuiti.length} onClick={() => setPagina("circuiti")} />}
         <RigaPagina label="Intensità e carico" onClick={() => setPagina("carico")} ultima />
       </div>
     </>

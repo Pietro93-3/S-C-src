@@ -82,7 +82,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
         style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 300, maxWidth: 480, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "flex-end", background: ui.card, borderTop: `1px solid ${ui.hairline}`, height: "var(--navbar-h)", boxSizing: "border-box", padding: `10px 4px calc(13px + env(safe-area-inset-bottom, 0px))` }}>
           {voci.slice(0, 2).map(v => (
-            <Voce key={v.id} Icon={v.Icon} label={v.label} attivo={view === v.id && !inAltro} onClick={v.vai} />
+            <Voce key={v.id} Icon={v.Icon} label={v.label} attivo={(view === v.id || (view === "blocco" && v.id === "dashboard")) && !inAltro} onClick={v.vai} />
           ))}
 
           {/* Una voce come le altre: si accende solo quando c'è un tempo da guardare,

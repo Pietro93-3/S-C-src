@@ -4,6 +4,8 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { Foglio } from "./Foglio.jsx";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
 import { useAggiungiCircuito } from "./useAggiungiCircuito.js";
+import { circuitiRipetuti } from "../lib/blocco.js";
+import { BarreProve } from "./GraficiConfronto.jsx";
 import { risultatiDiCircuito } from "../lib/storicoCondizionamento.js";
 import { riassunto, righeEsercizi, comeWorkout, versioneMio, NOME_MAX } from "../lib/mieiCircuiti.js";
 import { pacchettoCircuito } from "../lib/condividi.js";
@@ -64,6 +66,7 @@ export function SchedaMia({ c, giorno, onModifica }) {
   const [conferma, setConferma] = useState(false);
   const [invia, setInvia] = useState(false);
   const volte = risultatiDiCircuito(timerWodLog, c.id);
+  const confronto = circuitiRipetuti(timerWodLog).find(x => x.id === c.id);
   const bottone = { minHeight: 46, borderRadius: radiusUi.chip, border: "none", fontSize: 15, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" };
   return (
     <div style={{ background: ui.card, borderRadius: radiusUi.card, marginBottom: 10, overflow: "clip" }}>
@@ -87,6 +90,7 @@ export function SchedaMia({ c, giorno, onModifica }) {
               Fatto {volte.length} {volte.length === 1 ? "volta" : "volte"} · l'ultima il {new Date(volte[0].data + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" })}
             </div>
           )}
+          {confronto && <div style={{ marginTop: 8 }}><BarreProve prove={confronto.prove.slice(-4)} /></div>}
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
             <button onClick={() => { aggiungi(giorno, comeWorkout(c), versioneMio); setView("calendar"); }} style={{ ...bottone, flex: 2, background: ui.accent, color: "#0B0C0D" }}>+ Aggiungi al diario</button>
             <button onClick={() => { if (c.mode === "fasi") { onModifica(c); return; } setCircuitoBozza(c); setTimerDkey(null); setView("timer"); }} style={{ ...bottone, flex: 1, background: "#1F2126", color: ui.t1 }}>Modifica</button>

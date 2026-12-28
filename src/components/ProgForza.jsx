@@ -8,7 +8,8 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { TermineTecnico } from "./Glossario.jsx";
 import { BilancioTitano } from "./BilancioTitano.jsx";
 import { LevelBar } from "./ProgressCharts.jsx";
-import { PaginaInterna, RigaPagina, card, field, lbl, testo, titolo, virgola, conSegno } from "./NutriBase.jsx";
+import { GraficoCarichi } from "./GraficiConfronto.jsx";
+import { PaginaInterna, RigaPagina, Segmento, card, field, lbl, testo, titolo, virgola, conSegno } from "./NutriBase.jsx";
 import { classifyLift, LEVEL_LABELS } from "../data/strengthStandards.js";
 import { equilibrioAlzate } from "../lib/statsForza.js";
 import { verdettoForza } from "../lib/statsAlzate.js";
@@ -22,7 +23,7 @@ const settimane = n => `${n} ${n === 1 ? "settimana" : "settimane"}`;
 
 // Trazioni e dip si leggono in zavorra: è il disco che si aggancia alla cintura
 const zavorraDi = (a, v) => Math.max(0, Math.round((v - a.peso) * 2) / 2);
-function valoreTesto(a, v = a.valore) {
+export function valoreTesto(a, v = a.valore) {
   if (!(v > 0)) return "—";
   if (a.metrica === "rip") return `${v} rip`;
   if (a.metrica === "sec") return `${v} s`;
@@ -126,6 +127,7 @@ function Numero({ v, sotto }) {
 
 function Dettaglio({ a, oggi, indietro, onIndietro, onGiorno }) {
   const [periodo, setPeriodo] = useState(90);
+  const [cosa, setCosa] = useState("max");
   const zav = a.zavorra ? zavorraDi(a, a.valore) : 0;
   const g = a.giorniDaUltima;
   return (
@@ -139,7 +141,13 @@ function Dettaglio({ a, oggi, indietro, onIndietro, onGiorno }) {
         </span>
       </div>
       {a.daProfilo && <p style={{ ...testo, marginBottom: 14 }}>Questo numero viene dal tuo profilo. Con una serie da 1 a 6 ripetizioni lo calcolo da quello che fai.</p>}
-      <Grafico a={a} punti={puntiDal(a, oggi, periodo)} />
+      {a.metrica === "kg" && a.carichi.length > 0 && <div style={{ marginBottom: 16 }}><Segmento valore={cosa} onChange={setCosa} opzioni={[["max", "Massimale"], ["carichi", "Carichi"]]} etichetta="Cosa mostra il grafico" /></div>}
+      {cosa === "carichi" ? (
+        <>
+          <p style={{ ...testo, marginBottom: 10 }}>La serie più pesante di ogni seduta.</p>
+          <GraficoCarichi punti={a.carichi.filter(c => !periodo || c.data >= giorniPrima(oggi, periodo))} zavorra={a.zavorra} />
+        </>
+      ) : <Grafico a={a} punti={puntiDal(a, oggi, periodo)} />}
       <div role="group" aria-label="Periodo" style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6 }}>
         {PERIODI.map(([v, l]) => (
           <button key={v} onClick={() => setPeriodo(v)} aria-pressed={periodo === v}

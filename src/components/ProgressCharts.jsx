@@ -50,10 +50,10 @@ export function BarreSettimane({ dati }) {
   const max = Math.max(...dati.map(s => s.v), 1);
   return (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${dati.length}, minmax(0, 1fr))`, gap: 8, alignItems: "end", textAlign: "center", fontSize: 15 }}>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${dati.length}, minmax(0, 1fr))`, gap: dati.length > 8 ? 4 : 8, alignItems: "end", textAlign: "center", fontSize: dati.length > 8 ? 13 : 15 }}>
         {dati.map((s, i) => {
           const attuale = i === dati.length - 1;
-          return <div key={s.inizio} style={{ color: attuale ? ui.t1 : ui.t2, fontWeight: attuale ? 700 : 400 }}>{String(s.v).replace(".", ",")}<div style={{ marginTop: 6, height: Math.max(3, s.v / max * 104), borderRadius: 6, background: attuale ? ui.accent : "#4E5A17" }} /></div>;
+          return <div key={s.inizio} style={{ color: attuale ? ui.t1 : ui.t2, fontWeight: attuale ? 700 : 400 }}>{String(dati.length > 8 ? Math.round(s.v) : s.v).replace(".", ",")}<div style={{ marginTop: 6, height: Math.max(3, s.v / max * 104), borderRadius: 6, background: attuale ? ui.accent : "#4E5A17" }} /></div>;
         })}
       </div>
       <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}><span>dal {new Date(dati[0].inizio + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" })}</span><span>questa</span></div>

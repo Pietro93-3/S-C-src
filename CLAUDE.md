@@ -172,6 +172,8 @@ src/
   giorno). Non tornare a mostrare accanto il valore del profilo o il record come se fossero lui.
 - **Progressi, muscoli**: "Questa settimana" e le 8 settimane del dettaglio vengono da `settimaneMuscoli`, che usa lo stesso conteggio
   della media di 4 settimane (`serieSettimanaliPerGruppo`). Non contare le serie in un altro modo.
+- **Le tue settimane** (`lib/blocco.js`, vista `blocco`): 4, 6 o 12 settimane del calendario. I confronti sono fra prove uguali: stessa
+  distanza (entro il 3%, l'Afterburner fuori) o `stessaProva`; "prima" è la prima volta, "poi" la migliore dopo. I km si contano per tipo, mai sommati.
 - **Su iOS `new AudioContext()` può lanciare** (limite per pagina): nel timer il
   comando va eseguito *prima* dell'audio, e l'audio va sempre in `try/catch`.
 
