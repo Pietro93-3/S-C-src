@@ -961,7 +961,7 @@ const cancellaProtocollo = () => {
       const sess = prev[dateKey];
       if (!sess?.sessione?.[ei]) return prev;
       const { runData, ...ex } = sess.sessione[ei];
-      if (n) ex.runData = { tipo: n.tipo, sec: n.durataMin * 60 + n.durataSec, km: n.distanzaKm, intensita: n.intensita, nota: n.nota, ts: Date.now(), ...(voce.sprint ? { sprint: voce.sprint } : {}) };
+      if (n) ex.runData = { tipo: n.tipo, sec: n.durataMin * 60 + n.durataSec, km: n.distanzaKm, intensita: n.intensita, nota: n.nota, ts: Date.now(), ...(voce.sprint ? { sprint: voce.sprint } : {}), ...(runData?.tratti ? { tratti: runData.tratti } : {}) };
       return { ...prev, [dateKey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? ex : e)) } };
     });
     return true;
@@ -1206,7 +1206,7 @@ const cancellaProtocollo = () => {
   // Il circuito nel diario diventa svolto. Uno dei miei, avviato dal Timer senza
   // essere in programma, ci entra ora; e se conta come cardio i minuti sono quelli
   // del cronometro.
-  const segnaCircuitoFatto = (dateKey, { cond, durataSec }) => setSessions(prev => {
+  const segnaCircuitoFatto = (dateKey, { cond, durataSec, km, tratti }) => setSessions(prev => {
     const sess = prev[dateKey];
     const suo = ex => ex.condData?.condId === cond.id;
     let ei = (sess?.sessione || []).findIndex(ex => suo(ex) && !ex.fatto);
@@ -1220,7 +1220,7 @@ const cancellaProtocollo = () => {
     ex.fatto = true;
     const sec = Math.round(durataSec || 0);
     if (cond.mio?.cardio && sec >= 60 && !ex.runData?.sec) {
-      ex.runData = { tipo: cond.mio.timer.cfg.mezzo || "altro", sec, km: null, intensita: cond.mio.cardio, nota: "", ts: Date.now() };
+      ex.runData = { tipo: cond.mio.timer.cfg.mezzo || "altro", sec, km: km || null, intensita: cond.mio.cardio, nota: "", ts: Date.now(), ...(tratti?.length ? { tratti } : {}) };
     }
     return { ...prev, [dateKey]: recalcSession(base) };
   });

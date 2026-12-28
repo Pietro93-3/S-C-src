@@ -11,6 +11,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
 import { fmtClock } from "../lib/runningStats.js";
 import { cardioIconMap, IconTrash } from "./icons.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
+import { TrattiSegnati } from "./TrattiSegnati.jsx";
 import { TAP_MIN } from "../lib/tokens.js";
 
 const LIME = "#CFEF32";
@@ -65,6 +66,7 @@ export function CardioCircuito({ ex, dkey, ei }) {
           <IconTrash size={17} />
         </button>
       </div>
+      <TrattiSegnati tratti={rd.tratti} mezzo={tipoCardio(rd)} />
       {tipoCardio(rd) === "corsa" && rd.km > 0 && <RunningAnalysis km={rd.km} totalSec={rd.sec} cbi={ex.condData?.categoria !== "cai"} />}
     </>
   );

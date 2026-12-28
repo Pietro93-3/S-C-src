@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { setTimerSession } from "../lib/timerStore.js";
 import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
-import { posizione, saltaTappa } from "../lib/afterburner.js";
+import { posizione, saltaTappa, segnaTappa, riapriTappa } from "../lib/afterburner.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
 
 export const fmtTappa = s => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
@@ -13,7 +13,7 @@ export const tasto = (sfondo, colore) => ({ flex: 1, minHeight: 52, border: "non
 export function useCronometroTappe({ tappe, startTs, pausedAt }, { eventi }) {
   const [, setTick] = useState(0);
   const t = pausedAt != null ? pausedAt : (Date.now() - startTs) / 1000;
-  const { i, resta, finito } = posizione(tappe, t);
+  const { i, inFase, resta, finito } = posizione(tappe, t);
   const inPausa = pausedAt != null && !finito;
   const corre = !inPausa && !finito;
 
@@ -55,5 +55,8 @@ export function useCronometroTappe({ tappe, startTs, pausedAt }, { eventi }) {
     if (i < 0) setTimerSession(s => ({ ...s, startTs: Date.now() }));
     else setTimerSession(s => ({ ...s, tappe: saltaTappa(s.tappe, adesso()) }));
   };
-  return { i, resta, finito, inPausa, pausa, riprendi, salta };
+  // Le tappe a metri o a tocco le chiude chi si allena
+  const segna = () => setTimerSession(s => ({ ...s, tappe: segnaTappa(s.tappe, adesso()) }));
+  const riapri = () => setTimerSession(s => ({ ...s, tappe: riapriTappa(s.tappe, adesso()) }));
+  return { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri };
 }

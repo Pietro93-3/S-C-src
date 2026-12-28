@@ -31,7 +31,7 @@ export function tempoTimer(sessione, ora = Date.now()) {
   }
   if (mode === "tappe") {
     const p = posizione(sessione.tappe, t);
-    return p.finito ? null : fmt(Math.ceil(p.resta));
+    return p.finito ? null : fmt(p.resta === Infinity ? p.inFase : Math.ceil(p.resta));
   }
   if (mode === "deathby") return fmt(Math.max(0, cfg.dbIntSec - (t % cfg.dbIntSec)));
   return null;
@@ -48,7 +48,7 @@ export function timerInCorso(sessione) {
 // Quanto dura in tutto. Infinity = si va finché non lo si ferma.
 function durataTimer({ mode, cfg = {}, tappe }) {
   const aSet = (n, uno, riposo) => (n || 1) * uno + ((n || 1) - 1) * riposo;
-  if (mode === "tappe") return tappe.reduce((s, x) => s + x.sec, 0);
+  if (mode === "tappe") return tappe.reduce((s, x) => s + (x.sec ?? Infinity), 0);
   if (mode === "amrap") return (cfg.amrapExtra || []).reduce((s, b) => s + (b.rest || 0) + b.min * 60, cfg.amrapMin * 60);
   if (mode === "fortime") return cfg.capMin > 0 ? aSet(cfg.ftSets, cfg.capMin * 60, cfg.ftSetRest || 120) : Infinity;
   if (mode === "emom") return aSet(cfg.emomSets, cfg.emomRounds * cfg.emomIntSec, cfg.emomSetRest || 60);

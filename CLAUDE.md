@@ -106,7 +106,7 @@ src/
   `runData.sec` ci va solo la Zona 2. Le modifiche al piano del giorno stanno in `ex.aft`.
 - **Recupero fra le serie** (`lib/recupero.js`, `Recupero.jsx`): lo avvia `updateSet` quando una serie
   di oggi passa da "da fare" a "fatta", non i componenti. Si vede nella voce Timer della barra e cede
-  a un cronometro vero (`timerOccupato`).
+  a un cronometro vero (`timerOccupato`). La durata: scelta per l'esercizio, poi quella scritta, poi `base`.
 - **Stile unico** (`stile_unico.test.js` lo controlla): testi solo a 13·15·17·20·26·34 (oltre, le cifre
   giganti); due grigi, `ui.t2` e `ui.t3`. Un colore, un significato: lime = si tocca, è selezionato o è
   un progresso; verde = fatto; arancione = attenzione; blu nel timer = riposo. Altri colori solo per
@@ -126,6 +126,8 @@ src/
   sono confrontabili. `ex.fatto` = circuito con un risultato, lo scrive `logTimerWod`.
 - **Cardio a fasi** (`lib/fasi.js`, `FormFasi`, `TimerFasi`): i CBI/CAI creati dall'utente sono circuiti miei con
   `mode: "fasi"`. In corso la sessione è `mode: "tappe"` con `cond`; senza `cond` è l'Afterburner.
+  Una fase ha una misura sola: `sec`, `m` o `libera`; le ultime due nel cronometro sono tappe con `sec: null` che chiude
+  il tasto "Fatto". I cfg della v100 (`{ volte, forte, lento }`) vivono ancora nei dati: leggerli sempre con `normale()`.
 - **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla

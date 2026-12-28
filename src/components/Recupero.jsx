@@ -4,11 +4,16 @@ import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { segnala } from "../lib/suonoTimer.js";
-import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, PASSO } from "../lib/recupero.js";
+import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, cambiaPrefRecupero, durataRecupero, impostaRecupero, gruppoSuperset, PASSO } from "../lib/recupero.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
-import { tabularNums, ui } from "../lib/tokens.js";
+import { Foglio } from "./Foglio.jsx";
+import { IconChevron } from "./icons.jsx";
+import { testoDurata } from "../lib/fasi.js";
+import { tabularNums, ui, TAP_MIN } from "../lib/tokens.js";
 
 const fmt = s => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
+
+const vibra = () => { try { navigator.vibrate?.([500, 150, 500, 150, 500]); } catch { /* facoltativa */ } };
 
 // Va usato una volta sola, nella barra: è lui che suona e che spegne il recupero.
 // `cede`: è partito un cronometro vero, che ha la precedenza.
@@ -23,8 +28,9 @@ export function useRecupero(cede) {
       if (resta > 0) { batti(x => x + 1); return; }
       // Riaprendo l'app molto dopo, un avviso scaduto sarebbe solo un disturbo
       if (resta > -10) {
-        segnala("recupero");
-        try { navigator.vibrate?.([300, 120, 300]); } catch { /* facoltativa */ }
+        const pref = prefRecupero();
+        if (!pref.muto) segnala("recupero");
+        if (!pref.fermo) vibra();
       }
       fermaRecupero();
     };
@@ -49,6 +55,8 @@ export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
   const poi = p && `Poi ${p.ei === recupero.ei ? "" : `${nomeEn(ex.nome)}, `}serie ${p.si + 1}${carico ? `: ${carico}` : ""}`;
   const tasto = { flex: 1, minHeight: 50, border: "none", borderRadius: 13, background: "#26282D", color: ui.t1, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
   const corto = recupero.resta <= PASSO;
+  const [fermo, setFermo] = useState(() => prefRecupero().fermo);
+  const sotto = { flex: 1, minHeight: 46, border: "none", background: "transparent", color: ui.t2, fontSize: 13, cursor: "pointer", fontFamily: "inherit" };
   return createPortal(
     <>
       <div onClick={onChiudi} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 340 }} />
@@ -62,7 +70,10 @@ export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
             <button onClick={() => cambiaRecupero(PASSO)} aria-label="Più 30 secondi" style={tasto}>+30 s</button>
             <button onClick={() => { fermaRecupero(); onChiudi(); }} style={tasto}>Salta</button>
           </div>
-          <button onClick={onTimer} style={{ width: "100%", minHeight: 46, marginTop: 4, border: "none", background: "transparent", color: ui.t2, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>Apri il cronometro</button>
+          <div style={{ display: "flex", marginTop: 4 }}>
+            <button role="switch" aria-checked={!fermo} aria-label="Vibrazione" onClick={() => { cambiaPrefRecupero({ fermo: !fermo }); if (fermo) vibra(); setFermo(!fermo); }} style={sotto}>Vibrazione: <span style={{ color: fermo ? ui.t2 : ui.accent, fontWeight: 650 }}>{fermo ? "no" : "sì"}</span></button>
+            <button onClick={onTimer} style={sotto}>Apri il cronometro</button>
+          </div>
         </div>
       </div>
     </>,
@@ -70,20 +81,95 @@ export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
   );
 }
 
-// Interruttore nella pagina Timer
-export function InterruttoreRecupero() {
-  const [on, setOn] = useState(() => !prefRecupero().off);
-  const cambia = () => { accendiRecupero(!on); setOn(!on); };
+// ── Il tempo di un esercizio, dalla sua scheda ────────────────────────────────
+const PRONTI = [0, 60, 90, 120, 150, 180, 240, 300];
+const testo = sec => (sec > 0 ? testoDurata(sec) : "nessuno");
+const tondo = { width: 52, height: 52, borderRadius: 14, border: "none", background: "#26282D", color: ui.t1, fontSize: 20, cursor: "pointer", fontFamily: "inherit" };
+
+export function RigaRecupero({ sess, ei }) {
+  const [aperto, setAperto] = useState(false);
+  useSyncExternalStore(subscribeRecupero, getRecupero);   // ±30 s dal pannello cambia anche questo
+  const ex = sess.sessione[ei];
+  if (prefRecupero().off) return null;
   return (
-    <button role="switch" aria-checked={on} onClick={cambia}
-      style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, marginTop: 20, padding: "8px 0", border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+    <div style={{ padding: "0 12px 8px" }}>
+      <button onClick={() => setAperto(true)} aria-label={`Recupero di ${nomeEn(ex.nome)}: ${testo(durataRecupero(ex))}`}
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, width: "100%", minHeight: TAP_MIN, padding: 4, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", fontSize: 13 }}>
+        <span style={{ fontWeight: 600, color: ui.t1 }}>Recupero</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: ui.t1, fontWeight: 600, ...tabularNums }}>
+          {testo(durataRecupero(ex))}<span style={{ display: "inline-flex", color: ui.t2, transform: "rotate(-90deg)" }}><IconChevron size={13} /></span>
+        </span>
+      </button>
+      {aperto && <FoglioRecupero sess={sess} ei={ei} onClose={() => setAperto(false)} />}
+    </div>
+  );
+}
+
+function FoglioRecupero({ sess, ei, onClose }) {
+  const ex = sess.sessione[ei];
+  const [sec, setSec] = useState(() => durataRecupero(ex));
+  const [tutti, setTutti] = useState(false);
+  // In superset si riposa a giro finito: il tempo è del gruppo
+  const [da, a] = gruppoSuperset(sess.sessione, ei);
+  const salva = () => { impostaRecupero(tutti ? sess.sessione : sess.sessione.slice(da, a + 1), sec); onClose(); };
+  const chip = on => ({ minHeight: TAP_MIN, padding: "0 15px", borderRadius: 999, border: "none", background: on ? ui.accent : "#26282D", color: on ? "#1A1A00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
+  return (
+    <Foglio titolo="Recupero fra le serie" sotto={da < a ? "Vale per tutto il superset" : nomeEn(ex.nome)} onClose={onClose}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "18px 0" }}>
+        <button onClick={() => setSec(Math.max(0, sec - 15))} disabled={sec <= 0} aria-label="Meno 15 secondi" style={{ ...tondo, opacity: sec <= 0 ? 0.35 : 1 }}>−</button>
+        <span aria-live="polite" style={{ fontSize: 34, fontWeight: 700, color: ui.t1, ...tabularNums }}>{testo(sec)}</span>
+        <button onClick={() => setSec(Math.min(900, sec + 15))} aria-label="Più 15 secondi" style={tondo}>+</button>
+      </div>
+      <div role="radiogroup" aria-label="Tempi pronti" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {PRONTI.map(p => <button key={p} role="radio" aria-checked={sec === p} onClick={() => setSec(p)} style={chip(sec === p)}>{p ? testoDurata(p) : "Nessuno"}</button>)}
+      </div>
+      <div style={{ fontSize: 13, color: ui.t2, margin: "20px 0 8px" }}>Vale per</div>
+      <div role="radiogroup" aria-label="Vale per" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <button role="radio" aria-checked={!tutti} onClick={() => setTutti(false)} style={chip(!tutti)}>{da < a ? "Questo superset" : "Questo esercizio"}</button>
+        <button role="radio" aria-checked={tutti} onClick={() => setTutti(true)} style={chip(tutti)}>Tutti quelli di oggi</button>
+      </div>
+      <button onClick={salva} style={{ width: "100%", minHeight: 50, marginTop: 20, borderRadius: 14, border: "none", background: ui.accent, color: "#1A1A00", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Salva</button>
+    </Foglio>
+  );
+}
+
+// ── Impostazioni nella pagina Timer ───────────────────────────────────────────
+function Interruttore({ nome, sotto, on, onClick }) {
+  return (
+    <button role="switch" aria-checked={on} aria-label={nome} onClick={onClick}
+      style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, padding: "8px 0", border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
       <span style={{ flex: 1 }}>
-        <span style={{ display: "block", fontSize: 15, fontWeight: 550, color: ui.t1 }}>Recupero fra le serie</span>
-        <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>Parte quando spunti una serie</span>
+        <span style={{ display: "block", fontSize: 15, fontWeight: 550, color: ui.t1 }}>{nome}</span>
+        {sotto && <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>{sotto}</span>}
       </span>
       <span aria-hidden="true" style={{ width: 48, height: 28, borderRadius: 14, background: on ? ui.accent : "#3A3A40", padding: 3, boxSizing: "border-box", flexShrink: 0 }}>
         <span style={{ display: "block", width: 22, height: 22, borderRadius: "50%", background: on ? "#14160A" : "#B8BCC3", transform: on ? "translateX(20px)" : "none", transition: "transform 150ms ease" }} />
       </span>
     </button>
+  );
+}
+
+export function InterruttoreRecupero() {
+  const [pref, setPref] = useState(prefRecupero);
+  const up = p => { cambiaPrefRecupero(p); setPref(prefRecupero()); };
+  return (
+    <div style={{ marginTop: 20 }}>
+      <Interruttore nome="Recupero fra le serie" sotto="Parte quando spunti una serie" on={!pref.off} onClick={() => { accendiRecupero(pref.off); setPref(prefRecupero()); }} />
+      {!pref.off && (
+        <>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, minHeight: 68, borderTop: `1px solid ${ui.hairline}` }}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 15, fontWeight: 550, color: ui.t1 }}>Durata di base</span>
+              <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>Se l'esercizio non ne ha una sua</span>
+            </span>
+            <button onClick={() => up({ base: pref.base - 15 })} disabled={pref.base <= 15} aria-label="Durata di base: meno" style={{ ...tondo, width: TAP_MIN, height: TAP_MIN, flexShrink: 0 }}>−</button>
+            <span aria-live="polite" style={{ minWidth: 62, textAlign: "center", fontSize: 17, fontWeight: 600, color: ui.t1, ...tabularNums }}>{testoDurata(pref.base)}</span>
+            <button onClick={() => up({ base: pref.base + 15 })} disabled={pref.base >= 900} aria-label="Durata di base: più" style={{ ...tondo, width: TAP_MIN, height: TAP_MIN, flexShrink: 0 }}>+</button>
+          </div>
+          <Interruttore nome="Vibrazione a fine recupero" on={!pref.fermo} onClick={() => { if (pref.fermo) vibra(); up({ fermo: !pref.fermo }); }} />
+          <Interruttore nome="Suono a fine recupero" on={!pref.muto} onClick={() => up({ muto: !pref.muto })} />
+        </>
+      )}
+    </div>
   );
 }

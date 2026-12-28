@@ -43,13 +43,15 @@ export function tappeAfterburner({ min, n, sec, riposo }) {
   return t;
 }
 
-// A che punto si è dopo t secondi. i = -1 durante la preparazione.
+// A che punto si è dopo t secondi. i = -1 durante la preparazione. Una tappa con
+// `sec: null` (400 metri, "finché tocco") non finisce da sola: resta = Infinity.
 export function posizione(tappe, t) {
   if (t < 0) return { i: -1, inFase: 0, resta: -t, finito: false };
   let acc = 0;
   for (let i = 0; i < tappe.length; i++) {
-    if (t < acc + tappe[i].sec - 1e-6) return { i, inFase: t - acc, resta: acc + tappe[i].sec - t, finito: false };
-    acc += tappe[i].sec;
+    const sec = tappe[i].sec ?? Infinity;
+    if (t < acc + sec - 1e-6) return { i, inFase: t - acc, resta: acc + sec - t, finito: false };
+    acc += sec;
   }
   return { i: tappe.length, inFase: 0, resta: 0, finito: true };
 }
@@ -60,6 +62,19 @@ export function saltaTappa(tappe, t) {
   const { i, inFase, finito } = posizione(tappe, t);
   if (i < 0 || finito) return tappe;
   return tappe.map((x, k) => (k === i ? { ...x, sec: inFase, saltata: true } : x));
+}
+
+// "Fatto": chiude una tappa aperta col tempo che ci è voluto. Si può ripensarci
+// finché si è nella tappa dopo.
+export function segnaTappa(tappe, t) {
+  const { i, inFase, finito } = posizione(tappe, t);
+  if (i < 0 || finito || tappe[i].sec != null) return tappe;
+  return tappe.map((x, k) => (k === i ? { ...x, sec: inFase, fatta: true } : x));
+}
+export function riapriTappa(tappe, t) {
+  const { i, finito } = posizione(tappe, t);
+  if (finito || !tappe[i - 1]?.fatta) return tappe;
+  return tappe.map((x, k) => (k === i - 1 ? { ...x, sec: null, fatta: false } : x));
 }
 
 export function finisciQui(tappe, t) {

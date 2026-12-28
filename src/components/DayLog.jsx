@@ -26,6 +26,8 @@ import { FinisherCard, StrisciaFinisher } from "./FinisherCard.jsx";
 import { eFinisher, FINISHER_FONDO } from "../lib/finisher.js";
 import { PannelloCarichi } from "./PannelloCarichi.jsx";
 import { Riscaldamento } from "./Riscaldamento.jsx";
+import { RigaRecupero } from "./Recupero.jsx";
+import { conSerie } from "../lib/recupero.js";
 import { recordDelGiorno } from "../lib/recordSerie.js";
 import { sbloccaAudio } from "../lib/suonoTimer.js";
 import { comeWorkout, condDelMio, sessioneTimer } from "../lib/mieiCircuiti.js";
@@ -620,6 +622,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
            <Riscaldamento dati={riscaldamento(ex, sess)} aperto={!!riscOpenMap[ei]}
              onToggle={() => setRiscOpenMap(m => ({ ...m, [ei]: !m[ei] }))} />
          )}
+         {dkey >= oggiChiave() && conSerie(ex) && <RigaRecupero sess={sess} ei={ei} />}
          {/* ── Tabella del metodo: progressione completa, riga corrente evidenziata ── */}
          {(() => {
            const dati = tabellaMetodo({

@@ -3,7 +3,7 @@
 // Lo stesso oggetto serve al Timer (parte con quei tempi) e a Condizionamento (si
 // mette in diario). Nel diario ne resta una copia dentro `condData`, così
 // modificarlo o eliminarlo non cambia quello che si è già fatto.
-import { riassuntoFasi, righeFasi, tappeFasi, eCostante, nomeMezzo, testoDurata, totaleFasi } from "./fasi.js";
+import { riassuntoFasi, righeFasi, tappeFasi, eCostante, nomeMezzo, testoTotale, PREP } from "./fasi.js";
 import { minutiEmom, nomeMinuto, testoEsercizio } from "./emom.js";
 import { nomeAmrap } from "./timerDaCondizionamento.js";
 
@@ -18,7 +18,7 @@ const CAMPI = {
   emom: ["emomRounds", "emomIntSec", "emomSets", "emomSetRest", "emomMinuti"],
   tabata: ["tabWorkSec", "tabRestSec", "tabRounds", "tabSets", "tabSetRest"],
   deathby: ["dbIntSec", "dbStartRep"],
-  fasi: ["mezzo", "tipo", "riscaldamento", "blocchi", "defaticamento"], // cardio CBI/CAI, lib/fasi.js
+  fasi: ["mezzo", "tipo", "riscaldamento", "blocchi", "defaticamento", "prep"], // cardio CBI/CAI, lib/fasi.js
 };
 export const soloDelModo = (mode, cfg = {}) =>
   Object.fromEntries((CAMPI[mode] || []).filter(k => cfg[k] !== undefined).map(k => [k, cfg[k]]));
@@ -62,7 +62,7 @@ export function righeEsercizi({ mode, cfg, esercizi }) {
 }
 // Per un cardio a intervalli il riassunto ripeterebbe i blocchi: basta mezzo e durata
 const righe = c => (c.mode === "fasi" && !eCostante(c.cfg)
-  ? [`${nomeMezzo(c.cfg.mezzo)}, ${testoDurata(totaleFasi(c.cfg))}`, ...righeFasi(c.cfg).slice(0, -1)]
+  ? [`${nomeMezzo(c.cfg.mezzo)}, ${testoTotale(c.cfg)}`, ...righeFasi(c.cfg).slice(0, -1)]
   : [riassunto(c), ...righeEsercizi(c)]);
 
 // Nella forma dei circuiti del catalogo, per diario, sostituzione e storico
@@ -83,6 +83,7 @@ export function sessioneTimer(c, { dkey, prepSec = 10 }) {
   const w = comeWorkout(c);
   // Un cardio a fasi parte subito, col conto alla rovescia: è il cronometro a tappe
   if (c.mode === "fasi") {
+    prepSec = c.cfg.prep ?? PREP;
     return { mode: "tappe", cfg: { prepSec }, tappe: tappeFasi(c.cfg), cond: condDelMio(w), dkey, startTs: Date.now() + prepSec * 1000, pausedAt: null, marks: [], fermato: null };
   }
   return {

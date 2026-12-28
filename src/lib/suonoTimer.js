@@ -137,9 +137,9 @@ const SUONI = {
   },
 };
 
-const PAROLE = { via: "Via!", riposo: "Riposo", fine: "Finito", recupero: "Recupero finito", veloce: "Veloce", lento: "Lento" };
+const PAROLE = { via: "Via!", riposo: "Riposo", fine: "Finito", recupero: "Recupero finito", veloce: "Veloce", lento: "Lento", medio: "Medio" };
 // Eventi che hanno una parola loro ma il suono di un altro
-const COME = { recupero: "via", veloce: "via", lento: "riposo" };
+const COME = { recupero: "via", veloce: "via", lento: "riposo", medio: "via" };
 const NUMERI = { 1: "uno", 2: "due", 3: "tre" };
 function parla(testo) {
   const synth = window.speechSynthesis;

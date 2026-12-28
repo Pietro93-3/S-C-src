@@ -3,8 +3,9 @@
 // barra. Vive fuori da React come il cronometro: il tempo deriva dall'orologio,
 // quindi cambiare schermata o riaprire l'app non lo ferma.
 //   pb_recupero       il recupero in corso: { dkey, ei, si, serieId, nome, chiave, startTs, sec }
-//   pb_recupero_pref  { off, tempi: { "Panca piana|3 min": 210 } }
-// Il tempo scelto con ± vale finché l'esercizio ha lo stesso recupero scritto: se
+//   pb_recupero_pref  { off, base, muto, fermo, tempi: { "Panca piana|3 min": 210 } }
+//                     base = se non c'è scritto niente; muto = senza suono; fermo = senza vibrazione
+// Il tempo scelto (con ± o dalla riga dell'esercizio) vale finché l'esercizio ha lo stesso recupero scritto: se
 // un protocollo ne chiede un altro, torna a comandare lui.
 import { loadLS, saveLS } from "./storage.js";
 import { serieSvolta } from "./serieSvolta.js";
@@ -35,13 +36,17 @@ export function leggiRecupero(testo) {
 
 // ── Preferenze ──
 const PREF = "pb_recupero_pref";
-export const prefRecupero = () => ({ off: false, tempi: {}, ...(loadLS(PREF, null) || {}) });
+export const prefRecupero = () => ({ off: false, base: RECUPERO_BASE, muto: false, fermo: false, tempi: {}, ...(loadLS(PREF, null) || {}) });
 export function accendiRecupero(si) {
   saveLS(PREF, { ...prefRecupero(), off: !si });
   if (!si) fermaRecupero();
 }
+export const cambiaPrefRecupero = p => saveLS(PREF, { ...prefRecupero(), ...p });
 const chiaveDi = ex => `${ex.nome}|${ex.rec || ""}`;
-export const durataRecupero = ex => prefRecupero().tempi[chiaveDi(ex)] ?? leggiRecupero(ex.rec) ?? RECUPERO_BASE;
+export function durataRecupero(ex) {
+  const { tempi, base } = prefRecupero();
+  return tempi[chiaveDi(ex)] ?? leggiRecupero(ex.rec) ?? base;
+}
 
 // ── Recupero in corso ──
 const KEY = "pb_recupero";
@@ -60,6 +65,14 @@ export const subscribeRecupero = l => { ascolta.add(l); return () => ascolta.del
 export const fermaRecupero = () => { if (getRecupero()) metti(null); };
 export const restaRecupero = (r, ora = Date.now()) => (r ? r.sec - (ora - r.startTs) / 1000 : 0);
 
+// Il tempo di uno o più esercizi, 0 = nessun recupero. Vale subito anche per quello in corso.
+export function impostaRecupero(esercizi, sec) {
+  const chiavi = esercizi.filter(conSerie).map(chiaveDi);
+  cambiaPrefRecupero({ tempi: { ...prefRecupero().tempi, ...Object.fromEntries(chiavi.map(k => [k, sec])) } });
+  const r = getRecupero();
+  if (r && chiavi.includes(r.chiave)) metti(sec > 0 ? { ...r, sec } : null);
+}
+
 export function cambiaRecupero(delta) {
   const r = getRecupero();
   if (!r) return;
@@ -71,7 +84,7 @@ export function cambiaRecupero(delta) {
 
 // ── Cosa viene dopo ──
 // Gli esercizi con le serie da spuntare; un circuito ha il suo cronometro.
-const conSerie = ex => !ex.condData && ex.serie?.length > 0;
+export const conSerie = ex => !ex.condData && ex.serie?.length > 0;
 
 // Il giro di superset a cui appartiene l'esercizio: da `da` ad `a` compresi.
 export function gruppoSuperset(lista, ei) {

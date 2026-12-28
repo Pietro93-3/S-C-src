@@ -5,29 +5,32 @@ import { useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { getTimerSession, setTimerSession } from "../lib/timerStore.js";
 import { finisciQui } from "../lib/afterburner.js";
-import { nomeMezzo, riassuntoFasi, testoDurata } from "../lib/fasi.js";
+import { nomeMezzo, nomeFase, riassuntoFasi, testoDurata, testoMetri, testoMisura, trattiSegnati, kmFatti } from "../lib/fasi.js";
 import { bozzaCardio } from "../lib/cardioCircuito.js";
 import { CARDIO_TYPES } from "../data/cardio.js";
 import { useCronometroTappe, tasto, fmtTappa } from "./useCronometroTappe.js";
 import { ProfiloFasi } from "./FormFasi.jsx";
+import { TrattiSegnati } from "./TrattiSegnati.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
 
-const NOMI = { riscaldamento: "Riscaldamento", lento: "Lento", costante: "Ritmo costante", defaticamento: "Defaticamento" };
-
-const EVENTI = { forte: "veloce", lento: "lento", defaticamento: "lento" };
+const EVENTI = { forte: "veloce", medio: "medio", lento: "lento", fermo: "riposo", defaticamento: "lento" };
+const RIPENSARCI = 10;   // secondi per annullare un "Fatto" toccato per sbaglio
 
 export function TimerFasi({ session }) {
   const { sessions, logTimerWod, setView, setTimerDkey, setSelectedDay, setCardioDraft, setCardioModal } = useAppContext();
   const { tappe, dkey, cond, esito, pausedAt } = session;
-  const { i, resta, finito, inPausa, pausa, riprendi, salta } = useCronometroTappe(session, { eventi: EVENTI });
+  const { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri } = useCronometroTappe(session, { eventi: EVENTI });
   const cfg = cond.mio.timer.cfg;
-  const fatti = Math.round(tappe.reduce((s, x) => s + x.sec, 0));
+  const fatti = Math.round(tappe.reduce((s, x) => s + (x.sec || 0), 0));
+  const tratti = trattiSegnati(tappe);
+  const conDistanza = CARDIO_TYPES.find(t => t.id === cfg.mezzo)?.hasDist;
+  const km = finito && conDistanza ? kmFatti(tappe) : null;
 
   useEffect(() => {
     if (!finito || esito || getTimerSession()?.esito) return;
-    logTimerWod(dkey, { mode: "fasi", sub: riassuntoFasi(cfg), esercizi: null, risultato: testoDurata(fatti), giri: [], cond, durataSec: fatti });
+    logTimerWod(dkey, { mode: "fasi", sub: riassuntoFasi(cfg), esercizi: null, risultato: testoDurata(fatti), giri: [], cond, durataSec: fatti, km, tratti: trattiSegnati(tappe) });
     setTimerSession(s => (s ? { ...s, esito: "salvato" } : s));
-  }, [finito, esito, dkey, cond, cfg, fatti, logTimerWod]);
+  }, [finito, esito, dkey, cond, cfg, fatti, km, tappe, logTimerWod]);
 
   const alDiario = () => { setTimerSession(null); setTimerDkey(null); setSelectedDay?.(dkey); setView("calendar"); };
   const scatola = { background: ui.card, borderRadius: 24, padding: "24px 20px 20px", textAlign: "center" };
@@ -35,11 +38,12 @@ export function TimerFasi({ session }) {
   if (finito) {
     const lista = sessions?.[dkey]?.sessione || [];
     const ei = lista.findLastIndex(ex => ex.condData?.condId === cond.id && ex.runData?.sec);
-    const conKm = CARDIO_TYPES.find(t => t.id === cfg.mezzo)?.hasDist && ei >= 0;
+    const conKm = conDistanza && !km && ei >= 0;
     return (
       <div style={scatola}>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, overflowWrap: "anywhere" }}>Finito: {cond.nome}</h1>
-        <p style={{ margin: "10px 0 24px", fontSize: 15, lineHeight: 1.5, color: ui.t2 }}>{nomeMezzo(cfg.mezzo)}, {testoDurata(fatti)}. È già nel diario.</p>
+        <p style={{ margin: "10px 0 24px", fontSize: 15, lineHeight: 1.5, color: ui.t2 }}>{nomeMezzo(cfg.mezzo)}, {km ? `${testoMetri(km * 1000)} in ` : ""}{testoDurata(fatti)}. È già nel diario.</p>
+        <TrattiSegnati tratti={tratti} mezzo={cfg.mezzo} sotto={24} />
         <button onClick={alDiario} style={{ ...tasto(ui.accent, "#1A1A00"), width: "100%", fontWeight: 700 }}>Vai al diario</button>
         {conKm && (
           <button onClick={() => { setCardioDraft(bozzaCardio(lista[ei], sessions)); setCardioModal({ dkey, ei }); alDiario(); }}
@@ -50,19 +54,27 @@ export function TimerFasi({ session }) {
   }
 
   const tappa = tappe[i], poi = tappe[i + 1];
-  const nome = t => (t.tipo === "forte" ? `Veloce ${t.n} di ${t.tot}` : NOMI[t.tipo]);
+  const nome = t => (t.tot > 1 ? `${nomeFase(t)} ${t.n} di ${t.tot}` : nomeFase(t));
+  const misura = t => (t.sec == null && !t.m ? "finché non tocchi Fatto" : testoMisura(t));
+  const libera = i >= 0 && tappa.sec == null;
+  const prima = tappe[i - 1];
   const forte = tappa?.tipo === "forte";
-  const cifre = fmtTappa(resta);
+  const cifre = fmtTappa(libera ? Math.floor(inFase) : resta);
   return (
     <div style={scatola}>
       <div style={{ fontSize: 15, color: ui.t2, overflowWrap: "anywhere" }}>{cond.nome}</div>
       <h1 style={{ margin: "16px 0 0", fontSize: 26, fontWeight: 700, color: i < 0 || forte ? "#F5A268" : ui.accent }}>{i < 0 ? "Preparati" : nome(tappa)}</h1>
+      {libera && tappa.m && <div style={{ marginTop: 4, fontSize: 20, fontWeight: 650, color: ui.t1, ...tabularNums }}>{testoMetri(tappa.m)}</div>}
       <div role="timer" style={{ fontSize: cifre.length > 5 ? "min(24vw, 96px)" : "min(29vw, 118px)", lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.05em", color: inPausa ? ui.t2 : ui.t1, ...tabularNums }}>{cifre}</div>
       <div style={{ marginTop: 4, marginBottom: 32, fontSize: 15, color: ui.t2 }}>
-        {inPausa ? "In pausa" : i < 0 ? `Si parte: ${nome(tappe[0]).toLowerCase()}, ${testoDurata(tappe[0].sec)}` : poi ? `Poi ${nome(poi).toLowerCase()}, ${testoDurata(poi.sec)}` : "È l'ultima fase"}
+        {inPausa ? "In pausa" : i < 0 ? `Si parte: ${nome(tappe[0]).toLowerCase()}, ${misura(tappe[0])}` : poi ? `Poi ${nome(poi).toLowerCase()}, ${misura(poi)}` : "È l'ultima fase"}
       </div>
-      <ProfiloFasi tappe={tappe} attiva={i} altezza={48} />
-      <div style={{ display: "flex", gap: 8, marginTop: 26 }}>
+      <ProfiloFasi tappe={tappe} mezzo={cfg.mezzo} attiva={i} altezza={48} />
+      {tratti.length > 0 && <div style={{ marginTop: 14, fontSize: 13, lineHeight: 1.5, color: ui.t2, ...tabularNums }}>Segnati: {tratti.slice(-6).map(x => testoDurata(x.sec)).join(" · ")}</div>}
+      {/* Il primo secondo non conta: un doppio tocco chiuderebbe anche la fase dopo */}
+      {libera && !inPausa && <button onClick={() => { if (inFase >= 1) segna(); }} style={{ ...tasto(ui.accent, "#1A1A00"), width: "100%", minHeight: 76, marginTop: 26, fontSize: 20, fontWeight: 700 }}>Fatto</button>}
+      {prima?.fatta && !inPausa && inFase < RIPENSARCI && <button onClick={riapri} style={{ ...tasto("transparent", ui.t2), width: "100%", minHeight: 44, marginTop: 8, fontSize: 13 }}>Annulla l'ultimo Fatto</button>}
+      <div style={{ display: "flex", gap: 8, marginTop: libera && !inPausa ? 8 : 26 }}>
         {inPausa
           ? <button onClick={riprendi} style={{ ...tasto(ui.accent, "#1A1A00"), fontWeight: 700 }}>Riprendi</button>
           : <button onClick={pausa} style={tasto("#24262B", ui.t1)}>Pausa</button>}

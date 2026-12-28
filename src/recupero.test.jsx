@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
 import App from './App.jsx';
-import { leggiRecupero, prossimaSerie, avviaRecupero, recuperoDopoAggiunta, getRecupero, fermaRecupero, accendiRecupero, durataRecupero } from './lib/recupero.js';
+import { leggiRecupero, prossimaSerie, avviaRecupero, recuperoDopoAggiunta, getRecupero, fermaRecupero, accendiRecupero, durataRecupero, impostaRecupero, cambiaPrefRecupero } from './lib/recupero.js';
 import { setTimerSession } from './lib/timerStore.js';
 import { timerOccupato } from './lib/etichettaTimer.js';
 import { oggiChiave } from './lib/dateKeys.js';
@@ -93,5 +93,43 @@ describe('nell\'app', () => {
     fireEvent.click(screen.getAllByLabelText(/^Serie 1 fatta/)[0]);
     expect(screen.getAllByLabelText(/^Serie 1 fatta/).length).toBeGreaterThan(0);
     expect(barra()).toBeTruthy();
+  });
+
+  it('si fissa prima di cominciare, per uno o per tutti; vibrazione e suono si spengono', () => {
+    const vibrate = vi.fn(); navigator.vibrate = vibrate;
+    vi.useFakeTimers({ now: new Date(`${OGGI}T10:00:00`) });
+    localStorage.setItem('pb_sessions', JSON.stringify({ [OGGI]: seduta({ nome: 'Panca piana', rec: '', serie: [S('1'), S('2'), S('3')] }, { nome: 'Squat', rec: '', serie: [S('4'), S('5')] }) }));
+    render(<App />);
+    fireEvent.click(screen.getAllByLabelText("Recupero di Bench press: 2'")[0]);
+    fireEvent.click(screen.getByRole('radio', { name: "3'" }));
+    fireEvent.click(screen.getByText('Salva'));
+    screen.getAllByLabelText("Recupero di Bench press: 3'");
+    expect(durataRecupero({ nome: 'Squat', rec: '' })).toBe(120);
+    fireEvent.click(screen.getAllByLabelText("Recupero di Bench press: 3'")[0]);
+    fireEvent.click(screen.getByText('Tutti quelli di oggi'));
+    fireEvent.click(screen.getByText('Salva'));
+    expect(durataRecupero({ nome: 'Squat', rec: '' })).toBe(180);
+
+    fireEvent.click(screen.getAllByLabelText('Segna fatta la serie 1')[0]);
+    expect(barra().getAttribute('aria-label')).toBe('Recupero, 3:00');
+    vibrate.mockClear(); avanti(181);
+    expect(vibrate).toHaveBeenCalledWith([500, 150, 500, 150, 500]);
+    fireEvent.click(screen.getAllByLabelText('Segna fatta la serie 2')[0]);
+    expect(barra().getAttribute('aria-label')).toBe('Recupero, 3:00');
+    fireEvent.click(barra());
+    fireEvent.click(screen.getByRole('switch', { name: 'Vibrazione' }));
+    vibrate.mockClear(); avanti(181);
+    expect(barra()).toBeNull();
+    expect(vibrate).not.toHaveBeenCalled();
+    delete navigator.vibrate;
+  });
+
+  it('durata di base, e nessun recupero per un esercizio', () => {
+    cambiaPrefRecupero({ base: 180 });
+    expect(durataRecupero({ nome: 'X', rec: '' })).toBe(180);
+    expect(durataRecupero({ nome: 'X', rec: "90 s" })).toBe(90);
+    const s = seduta({ nome: 'A', serie: [F('1'), S('2')] });
+    impostaRecupero(s.sessione, 0);
+    expect(avviaRecupero(s, OGGI, 0, 0)).toBe(false);
   });
 });
