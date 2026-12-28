@@ -23,6 +23,8 @@ import { TabellaMetodo } from "./TabellaMetodo.jsx";
 import { FinisherCard, StrisciaFinisher } from "./FinisherCard.jsx";
 import { eFinisher, FINISHER_FONDO } from "../lib/finisher.js";
 import { PannelloCarichi } from "./PannelloCarichi.jsx";
+import { Riscaldamento } from "./Riscaldamento.jsx";
+import { riscaldamento } from "../lib/riscaldamento.js";
 
 // ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
 function CondSwapModal({ currentId, onPick, onClose }) {
@@ -282,6 +284,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
   );
 
   const [rmOpenMap, setRmOpenMap] = useState({});
+  const [riscOpenMap, setRiscOpenMap] = useState({});
   const [tabOpenMap, setTabOpenMap] = useState({});
   // Esecuzione della sessione: aperta la 1ª settimana (la leggi), poi collassata di default
   const [esecOpen, setEsecOpen] = useState(null); // null = usa il default per settimana
@@ -591,6 +594,11 @@ import { oggiChiave } from "../lib/dateKeys.js";
            aperto={!!rmOpenMap[ei]}
            onToggle={() => setRmOpenMap(m => ({ ...m, [ei]: !m[ei] }))}
          />
+         {/* ── Come arrivare al carico: solo se è ancora da fare ── */}
+         {dkey >= oggiChiave() && (
+           <Riscaldamento dati={riscaldamento(ex, sess)} aperto={!!riscOpenMap[ei]}
+             onToggle={() => setRiscOpenMap(m => ({ ...m, [ei]: !m[ei] }))} />
+         )}
          {/* ── Tabella del metodo: progressione completa, riga corrente evidenziata ── */}
          {(() => {
            const dati = tabellaMetodo({

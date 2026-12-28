@@ -1,0 +1,71 @@
+// ─── RISCALDAMENTO E DISCHI ───────────────────────────────────────────────────
+// Come arrivare al carico di oggi e cosa mettere sul bilanciere. Non scrive
+// niente nel diario: le serie di avvicinamento non sono lavoro da contare.
+import { serieSvolta } from "./serieSvolta.js";
+import { eZavorrato } from "./carichiRiferimento.js";
+import { EXERCISE_CATEGORIES } from "../data/exercises.jsx";
+
+export const BILANCIERE = 20;
+export const DISCHI = [25, 20, 15, 10, 5, 2.5, 1.25]; // coppie, dal più grande in palestra
+const PASSO = 2.5;
+
+// Le varianti dei fondamentali sono col bilanciere anche se il nome non lo dice
+const VARIANTI = new Set(["Varianti di Squat", "Varianti di Panca Piana", "Varianti di Stacco"]
+  .flatMap(c => EXERCISE_CATEGORIES[c] || []).map(n => n.toLowerCase()));
+const ALTRO_ATTREZZO = /manubri|kettlebell|\bkb\b|\bez\b|sagomato|cav[oi]\b|macchina|multipower|bulgar|unilaterale|goblet|jump|air squat/;
+const COL_BILANCIERE = /bilanciere|^(back |front )?squat\b|^panca\b|^bench press|^stacco\b|^deadlift|^military press|^hip thrust/;
+
+export function colBilanciere(nome) {
+  const n = String(nome || "").trim().toLowerCase();
+  return !ALTRO_ATTREZZO.test(n) && (VARIANTI.has(n) || COL_BILANCIERE.test(n));
+}
+
+// I dischi di UN lato. `resto` = kg che con questi dischi non si riescono a caricare.
+export function dischiPerLato(kg) {
+  let lato = (kg - BILANCIERE) / 2;
+  if (!(lato >= 0)) return null;
+  const dischi = [];
+  for (const d of DISCHI) while (lato >= d - 1e-9) { dischi.push(d); lato -= d; }
+  return { dischi, resto: Math.round(lato * 200) / 100 };
+}
+
+const arrotonda = kg => Math.round(kg / PASSO + 1e-9) * PASSO;
+
+export function serieAvvicinamento(kg, reps, { zavorra = false, daTerra = false } = {}) {
+  const base = zavorra ? 0 : BILANCIERE;
+  const passi = zavorra
+    ? [[0, 5], [0.5, 3], [0.8, 1]]
+    // Da terra il bilanciere vuoto è troppo basso: si comincia coi dischi
+    : [...(daTerra ? [] : [[0, 10]]), [0.5, 5], [0.7, 3], [0.88, 1]];
+  const out = [];
+  for (const [pct, r] of passi) {
+    // Con tante ripetizioni il carico è lontano dal massimo: la singola non serve
+    if (r === 1 && reps >= 8) continue;
+    const peso = pct ? Math.max(base, arrotonda(kg * pct)) : base;
+    if (peso > kg - 5 || (out.length && peso - out.at(-1).kg < 5)) continue;
+    out.push({ kg: peso, reps: r });
+  }
+  return out;
+}
+
+// Tutto quello che serve alla riga nella scheda, o null se non c'è niente da dire:
+// esercizio senza bilanciere né zavorra, carico non scritto, lavoro già iniziato.
+export function riscaldamento(ex, sess) {
+  const zavorra = eZavorrato(ex?.nome);
+  if (!zavorra && !colBilanciere(ex?.nome)) return null;
+  const lavoro = (ex.serie || []).filter(s => s.sforzo !== "warmup");
+  if (lavoro.some(s => serieSvolta(s, ex, sess))) return null;
+  const caricate = lavoro.filter(s => Number(s.kg) > 0);
+  if (!caricate.length) return null;
+  const obiettivo = Number(caricate[0].kg), reps = Number(caricate[0].reps) || 5;
+  const prima = serieAvvicinamento(obiettivo, reps, { zavorra, daTerra: /^(stacco|deadlift)\b(?!.*rumeno)/i.test(ex.nome.trim()) });
+  // Serie a carichi diversi (piramidi, 5/3/1): i dischi servono per ognuno
+  const poi = [];
+  for (const s of caricate) {
+    const kg = Number(s.kg);
+    if (!poi.some(p => p.kg === kg)) poi.push({ kg, reps: Number(s.reps) || null, lavoro: true });
+  }
+  if (!prima.length && (zavorra || obiettivo <= BILANCIERE)) return null;
+  const conDischi = r => ({ ...r, ...(zavorra ? {} : dischiPerLato(r.kg)) });
+  return { zavorra, obiettivo, quante: prima.length, righe: [...prima, ...poi].map(conDischi) };
+}

@@ -113,6 +113,8 @@ src/
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
 - **Copia fuori dal telefono** (`lib/salvataggio.js`): `sc_copia_fuori` non ha il prefisso `pb_` di
   proposito, così non entra nei backup. Chrome su Android non condivide i `.json`: si mandano come `.txt`.
+- **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
+  suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie.
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
   descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
   formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.
