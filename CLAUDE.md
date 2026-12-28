@@ -117,7 +117,9 @@ src/
   suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni
   sono un'altra cosa e vanno chiamati così.
-- **Record** (`lib/recordSerie.js`): la stellina si calcola, non si salva.
+- **Record** (`lib/recordSerie.js`, `lib/recordCardio.js`): la stellina si calcola, non si salva. Nel cardio
+  solo passo, distanza e circuiti a tempo o AMRAP; mai la durata, mai l'Afterburner. Il timer salva i
+  risultati come testo ("12:30"): leggerli con `valoreRisultato`.
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
   descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
   formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.

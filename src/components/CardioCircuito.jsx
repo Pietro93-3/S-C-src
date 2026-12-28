@@ -1,6 +1,9 @@
 // ─── CARDIO DEL CIRCUITO ──────────────────────────────────────────────────────
 // Dentro la card di un circuito: registra il lavoro come allenamento
 // cardiovascolare, col mezzo che si è usato. Il modulo è quello dell'aerobica.
+import { useMemo } from "react";
+import { recordAttivita } from "../lib/recordCardio.js";
+import { RigaRecord } from "./RigaRecord.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { bozzaCardio, tipoCardio } from "../lib/cardioCircuito.js";
@@ -13,9 +16,10 @@ import { TAP_MIN } from "../lib/tokens.js";
 const LIME = "#CFEF32";
 
 export function CardioCircuito({ ex, dkey, ei }) {
-  const { sessions, setCardioDraft, setCardioModal, salvaCardioEsercizio } = useAppContext();
+  const { sessions, cardioLog, setCardioDraft, setCardioModal, salvaCardioEsercizio } = useAppContext();
   const apri = () => { setCardioDraft(bozzaCardio(ex, sessions)); setCardioModal({ dkey, ei }); };
   const rd = ex.runData;
+  const record = useMemo(() => (ex.runData?.km > 0 ? recordAttivita(cardioLog, sessions, dkey)[`ex-${ei}`] : null), [ex, cardioLog, sessions, dkey, ei]);
 
   if (!rd?.sec) {
     // Un giorno che deve arrivare si programma, non si registra
@@ -47,6 +51,7 @@ export function CardioCircuito({ ex, dkey, ei }) {
               {tipo.label}{intensita && <span style={{ color: intensita.color, fontWeight: 600 }}> · {intensita.label}</span>}
             </span>
             <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginTop: 2 }}>{dettagli}</span>
+            <RigaRecord testo={record} />
           </span>
         </button>
         <button onClick={() => salvaCardioEsercizio(dkey, ei, null)} aria-label="Rimuovi cardio dal circuito"

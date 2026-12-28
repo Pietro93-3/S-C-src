@@ -198,7 +198,7 @@ function ListaAerobica({ onScegli, onCbi }) {
             style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 0", background: "transparent", border: "none", borderBottom: "1px solid #1C1C1F", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
             {Ic ? <Ic size={17} color={COLORE_AEROBICA} /> : null}
             <span style={{ flex: 1, fontSize: 15, color: "#F2F3F5" }}>{t.label}</span>
-            <span style={{ fontSize: 13, color: "#8B9199" }}>durata{t.hasDist ? " · distanza" : ""}</span>
+            <span style={{ fontSize: 13, color: "#8B9199" }}>durata{t.hasDist && !t.kmFacoltativi ? " · distanza" : ""}</span>
           </button>
         );
       })}

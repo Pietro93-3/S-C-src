@@ -16,7 +16,8 @@ import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
 import { tabellaMetodo } from "../lib/tabelleMetodi.js";
 import { setTimerSession } from "../lib/timerStore.js";
 import { timerDaCondizionamento, etichettaTimer } from "../lib/timerDaCondizionamento.js";
-import { risultatiDiCircuito, miglioreDiSempre, confrontoUltimo, valoreRisultato } from "../lib/storicoCondizionamento.js";
+import { risultatiDiCircuito, miglioreConfrontabile, confrontoUltimo, valoreRisultato } from "../lib/storicoCondizionamento.js";
+import { confrontabile, stessaProva } from "../lib/recordCardio.js";
 import { statisticheGiri, fmtGiro } from "../lib/giri.js";
 import { stima6RM } from "../lib/metodo605.js";
 import { TabellaMetodo } from "./TabellaMetodo.jsx";
@@ -84,8 +85,9 @@ function StoricoCircuito({ condId }) {
   const risultati = useMemo(() => risultatiDiCircuito(timerWodLog, condId), [timerWodLog, condId]);
   if (risultati.length < 1) return null;
 
-  const migliore = miglioreDiSempre(risultati);
-  const confronto = confrontoUltimo(risultati);
+  const migliore = miglioreConfrontabile(risultati);
+  // Meglio o peggio solo rispetto alla stessa prova
+  const confronto = confrontabile(risultati[0]) ? confrontoUltimo(risultati.filter(r => stessaProva(r, risultati[0]))) : null;
   const etichetta = (r) => {
     const v = valoreRisultato(r);
     if (!v) return "—";
@@ -95,12 +97,12 @@ function StoricoCircuito({ condId }) {
 
   return (
     <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-      <div style={{ display: "flex", alignItems: "baseline", marginBottom: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6 }}>
+      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10, marginBottom: 6 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, whiteSpace: "nowrap" }}>
           Le volte precedenti
         </span>
         {confronto?.migliorato != null && (
-          <span style={{ marginLeft: "auto", fontSize: 13, color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
+          <span style={{ fontSize: 13, whiteSpace: "nowrap", color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
             {confronto.migliorato ? "meglio" : "sotto"} della volta scorsa · {confronto.giorniDaAllora} giorni fa
           </span>
         )}

@@ -145,7 +145,7 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
   const metti = patch => setV(x => ({ ...x, ...patch }));
   const fatto = modo === "fatto";
   const min = Number(v.min) || 0;
-  const conKm = fatto && CARDIO_TYPES.find(t => t.id === v.tipo)?.hasDist;
+  const conKm = fatto && CARDIO_TYPES.find(t => t.id === v.tipo && !t.kmFacoltativi)?.hasDist;
 
   const salva = () => {
     if (min <= 0) return;

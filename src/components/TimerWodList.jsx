@@ -2,6 +2,9 @@
 // Card nel diario per i workout a timer (AMRAP/EMOM/...) salvati dal timer.
 // Stessa struttura visiva di CardioList.
 import { testoEn } from "../lib/nomiEsercizi.js";
+import { useMemo } from "react";
+import { recordCircuiti } from "../lib/recordCardio.js";
+import { RigaRecord } from "./RigaRecord.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconTimer, IconTrash } from "./icons.jsx";
 import { ui } from "../lib/tokens.js";
@@ -10,6 +13,7 @@ export function TimerWodList({ dkey }) {
   const { timerWodLog, removeTimerWod } = useAppContext();
 
   const list = timerWodLog?.[dkey] || [];
+  const record = useMemo(() => recordCircuiti(timerWodLog, dkey), [timerWodLog, dkey]);
   if (!list.length) return null;
   return (
     <div style={{ marginBottom: 12 }}>
@@ -25,6 +29,7 @@ export function TimerWodList({ dkey }) {
                   <span style={{ background: col, color: "#0A0A0B", borderRadius: 4, padding: "1px 7px", fontSize: 13, fontWeight: 700 }}>{w.risultato}</span>
                 )}
               </div>
+              <RigaRecord testo={record[w.id]} />
               {w.esercizi?.length > 0 && (
                 <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 2 }}>
                   {w.esercizi.map(e => `${e.reps ? `${e.reps} ` : ""}${testoEn(e.nome)}`).join(" · ")}

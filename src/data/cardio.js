@@ -1,5 +1,6 @@
 // Fonte di verità per i tipi di attività aerobica.
-// id: chiave salvata in cardioLog.tipo · label: testo UI · icon: nome icona (vedi iconForCardio) · hasDist: mostra campo distanza.
+// id: chiave salvata in cardioLog.tipo · label: testo UI · icon: nome icona (vedi iconForCardio) · hasDist: mostra campo distanza ·
+// kmFacoltativi: il campo c'è, ma non si chiede di riempirlo.
 // Nessuna emoji: le icone sono componenti SVG coerenti col resto dell'app.
 export const CARDIO_TYPES = [
   { id: "corsa",      label: "Corsa",       icon: "run",      hasDist: true },
@@ -7,8 +8,8 @@ export const CARDIO_TYPES = [
   { id: "bici",       label: "Bici",        icon: "bike",     hasDist: true },
   { id: "nuoto",      label: "Nuoto",       icon: "waves",    hasDist: true },
   { id: "vogatore",   label: "Vogatore",    icon: "rowing",   hasDist: true },
-  { id: "ellittica",  label: "Ellittica",   icon: "activity", hasDist: false },
-  { id: "cyclette",   label: "Cyclette",    icon: "bike",     hasDist: false },
+  { id: "ellittica",  label: "Ellittica",   icon: "activity", hasDist: true, kmFacoltativi: true },
+  { id: "cyclette",   label: "Cyclette",    icon: "bike",     hasDist: true, kmFacoltativi: true },
   { id: "altro",      label: "Altro",       icon: "activity", hasDist: false },
 ];
 

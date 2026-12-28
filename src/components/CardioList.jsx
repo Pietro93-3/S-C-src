@@ -1,4 +1,7 @@
 // ─── CARDIOLIST ───────────────────────────────────────────────────────────
+import { useMemo } from "react";
+import { recordAttivita } from "../lib/recordCardio.js";
+import { RigaRecord } from "./RigaRecord.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { cardioIconMap } from "./icons.jsx";
@@ -7,12 +10,14 @@ import { IconTrash } from "../components/icons.jsx";
   export function CardioList({ dkey }) {
   const {
     cardioLog,
+    sessions,
     removeCardio,
     setCardioDraft,
     setCardioModal,
   } = useAppContext();
 
  const list = cardioLog[dkey] || [];
+ const record = useMemo(() => recordAttivita(cardioLog, sessions, dkey), [cardioLog, sessions, dkey]);
  if (!list.length) return null;
 
  // Toccare una voce la riapre nel modulo per correggerla: il caso tipico è
@@ -48,8 +53,9 @@ import { IconTrash } from "../components/icons.jsx";
                  {c.durataMin}′{c.distanzaKm ? ` · ${c.distanzaKm} km` : ""}{c.nota ? ` · ${c.nota}` : ""}
                  {/* Senza distanza il dato è a metà: si dice cosa manca, invece di
                      lasciar credere che la corsa sia registrata per intero. */}
-                 {!c.distanzaKm && tm.hasDist && <span style={{ color: "#8B9199" }}> · tocca per aggiungere i km</span>}
+                 {!c.distanzaKm && tm.hasDist && !tm.kmFacoltativi && <span style={{ color: "#8B9199" }}> · tocca per aggiungere i km</span>}
                </div>
+               <RigaRecord testo={record[c.id]} />
              </div>
            </button>
            <button onClick={() => removeCardio(dkey, c.id)} aria-label="Rimuovi attività"

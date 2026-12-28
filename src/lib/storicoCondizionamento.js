@@ -8,6 +8,7 @@
 // in un lavoro a tempo meno secondi è meglio. Confrontare i numeri senza sapere
 // questo produrrebbe record al contrario.
 import { giorniTra } from "./dateKeys.js";
+import { valoreRisultato, confrontabile, stessaProva } from "./recordCardio.js";
 
 export function risultatiDiCircuito(timerWodLog = {}, condId) {
   if (!condId) return [];
@@ -22,21 +23,16 @@ export function risultatiDiCircuito(timerWodLog = {}, condId) {
   return out.sort((a, b) => (a.data === b.data ? (b.ts || 0) - (a.ts || 0) : b.data.localeCompare(a.data)));
 }
 
-// Valore confrontabile di un risultato, con il verso del miglioramento.
-// { valore, unita, piuAltoMeglio }
-export function valoreRisultato(entry) {
-  if (!entry) return null;
-  const r = entry.risultato || {};
-  if (entry.mode === "amrap") {
-    const giri = Number(r.round ?? r.rounds ?? (entry.giri || []).filter(g => g.completo).length);
-    return Number.isFinite(giri) ? { valore: giri, unita: giri === 1 ? "giro" : "giri", piuAltoMeglio: true } : null;
-  }
-  const sec = Number(r.sec ?? r.secondi ?? r.tempo);
-  if (Number.isFinite(sec) && sec > 0) return { valore: sec, unita: "s", piuAltoMeglio: false };
-  return null;
+export { valoreRisultato };
+
+// Il migliore di sempre, secondo il verso giusto. Al primo tentativo non c'è.
+export function miglioreConfrontabile(risultati = []) {
+  const ultimo = risultati[0];
+  if (!ultimo || !confrontabile(ultimo)) return null;
+  const pari = risultati.filter(r => stessaProva(r, ultimo));
+  return pari.length > 1 ? miglioreDiSempre(pari) : null;
 }
 
-// Il migliore di sempre, secondo il verso giusto.
 export function miglioreDiSempre(risultati = []) {
   let best = null, bestVal = null;
   for (const r of risultati) {
