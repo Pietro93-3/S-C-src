@@ -8,7 +8,7 @@
 // in un lavoro a tempo meno secondi è meglio. Confrontare i numeri senza sapere
 // questo produrrebbe record al contrario.
 import { giorniTra } from "./dateKeys.js";
-import { valoreRisultato, confrontabile, stessaProva } from "./recordCardio.js";
+import { valoreRisultato, confrontabile, stessaProva, meglioDi } from "./recordCardio.js";
 
 export function risultatiDiCircuito(timerWodLog = {}, condId) {
   if (!condId) return [];
@@ -38,8 +38,8 @@ export function miglioreDiSempre(risultati = []) {
   for (const r of risultati) {
     const v = valoreRisultato(r);
     if (!v) continue;
-    if (bestVal == null || (v.piuAltoMeglio ? v.valore > bestVal : v.valore < bestVal)) {
-      bestVal = v.valore; best = r;
+    if (bestVal == null || meglioDi(v, bestVal)) {
+      bestVal = v; best = r;
     }
   }
   return best;
@@ -55,8 +55,8 @@ export function confrontoUltimo(risultati = []) {
   if (!ora || !prima || !prima.valore) return null;
 
   const delta = ora.valore - prima.valore;
-  const migliorato = ora.piuAltoMeglio ? delta > 0 : delta < 0;
-  const uguale = delta === 0;
+  const migliorato = meglioDi(ora, prima);
+  const uguale = !migliorato && !meglioDi(prima, ora);
 
   return {
     delta,

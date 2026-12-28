@@ -17,7 +17,8 @@ import { tabellaMetodo } from "../lib/tabelleMetodi.js";
 import { setTimerSession } from "../lib/timerStore.js";
 import { timerDaCondizionamento, etichettaTimer } from "../lib/timerDaCondizionamento.js";
 import { risultatiDiCircuito, miglioreConfrontabile, confrontoUltimo, valoreRisultato } from "../lib/storicoCondizionamento.js";
-import { confrontabile, stessaProva } from "../lib/recordCardio.js";
+import { RisultatoCircuito } from "../components/RisultatoCircuito.jsx";
+import { confrontabile, stessaProva, testoValore } from "../lib/recordCardio.js";
 import { statisticheGiri, fmtGiro } from "../lib/giri.js";
 import { stima6RM } from "../lib/metodo605.js";
 import { TabellaMetodo } from "./TabellaMetodo.jsx";
@@ -91,7 +92,7 @@ function StoricoCircuito({ condId }) {
   const etichetta = (r) => {
     const v = valoreRisultato(r);
     if (!v) return "—";
-    return v.unita === "s" ? fmtGiro(v.valore) : `${v.valore} ${v.unita}`;
+    return testoValore(v);
   };
   const dataBreve = (d) => { const [, m, g] = d.split("-"); return `${Number(g)}/${Number(m)}`; };
 
@@ -687,9 +688,8 @@ import { oggiChiave } from "../lib/dateKeys.js";
                )}
                {ex.commento ? (
                  <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
-               ) : (
-                 <div style={{ color: "#8B9199", fontSize: 13, marginTop: 8 }}>Premi ⋮ per aggiungere il risultato (tempo, round o reps).</div>
-               )}
+               ) : null}
+               <RisultatoCircuito ex={ex} dkey={dkey} conf={timerDi(ex)} />
                {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
                <StoricoCircuito condId={ex.condData.condId} />
              </div>

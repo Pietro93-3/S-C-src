@@ -69,7 +69,7 @@ const A_TEMPO = new Set(COND_WORKOUTS
   .map(w => w.id));
 
 // Il risultato come numero, con il verso del miglioramento, o null.
-// { valore, unita, piuAltoMeglio }
+// { valore, unita, piuAltoMeglio, extra? }
 export function valoreRisultato(entry) {
   if (!entry) return null;
   const r = entry.risultato ?? {};
@@ -79,7 +79,9 @@ export function valoreRisultato(entry) {
   if (entry.mode === "amrap") {
     const contati = (entry.giri || []).filter(g => g.completo).length;
     const giri = Number(r.round ?? r.rounds ?? (giriScritti ? giriScritti[1] : contati));
-    return Number.isFinite(giri) ? { valore: giri, unita: giri === 1 ? "giro" : "giri", piuAltoMeglio: true } : null;
+    // "7 round + 12 rip": le ripetizioni del giro non finito fanno da spareggio
+    const extra = Number(testo.match(/\+\s*(\d+)\s*rip/i)?.[1]) || 0;
+    return Number.isFinite(giri) ? { valore: giri, unita: giri === 1 ? "giro" : "giri", piuAltoMeglio: true, ...(extra ? { extra } : {}) } : null;
   }
   if (entry.mode === "deathby") {
     const m = testo.match(/round\s*(\d+)/i);
@@ -92,16 +94,23 @@ export function valoreRisultato(entry) {
 }
 
 // Due risultati si confrontano se è la stessa prova: stesso circuito, stessa
-// versione, stesso formato e, a tempo, lo stesso numero di giri segnati.
+// versione, stesso formato. A tempo, se i giri sono segnati devono essere uguali.
 export function stessaProva(a, b) {
   if (!a?.cond?.id || a.cond.id !== b?.cond?.id || a.mode !== b.mode) return false;
   if ((a.cond.versione || "Classica") !== (b.cond.versione || "Classica")) return false;
-  if (a.mode === "fortime") return (a.giri?.length || 0) === (b.giri?.length || 0);
+  if (a.mode === "fortime") {
+    const n = e => (e.giri || []).filter(g => g.completo).length;
+    return !n(a) || !n(b) || n(a) === n(b);
+  }
   return (a.sub || "") === (b.sub || "");
 }
 
 export const confrontabile = e => ["amrap", "deathby"].includes(e?.mode) || (e?.mode === "fortime" && A_TEMPO.has(e.cond?.id));
-export const testoValore = v => (v.unita === "s" ? fmtGiro(v.valore) : `${v.valore} ${v.unita}`);
+export const testoValore = v => (v.unita === "s" ? fmtGiro(v.valore) : `${v.valore} ${v.unita}${v.extra ? ` + ${v.extra} rip.` : ""}`);
+export const meglioDi = (a, b) => {
+  const p = v => v.valore + (v.extra || 0) / 10000;
+  return a.piuAltoMeglio ? p(a) > p(b) : p(a) < p(b);
+};
 
 // { [id del risultato]: "12:30, era 13:05" }
 export function recordCircuiti(timerWodLog = {}, dkey) {
@@ -112,10 +121,11 @@ export function recordCircuiti(timerWodLog = {}, dkey) {
   for (const e of oggi) {
     const v = valoreRisultato(e);
     if (v && confrontabile(e)) {
-      const vecchi = prima.filter(p => stessaProva(p, e)).map(valoreRisultato).filter(Boolean).map(x => x.valore);
-      const meglio = v.piuAltoMeglio ? Math.max(...vecchi) : Math.min(...vecchi);
-      if (vecchi.length && (v.piuAltoMeglio ? v.valore > meglio : v.valore < meglio)) {
-        out[e.id] = `${testoValore(v)}, ${v.unita === "s" ? "era" : "erano"} ${v.unita === "s" ? fmtGiro(meglio) : meglio}`;
+      const vecchi = prima.filter(p => stessaProva(p, e)).map(valoreRisultato).filter(Boolean);
+      if (vecchi.length) {
+        const meglio = vecchi.reduce((m, x) => (meglioDi(x, m) ? x : m));
+        const era = v.unita === "s" ? `era ${testoValore(meglio)}` : `erano ${meglio.extra ? testoValore(meglio) : meglio.valore}`;
+        if (meglioDi(v, meglio)) out[e.id] = `${testoValore(v)}, ${era}`;
       }
     }
     prima.push(e);

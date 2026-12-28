@@ -13,6 +13,7 @@ import { InterruttoreRecupero } from "../components/Recupero.jsx";
 import { TimerTappe } from "../components/TimerTappe.jsx";
 import { IconPlay } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
+import { nomeAmrap } from "../lib/timerDaCondizionamento.js";
 import { sbloccaAudio, beep, volumeTimer, impostaVolumeTimer, provaSuono } from "../lib/suonoTimer.js";
 import { giriDaIstanti, statisticheGiri, letturaDeriva, fmtGiro } from "../lib/giri.js";
 
@@ -776,7 +777,7 @@ function RunningTimer({ session, onExit, onSave }) {
                 mode === "tabata"  ? "completato" :
                 /* deathby */        `round ${Math.floor((fermato || 0) / cfg.dbIntSec) + 1} (${cfg.dbStartRep + Math.floor((fermato || 0) / cfg.dbIntSec)} reps)`;
               const sub =
-                mode === "amrap"   ? ((cfg.amrapExtra || []).length > 0 ? `${amBlocks.length} × AMRAP (${amBlocks.map(b => `${b.min}'`).join(" + ")})` : `AMRAP ${cfg.amrapMin}'`) :
+                mode === "amrap"   ? nomeAmrap(cfg) :
                 mode === "fortime" ? (cfg.capMin > 0 ? `FOR TIME · cap ${cfg.capMin}'${ftSets > 1 ? ` × ${ftSets} set` : ""}` : "FOR TIME") :
                 mode === "emom"    ? `EMOM ${fmtSec(cfg.emomIntSec)} × ${cfg.emomRounds}${emSets > 1 ? ` × ${emSets} set` : ""}` :
                 mode === "tabata"  ? `TABATA ${fmtSecLbl(cfg.tabWorkSec)}/${fmtSecLbl(cfg.tabRestSec)} × ${cfg.tabRounds}${(cfg.tabSets || 1) > 1 ? ` × ${cfg.tabSets} set` : ""}` :

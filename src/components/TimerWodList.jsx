@@ -10,9 +10,11 @@ import { IconTimer, IconTrash } from "./icons.jsx";
 import { ui } from "../lib/tokens.js";
 
 export function TimerWodList({ dkey }) {
-  const { timerWodLog, removeTimerWod } = useAppContext();
+  const { timerWodLog, removeTimerWod, sessions } = useAppContext();
 
-  const list = timerWodLog?.[dkey] || [];
+  // I risultati scritti a mano si vedono già nella scheda del loro circuito
+  const inScheda = new Set((sessions?.[dkey]?.sessione || []).map(ex => ex.condData?.condId));
+  const list = (timerWodLog?.[dkey] || []).filter(w => !(w.aMano && inScheda.has(w.cond?.id)));
   const record = useMemo(() => recordCircuiti(timerWodLog, dkey), [timerWodLog, dkey]);
   if (!list.length) return null;
   return (

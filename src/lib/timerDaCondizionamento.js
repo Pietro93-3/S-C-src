@@ -103,6 +103,14 @@ function leggi(workout) {
   return { mode: "fortime", cfg: { capMin: 0 }, esercizi };
 }
 
+// Come il diario chiama un AMRAP: serve identico a chi lo salva dal timer e a chi
+// lo scrive a mano, perché due risultati si confrontano solo se è la stessa prova.
+export function nomeAmrap(cfg) {
+  const blocchi = [{ min: cfg.amrapMin }, ...(cfg.amrapExtra || [])];
+  return blocchi.length > 1 ? `${blocchi.length} × AMRAP (${blocchi.map(b => `${b.min}'`).join(" + ")})` : `AMRAP ${cfg.amrapMin}'`;
+}
+export const NOME_DEATHBY = "DEATH BY · ogni 1'";
+
 // Etichetta breve per il pulsante, così si sa cosa parte prima di toccarlo.
 export function etichettaTimer(conf) {
   if (!conf) return "Timer";
