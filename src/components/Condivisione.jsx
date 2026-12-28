@@ -11,6 +11,7 @@ import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
 import { Interruttore } from "./Recupero.jsx";
 import { Foglio } from "./Foglio.jsx";
+import { FoglioSpesa } from "./FoglioSpesa.jsx";
 import { primario, field, testo } from "./NutriBase.jsx";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
@@ -84,6 +85,7 @@ function DietaRicevuta({ giorni, avviso, onChiudi }) {
   const [quale, setQuale] = useState(0);
   const [domani, setDomani] = useState(false);
   const [adatta, setAdatta] = useState(false);
+  const [spesa, setSpesa] = useState(false);
   const g = giorni[quale], mio = Number(nutriGoals?.kcal) || 0, suo = totaliVoci(g.voci).kcal;
   const scalabile = mio > 0 && suo > 0 && Math.abs(mio / suo - 1) > 0.05 && !g.voci.some(v => v.riepilogo);
   const voci = scalabile && adatta ? scalaDieta(g.voci, mio / suo) : g.voci;
@@ -115,6 +117,8 @@ function DietaRicevuta({ giorni, avviso, onChiudi }) {
       </div>
       {gia && <p style={{ ...testo, fontSize: 13, marginTop: 10 }}>{intero ? "Quel giorno ha già dei pasti segnati: questo totale non si può aggiungere." : "Si aggiunge a quello che hai già segnato."}</p>}
       <button disabled={gia && intero} onClick={() => { importaDieta(key, { voci, digiuno: g.digiuno }); try { localStorage.setItem("pb_nutri_tab", "oggi"); } catch { /* si apre sull'ultima scheda */ } onChiudi(); setView("nutrizione"); }} style={{ ...primario, marginTop: 14, opacity: gia && intero ? 0.4 : 1 }}>Metti in Nutrizione</button>
+      {giorni.some(x => x.voci.some(v => !v.riepilogo)) && <button onClick={() => setSpesa(true)} style={secondario}>Lista della spesa</button>}
+      {spesa && <FoglioSpesa giorni={giorni} sotto={giorni.length > 1 ? `Per tutti i ${giorni.length} giorni ricevuti` : "Per il giorno ricevuto"} onClose={() => setSpesa(false)} />}
       <button onClick={onChiudi} style={{ ...secondario, background: "transparent", color: ui.t2 }}>No, grazie</button>
     </Foglio>
   );

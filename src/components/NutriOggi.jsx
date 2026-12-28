@@ -1,10 +1,12 @@
 // ─── OGGI ─────────────────────────────────────────────────────────────────────
 // Una domanda sola: quanto posso ancora mangiare? L'anello risponde, sotto un
 // riquadro per pasto. Gli alimenti si aprono toccando il pasto.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
 import { FoglioDieta } from "./Condivisione.jsx";
+import { FoglioSpesa } from "./FoglioSpesa.jsx";
+import { giorniDieta } from "../lib/dieta.js";
 import { SwipeGiorni } from "./SwipeGiorni.jsx";
 import { RiepilogoMicro } from "./NutriMicro.jsx";
 import { AddFoodModal, EditQtaModal, RiepilogoVeloce } from "./NutriModali.jsx";
@@ -167,6 +169,9 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu =
   const [editQta, setEditQta] = useState(null);
   const [copiaDa, setCopiaDa] = useState(false);
   const [invia, setInvia] = useState(false);
+  const [spesa, setSpesa] = useState(false);
+  const settimana = useMemo(() => giorniDieta(foodLog, dkey, 7), [foodLog, dkey]);
+  const segnati = settimana.filter(g => g.voci.some(v => !v.riepilogo)).length;
   const domani = shiftKey(oggiKey, 1);                  // la giornata si può preparare la sera prima
   const voci = foodLog[dkey] || [];
   const tot = totaliVoci(voci);
@@ -238,9 +243,10 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu =
         </div>
 
         {/* Mandarla e riceverla: chi usa l'app dalla Home dell'iPhone deve incollare */}
-        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
           {voci.length > 0 && <button onClick={() => setInvia(true)} style={secondario}>Condividi la dieta</button>}
           <button onClick={() => ctx.setRicevuto("incolla")} style={secondario}>Incolla ricevuta</button>
+          {segnati > 0 && <button onClick={() => setSpesa(true)} style={{ ...secondario, flex: "1 0 100%" }}>Lista della spesa</button>}
         </div>
         <div style={{ marginTop: 8 }}>
           <Misure key={dkey} dkey={dkey} oggiKey={oggiKey} bwLog={bwLog} waistLog={waistLog} logBw={logBw} logVita={logVita} />
@@ -259,6 +265,8 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, inPiu =
       <button onClick={() => setAggiungi(dkey === oggiKey ? pastoDellOra(new Date().getHours(), soliti) : soliti.find(p => !veri.some(v => v.pasto === p)) || "Spuntino")}
         style={{ ...primario, flexShrink: 0, margin: "10px 0 30px" }}>Aggiungi cibo</button>
 
+      {spesa && <FoglioSpesa giorni={settimana} ricette={recipes} onClose={() => setSpesa(false)}
+        sotto={`Per rifare gli ultimi 7 giorni${segnati < 7 ? `. Ne hai segnati ${segnati}: conta solo ${segnati === 1 ? "quello" : "quelli"}` : ""}`} />}
       {invia && <FoglioDieta foodLog={foodLog} dkey={dkey} onClose={() => setInvia(false)} />}
       {editQta && (
         <EditQtaModal voce={editQta} onClose={() => setEditQta(null)}

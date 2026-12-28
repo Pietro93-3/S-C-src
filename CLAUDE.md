@@ -155,6 +155,8 @@ src/
 - **Condividere** (`lib/condividi.js`): l'allenamento sta nel link dopo `#ricevi=`. Quello che arriva è di qualcun altro: ogni campo
   passa da `apriPacchetto`, che prende solo ciò che conosce. Aggiungendo un campo a serie o circuiti, aggiungerlo anche lì.
   La dieta (`lib/dieta.js`) usa lo stesso link, più un testo leggibile senza app; peso e obiettivi non partono mai.
+- **Lista della spesa** (`lib/spesa.js`): somma le quantità scritte a mano per nome e misura, apre le ricette negli ingredienti,
+  arrotonda in su. Quello che non ha un numero resta in lista senza quantità: non inventarne una.
 - **Traguardi** (`lib/traguardi.js`, `pb_traguardi`): si salva cosa si vuole, a che punto si è lo dicono i dati. **Il tuo anno**
   (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
