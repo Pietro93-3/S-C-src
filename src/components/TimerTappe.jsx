@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { setTimerSession } from "../lib/timerStore.js";
-import { eAfterburner, finisciQui, risultatoTappe, testoRiposo, nomeMezzo, minuti } from "../lib/afterburner.js";
+import { eAfterburner, finisciQui, risultatoTappe, testoRiposo, fraseSprint, testoPause, nomeMezzo, minuti } from "../lib/afterburner.js";
 import { useCronometroTappe, tasto, fmtTappa } from "./useCronometroTappe.js";
 import { ProfiloAfterburner } from "./Afterburner.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
@@ -13,7 +13,7 @@ import { tabularNums, ui } from "../lib/tokens.js";
 export function TimerTappe({ session }) {
   const { sessions, salvaCardioEsercizio, setView, setTimerDkey, setSelectedDay } = useAppContext();
   const { tappe, piano, dkey, ei, esito } = session;
-  const { i, resta, finito, inPausa, pausa, riprendi, salta } = useCronometroTappe(session, { eventi: { riposo: "riposo" } });
+  const { i, resta, finito, inPausa, pausa, riprendi, salta, allunga } = useCronometroTappe(session, { eventi: { riposo: "riposo" } });
 
   // Alla fine si registra da solo, una volta. L'esercizio può essere stato spostato.
   useEffect(() => {
@@ -37,7 +37,7 @@ export function TimerTappe({ session }) {
       <div style={scatola}>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Afterburner finito</h1>
         <p style={{ margin: "10px 0 24px", fontSize: 15, lineHeight: 1.5, color: ui.t2 }}>
-          {nomeMezzo(piano.tipo)}, {r.sec >= 60 ? `${minuti(r.sec)} min` : `${r.sec} s`}{r.sprint ? ` e ${r.sprint.n} sprint da ${r.sprint.sec} s` : ""}.
+          {nomeMezzo(piano.tipo)}, {r.sec >= 60 ? `${minuti(r.sec)} min` : `${r.sec} s`}{r.sprint ? ` e ${fraseSprint(r.sprint)}${testoPause(r.sprint) ? `, ${testoPause(r.sprint)}` : ""}` : ""}.
           {esito === "salvato" && " È già nel diario."}
           {esito === "no" && " Non l'ho potuto registrare: Afterburner non è più in quel giorno."}
         </p>
@@ -65,6 +65,7 @@ export function TimerTappe({ session }) {
         {inPausa
           ? <button onClick={riprendi} style={{ ...tasto("#CFEF32", "#1A1A00"), fontWeight: 700 }}>Riprendi</button>
           : <button onClick={pausa} style={tasto("#24262B", ui.t1)}>Pausa</button>}
+        {!inPausa && tappa?.tipo === "riposo" && <button onClick={() => allunga(30)} style={tasto("#24262B", ui.t1)}>+30 s</button>}
         {!inPausa && <button onClick={salta} style={tasto("#24262B", ui.t1)}>{tappa?.tipo === "zona2" && poi ? "Passa agli sprint" : "Salta"}</button>}
       </div>
       {inPausa && (

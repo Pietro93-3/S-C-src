@@ -17,7 +17,7 @@
 // settimane ogni 6-12 di deficit preservano meglio metabolismo e massa magra.
 // Le soglie qui sotto stanno in quella fascia, non sono numeri esatti di natura.
 import { giorniPrima } from "./dateKeys.js";
-import { totaliVoci } from "./nutrizione.js";
+import { kcalGiorno } from "./nutrizione.js";
 
 export const SETT_STALLO = 3;            // settimane di peso fermo perché sia uno stallo
 export const SETT_DEFICIT_LUNGO = 8;     // oltre, la pausa va considerata
@@ -33,8 +33,8 @@ export function aderenzaKcal({ foodLog = {}, obiettivo, oggiKey, giorni = 28 }) 
   let somma = 0, registrati = 0;
   for (const [data, voci] of Object.entries(foodLog)) {
     if (data < da || data > oggiKey) continue;
-    const tot = totaliVoci(voci || []);
-    if (tot.kcal > 0) { somma += tot.kcal; registrati++; }
+    const kcal = kcalGiorno(voci);
+    if (kcal != null) { somma += kcal; registrati++; }
   }
   if (!registrati) return { registrati: 0, media: null, scarto: null, giorni };
   const media = Math.round(somma / registrati);

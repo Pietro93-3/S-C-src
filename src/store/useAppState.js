@@ -24,6 +24,7 @@ import { compilaProtocollo } from "../lib/metodi.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
 import { serieSvolta } from "../lib/serieSvolta.js";
+import { eFinisher, giriDalTimer } from "../lib/finisher.js";
 import { avviaRecupero, recuperoDopoAggiunta, togliRecuperoDi } from "../lib/recupero.js";
 import { sbloccaAudio } from "../lib/suonoTimer.js";
 import { recalcSession, lastTimeForExercise } from "../lib/calc.js";
@@ -917,18 +918,18 @@ const cancellaProtocollo = () => {
   // Riepilogo di una giornata passata: un'unica voce coi totali, senza dettaglio
   // dei pasti. Serve a recuperare lo storico. Se il giorno ha già un riepilogo
   // lo sostituisce; se ha pasti veri li lascia stare e non fa nulla.
-  const setRiepilogoGiorno = (dateKey, { kcal, carb, prot, gras }) => {
+  const setRiepilogoGiorno = (dateKey, { kcal, carb, prot, gras, digiuno = false }) => {
     const k = Number(kcal) || 0;
     setFoodLog(prev => {
       const esistenti = prev[dateKey] || [];
       const veri = esistenti.filter(v => !v.riepilogo);
       if (veri.length) return prev;                 // giorno già dettagliato: non tocco
-      if (k <= 0) { const c = { ...prev }; delete c[dateKey]; return c; }
+      if (k <= 0 && !digiuno) { const c = { ...prev }; delete c[dateKey]; return c; }
       return {
         ...prev,
         [dateKey]: [{
           id: "riep_" + dateKey, riepilogo: true, pasto: "Riepilogo",
-          nome: "Totale giornata", qta: "",
+          nome: digiuno ? "Digiuno" : "Totale giornata", qta: "", ...(digiuno ? { digiuno: true } : {}),
           kcal: k, carb: Number(carb) || 0, prot: Number(prot) || 0, gras: Number(gras) || 0,
           ts: Date.now(),
         }],
@@ -1206,10 +1207,12 @@ const cancellaProtocollo = () => {
   // Il circuito nel diario diventa svolto. Uno dei miei, avviato dal Timer senza
   // essere in programma, ci entra ora; e se conta come cardio i minuti sono quelli
   // del cronometro.
-  const segnaCircuitoFatto = (dateKey, { cond, durataSec, km, tratti }) => setSessions(prev => {
+  const segnaCircuitoFatto = (dateKey, { cond, durataSec, km, tratti, mode, giri }) => setSessions(prev => {
     const sess = prev[dateKey];
     const suo = ex => ex.condData?.condId === cond.id;
     let ei = (sess?.sessione || []).findIndex(ex => suo(ex) && !ex.fatto);
+    // Un finisher rifatto lo stesso giorno: i giri si aggiornano sulla stessa scheda
+    if (ei < 0) ei = (sess?.sessione || []).findLastIndex(ex => suo(ex) && eFinisher(ex));
     if (ei < 0 && !cond.mio) return prev;
     const base = sess ? deepClone(sess) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
     if (ei < 0) {
@@ -1218,6 +1221,9 @@ const cancellaProtocollo = () => {
     }
     const ex = base.sessione[ei];
     ex.fatto = true;
+    // I giri toccati sul cronometro non si segnano due volte
+    const dalTimer = eFinisher(ex) ? giriDalTimer(ex.condData, { mode, giri }) : null;
+    if (dalTimer > (ex.finisher?.fatti || 0)) ex.finisher = { ...(ex.finisher || {}), fatti: dalTimer, dalTimer, ts: Date.now() };
     const sec = Math.round(durataSec || 0);
     if (cond.mio?.cardio && sec >= 60 && !ex.runData?.sec) {
       ex.runData = { tipo: cond.mio.timer.cfg.mezzo || "altro", sec, km: km || null, intensita: cond.mio.cardio, nota: "", ts: Date.now(), ...(tratti?.length ? { tratti } : {}) };
@@ -1230,7 +1236,7 @@ const cancellaProtocollo = () => {
       setSessions(prev => {
         const sess = prev[dateKey];
         if (!sess?.sessione?.some(ex => ex.fatto && ex.condData?.condId === tolto)) return prev;
-        return { ...prev, [dateKey]: { ...sess, sessione: sess.sessione.map(ex => { if (ex.condData?.condId !== tolto) return ex; const { fatto, ...resto } = ex; return resto; }) } }; // eslint-disable-line no-unused-vars
+        return { ...prev, [dateKey]: recalcSession({ ...sess, sessione: sess.sessione.map(ex => { if (ex.condData?.condId !== tolto) return ex; const { fatto, ...resto } = ex; if (resto.finisher?.dalTimer && resto.finisher.dalTimer === resto.finisher.fatti) resto.finisher = { ...resto.finisher, fatti: 0, dalTimer: undefined }; return resto; }) }) }; // eslint-disable-line no-unused-vars
       });
     }
     setTimerWodLog(prev => {

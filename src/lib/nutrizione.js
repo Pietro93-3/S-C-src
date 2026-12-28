@@ -65,6 +65,20 @@ export function totaliVoci(voci = []) {
   }), { kcal: 0, carb: 0, prot: 0, gras: 0 });
 }
 
+// Quanto si è mangiato in un giorno, o null se non è stato segnato. Un digiuno
+// dichiarato vale 0: è l'unico modo per distinguerlo da un giorno dimenticato.
+export const eDigiuno = voci => !!voci?.some(v => v.digiuno);
+export function kcalGiorno(voci) {
+  const k = totaliVoci(voci || []).kcal;
+  return k > 0 ? k : eDigiuno(voci) ? 0 : null;
+}
+
+// I pasti che si fanno di solito (chi salta la colazione la toglie): almeno uno
+export const pastiSoliti = profile => {
+  const scelti = PASTI_DEFAULT.filter(p => !profile?.pastiSaltati?.includes(p));
+  return scelti.length ? scelti : PASTI_DEFAULT;
+};
+
 // Arrotonda per la UI: interi per kcal, un decimale per i grammi
 export const r0 = n => Math.round(Number(n) || 0);
 export const r1 = n => Math.round((Number(n) || 0) * 10) / 10;
@@ -126,7 +140,7 @@ export function fabbisognoReale({ foodLog = {}, bwLog = {}, oggiKey, finestra = 
 
   // Solo i giorni con cibo registrato: includere i giorni vuoti abbasserebbe
   // la media e falserebbe la stima.
-  const giorniKcal = Object.keys(foodLog).filter(k => inFinestra(k) && (foodLog[k] || []).length > 0);
+  const giorniKcal = Object.keys(foodLog).filter(k => inFinestra(k) && kcalGiorno(foodLog[k]) != null);
   const pesateKeys = Object.keys(bwLog).filter(k => inFinestra(k) && Number(bwLog[k]?.kg) > 0);
 
   const out = { ...vuoto, giorniKcal: giorniKcal.length, pesate: pesateKeys.length };

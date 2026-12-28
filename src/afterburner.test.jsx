@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
 import App from './App.jsx';
-import { pianoAfterburner, tappeAfterburner, posizione, saltaTappa, finisciQui, risultatoTappe, confrontoAfterburner } from './lib/afterburner.js';
+import { pianoAfterburner, tappeAfterburner, allungaTappa, posizione, saltaTappa, finisciQui, risultatoTappe, confrontoAfterburner } from './lib/afterburner.js';
 import { setTimerSession } from './lib/timerStore.js';
 import { tempoTimer, timerInCorso } from './lib/etichettaTimer.js';
 import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
@@ -36,7 +36,7 @@ describe('Afterburner: il piano e le tappe', () => {
     let t = tappeAfterburner({ min: 40, n: 3, sec: 30, riposo: 120 });
     t = saltaTappa(t, 1807.35);                       // Zona 2 chiusa a 30 min
     expect(posizione(t, 1807.4).i).toBe(1);
-    expect(risultatoTappe(t)).toEqual({ sec: 1807, sprint: { n: 3, sec: 30 } });
+    expect(risultatoTappe(t)).toEqual({ sec: 1807, sprint: { n: 3, sec: 30, riposo: 120 } });
     const f = finisciQui(t, 1807.35 + 160.2);         // durante il secondo sprint
     expect(posizione(f, 1807.35 + 160.2).finito).toBe(true);
     expect(risultatoTappe(f).sprint).toEqual({ n: 1, sec: 30 });
@@ -70,16 +70,47 @@ describe('Afterburner: nel diario', () => {
     tocca('Vai al diario');
     avanti(2);
     expect(leggi().runData).toMatchObject({ tipo: 'cyclette', sec: 2400, intensita: 'facile', sprint: { n: 3, sec: 30 } });
-    expect(document.body.textContent).toMatch(/Cyclette, 40 mine 3 sprint da 30 sCome l'ultima volta/);
+    expect(document.body.textContent).toMatch(/Cyclette, 40 mine 3 sprint da 30 s, 2 min di riposoCome l'ultima volta/);
   });
 
   it('Già fatto salva, si corregge e si toglie', async () => {
     semina({ [OGGI]: giorno(aft()) });
     render(<App />);
     tocca('Già fatto'); tocca('Cyclette'); tocca('Zona 2: più'); tocca('Sprint: meno'); tocca('Salva');
-    await vi.waitFor(() => expect(leggi().runData).toMatchObject({ tipo: 'cyclette', sec: 2100, sprint: { n: 2, sec: 30 } }), 2000);
+    await vi.waitFor(() => expect(leggi().runData).toMatchObject({ tipo: 'cyclette', sec: 1860, sprint: { n: 2, sec: 30 } }), 2000);
     tocca('Modifica Afterburner'); tocca('Segna come da fare');
     await vi.waitFor(() => expect(leggi().runData).toBeUndefined(), 2000);
+  });
+
+  it('sprint e pause uno per uno, scritti a mano', async () => {
+    semina({ [OGGI]: giorno(aft()) });
+    render(<App />);
+    const scrivi = (nome, v) => {
+      fireEvent.click(screen.getByLabelText(new RegExp(`^${nome}: .*tocca per scrivere`)));
+      const c = screen.getByLabelText(`${nome}: scrivi`);
+      fireEvent.change(c, { target: { value: v } }); fireEvent.blur(c);
+    };
+    tocca('Già fatto');
+    scrivi('Zona 2', '33');
+    fireEvent.click(screen.getByRole('switch', { name: 'Uno per uno' }));
+    scrivi('Pausa 1', '100'); scrivi('Pausa 2', '150'); scrivi('Sprint 3', '20');
+    tocca('Pausa 1: più');
+    tocca('Salva');
+    await vi.waitFor(() => expect(leggi().runData).toMatchObject({ sec: 1980, sprint: { n: 3, sec: 30, secs: [30, 30, 20], pause: [105, 150] } }), 2000);
+    expect(document.body.textContent).toMatch(/Sprint: 30 s · 30 s · 20 sPause: 1 min 45 s · 2 min 30 s/);
+    tocca('Modifica Afterburner');
+    expect(screen.getByLabelText(/^Pausa 2: 2 min 30 s/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('switch', { name: 'Uno per uno' }));
+    tocca('Salva');
+    await vi.waitFor(() => expect(leggi().runData.sprint).toEqual({ n: 3, sec: 30, riposo: 105 }), 2000);
+  });
+
+  it('il piano con pause diverse guida il cronometro, e la pausa si allunga', () => {
+    const t = tappeAfterburner({ min: 1, n: 3, sec: 30, riposo: 60, pause: [60, 90] });
+    expect(t.map(x => x.sec)).toEqual([60, 30, 60, 30, 90, 30]);
+    const lunga = allungaTappa(t, 100, 30);
+    expect(risultatoTappe(lunga).sprint).toEqual({ n: 3, sec: 30, riposo: 90 });
+    expect(risultatoTappe(saltaTappa(lunga, 140)).sprint.pause).toEqual([50, 90]);
   });
 
   it('in un giorno futuro si prepara ma non si registra', async () => {
@@ -91,7 +122,7 @@ describe('Afterburner: nel diario', () => {
     expect(screen.queryByRole('button', { name: 'Già fatto' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Avvia' })).toBeNull();
     tocca('Cambia minuti, sprint e mezzo'); tocca('Zona 2: più'); tocca('Salva');
-    await vi.waitFor(() => expect(leggi(DOMANI).aft.min).toBe(35), 2000);
+    await vi.waitFor(() => expect(leggi(DOMANI).aft.min).toBe(31), 2000);
   });
 
   it('aggiunto da Condizionamento non apre il vecchio modulo', () => {

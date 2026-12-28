@@ -87,49 +87,65 @@ function CondSwapModal({ currentId, onPick, onClose }) {
 // Le volte precedenti che questo stesso circuito è stato fatto. Compare solo
 // quando c'è davvero uno storico: al primo tentativo non c'è niente da
 // confrontare, e dirlo comunque sarebbe rumore.
-function StoricoCircuito({ condId }) {
-  const { timerWodLog } = useAppContext();
-  const risultati = useMemo(() => risultatiDiCircuito(timerWodLog, condId), [timerWodLog, condId]);
-  if (risultati.length < 1) return null;
+function StoricoCircuito({ condId, dkey }) {
+  const { timerWodLog, removeTimerWod } = useAppContext();
+  const tutti = useMemo(() => risultatiDiCircuito(timerWodLog, condId).filter(r => r.data <= dkey), [timerWodLog, condId, dkey]);
+  const record = useMemo(() => recordCircuiti(timerWodLog, dkey), [timerWodLog, dkey]);
+  if (!tutti.length) return null;
 
-  const migliore = miglioreConfrontabile(risultati);
+  // Quelli del giorno si possono togliere da qui. I risultati a mano e il cardio a
+  // fasi si vedono già sopra, nella stessa scheda.
+  const delGiorno = tutti.filter(r => r.data === dkey && !r.aMano && r.mode !== "fasi");
+  const prima = tutti.filter(r => r.data < dkey);
+  const migliore = miglioreConfrontabile(tutti);
   // Meglio o peggio solo rispetto alla stessa prova
-  const confronto = confrontabile(risultati[0]) ? confrontoUltimo(risultati.filter(r => stessaProva(r, risultati[0]))) : null;
+  const confronto = confrontabile(tutti[0]) ? confrontoUltimo(tutti.filter(r => stessaProva(r, tutti[0]))) : null;
   const etichetta = (r) => {
     const v = valoreRisultato(r);
     if (!v) return r.mode === "fasi" ? r.risultato : "fatto"; // EMOM e Tabata: finiti, senza un numero
-    return testoValore(v);
+    const giri = r.mode === "fortime" ? (r.giri || []).filter(g => g.completo).length : 0;
+    return `${testoValore(v)}${giri ? ` · ${giri} ${giri === 1 ? "giro" : "giri"}` : ""}`;
   };
   const dataBreve = (d) => { const [, m, g] = d.split("-"); return `${Number(g)}/${Number(m)}`; };
+  const titolo = { fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, whiteSpace: "nowrap" };
+  const riga = (r, i, oggi) => {
+    const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data;
+    const giri = r.giri?.filter(g => g.completo).length || 0;
+    return (
+      <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: oggi ? 0 : "3px 0" }}>
+        {!oggi && <span style={{ fontSize: 13, color: "#8B9199", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>}
+        <span style={{ fontSize: oggi ? 17 : 13, color: oggi ? "#3FB950" : eIlMigliore ? "#CFEF32" : "#F2F3F5", fontWeight: oggi || eIlMigliore ? 700 : 400, fontVariantNumeric: "tabular-nums" }}>
+          {oggi ? "✓ " : eIlMigliore ? "★ " : ""}{etichetta(r)}
+          {oggi && <RigaRecord testo={record[r.id]} />}
+        </span>
+        {giri > 1 && (
+          <span style={{ fontSize: 13, color: "#8B9199", marginLeft: "auto", textAlign: "right" }}>
+            giro medio {fmtGiro(statisticheGiri(r.giri).media)}
+          </span>
+        )}
+        {oggi && (
+          <button onClick={() => removeTimerWod(dkey, r.id)} aria-label="Rimuovi il risultato"
+            style={{ width: 44, height: 44, flexShrink: 0, marginLeft: giri > 1 ? 0 : "auto", marginRight: -12, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#8B9199", cursor: "pointer" }}><IconTrash size={17} /></button>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10, marginBottom: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, whiteSpace: "nowrap" }}>
-          Le volte precedenti
-        </span>
-        {confronto?.migliorato != null && (
-          <span style={{ fontSize: 13, whiteSpace: "nowrap", color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
-            {confronto.migliorato ? "meglio" : "sotto"} della volta scorsa · {confronto.giorniDaAllora} giorni fa
-          </span>
-        )}
-      </div>
-      {risultati.slice(0, 4).map((r, i) => {
-        const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data;
-        return (
-          <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
-            <span style={{ fontSize: 13, color: "#8B9199", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>
-            <span style={{ fontSize: 13, color: eIlMigliore ? "#CFEF32" : "#F2F3F5", fontWeight: eIlMigliore ? 700 : 400, fontVariantNumeric: "tabular-nums" }}>
-              {eIlMigliore ? "★ " : ""}{etichetta(r)}
+      {(delGiorno.length > 0 || confronto?.migliorato != null) && (
+        <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10 }}>
+          <span style={titolo}>{delGiorno.length ? (dkey === oggiChiave() ? "Oggi" : dataBreve(dkey)) : ""}</span>
+          {confronto?.migliorato != null && (
+            <span style={{ fontSize: 13, whiteSpace: "nowrap", color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
+              {confronto.migliorato ? "meglio" : "sotto"} della volta scorsa · {confronto.giorniDaAllora} giorni fa
             </span>
-            {r.giri?.filter(g => g.completo).length > 1 && (
-              <span style={{ fontSize: 13, color: "#8B9199", marginLeft: "auto" }}>
-                giro medio {fmtGiro(statisticheGiri(r.giri).media)}
-              </span>
-            )}
-          </div>
-        );
-      })}
+          )}
+        </div>
+      )}
+      {delGiorno.map((r, i) => riga(r, i, true))}
+      {prima.length > 0 && <div style={{ ...titolo, margin: `${delGiorno.length ? 8 : 0}px 0 6px` }}>Le volte precedenti</div>}
+      {prima.slice(0, 4).map((r, i) => riga(r, i, false))}
     </div>
   );
 }
@@ -152,6 +168,9 @@ function SwipeHint() {
 }
 import { InlineSetCard } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
+import { RigaRecord } from "../components/RigaRecord.jsx";
+import { IconTrash } from "../components/icons.jsx";
+import { recordCircuiti } from "../lib/recordCardio.js";
 import { TimerWodList } from "../components/TimerWodList.jsx";
 import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
 import { epley, recalcSession, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
@@ -669,7 +688,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
            </div>
          ) : eFinisher(ex) ? (
            <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)} onTimer={() => apriTimerCond(ex)} onSostituisci={() => setSwapCond(ei)}>
-             <StoricoCircuito condId={ex.condData.condId} />
+             <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
            </FinisherCard>
          ) : eAfterburner(ex) ? (
            <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
@@ -709,7 +728,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                ) : null}
                <RisultatoCircuito ex={ex} dkey={dkey} conf={timerDi(ex)} />
                {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
-               <StoricoCircuito condId={ex.condData.condId} />
+               <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
              </div>
            </div>
          ) : ex.enduranceData ? (

@@ -9,7 +9,7 @@ import { BilancioTab } from "./NutriBilancio.jsx";
 import { AnalisiTab } from "./NutriAnalisi.jsx";
 import { DispendioTab } from "./NutriDispendio.jsx";
 import { verdettoPeso, mediaKcal } from "../lib/verdettoPeso.js";
-import { totaliVoci } from "../lib/nutrizione.js";
+import { kcalGiorno } from "../lib/nutrizione.js";
 import { giorniPrima } from "../lib/dateKeys.js";
 import { ui, spaceUi } from "../lib/tokens.js";
 
@@ -34,7 +34,7 @@ export function NutriAndamento({ stima, direzione, kgSettPiano, consiglio, onApp
     obiettivoKcal={g.kcal} ritmoPctSett={ritmoPctSett} />);
 
   const verdetto = verdettoPeso({ stima, direzione, kgSettPiano });
-  const media = mediaKcal(k => totaliVoci(foodLog[k] || []).kcal, oggiKey, giorniPrima);
+  const media = mediaKcal(k => kcalGiorno(foodLog[k]), oggiKey, giorniPrima);
   const serie = stima?.pronto ? stima.serie.slice(-30) : [];
   const Numero = ({ v, sotto }) => (
     <div>

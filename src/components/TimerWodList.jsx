@@ -12,9 +12,9 @@ import { ui } from "../lib/tokens.js";
 export function TimerWodList({ dkey }) {
   const { timerWodLog, removeTimerWod, sessions } = useAppContext();
 
-  // I risultati scritti a mano si vedono già nella scheda del loro circuito
+  // Il risultato di un circuito in programma si vede già nella sua scheda
   const inScheda = new Set((sessions?.[dkey]?.sessione || []).map(ex => ex.condData?.condId));
-  const list = (timerWodLog?.[dkey] || []).filter(w => !((w.aMano || w.mode === "fasi") && inScheda.has(w.cond?.id)));
+  const list = (timerWodLog?.[dkey] || []).filter(w => !(w.cond?.id && inScheda.has(w.cond.id)));
   const record = useMemo(() => recordCircuiti(timerWodLog, dkey), [timerWodLog, dkey]);
   if (!list.length) return null;
   return (
@@ -26,7 +26,7 @@ export function TimerWodList({ dkey }) {
             <IconTimer size={20} color={col} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700 }}>{w.sub}</span>
+                <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700 }}>{w.cond?.nome ? testoEn(w.cond.nome) : w.sub}</span>
                 {w.risultato && (
                   <span style={{ background: col, color: "#0A0A0B", borderRadius: 4, padding: "1px 7px", fontSize: 13, fontWeight: 700 }}>{w.risultato}</span>
                 )}

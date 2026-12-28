@@ -7,7 +7,8 @@ import { PaginaInterna, RigaPagina, Segmento, MACRO, card, field, lbl, primario,
 import { NutriGrassoCorporeo } from "./NutriGrassoCorporeo.jsx";
 import { FaseNutrizionale } from "./NutriFasi.jsx";
 import { CardOpzione } from "./NutriPrimitive.jsx";
-import { LIVELLI_ATTIVITA, OBIETTIVI_PESO, kcalDaMacro } from "../lib/nutrizione.js";
+import { Interruttore } from "./Recupero.jsx";
+import { LIVELLI_ATTIVITA, OBIETTIVI_PESO, PASTI_DEFAULT, pastiSoliti, kcalDaMacro } from "../lib/nutrizione.js";
 import { direzionePeso } from "../lib/verdettoPeso.js";
 import { fasciaDi } from "../lib/ritmoGrasso.js";
 import { oggiChiave } from "../lib/dateKeys.js";
@@ -99,6 +100,17 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
       <p style={{ ...testo, marginTop: 12 }}>Si aggiungono solo nei giorni con un allenamento in diario. Anche i macro salgono in proporzione.</p>
     </>
   ));
+  const soliti = pastiSoliti(profile);
+  if (pagina === "pasti") return interna("Pasti che fai", (
+    <>
+      <p style={{ ...testo, margin: "0 0 14px" }}>Le calorie che restano si dividono solo fra questi. Se salti sempre la colazione, spegnila: la puoi comunque segnare il giorno che la fai.</p>
+      {["Colazione", "Pranzo", "Spuntino", "Cena"].map(p => {
+        const on = soliti.includes(p), ultimo = on && soliti.length === 1;
+        return <Interruttore key={p} nome={p} sotto={ultimo ? "Almeno uno resta acceso" : null} on={on}
+          onClick={() => !ultimo && prof({ pastiSaltati: PASTI_DEFAULT.filter(x => (x === p ? on : !soliti.includes(x))) })} />;
+      })}
+    </>
+  ));
   if (pagina === "fase") return interna("Fase", (
     <FaseNutrizionale profile={profile} foodLog={foodLog} bwLog={bwLog} oggiKey={oggiKey} nutriGoals={g}
       stima={stima} mantenimento={mantenimento} consiglio={fase ? consiglio : null} onConsiglio={onApplica}
@@ -164,6 +176,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
         <RigaPagina label="I tuoi dati" valore={dati || "da completare"} onClick={() => setPagina("dati")} />
         <RigaPagina label="Massa grassa" valore={fascia?.label || "da scegliere"} onClick={() => setPagina("grasso")} />
         <RigaPagina label="Giorni di allenamento" valore={`+${g.bonusAllenamento || 0} kcal`} onClick={() => setPagina("allenamento")} />
+        <RigaPagina label="Pasti che fai" valore={soliti.length === PASTI_DEFAULT.length ? "tutti" : `${soliti.length} al giorno`} onClick={() => setPagina("pasti")} />
         <RigaPagina label="Fase" valore={fase?.nome || "nessuna"} onClick={() => setPagina("fase")} ultima />
       </div>
     </>

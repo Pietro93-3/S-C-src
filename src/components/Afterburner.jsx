@@ -5,10 +5,11 @@ import { useState, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CARDIO_TYPES } from "../data/cardio.js";
 import { tipoCardio } from "../lib/cardioCircuito.js";
-import { eAfterburner, nomeMezzo, minuti, pianoAfterburner, ultimoAfterburner, tappeAfterburner, confrontoAfterburner, testoRiposo, testoSprint } from "../lib/afterburner.js";
+import { eAfterburner, nomeMezzo, minuti, pianoAfterburner, ultimoAfterburner, tappeAfterburner, confrontoAfterburner, testoRiposo, testoSprint, fraseSprint, testoPause, sprintDi, pauseDi, riassumiSprint } from "../lib/afterburner.js";
 import { getTimerSession, setTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
 import { sbloccaAudio } from "../lib/suonoTimer.js";
 import { oggiChiave } from "../lib/dateKeys.js";
+import { Interruttore } from "./Recupero.jsx";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { cardioIconMap } from "./icons.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
@@ -58,7 +59,13 @@ export function AfterburnerCard({ ex, dkey, ei }) {
           <span style={{ display: "block", fontSize: 17, fontWeight: 700, ...tabularNums }}>
             {nomeMezzo(tipoCardio(rd))}, {Math.max(1, minuti(rd.sec))} min{rd.km > 0 && ` · ${String(rd.km).replace(".", ",")} km`}
           </span>
-          {rd.sprint?.n > 0 && <span style={{ display: "block", fontSize: 15, color: "#F2F3F5", marginTop: 4 }}>e {rd.sprint.n} sprint da {rd.sprint.sec} s</span>}
+          {rd.sprint?.n > 0 && <span style={{ display: "block", fontSize: 15, color: "#F2F3F5", marginTop: 4 }}>e {fraseSprint(rd.sprint)}{!rd.sprint.pause && testoPause(rd.sprint) ? `, ${testoPause(rd.sprint)}` : ""}</span>}
+          {(rd.sprint?.secs || rd.sprint?.pause) && (
+            <span style={{ display: "block", fontSize: 13, lineHeight: 1.5, color: TESTO, marginTop: 4, ...tabularNums }}>
+              {rd.sprint.secs && <span style={{ display: "block" }}>Sprint: {rd.sprint.secs.map(testoRiposo).join(" · ")}</span>}
+              {rd.sprint.pause && <span style={{ display: "block" }}>Pause: {rd.sprint.pause.map(testoRiposo).join(" · ")}</span>}
+            </span>
+          )}
           {rd.nota && <span style={{ display: "block", fontSize: 13, color: TESTO, marginTop: 4 }}>{rd.nota}</span>}
           {confronto && <span style={{ display: "block", fontSize: 15, color: LIME, marginTop: 10 }}>{confronto}</span>}
         </button>
@@ -95,7 +102,7 @@ export function AfterburnerCard({ ex, dkey, ei }) {
             </span>
             <span style={{ textAlign: "right" }}>
               <span style={{ display: "block", ...grande, color: "#F5A268" }}>{testoSprint(piano)}</span>
-              <span style={{ display: "block", ...piccolo }}>sprint{piano.n > 1 ? `, ${testoRiposo(piano.riposo)} di riposo` : ""}</span>
+              <span style={{ display: "block", ...piccolo }}>{new Set(sprintDi(piano)).size > 1 ? "" : "sprint"}{testoPause(piano) ? `${new Set(sprintDi(piano)).size > 1 ? "" : ", "}${testoPause(piano)}` : ""}</span>
             </span>
           </span>
         </button>
@@ -118,12 +125,23 @@ export function AfterburnerCard({ ex, dkey, ei }) {
 
 function Passo({ label, valore, testo, passo, min, max, onChange }) {
   const tasto = { width: 48, height: 48, borderRadius: 12, border: "none", background: "#26282D", color: ui.t1, fontSize: 20, cursor: "pointer", fontFamily: "inherit" };
-  const vai = d => onChange(Math.min(max, Math.max(min, valore + d)));
+  const [scritto, setScritto] = useState(null);
+  const entro = x => Math.min(max, Math.max(min, x));
+  // Da un valore scritto a mano (47 s) + e − tornano sui passi interi
+  const vai = d => onChange(entro(d > 0 ? Math.floor(valore / passo) * passo + passo : Math.ceil(valore / passo) * passo - passo));
+  const finito = () => { if (scritto != null && scritto !== "" && Number(scritto) >= 0) onChange(entro(Math.round(Number(scritto)))); setScritto(null); };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 60, borderTop: `1px solid ${ui.hairline}` }}>
       <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>{label}</span>
       <button onClick={() => vai(-passo)} disabled={valore <= min} aria-label={`${label}: meno`} style={{ ...tasto, opacity: valore <= min ? 0.35 : 1 }}>−</button>
-      <span aria-live="polite" style={{ minWidth: 64, textAlign: "center", fontSize: 17, fontWeight: 600, color: ui.t1, ...tabularNums }}>{testo ?? valore}</span>
+      {scritto != null ? (
+        <CampoNumero autoFocus value={scritto} aria-label={`${label}: scrivi`} onFocus={e => e.target.select()} onChange={e => setScritto(e.target.value)} onBlur={finito}
+          onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
+          style={{ width: 88, height: 44, boxSizing: "border-box", background: "#242428", border: `1.5px solid ${LIME}`, borderRadius: 10, color: ui.t1, fontSize: 17, fontWeight: 600, textAlign: "center", fontFamily: "inherit", padding: 0 }} />
+      ) : (
+        <button onClick={() => setScritto(String(valore))} aria-label={`${label}: ${testo ?? valore}, tocca per scrivere`}
+          style={{ width: 88, minHeight: 44, padding: 0, border: "none", background: "transparent", textAlign: "center", fontSize: 17, fontWeight: 600, color: ui.t1, cursor: "pointer", fontFamily: "inherit", ...tabularNums }}>{testo ?? valore}</button>
+      )}
       <button onClick={() => vai(passo)} disabled={valore >= max} aria-label={`${label}: più`} style={{ ...tasto, opacity: valore >= max ? 0.35 : 1 }}>+</button>
     </div>
   );
@@ -139,9 +157,12 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
     if (!eAfterburner(ex)) return null;
     const p = pianoAfterburner(ex, sessions, dkey);
     if (modo !== "fatto" || !rd?.sec) return { ...p, km: "" };
-    return { ...p, tipo: tipoCardio(rd), min: Math.max(1, minuti(rd.sec)), n: rd.sprint?.n || 0, sec: rd.sprint?.sec || p.sec, km: rd.km || "" };
+    return { ...p, tipo: tipoCardio(rd), min: Math.max(1, minuti(rd.sec)), n: rd.sprint?.n || 0, sec: rd.sprint?.sec || p.sec, riposo: rd.sprint?.riposo ?? rd.sprint?.pause?.[0] ?? p.riposo, secs: rd.sprint?.secs, pause: rd.sprint?.pause, km: rd.km || "" };
   });
   if (!v) return null;
+  const uguali = !v.secs && !v.pause;
+  const secs = sprintDi(v), pause = pauseDi(v);
+  const cambiaIn = (l, i, x) => l.map((y, k) => (k === i ? x : y));
   const metti = patch => setV(x => ({ ...x, ...patch }));
   const fatto = modo === "fatto";
   const min = Number(v.min) || 0;
@@ -150,7 +171,8 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
   const salva = () => {
     if (min <= 0) return;
     if (!fatto) {
-      const aft = { tipo: v.tipo, min, n: v.n, sec: v.sec, riposo: v.riposo };
+      const { n, sec, secs: s2, riposo, pause: p2 } = riassumiSprint(secs, pause);
+      const aft = { tipo: v.tipo, min, n, sec, riposo: riposo ?? v.riposo, ...(s2 ? { secs: s2 } : {}), ...(p2 ? { pause: p2 } : {}) };
       setSessions(prev => {
         const s = prev[dkey];
         if (!s?.sessione?.[ei]) return prev;
@@ -158,10 +180,10 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
       });
     } else {
       // Minuti non toccati: restano anche i secondi misurati dal cronometro
-      const sec = rd?.sec && minuti(rd.sec) === min ? rd.sec : min * 60;
+      const sec = rd?.sec && minuti(rd.sec) === min ? rd.sec : Math.round(min * 60);
       salvaCardioEsercizio(dkey, ei, {
         tipo: v.tipo, durataMin: Math.floor(sec / 60), durataSec: sec % 60, intensita: rd?.intensita || "facile",
-        distanzaKm: conKm ? v.km : "", nota: rd?.nota || "", sprint: v.n > 0 ? { n: v.n, sec: v.sec } : null,
+        distanzaKm: conKm ? v.km : "", nota: rd?.nota || "", sprint: riassumiSprint(secs, pause),
       });
     }
     onChiudi();
@@ -183,10 +205,19 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
             );
           })}
         </div>
-        <Passo label="Zona 2" valore={min} testo={`${min} min`} passo={5} min={5} max={300} onChange={x => metti({ min: Math.round(x / 5) * 5 })} />
-        <Passo label="Sprint" valore={v.n} passo={1} min={fatto ? 0 : 1} max={8} onChange={n => metti({ n })} />
-        {v.n > 0 && <Passo label="Durata sprint" valore={v.sec} testo={`${v.sec} s`} passo={5} min={10} max={90} onChange={sec => metti({ sec })} />}
-        {!fatto && v.n > 1 && <Passo label="Riposo" valore={v.riposo} testo={testoRiposo(v.riposo)} passo={30} min={30} max={300} onChange={riposo => metti({ riposo })} />}
+        <Passo label="Zona 2" valore={min} testo={`${min} min`} passo={1} min={1} max={300} onChange={x => metti({ min: x })} />
+        <Passo label="Sprint" valore={v.n} passo={1} min={fatto ? 0 : 1} max={20} onChange={n => metti({ n: Math.round(n) })} />
+        {v.n > 0 && uguali && <Passo label="Durata sprint" valore={v.sec} testo={`${v.sec} s`} passo={5} min={5} max={300} onChange={sec => metti({ sec })} />}
+        {v.n > 1 && uguali && <Passo label="Pausa" valore={v.riposo} testo={testoRiposo(v.riposo)} passo={15} min={0} max={900} onChange={riposo => metti({ riposo })} />}
+        {v.n > 1 && <Interruttore nome="Uno per uno" sotto="Sprint e pause di durata diversa" on={!uguali}
+          onClick={() => metti(uguali ? { secs, pause } : { secs: undefined, pause: undefined, sec: secs[0], riposo: pause[0] })} />}
+        {!uguali && secs.map((s, i) => (
+          <div key={i}>
+            <Passo label={`Sprint ${i + 1}`} valore={s} testo={`${s} s`} passo={5} min={5} max={300} onChange={x => metti({ secs: cambiaIn(secs, i, x) })} />
+            {i < v.n - 1 && <Passo label={`Pausa ${i + 1}`} valore={pause[i]} testo={testoRiposo(pause[i])} passo={15} min={0} max={900} onChange={x => metti({ pause: cambiaIn(pause, i, x) })} />}
+          </div>
+        ))}
+        <p style={{ margin: "4px 0 0", fontSize: 13, color: ui.t2 }}>Tocca un numero per scriverlo: i tempi degli sprint e delle pause sono in secondi.</p>
         {conKm && (
           <label style={{ display: "flex", alignItems: "center", minHeight: 60, borderTop: `1px solid ${ui.hairline}`, fontSize: 15, color: ui.t1 }}>
             <span style={{ flex: 1 }}>Distanza in km</span>

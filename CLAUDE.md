@@ -124,6 +124,8 @@ src/
 - **I miei circuiti** (`lib/mieiCircuiti.js`, `pb_miei_circuiti`): si creano e si modificano nella schermata del
   Timer (`circuitoBozza`). Nel diario ne resta una copia in `condData.mio`; `prova` dice se due risultati
   sono confrontabili. `ex.fatto` = circuito con un risultato, lo scrive `logTimerWod`.
+- **Un risultato si vede una volta sola**: se il circuito è nella scheda del giorno sta lì ("Oggi"), non anche in `TimerWodList`.
+  I giri toccati sul cronometro passano da soli al finisher (`giriDalTimer`).
 - **Cardio a fasi** (`lib/fasi.js`, `FormFasi`, `TimerFasi`): i CBI/CAI creati dall'utente sono circuiti miei con
   `mode: "fasi"`. In corso la sessione è `mode: "tappe"` con `cond`; senza `cond` è l'Afterburner.
   Una fase ha una misura sola: `sec`, `m` o `libera`; le ultime due nel cronometro sono tappe con `sec: null` che chiude
@@ -144,6 +146,8 @@ src/
 - **Quanto si consuma viene da `stimaAdattiva` e basta**, calcolata una volta in `NutritionView`. Prima di toccarne i
   parametri: `node docs/nutrizione-adattiva/coorti.mjs` (tre anni simulati; accetta la cartella di un'altra versione per
   confrontarle). Il minimo di calorie è `pavimentoCalorico()`, mai kcal/kg da sole. Con una fase scelta la direzione è sua.
+- **Giorno vuoto ≠ digiuno**: `kcalGiorno()` dà null se non è segnato e 0 se c'è una voce `digiuno`. Non usare `kcal > 0` per
+  sapere se un giorno è compilato.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
   (classe `tocco`), non si conta sul fatto che su Android funzioni.
 - **Un massimale solo per esercizio**: in Progressi viene da `lib/statsAlzate.js` ed è lo stesso

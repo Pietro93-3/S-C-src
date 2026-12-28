@@ -19,7 +19,7 @@ const RIPENSARCI = 10;   // secondi per annullare un "Fatto" toccato per sbaglio
 export function TimerFasi({ session }) {
   const { sessions, logTimerWod, setView, setTimerDkey, setSelectedDay, setCardioDraft, setCardioModal } = useAppContext();
   const { tappe, dkey, cond, esito, pausedAt } = session;
-  const { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri } = useCronometroTappe(session, { eventi: EVENTI });
+  const { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri, allunga } = useCronometroTappe(session, { eventi: EVENTI });
   const cfg = cond.mio.timer.cfg;
   const fatti = Math.round(tappe.reduce((s, x) => s + (x.sec || 0), 0));
   const tratti = trattiSegnati(tappe);
@@ -78,6 +78,7 @@ export function TimerFasi({ session }) {
         {inPausa
           ? <button onClick={riprendi} style={{ ...tasto(ui.accent, "#1A1A00"), fontWeight: 700 }}>Riprendi</button>
           : <button onClick={pausa} style={tasto("#24262B", ui.t1)}>Pausa</button>}
+        {!inPausa && !libera && ["fermo", "lento"].includes(tappa?.tipo) && <button onClick={() => allunga(30)} style={tasto("#24262B", ui.t1)}>+30 s</button>}
         {!inPausa && <button onClick={salta} style={tasto("#24262B", ui.t1)}>Salta</button>}
       </div>
       {inPausa && (

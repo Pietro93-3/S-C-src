@@ -32,7 +32,7 @@ export function verdettoPeso({ stima, direzione, kgSettPiano = 0 }) {
 // Media delle calorie degli ultimi giorni COMPLETI: oggi è a metà e la falserebbe.
 export function mediaKcal(totaliPerGiorno, oggiKey, giorniPrima, giorni = 14) {
   const v = [];
-  for (let i = 1; i <= giorni; i++) { const k = totaliPerGiorno(giorniPrima(oggiKey, i)); if (k > 0) v.push(k); }
+  for (let i = 1; i <= giorni; i++) { const k = totaliPerGiorno(giorniPrima(oggiKey, i)); if (k != null) v.push(k); }
   return v.length >= 4 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length / 10) * 10 : null;
 }
 
@@ -43,6 +43,10 @@ export function kcalPerPastoVuoto(pastiVuoti, rimanenti) {
   return Object.fromEntries(pastiVuoti.map(p => [p, rimanenti > 0 ? Math.round(rimanenti * (PESI[p] || 2) / tot / 10) * 10 : 0]));
 }
 
-export function pastoDellOra(ora) {
-  return ora < 11 ? "Colazione" : ora < 15 ? "Pranzo" : ora < 18 ? "Spuntino" : "Cena";
+export function pastoDellOra(ora, soliti = ["Colazione", "Pranzo", "Cena", "Spuntino"]) {
+  const p = ora < 11 ? "Colazione" : ora < 15 ? "Pranzo" : ora < 18 ? "Spuntino" : "Cena";
+  if (soliti.includes(p)) return p;
+  // Il pasto di quest'ora non si fa: il prossimo che si fa
+  const ordine = ["Colazione", "Pranzo", "Spuntino", "Cena"];
+  return ordine.slice(ordine.indexOf(p)).find(x => soliti.includes(x)) || soliti.at(-1);
 }

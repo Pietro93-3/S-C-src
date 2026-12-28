@@ -8,7 +8,7 @@ import { SwipeGiorni } from "./SwipeGiorni.jsx";
 import { RiepilogoMicro } from "./NutriMicro.jsx";
 import { AddFoodModal, EditQtaModal, RiepilogoVeloce } from "./NutriModali.jsx";
 import { MACRO, card, field, lbl, primario, testo, virgola } from "./NutriBase.jsx";
-import { PASTI_DEFAULT, totaliVoci, qtaScalabile, shiftKey, r0 } from "../lib/nutrizione.js";
+import { PASTI_DEFAULT, pastiSoliti, eDigiuno, totaliVoci, qtaScalabile, shiftKey, r0 } from "../lib/nutrizione.js";
 import { totaliMicro } from "../lib/micronutrienti.js";
 import { kcalPerPastoVuoto, pastoDellOra } from "../lib/verdettoPeso.js";
 import { ui, TAP_MIN } from "../lib/tokens.js";
@@ -170,9 +170,12 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
   const tot = totaliVoci(voci);
   const veri = voci.filter(v => !v.riepilogo);
   const riepilogo = voci.find(v => v.riepilogo);
-  const stimate = kcalPerPastoVuoto(PASTI_DEFAULT.filter(p => !veri.some(v => v.pasto === p)), kcalTarget - tot.kcal);
+  // Un digiuno sta nel riepilogo: segnando un pasto vero sparisce da solo
+  const digiuno = eDigiuno(voci), soliti = pastiSoliti(profile);
+  const stimate = kcalPerPastoVuoto(soliti.filter(p => !veri.some(v => v.pasto === p)), kcalTarget - tot.kcal);
   // Pasti con altri nomi, da backup vecchi: si mostrano comunque
-  const pasti = [...PASTI_DEFAULT, ...new Set(veri.map(v => v.pasto).filter(p => !PASTI_DEFAULT.includes(p)))];
+  // I pasti che non si fanno si vedono solo se quel giorno c'è dentro qualcosa
+  const pasti = digiuno ? [] : [...PASTI_DEFAULT.filter(p => soliti.includes(p) || veri.some(v => v.pasto === p)), ...new Set(veri.map(v => v.pasto).filter(p => !PASTI_DEFAULT.includes(p)))];
   const ieri = shiftKey(dkey, -1);
   const nIeri = (foodLog[ieri] || []).filter(v => !v.riepilogo).length;
   const secondario = { flex: 1, minHeight: 48, background: ui.card2, border: "none", borderRadius: 14, color: ui.t1, padding: "0 10px", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" };
@@ -195,7 +198,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
             </div>
           );
         }}>
-        <Quanto tot={tot} kcalTarget={kcalTarget} target={target} />
+        <Quanto tot={tot} kcalTarget={digiuno ? 0 : kcalTarget} target={digiuno ? {} : target} />
 
         {consiglio && dkey === oggiKey && (
           <button onClick={onConsiglio}
@@ -206,17 +209,23 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
         )}
 
         {!voci.length && (
-          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
             {nIeri > 0 && <button onClick={() => copiaGiornoCibo(ieri, dkey)} style={secondario}>Ripeti il giorno prima</button>}
             <button onClick={() => setCopiaDa(true)} style={secondario}>Copia un altro giorno</button>
+            <button onClick={() => setRiepilogoGiorno(dkey, { kcal: 0, digiuno: true })} style={{ ...secondario, flex: "1 0 100%" }}>{dkey === oggiKey ? "Oggi digiuno" : "Giorno di digiuno"}</button>
           </div>
         )}
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {riepilogo && (
             <div style={{ ...card, minHeight: 64, display: "flex", alignItems: "center", padding: "0 18px" }}>
-              <span style={{ flex: 1, fontSize: 17, fontWeight: 600, color: ui.t1 }}>Totale della giornata</span>
-              <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1 }}>{r0(riepilogo.kcal)}</span>
+              <span style={{ flex: 1, padding: "10px 0" }}>
+                <span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>{digiuno ? "Digiuno" : "Totale della giornata"}</span>
+                {digiuno && <span style={{ display: "block", marginTop: 2, fontSize: 13, color: ui.t2 }}>Conta come zero. Se poi mangi, segnalo e si toglie da solo.</span>}
+              </span>
+              {digiuno
+                ? <button onClick={() => removeFood(dkey, riepilogo.id)} style={{ minWidth: TAP_MIN, minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Togli</button>
+                : <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1 }}>{r0(riepilogo.kcal)}</span>}
             </div>
           )}
           {pasti.map(p => (
@@ -228,7 +237,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
         <div style={{ marginTop: 8 }}>
           <Misure key={dkey} dkey={dkey} oggiKey={oggiKey} bwLog={bwLog} waistLog={waistLog} logBw={logBw} logVita={logVita} />
         </div>
-        {!veri.length && dkey < oggiKey && (
+        {!veri.length && !digiuno && dkey < oggiKey && (
           <div style={{ marginTop: 12 }}>
             <RiepilogoVeloce dkey={dkey} valore={riepilogo?.kcal ?? ""} onSalva={kcal => setRiepilogoGiorno(dkey, { kcal })} />
           </div>
@@ -239,7 +248,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
       </SwipeGiorni>
 
       {/* Il margine sotto lascia posto al tasto Timer, che sporge dalla barra */}
-      <button onClick={() => setAggiungi(dkey === oggiKey ? pastoDellOra(new Date().getHours()) : PASTI_DEFAULT.find(p => !veri.some(v => v.pasto === p)) || "Spuntino")}
+      <button onClick={() => setAggiungi(dkey === oggiKey ? pastoDellOra(new Date().getHours(), soliti) : soliti.find(p => !veri.some(v => v.pasto === p)) || "Spuntino")}
         style={{ ...primario, flexShrink: 0, margin: "10px 0 30px" }}>Aggiungi cibo</button>
 
       {editQta && (

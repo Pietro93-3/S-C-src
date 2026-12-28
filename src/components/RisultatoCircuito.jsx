@@ -81,8 +81,8 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
 
   const v = valoreRisultato(fatto);
   const riga = <><span style={{ display: "block", color: ui.green, fontSize: 17, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>✓ {v ? testoValore(v) : fatto.risultato}</span><RigaRecord testo={record} /></>;
-  // Quello del timer è misurato: si toglie dalla sua voce, non si riscrive qui
-  if (!fatto.aMano) return <div style={{ marginTop: 12 }}>{riga}</div>;
+  // Quello del timer è misurato, non si riscrive: sta in "Oggi", con lo storico
+  if (!fatto.aMano) return null;
   return (
     <button onClick={() => setBozza(mode === "fortime" ? { a: Math.floor(v.valore / 60), b: v.valore % 60 } : { a: v.valore, b: v.extra || "" })} aria-label={`Modifica risultato: ${testoValore(v)}`}
       style={{ display: "block", width: "100%", minHeight: TAP_MIN, marginTop: 8, padding: 0, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>

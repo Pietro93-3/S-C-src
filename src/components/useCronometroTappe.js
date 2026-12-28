@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { setTimerSession } from "../lib/timerStore.js";
 import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
-import { posizione, saltaTappa, segnaTappa, riapriTappa } from "../lib/afterburner.js";
+import { posizione, saltaTappa, segnaTappa, riapriTappa, allungaTappa } from "../lib/afterburner.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
 
 export const fmtTappa = s => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
@@ -58,5 +58,6 @@ export function useCronometroTappe({ tappe, startTs, pausedAt }, { eventi }) {
   // Le tappe a metri o a tocco le chiude chi si allena
   const segna = () => setTimerSession(s => ({ ...s, tappe: segnaTappa(s.tappe, adesso()) }));
   const riapri = () => setTimerSession(s => ({ ...s, tappe: riapriTappa(s.tappe, adesso()) }));
-  return { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri };
+  const allunga = sec => setTimerSession(s => ({ ...s, tappe: allungaTappa(s.tappe, adesso(), sec) }));
+  return { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri, allunga };
 }

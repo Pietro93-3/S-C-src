@@ -9,6 +9,7 @@
 // Sono due domande diverse e vanno tenute separate: si può rispettare il piano
 // alla lettera e non perdere peso, se il piano è tarato male. È esattamente il
 // caso che il dispendio adattivo esiste per scoprire.
+import { kcalGiorno } from "../lib/nutrizione.js";
 import { useMemo, useState } from "react";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { r0 } from "../lib/nutrizione.js";
@@ -83,7 +84,7 @@ export function BilancioTab({ stima, foodLog, target, oggiKey }) {
     return serie.map(p => {
       const kcal = (foodLog[p.key] || []).reduce((s, v) => s + (Number(v.kcal) || 0), 0);
       const rif = versoDispendio ? p.tdee : target;
-      return { key: p.key, kcal, rif, sopra: kcal > rif };
+      return { key: p.key, kcal, rif, sopra: kcal > rif, segnato: kcalGiorno(foodLog[p.key]) != null };
     });
   }, [stima, foodLog, periodo, versoDispendio, target]);
 
@@ -100,7 +101,7 @@ export function BilancioTab({ stima, foodLog, target, oggiKey }) {
 
   // Scarto medio sul periodo mostrato: solo i giorni con il diario compilato,
   // perché un giorno non registrato non è un giorno a zero calorie.
-  const conDiario = punti.filter(p => p.kcal > 0);
+  const conDiario = punti.filter(p => p.segnato);
   const scartoMedio = conDiario.length
     ? Math.round(conDiario.reduce((s, p) => s + (p.kcal - p.rif), 0) / conDiario.length)
     : null;
@@ -114,8 +115,8 @@ export function BilancioTab({ stima, foodLog, target, oggiKey }) {
     if (stima.serie.length < n) return { n, pronto: false };
     const g = serie
       .map(p => {
-        const kcal = (foodLog[p.key] || []).reduce((s, v) => s + (Number(v.kcal) || 0), 0);
-        return kcal > 0 ? kcal - (versoDispendio ? p.tdee : target) : null;
+        const kcal = kcalGiorno(foodLog[p.key]);
+        return kcal != null ? kcal - (versoDispendio ? p.tdee : target) : null;
       })
       .filter(v => v != null);
     if (g.length < Math.max(2, n * 0.3)) return { n, pronto: false };

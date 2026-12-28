@@ -134,7 +134,7 @@ function FoglioRecupero({ sess, ei, onClose }) {
 }
 
 // ── Impostazioni nella pagina Timer ───────────────────────────────────────────
-function Interruttore({ nome, sotto, on, onClick }) {
+export function Interruttore({ nome, sotto, on, onClick }) {
   return (
     <button role="switch" aria-checked={on} aria-label={nome} onClick={onClick}
       style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, padding: "8px 0", border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>

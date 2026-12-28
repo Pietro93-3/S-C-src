@@ -29,7 +29,7 @@
 // Niente React qui dentro: è logica pura, testabile in ambiente node.
 
 import { giorniPrima, giorniTra } from "./dateKeys.js";
-import { totaliVoci, metabolismoBasale, LIVELLI_ATTIVITA } from "./nutrizione.js";
+import { totaliVoci, kcalGiorno, metabolismoBasale, LIVELLI_ATTIVITA } from "./nutrizione.js";
 
 // ─── Costanti energetiche ─────────────────────────────────────────────────────
 
@@ -120,13 +120,14 @@ export function grigliaGiorni({ foodLog = {}, bwLog = {}, daKey, aKey }) {
     const voci = foodLog[k] || [];
     // Un giorno senza pasti registrati è un dato MANCANTE, non un giorno da
     // zero calorie: contarlo come zero farebbe crollare la stima.
-    const haCibo = voci.length > 0;
+    // Un digiuno dichiarato invece è proprio zero.
+    const haCibo = kcalGiorno(voci) != null;
     const t = haCibo ? totaliVoci(voci) : null;
     const kg = Number(bwLog[k]?.kg);
     out.push({
       key: k,
-      kcal: haCibo && t.kcal > 0 ? t.kcal : null,
-      carb: haCibo && t.kcal > 0 ? t.carb : null,
+      kcal: haCibo ? t.kcal : null,
+      carb: haCibo ? t.carb : null,
       peso: kg > 0 ? kg : null,
     });
   }

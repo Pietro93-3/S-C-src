@@ -102,6 +102,8 @@ export function stessaProva(a, b) {
   if ((a.cond.mio?.prova || "") !== (b.cond.mio?.prova || "")) return false;   // tempi o esercizi cambiati
   if (a.mode === "fortime") {
     const n = e => (e.giri || []).filter(g => g.completo).length;
+    // Un finisher si fa da 3 a 5 giri: senza sapere quanti, il tempo non dice niente
+    if (a.cond.categoria === "finisher" || b.cond.categoria === "finisher") return n(a) === n(b);
     return !n(a) || !n(b) || n(a) === n(b);
   }
   return (a.sub || "") === (b.sub || "");

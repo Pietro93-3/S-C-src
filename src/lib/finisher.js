@@ -145,6 +145,16 @@ export function giriMostrati(letto, fin) {
   return Math.min(GIRI_MAX, Math.max(letto.giri ?? 4, fin?.tot || 0, fin?.fatti || 0));
 }
 
+// I giri che il cronometro sa già. null = non lo sa (nessun giro toccato).
+export function giriDalTimer(condData, { mode, giri } = {}) {
+  const letto = leggiFinisher(condData);
+  if (!letto) return null;
+  // EMOM e Tabata si salvano solo a lavoro finito
+  if (mode === "emom" || mode === "tabata") return letto.giri;
+  const contati = (giri || []).filter(g => g.completo).length;
+  return contati ? Math.min(GIRI_MAX, contati) : mode === "fortime" && letto.giri === 1 ? 1 : null;
+}
+
 // Le serie svolte, esercizio per esercizio. null se i giri non sono mai stati
 // segnati (finisher messi in diario prima che esistesse questa scheda): chi
 // chiama decide cosa farne. Con zero giri torna un elenco senza serie.

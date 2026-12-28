@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { setTimerSession } from './lib/timerStore.js';
+import { vaiA } from './testUtils/naviga.js';
 import PowerbuildingAppRoot from './App.jsx';
 import { COND_WORKOUTS } from './data/conditioning.js';
-import { leggiFinisher, serieFinisher, totaliFinisher, eserciziFinisher } from './lib/finisher.js';
+import { leggiFinisher, serieFinisher, totaliFinisher, eserciziFinisher, giriDalTimer } from './lib/finisher.js';
 import { recalcSession } from './lib/calc.js';
 import { sessionsToArray } from './lib/progressStats.js';
 import { serieSettimanaliPerGruppo } from './lib/statsIpertrofia.js';
@@ -106,5 +108,30 @@ describe('Finisher — scheda', () => {
     const salvato = JSON.parse(localStorage.getItem('pb_sessions'))[k];
     expect(salvato.sessione[0].finisher).toMatchObject({ fatti: 2, dosi: { 0: 15 } });
     expect(salvato.sets).toBe(8);
+  });
+
+  it('i giri del cronometro si segnano da soli, e il risultato si vede una volta sola', () => {
+    const k = oggiChiave(), giri = n => Array.from({ length: n }, (_, i) => ({ n: i + 1, durata: 70, completo: true }));
+    const cd = { condId: id('AB TRIAD') };
+    expect(giriDalTimer(cd, { mode: 'fortime', giri: [...giri(2), { durata: 5, completo: false }] })).toBe(2);
+    expect(giriDalTimer(cd, { mode: 'fortime', giri: [] })).toBeNull();
+    expect(giriDalTimer({ condId: id('100 CORE CHALLENGE') }, { mode: 'fortime', giri: [] })).toBe(1);
+    expect(giriDalTimer({ condId: id('CORE EMOM') }, { mode: 'emom' })).toBe(5);
+
+    const attuale = {};
+    localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80 }));
+    localStorage.setItem('pb_sessions', JSON.stringify({ [k]: { groups: ['Core'], exs: 1, sets: 0, kg: 0, sessione: [ex('AB TRIAD')] } }));
+    const { container, getByText, getByLabelText, queryByLabelText, queryByText } = render(<PowerbuildingAppRoot />);
+    fireEvent.click(getByText('Cronometro'));
+    act(() => { setTimerSession(s => ({ ...s, startTs: Date.now() - 152000, marks: [74, 150] })); });
+    fireEvent.click(getByText(/TRAGUARDO|Traguardo/)); fireEvent.click(getByText('Salva nel diario'));
+    attuale.s = JSON.parse(localStorage.getItem('pb_sessions'))[k];
+    expect(attuale.s.sessione[0].finisher).toMatchObject({ fatti: 2 });
+    expect(attuale.s.sets).toBe(6);
+    vaiA(container, 'Diario');
+    expect(queryByLabelText('Rimuovi workout')).toBeNull();
+    expect(queryByText('Le volte precedenti')).toBeNull();
+    fireEvent.click(getByLabelText('Rimuovi il risultato'));
+    expect(JSON.parse(localStorage.getItem('pb_sessions'))[k].sessione[0].finisher.fatti).toBe(0);
   });
 });
