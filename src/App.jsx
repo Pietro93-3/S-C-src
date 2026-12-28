@@ -19,6 +19,8 @@ import { TestMaxView } from "./views/TestMaxView.jsx";
 import { DebugGestureHUD } from "./components/DebugGestureHUD.jsx";
 import { useAppState } from "./store/useAppState.js";
 import { AppContext } from "./store/AppContext.jsx";
+import { nomeFile, mandaFuori, statoCopia, segnaCopia, ESITI } from "./lib/salvataggio.js";
+import { chiaveData } from "./lib/dateKeys.js";
 import { buildBackup, backupSummary, listInternalBackups, createInternalBackup, deleteInternalBackup, formatBackupSize, restoreBackup, resetAppToFreshProfile, isAppBackupKey, setActivePrefix, BACKUP_SCHEMA_VERSION, MAX_INTERNAL_BACKUPS } from "./lib/storage.js";
 
 
@@ -341,29 +343,6 @@ function PowerbuildingApp({ storagePrefix }) {
         void backupListTick;
         const lastBackup = list[0] || null;
 
-        const fileNameFor = (createdAt) => {
-          const d = new Date(createdAt);
-          const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}_${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
-          return `strength-hypertrophy-backup-${stamp}.json`;
-        };
-        const shareOrDownload = async (json, filename) => {
-          try {
-            if (navigator.share && navigator.canShare) {
-              const file = new File([json], filename, { type: "application/json" });
-              if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: filename }); return true; }
-            }
-          } catch {} // fallback sotto se l'utente annulla o l'API non è disponibile
-          try {
-            const blob = new Blob([json], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = filename;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            return true;
-          } catch { return false; }
-        };
-
         const doCreate = () => {
           const entry = createInternalBackup();
           setBackupListTick(t => t + 1);
@@ -371,10 +350,8 @@ function PowerbuildingApp({ storagePrefix }) {
             ? { type: "err", text: "Spazio insufficiente sul dispositivo: elimina vecchi backup e riprova." }
             : { type: "ok", text: "Backup creato correttamente." });
         };
-        const doShare = async (entry) => {
-          const ok = await shareOrDownload(entry.json, fileNameFor(entry.createdAt));
-          setBackupMsg(ok ? { type: "ok", text: "Backup condiviso/esportato." } : { type: "err", text: "Condivisione non riuscita." });
-        };
+        const copiaFuori = statoCopia().data;
+        const doShare = async (entry) => setBackupMsg(ESITI[await (entry ? mandaFuori(entry.json, nomeFile(entry.createdAt), navigator, chiaveData(new Date(entry.createdAt))) : mandaFuori())]);
         const doDelete = (id) => { deleteInternalBackup(id); setBackupListTick(t => t + 1); };
 
         const onFile = (e) => {
@@ -393,7 +370,7 @@ function PowerbuildingApp({ storagePrefix }) {
             if (badKey) { setBackupMsg({ type: "err", text: "Backup non compatibile: contiene dati non riconosciuti." }); return; }
             const s = backupSummary(obj);
             setBackupMsg(null);
-            setSafetyBackupPrompt({ obj, s, name: file.name });
+            setSafetyBackupPrompt({ obj, s, name: file.name, daFile: true });
           };
           reader.onerror = () => setBackupMsg({ type: "err", text: "Errore di lettura del file." });
           reader.readAsText(file);
@@ -407,6 +384,8 @@ function PowerbuildingApp({ storagePrefix }) {
         const doRestore = () => {
           try {
             restoreBackup(restoreConfirm.obj);
+            // Il file da cui si riparte è già una copia fuori dall'app
+            if (restoreConfirm.daFile && restoreConfirm.obj.createdAt) segnaCopia(chiaveData(new Date(restoreConfirm.obj.createdAt)));
             setBackupMsg({ type: "ok", text: "Backup ripristinato. Ricarico l'app…" });
             setTimeout(() => {
               try {
@@ -422,7 +401,7 @@ function PowerbuildingApp({ storagePrefix }) {
         const restoreFromInternal = (entry) => {
           try {
             const obj = JSON.parse(entry.json);
-            setSafetyBackupPrompt({ obj, s: entry.summary, name: fileNameFor(entry.createdAt) });
+            setSafetyBackupPrompt({ obj, s: entry.summary, name: nomeFile(entry.createdAt) });
           } catch { setBackupMsg({ type: "err", text: "Backup interno corrotto." }); }
         };
 
@@ -433,7 +412,7 @@ function PowerbuildingApp({ storagePrefix }) {
               style={{ background: "#17181C", borderRadius: 24, padding: 22, width: "100%", maxWidth: 380, maxHeight: "85vh", overflowY: "auto", border: "none", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}>
               <div style={{ color: "#F2F3F5", fontSize: 17, fontWeight: 700, marginBottom: 4 }}>Backup e ripristino</div>
               <div style={{ color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, marginBottom: 16 }}>
-                Tutti i tuoi dati restano sul dispositivo. Crea backup locali ed esportali dove vuoi — Google Drive, email, WhatsApp — per proteggerli o cambiare dispositivo.
+                I tuoi dati stanno solo su questo telefono, e anche i backup qui sotto. Mandane ogni tanto una copia altrove: Drive, email o WhatsApp.
               </div>
 
               {/* Ultimo backup */}
@@ -442,11 +421,17 @@ function PowerbuildingApp({ storagePrefix }) {
                   <span>Dati attuali</span>
                   <span style={{ color: "#F2F3F5", fontWeight: 600 }}>{cur.profiles} {cur.profiles === 1 ? "profilo" : "profili"} · {cur.sessions} allenamenti</span>
                 </div>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <span>Copia fuori dal telefono</span>
+                  <span style={{ color: copiaFuori ? "#F2F3F5" : "#F0883E", fontWeight: 600 }}>
+                    {copiaFuori ? new Date(copiaFuori + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "mai"}
+                  </span>
+                </div>
                 {lastBackup && (
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
                     <span>Ultimo backup</span>
                     <span style={{ color: "#F2F3F5", fontWeight: 600 }}>
-                      {new Date(lastBackup.createdAt).toLocaleDateString("it-IT", { day: "numeric", month: "long" })} · {new Date(lastBackup.createdAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} · {formatBackupSize(lastBackup.sizeBytes)}
+                      {new Date(lastBackup.createdAt).toLocaleDateString("it-IT", { day: "numeric", month: "long" })} · {new Date(lastBackup.createdAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} 
                     </span>
                   </div>
                 )}
@@ -499,14 +484,18 @@ function PowerbuildingApp({ storagePrefix }) {
                 </div>
               ) : (
                 <>
-                  <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+                  <button onClick={() => doShare()}
+                    style={{ width: "100%", background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 14, padding: "14px 8px", marginBottom: 8, fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+                    Salva fuori dal telefono
+                  </button>
+                  <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
                     <button onClick={doCreate}
-                      style={{ flex: 1, background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 14, padding: "14px 8px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ flex: 1, background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 14, padding: "14px 8px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                       Crea Backup
                     </button>
                     <label style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", background: "#1F2126", color: "#F2F3F5", borderRadius: 14, padding: "14px 8px", fontWeight: 650, fontSize: 15, cursor: "pointer", textAlign: "center", boxSizing: "border-box" }}>
                       Da file
-                      <input type="file" accept="application/json,.json" onChange={onFile} style={{ display: "none" }} />
+                      <input type="file" accept="application/json,text/plain,.json,.txt" onChange={onFile} style={{ display: "none" }} />
                     </label>
                   </div>
 

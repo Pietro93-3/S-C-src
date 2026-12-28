@@ -2,6 +2,7 @@
 // Custom hook che raccoglie tutti gli useState, useRef, useEffect di persistenza
 // e le azioni sui protocolli. Restituisce tutto ciò di cui le view hanno bisogno.
 
+import { proteggiDati } from "../lib/salvataggio.js";
 import { useState, useEffect, useRef } from "react";
 import {
   loadLS, saveLS, setActivePrefix, rawGet, rawSet,
@@ -141,6 +142,8 @@ const backupScrollRef = useRef(null); // contenitore scrollabile del modale back
 useEffect(() => {
   if (showBackup && backupScrollRef.current) backupScrollRef.current.scrollTop = 0;
 }, [showBackup, safetyBackupPrompt, restoreConfirm]);
+
+useEffect(() => { proteggiDati(); }, []);
 
 // Backup automatico giornaliero: una volta al giorno, alla prima apertura (non blocca l'avvio).
 useEffect(() => {

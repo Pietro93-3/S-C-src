@@ -1,5 +1,6 @@
 // ─── CALENDAR VIEW ────────────────────────────────────────────────────────────
 import { useState, useCallback, useRef, memo } from "react";
+import { AvvisoCopia } from "../components/AvvisoCopia.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { dayKey } from "../lib/schedule.js";
 import { DayPager } from "../components/DayPager.jsx";
@@ -377,6 +378,7 @@ export function CalendarView() {
 
           {/* ── SCHEDA GIORNO — pager nativo (scroll-snap orizzontale + scroll
               verticale nativo per pagina). Nessun Pointer Event custom. ── */}
+          {selectedDay === todayKey && !calOpen && <AvvisoCopia />}
           <DayPager selectedDay={selectedDay} onChangeDay={handleChangeDay} />
 
       </div>
