@@ -331,14 +331,6 @@ export const SOGLIE_VITA = {
   F: { ok: 80, alto: 88 },
 };
 
-// Rapporto vita/altezza: sotto 0,5 è il riferimento più semplice e robusto,
-// perché si adatta alla statura invece di usare una soglia fissa.
-export function vitaAltezza(cm, altezzaCm) {
-  const v = Number(cm) || 0, h = Number(altezzaCm) || 0;
-  if (v <= 0 || h <= 0) return null;
-  return Math.round((v / h) * 100) / 100;
-}
-
 export function livelloVita(cm, sesso = "M") {
   const s = SOGLIE_VITA[sesso] || SOGLIE_VITA.M;
   const v = Number(cm) || 0;

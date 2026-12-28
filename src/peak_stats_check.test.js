@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { sessionsToArray, estimated1RMUpTo } from "./lib/progressStats.js";
+import { tutteLeAlzate } from "./lib/statsAlzate.js";
+import { sessionsToArray } from "./lib/progressStats.js";
 
 describe("serie Peak nei Progressi", () => {
   it("le serie loggate nel Peak (mirror in sessione) contano per l'1RM stimato", () => {
@@ -19,8 +20,8 @@ describe("serie Peak nei Progressi", () => {
     };
     const arr = sessionsToArray(sessions);
     expect(arr.length).toBe(1);
-    const est = estimated1RMUpTo(arr, "2026-07-09");
-    expect(est.dead).toBeGreaterThanOrEqual(154); // Epley 140×3 = 154
+    const dead = tutteLeAlzate(sessions, {}, { todayKey: "2026-07-09" }).principali.find(a => a.chiave === "dead");
+    expect(dead.valore).toBeGreaterThanOrEqual(154); // Epley 140×3 = 154
   });
 
   it("una sessione Peak vuota (sessione: []) resta esclusa senza errori", () => {

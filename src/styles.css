@@ -122,24 +122,6 @@ input:focus, select:focus {
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Skeleton shimmer per stati di caricamento */
-@keyframes pb-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.pb-skeleton {
-  background: linear-gradient(90deg, #1C1C1F 25%, #242428 50%, #1C1C1F 75%);
-  background-size: 200% 100%;
-  animation: pb-shimmer 1.4s ease-in-out infinite;
-  border-radius: 8px;
-}
-
-/* Entrata leggera dei grafici (draw-in) */
-@keyframes pb-fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.pb-animate-in { animation: pb-fade-up 250ms ease-out; }
-
 /* ─── SCHERMATA CALENDARIO: viewport-bounded ─────────────────────────────────
    La schermata calendario è alta esattamente quanto il viewport: la scheda del
    giorno scrolla INTERNAMENTE (flex:1 + overflow-y:auto). dvh corregge la barra
@@ -266,18 +248,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   100% { transform: scale(1); }
 }
 .set-saved-pulse { animation: setSavedPulse 260ms ease-out; }
-
-/* Entrata del menu laterale (drawer) da sinistra */
-@keyframes drawerIn {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(0); }
-}
-/* Dissolvenza dell'overlay dietro il drawer */
-@keyframes overlayIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-/* Pulsazione sottile per il chip del timer attivo */
 
 /* Le frecce dei campi numerici rubano una ventina di pixel alle cifre. */
 .senza-frecce { appearance: textfield; -moz-appearance: textfield; }

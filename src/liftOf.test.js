@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { liftOf, nomiPerAlzata } from './lib/liftOf.js';
-import { bestByRepRange, estimated1RMUpTo, sessionsToArray } from './lib/progressStats.js';
+import { tutteLeAlzate } from './lib/statsAlzate.js';
+
+const massimale = (sessions, chiave, oggi) => tutteLeAlzate(sessions, {}, { todayKey: oggi }).principali.find(a => a.chiave === chiave).valore;
 
 describe('Riconoscimento delle alzate — solo i tre fondamentali', () => {
   it('riconosce squat, panca piana e stacco da terra', () => {
@@ -76,42 +78,40 @@ describe('Riconoscimento delle alzate — solo i tre fondamentali', () => {
 
 describe('Statistiche di forza — entrano solo i tre fondamentali', () => {
   it('un curl da 14,5 kg per 10 reps non finisce fra le panche', () => {
-    const arr = sessionsToArray({
+    const sessioni = ({
       '2026-07-20': { groups: ['Chest'], sessione: [
         { nome: 'Panca Piana', serie: [{ kg: '85', reps: '5' }, { kg: '80', reps: '8' }] },
         { nome: 'Curl manubri panca inclinata', serie: [{ kg: '14.5', reps: '10' }] },
       ] },
     });
-    const best = bestByRepRange(arr);
-    expect(best.bench[1]).toBe(85);
-    expect(best.bench[10]).toBeUndefined();
+    expect(massimale(sessioni, 'bench', '2026-07-20')).toBe(99);   // 85×5, non il curl
   });
 
   it('nemmeno la panca coi manubri entra nella colonna della panca', () => {
-    const arr = sessionsToArray({
+    const sessioni = ({
       '2026-07-20': { groups: ['Chest'], sessione: [
         { nome: 'Panca piana con manubri', serie: [{ kg: '30', reps: '10' }] },
       ] },
     });
-    expect(bestByRepRange(arr).bench).toBeUndefined();
+    expect(massimale(sessioni, 'bench', '2026-07-20')).toBe(0);
   });
 
   it('lo stacco rumeno non alza il massimale stimato di stacco', () => {
-    const arr = sessionsToArray({
+    const sessioni = ({
       '2026-07-20': { groups: ['Legs'], sessione: [
         { nome: 'Stacco da terra', serie: [{ kg: '140', reps: '3' }] },
         { nome: 'Stacco Rumeno', serie: [{ kg: '120', reps: '10' }] },   // Epley darebbe 160
       ] },
     });
-    expect(estimated1RMUpTo(arr, '2026-07-20').dead).toBe(154);   // solo lo stacco vero
+    expect(massimale(sessioni, 'dead', '2026-07-20')).toBe(154);   // solo lo stacco vero
   });
 
   it('gli addominali su panca non alterano il massimale stimato di panca', () => {
-    const arr = sessionsToArray({
+    const sessioni = ({
       '2026-07-20': { groups: ['Core'], sessione: [
         { nome: 'Crunch su panca declinata', serie: [{ kg: '20', reps: '15' }] },
       ] },
     });
-    expect(estimated1RMUpTo(arr, '2026-07-20').bench).toBe(0);
+    expect(massimale(sessioni, 'bench', '2026-07-20')).toBe(0);
   });
 });

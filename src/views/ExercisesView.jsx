@@ -1,11 +1,11 @@
 // ─── LIBRERIA ESERCIZI ────────────────────────────────────────────────────────
 // Vista consultabile di tutti gli esercizi: libreria standard per categoria +
 // sezione "I tuoi esercizi" per quelli personalizzati (salvati in localStorage).
-import { nomeEn, corrisponde } from "../lib/nomiEsercizi.js";
+import { nomeEn, chiaveNome, corrisponde } from "../lib/nomiEsercizi.js";
 import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { useCustomExercises } from "../lib/useCustomExercises.js";
-import { EXERCISE_CATEGORIES, GROUP_COLORS, EXERCISE_GROUP } from "../data/exercises.jsx";
+import { EXERCISE_LIBRARY, EXERCISE_CATEGORIES, GROUP_COLORS, EXERCISE_GROUP } from "../data/exercises.jsx";
 import { CARDIO_TYPES, BOZZA_CARDIO } from "../data/cardio.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { useAggiungiCircuito } from "../components/useAggiungiCircuito.js";
@@ -78,12 +78,19 @@ const BTN_GHOST = { background: "transparent", color: "#8B9199", border: "1px so
 function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
   const [nome, setNome] = useState("");
   const [gruppo, setGruppo] = useState("Legs");
+  const [gia, setGia] = useState(null);
   const inputRef = useRef(null);
 
   const handleAdd = () => {
     const t = nome.trim();
     if (!t) return;
-    onAdd(t, gruppo);
+    // "Bench press" scritto a mano è Panca Piana: aggiunto a parte spezzerebbe lo storico in due
+    const vero = chiaveNome(t, EXERCISE_LIBRARY);
+    if (EXERCISE_LIBRARY.includes(vero)) {
+      const preso = selezione && scelti?.includes(vero);
+      setGia(`${nomeEn(vero)} c'è già nella libreria${selezione ? (preso ? ", ed è già scelto" : ": l'ho scelto") : ""}.`);
+      if (selezione && !preso) onTocca(vero);
+    } else { onAdd(t, gruppo); setGia(null); }
     setNome("");
     inputRef.current?.focus();
   };
@@ -114,6 +121,8 @@ function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
           +
         </button>
       </div>
+
+      {gia && <div role="status" style={{ fontSize: 13, color: "#CFEF32", padding: "10px 0" }}>{gia}</div>}
 
       {custom.length > 0
         ? custom.map(e => <ExerciseRow key={e.name} name={e.name} group={e.group} onRemove={() => onRemove(e.name)}
@@ -215,7 +224,7 @@ const EX_TABS = [
 ];
 
 export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = null, soloPesi = false }) {
-  const { setView, setCardioDraft, setCardioModal, selectedDay, todayKeyNow } = useAppContext();
+  const { setCardioDraft, setCardioModal, selectedDay, todayKeyNow } = useAppContext();
   const aggiungiCircuito = useAggiungiCircuito();
   const [scelti, setScelti] = useState([]);
   const inSelezione = selezione === "multi" || selezione === "singola";
@@ -253,8 +262,9 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   const tabEff = tab === "aerobica" && !conAerobica ? "Legs" : tab;
 
   const cbiTrovati = ql && scegliCbi ? CBI.filter(c => `${c.nome} ${c.cerca || ""} ${c.workout.nome}`.toLowerCase().includes(ql)) : [];
+  const mieiTrovati = ql ? customExercises.filter(e => corrisponde(e.name, ql)) : [];
   const totalVisible = ql
-    ? cbiTrovati.length + Object.values(EXERCISE_CATEGORIES).flat().filter(n => corrisponde(n, ql)).length
+    ? cbiTrovati.length + mieiTrovati.length + Object.values(EXERCISE_CATEGORIES).flat().filter(n => corrisponde(n, ql)).length
     : null;
 
   return (
@@ -315,6 +325,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
             {totalVisible} {totalVisible === 1 ? "risultato" : "risultati"}
           </div>
           {cbiTrovati.map(c => <RigaCbi key={c.id} cbi={c} onScegli={scegliCbi} />)}
+          {mieiTrovati.map(e => <ExerciseRow key={e.name} name={e.name} group={e.group} selezione={selezione} scelto={scelti?.includes(e.name)} onTocca={tocca} />)}
           {Object.entries(EXERCISE_CATEGORIES).map(([cat, exs]) => (
             <CategorySection key={cat} cat={cat} items={exs.filter(n => corrisponde(n, ql))}
               selezione={selezione} scelti={scelti} onTocca={tocca} />

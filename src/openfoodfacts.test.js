@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { mappaProdotto, porzione, barcodeValido, grammiDaTesto, cercaProdotto, svuotaCache, prodottoInCache } from "./lib/openFoodFacts.js";
+import { mappaProdotto, porzione, barcodeValido, grammiDaTesto, cercaProdotto, prodottoInCache } from "./lib/openFoodFacts.js";
 
 // Risposta reale dell'API per un prodotto ricco di micronutrienti (Gerblé Sésame),
 // ridotta ai campi che usiamo. I valori di OFF sono in grammi: le vitamine e i

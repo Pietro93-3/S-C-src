@@ -4,6 +4,7 @@
 // così al diario si aggiunge una porzione e non l'intera preparazione.
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
+import { ConfirmDialog } from "./ConfirmDialog.jsx";
 import { IconPlus, IconClose } from "./icons.jsx";
 import { totaliVoci, r0, r1 } from "../lib/nutrizione.js";
 
@@ -22,11 +23,12 @@ function Macro({ v }) {
 }
 
 // Modal di creazione/modifica di una ricetta
-export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
+export function RicettaModal({ iniziale, myFoods, onSalva, onElimina, onClose }) {
   const [nome, setNome] = useState(iniziale?.nome || "");
   const [porzioni, setPorzioni] = useState(String(iniziale?.porzioni || 1));
   const [ing, setIng] = useState(iniziale?.ingredienti || []);
   const [nuovo, setNuovo] = useState({ nome: "", qta: "", kcal: "", carb: "", prot: "", gras: "" });
+  const [chiede, setChiede] = useState(false);
   const [mostraLibreria, setMostraLibreria] = useState(false);
 
   const setN = (k, v) => setNuovo(p => ({ ...p, [k]: v }));
@@ -129,6 +131,8 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
         <button onClick={() => valido && onSalva({ id: iniziale?.id, nome, porzioni: nP, ingredienti: ing })} disabled={!valido} style={btnPrim(valido)}>
           Salva ricetta
         </button>
+        {iniziale?.id && onElimina && <button onClick={() => setChiede(true)} style={{ width: "100%", minHeight: 44, marginTop: 8, background: "transparent", border: "none", color: "#F85149", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Elimina ricetta</button>}
+        <ConfirmDialog open={chiede} message={`Eliminare la ricetta «${iniziale?.nome}»? Nei giorni passati resta.`} confirmLabel="Elimina" onConfirm={() => onElimina(iniziale.id)} onClose={() => setChiede(false)} />
       </div>
     </div>
   );

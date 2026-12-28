@@ -34,30 +34,6 @@ export const color = {
   pressedOverlay:"rgba(0,0,0,0.20)",
 };
 
-// Colori sezione — palette coerente per tutte le aree dell'app.
-export const sectionColor = {
-  hic:       "#F0883E", // arancione — condizionamento anaerobico
-  endurance: "#58A6FF", // blu — lavoro aerobico
-  se:        "#C084FC", // viola — circuiti forza-resistenza
-  timer:     "#2DD4BF", // teal — timer/strumenti
-  wod:       "#F0883E", // arancione — benchmark
-  // ── Famiglie di protocolli: colore condiviso per famiglia, collisioni risolte ──
-  fighter:   "#F0883E", // arancione — Titano forza (2)
-  operator:  "#F0883E", // arancione — Titano forza (3) · era lime (in conflitto con l'accento app)
-  zulu:      "#F0883E", // arancione — Titano forza (4) · era lime
-  gladiator: "#F472B6", // rosa — forza alta intensità
-  zeus:      "#FBBF24", // ambra — potenza · era arancione (in conflitto coi Titano)
-  kratos:    "#2DD4BF", // teal — forza + condizionamento
-  atlante:   "#58A6FF", // blu — resistenza
-  ares:      "#F85149", // rosso — forza + CBI
-  bloccobase:"#3FB950", // verde — reset / capacità di lavoro
-  fr:        "#C084FC", // viola — circuiti forza-resistenza (come la sezione FR)
-  wcblock:   "#22D3EE", // ciano — work capacity · era teal (in conflitto con Kratos)
-  ipertrofia:"#B47FE0", // viola — blocco mass
-  superprog: "#E879F9", // magenta — super programmi periodizzati · era arancione
-  blocco1:   "#58A6FF", // blu — base building
-};
-
 // ── TIPOGRAFIA ───────────────────────────────────────────────────────────────
 // Sei grandezze: 13 · 15 · 17 · 20 · 26 · 34. Oltre solo le cifre giganti (cronometro, totale del
 // giorno). Mai sotto i 13. Lo controlla `stile_unico.test.js`.

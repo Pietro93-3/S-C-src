@@ -85,10 +85,6 @@ function scriviCache(cache) {
 export function prodottoInCache(code) {
   return leggiCache()[String(code).trim()] || null;
 }
-export function svuotaCache() {
-  try { localStorage.removeItem(CACHE_KEY); } catch { /* no-op */ }
-}
-
 const num = v => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
 
 // Normalizza la risposta dell'API nella forma usata dall'app.

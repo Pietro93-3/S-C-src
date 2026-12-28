@@ -26,32 +26,6 @@
 
 // ── Esercizi (atomi riutilizzabili) ─────────────────────────────────────────
 
-export const EX = {
-  bench:     { nome: "Panca piana",        lift: "bench",     tipo: "barbell"            },
-  squat:     { nome: "Squat",              lift: "squat",     tipo: "barbell"            },
-  dead:      { nome: "Stacco da terra",    lift: "dead",      tipo: "barbell"            },
-  pullupZav: { nome: "Trazioni zavorrate", lift: "pullupZav", tipo: "weighted_bodyweight" },
-  rackpull:  { nome: "Rack pull",          lift: "rackpull",  tipo: "barbell"            },
-  clean:     { nome: "Power clean",        lift: "clean",     tipo: "barbell"            },
-  military:  { nome: "Military press",     lift: "military",  tipo: "barbell"            },
-  benchInc:  { nome: "Panca inclinata",    lift: "benchInc",  tipo: "barbell"            },
-  frontSq:   { nome: "Front squat",        lift: "frontSq",   tipo: "barbell"            },
-  trapDead:  { nome: "Stacco con trapbar", lift: "trapDead",  tipo: "barbell"            },
-  sumoSq:    { nome: "Squat sumo",         lift: "sumoSq",    tipo: "barbell"            },
-  dipZav:    { nome: "Dip zavorrati",      lift: "dipZav",    tipo: "weighted_bodyweight" },
-  chinupZav: { nome: "Chin up zavorrati",  lift: "chinupZav", tipo: "weighted_bodyweight" },
-  rematore:  { nome: "Rematore",           lift: "rematore",  tipo: "barbell"            },
-  // Landmine — caricati a bilanciere, quindi carichi calcolati a % del 1RM come gli altri
-  lmPress:     { nome: "Landmine Press",         lift: "lmPress",     tipo: "barbell" },
-  lmPushPress: { nome: "Landmine Push Press",    lift: "lmPushPress", tipo: "barbell" },
-  lmThruster:  { nome: "Landmine Thruster",      lift: "lmThruster",  tipo: "barbell" },
-  lmSquat:     { nome: "Landmine Squat",         lift: "lmSquat",     tipo: "barbell" },
-  lmFrontSq:   { nome: "Landmine Front Squat",   lift: "lmFrontSq",   tipo: "barbell" },
-  lmRow:       { nome: "Landmine Rematore",      lift: "lmRow",       tipo: "barbell" },
-  lmMeadows:   { nome: "Landmine Meadows Row",   lift: "lmMeadows",   tipo: "barbell" },
-  lmRdl:       { nome: "Landmine Stacco rumeno", lift: "lmRdl",       tipo: "barbell" },
-};
-
 // Metadati per i campi 1RM nel wizard
 export const LIFT_META = {
   bench:     { label: "Panca piana",        wbw: false },

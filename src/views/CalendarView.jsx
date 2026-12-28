@@ -113,7 +113,6 @@ export function CalendarView() {
     cardioLog,
     timerWodLog,
     setView,
-    setLogExpanded,
     calMonth,
     setCalMonth,
     calOpen,
@@ -123,14 +122,7 @@ export function CalendarView() {
     movingDay,
     setMovingDay,
     protocolState,
-    sospendiProtocollo,
-    riprendiProtocollo,
-    cancellaProtocollo,
     moveSession,
-    goToday,
-    confirmDeleteCycle,
-    setConfirmDeleteCycle,
-    removeSession,
   } = useAppContext();
   const { y, m } = calMonth;
 
@@ -173,8 +165,7 @@ export function CalendarView() {
     const d = new Date(yy, mm - 1, dd + delta);
     setSelectedDay(dayKey(d.getFullYear(), d.getMonth(), d.getDate()));
     setCalMonth({ y: d.getFullYear(), m: d.getMonth() });
-    setLogExpanded(null);
-  }, [selectedDay, setSelectedDay, setCalMonth, setLogExpanded]);
+  }, [selectedDay, setSelectedDay, setCalMonth]);
 
   // Settimane (righe da 7) — riempi la fine con giorni del mese successivo
   const weeks = [];
@@ -201,7 +192,7 @@ export function CalendarView() {
       }
       moveSession(movingDay, key);
     } else {
-      setSelectedDay(key); setLogExpanded(null);
+      setSelectedDay(key);
       // Toccando un giorno il calendario si chiude e mostra la scheda (stile iOS).
       if (calOpen && setCalOpen) setCalOpen(false);
     }
@@ -373,7 +364,7 @@ export function CalendarView() {
           {/* ── Striscia settimanale — solo a calendario chiuso ── */}
           {!calOpen && (
             <WeekStrip selectedDay={selectedDay} todayKey={todayKey} sessions={sessions} cardioLog={cardioLog} timerWodLog={timerWodLog}
-              onSelect={key => { setSelectedDay(key); setLogExpanded(null); }} />
+              onSelect={key => { setSelectedDay(key); }} />
           )}
 
           {/* ── SCHEDA GIORNO — pager nativo (scroll-snap orizzontale + scroll

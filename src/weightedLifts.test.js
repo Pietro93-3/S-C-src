@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  isWeightedLift, latestBodyweight, totalOneRepMax, totalTargetLoad,
+  isWeightedLift, latestBodyweight, bodyweightAt, totalTargetLoad,
   zavorraFromTotal, isBodyweightOnly, zavorraSuggerita,
 } from './lib/weightedLifts.js';
 
@@ -29,22 +29,12 @@ describe('weightedLifts — peso corporeo corrente', () => {
   });
 });
 
-describe('weightedLifts — 1RM totale (Epley sul totale)', () => {
-  it('atleta 70kg, +20kg, 5 reps → 90×1.16667 ≈ 105', () => {
-    expect(totalOneRepMax(70, 20, 5)).toBeCloseTo(105, 1);
-  });
-  it('atleta 82kg, +20kg, 5 reps → 102×1.16667 ≈ 119', () => {
-    expect(totalOneRepMax(82, 20, 5)).toBeCloseTo(119, 0);
-  });
-  it('atleta 95kg, +20kg, 5 reps → 115×1.16667 ≈ 134.17', () => {
-    expect(totalOneRepMax(95, 20, 5)).toBeCloseTo(134.17, 1);
-  });
-  it('corpo libero (zavorra 0) usa solo il peso corporeo', () => {
-    expect(totalOneRepMax(80, 0, 1)).toBeCloseTo(80 * (1 + 1/30), 2);
-  });
-  it('input non valido → null', () => {
-    expect(totalOneRepMax(0, 20, 5)).toBe(null);
-    expect(totalOneRepMax(80, 20, 0)).toBe(null);
+describe('weightedLifts — peso di un certo giorno', () => {
+  it("l'ultima pesata fino ad allora, sennò la prima dopo, sennò il profilo", () => {
+    const log = { '2026-03-01': { kg: 78 }, '2026-01-01': { kg: 80 }, '2026-02-01': { kg: 0 } };
+    expect(['2025-12-01', '2026-01-01', '2026-02-15', '2026-03-01', '2026-09-01'].map(k => bodyweightAt(log, {}, k))).toEqual([80, 80, 80, 78, 78]);
+    expect(bodyweightAt({}, { weight: 75 }, '2026-01-01')).toBe(75);
+    expect(bodyweightAt(null, null, '2026-01-01')).toBe(0);
   });
 });
 
@@ -58,14 +48,14 @@ describe('weightedLifts — percentuali e zavorra da mostrare', () => {
   });
   // Atleta 95kg, 1RM totale ≈ 134.17
   it('atleta 95kg: 75% → zavorra ≈ +5.6 (arrotondata 0.5)', () => {
-    const rm = totalOneRepMax(95, 20, 5);
+    const rm = 134.17;
     const z = zavorraFromTotal(totalTargetLoad(rm, 75), 95);
     expect(z).toBeGreaterThanOrEqual(5);
     expect(z).toBeLessThanOrEqual(6);
   });
   it('clamp a 0: carico totale sotto il peso corporeo → zavorra 0', () => {
     // atleta 95kg, 50% di 134 = 67 < 95 → corpo libero
-    const rm = totalOneRepMax(95, 20, 5);
+    const rm = 134.17;
     expect(zavorraFromTotal(totalTargetLoad(rm, 50), 95)).toBe(0);
     expect(isBodyweightOnly(totalTargetLoad(rm, 50), 95)).toBe(true);
   });

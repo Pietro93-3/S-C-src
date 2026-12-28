@@ -41,13 +41,6 @@ export function stima6RM(oneRepMax) {
   return Math.round((rm / 1.2) * 2) / 2;
 }
 
-// Carico di una singola serie. serieIdx e allenamentoIdx sono 0-based.
-// Senza cfg esplicita la variante si sceglie dal 6RM.
-export function carico605(sixRM, serieIdx, allenamentoIdx, cfg = null) {
-  cfg = cfg || variante605(sixRM);
-  return carico605Con(sixRM, serieIdx, allenamentoIdx, cfg);
-}
-
 function carico605Con(sixRM, serieIdx, allenamentoIdx, cfg) {
   const base = Number(sixRM) || 0;
   if (base <= 0) return 0;

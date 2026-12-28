@@ -54,14 +54,6 @@ export function serie531(tm, settimana1based) {
   }));
 }
 
-// Stima e1RM (Epley) dalla serie AMRAP: carico effettivo × (1 + reps/30).
-export function e1rmFromAmrap(kg, reps) {
-  const k = Number(kg) || 0;
-  const r = Number(reps) || 0;
-  if (k <= 0 || r <= 0) return 0;
-  return Math.round(k * (1 + r / 30) * 2) / 2;
-}
-
 // Guardia di sicurezza dell'AMRAP (settimana 3, per singolo lift).
 // repsEseguite = reps reali sulla serie AMRAP; repsMinime = minimo prescritto (1 in sett.3).
 // Ritorna il nuovo TM: sale dell'incremento fisso se reps ≥ minimo, altrimenti resta fermo.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { carichiRussianBear, serieRussianBear, RUSSIAN_BEAR_TABLE } from './lib/metodoRussianBear.js';
-import { serieTSBO, inclineOneRepMax, TSBO_TABLE } from './lib/metodoTSBO.js';
+import { serieTSBO, TSBO_TABLE } from './lib/metodoTSBO.js';
 
 describe('Russian Bear — carichi dalla tabella (1RM reale)', () => {
   it('1RM=100, all.1: money 80, back-off 72.5 e 65', () => {

@@ -4,6 +4,7 @@
 // i campi conosciuti, controllati uno per uno. I circuiti del catalogo viaggiano
 // come sigla. Pesi, note e risultati di chi manda restano a casa, salvo i pesi se
 // lo sceglie.
+import { attraversa } from "./compressione.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { CARDIO_TYPES } from "../data/cardio.js";
 import { creaCircuito, soloDelModo, comeWorkout } from "./mieiCircuiti.js";
@@ -110,23 +111,6 @@ export function apriPacchetto(d) {
 // ── Il link ───────────────────────────────────────────────────────────────────
 const inBase = b => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const daBase = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-
-async function attraversa(bytes, flusso, max = Infinity) {
-  const w = flusso.writable.getWriter();
-  w.write(bytes).catch(() => {}); w.close().catch(() => {});
-  const r = flusso.readable.getReader(), pezzi = [];
-  let n = 0;
-  for (;;) {
-    const { done, value } = await r.read();
-    if (done) break;
-    n += value.length;
-    if (n > max) { r.cancel().catch(() => {}); throw new Error("troppo grande"); }
-    pezzi.push(value);
-  }
-  const out = new Uint8Array(n);
-  pezzi.reduce((i, p) => (out.set(p, i), i + p.length), 0);
-  return out;
-}
 
 export async function creaLink(dati, base) {
   const bytes = new TextEncoder().encode(JSON.stringify(dati));

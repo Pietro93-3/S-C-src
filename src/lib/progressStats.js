@@ -6,7 +6,6 @@
 import { epley, recalcSession } from "./calc.js";
 import { serieSvolta } from "./carichiRiferimento.js";
 import { oggiChiave, giorniPrima, giorniTra } from "./dateKeys.js";
-import { liftOf } from "./liftOf.js";
 
 // Nome esercizio → lift fondamentale (per stimare 1RM dai log).
 
@@ -61,46 +60,6 @@ export function sessionsToArray(sessions = {}) {
   return result.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-// Miglior Epley stimato per ogni lift fondamentale, fino a una certa data (inclusa).
-// Ritorna { squat, bench, dead } in kg (0 se nessun dato).
-export function estimated1RMUpTo(sessionsArr, upToDate) {
-  const best = { squat: 0, bench: 0, dead: 0 };
-  for (const s of sessionsArr) {
-    if (upToDate && s.date > upToDate) continue;
-    for (const ex of s.sessione || []) {
-      const lift = liftOf(ex.nome, ex.lift);
-      if (!lift) continue;
-      for (const set of ex.serie || []) {
-        const e = epley(Number(set.kg), Number(set.reps));
-        if (e && e > best[lift]) best[lift] = e;
-      }
-    }
-  }
-  return best;
-}
-
-// 1RM stimato RECENTE: miglior Epley negli ultimi N giorni, solo serie con ≤ maxReps reps.
-// Ritorna { squat, bench, dead } arrotondati a 0.5 kg (0 = nessun dato nel periodo).
-export function recentEstimated1RM(sessionsArr, days = 30, maxReps = 6, todayKey) {
-  const today = todayKey || oggiChiave();
-  const cutoffKey = giorniPrima(today, days);
-  const best = { squat: 0, bench: 0, dead: 0 };
-  for (const s of sessionsArr) {
-    if (s.date < cutoffKey || s.date > today) continue;
-    for (const ex of s.sessione || []) {
-      const lift = liftOf(ex.nome, ex.lift);
-      if (!lift) continue;
-      for (const set of ex.serie || []) {
-        const reps = Number(set.reps);
-        if (!reps || reps > maxReps) continue;
-        const e = epley(Number(set.kg), reps);
-        if (e && e > best[lift]) best[lift] = Math.round(e * 2) / 2;
-      }
-    }
-  }
-  return best;
-}
-
 // COSTANZA: streak giorni consecutivi (fino a oggi/ieri) + media sessioni/settimana ult. 30g.
 export function consistency(sessionsArr, todayKey) {
   if (!sessionsArr.length) return { streak: 0, perWeek: 0, totalSessions: 0 };
@@ -132,27 +91,6 @@ export function consistency(sessionsArr, todayKey) {
   return { streak, perWeek30, perWeek365, perWeekAll, totalSessions: sessionsArr.length };
 }
 
-// EVOLUZIONE 1RM: serie temporale dei massimali stimati (running max) per il grafico.
-// Ritorna [{ date, squat, bench, dead }] filtrabile per periodo a valle.
-export function rmTimeline(sessionsArr) {
-  const points = [];
-  const running = { squat: 0, bench: 0, dead: 0 };
-  for (const s of sessionsArr) {
-    let changed = false;
-    for (const ex of s.sessione || []) {
-      const lift = liftOf(ex.nome, ex.lift);
-      if (!lift) continue;
-      for (const set of ex.serie || []) {
-        const e = epley(Number(set.kg), Number(set.reps));
-        if (e && e > running[lift]) { running[lift] = e; changed = true; }
-      }
-    }
-    // Un punto per giorno-sessione (anche se non cambia, per continuità del grafico)
-    points.push({ date: s.date, squat: running.squat, bench: running.bench, dead: running.dead, changed });
-  }
-  return points;
-}
-
 // STATISTICHE HIC / SE: conta sessioni, durata, tipo per condizionamento e circuiti.
 export function conditioningStats(sessions, todayKey) {
   const today = todayKey || oggiChiave();
@@ -180,27 +118,5 @@ export function conditioningStats(sessions, todayKey) {
     }
   }
   return { hic, se };
-}
-
-// BEST SET PER RANGE DI RIPETIZIONI: per i Big 3, miglior peso a 1, 3, 5, 10 reps.
-export function bestByRepRange(sessionsArr) {
-  const ranges = [1, 3, 5, 10];
-  const lifts = {};
-  for (const s of sessionsArr) {
-    for (const ex of s.sessione || []) {
-      if (!ex.nome) continue;
-      const lift = liftOf(ex.nome, ex.lift);
-      if (!lift) continue;
-      if (!lifts[lift]) lifts[lift] = {};
-      for (const set of ex.serie || []) {
-        const kg = Number(set.kg), reps = Number(set.reps);
-        if (!kg || !reps) continue;
-        for (const r of ranges) {
-          if (reps >= r && kg > (lifts[lift][r] || 0)) lifts[lift][r] = kg;
-        }
-      }
-    }
-  }
-  return lifts;
 }
 

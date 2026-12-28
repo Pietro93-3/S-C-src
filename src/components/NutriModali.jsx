@@ -35,7 +35,7 @@ function Scelta({ nome, sotto, kcal, onUsa, children }) {
 
 // Aggiungi cibo. Prima si cerca fra quello che si mangia di solito, che è il
 // caso di ogni giorno; il modulo per un alimento nuovo sta dietro un tasto.
-export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood, onModificaCibo, volteSegnato, onSalvaRicetta, targetKcal = 0, targetMacro = {} }) {
+export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood, onModificaCibo, volteSegnato, onSalvaRicetta, onEliminaRicetta, targetKcal = 0, targetMacro = {} }) {
   const [pasto, setPasto] = useState(pastoIniziale);
   const [f, setF] = useState({ nome: "", qta: "", kcal: "", carb: "", prot: "", gras: "" });
   const [salva, setSalva] = useState(true);
@@ -66,7 +66,7 @@ export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onCl
   }
   if (ricetta) {
     return <RicettaModal iniziale={ricetta.id ? ricetta : null} myFoods={myFoods}
-      onSalva={r => { onSalvaRicetta(r); setRicetta(null); }}
+      onSalva={r => { onSalvaRicetta(r); setRicetta(null); }} onElimina={id => { onEliminaRicetta(id); setRicetta(null); }}
       onClose={() => setRicetta(null)} />;
   }
 

@@ -169,7 +169,7 @@ function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
 }
 
 export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi, inPiu = 0, digiuni = [], consiglio, onConsiglio, ctx }) {
-  const { foodLog, myFoods, recipes, profile, bwLog, waistLog, logBw, logVita, addFood, removeFood, removeMyFood, saveRecipe, updateFoodQta, copiaGiornoCibo, setRiepilogoGiorno, pianoPasti, setPianoPasti, programmaPasti, togliPrevisti, mangiatiPrevisti, rimettiFood, updateMyFood, rinominaCibo } = ctx;
+  const { foodLog, myFoods, recipes, profile, bwLog, waistLog, logBw, logVita, addFood, removeFood, removeMyFood, saveRecipe, removeRecipe, updateFoodQta, copiaGiornoCibo, setRiepilogoGiorno, pianoPasti, setPianoPasti, programmaPasti, togliPrevisti, mangiatiPrevisti, rimettiFood, updateMyFood, rinominaCibo } = ctx;
   const [tolto, setTolto] = useState(null);
   const [aggiungi, setAggiungi] = useState(null);       // pasto a cui aggiungere
   const [editQta, setEditQta] = useState(null);
@@ -322,7 +322,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
         <AddFoodModal pastoIniziale={aggiungi} myFoods={myFoods} recipes={recipes} onClose={() => setAggiungi(null)}
           onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood}
           onModificaCibo={(prima, c, ovunque) => { updateMyFood(prima.id, c); if (ovunque) rinominaCibo(prima.nome, c.nome); }}
-          volteSegnato={nome => Object.values(foodLog).flat().filter(v => !v.riepilogo && v.nome?.trim().toLowerCase() === nome.trim().toLowerCase()).length} onSalvaRicetta={saveRecipe}
+          volteSegnato={nome => Object.values(foodLog).flat().filter(v => !v.riepilogo && v.nome?.trim().toLowerCase() === nome.trim().toLowerCase()).length} onSalvaRicetta={saveRecipe} onEliminaRicetta={removeRecipe}
           targetKcal={kcalTarget} targetMacro={target} />
       )}
     </>

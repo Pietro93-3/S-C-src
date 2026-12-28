@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sessionsToArray, consistency, rmTimeline, recentEstimated1RM } from './lib/progressStats.js';
+import { sessionsToArray, consistency } from './lib/progressStats.js';
 import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
 
 // Dataset di esempio: 3 giorni di allenamento con squat progressivo
@@ -39,15 +39,6 @@ describe('progressStats — funzioni pure', () => {
     expect(c.streak).toBe(0);
   });
 
-  it('rmTimeline produce running-max crescente', () => {
-    const arr = sessionsToArray(sessions);
-    const tl = rmTimeline(arr);
-    expect(tl.length).toBeGreaterThan(0);
-    // L'ultimo squat (110x5) deve dare un Epley > del primo (100x5)
-    const last = tl[tl.length - 1];
-    expect(last.squat).toBeGreaterThan(0);
-  });
-
 });
 
 // ─── FINESTRE TEMPORALI SUL FUSO LOCALE ──────────────────────────────────────
@@ -58,14 +49,6 @@ describe('progressStats — funzioni pure', () => {
 // passaggio all'ora legale: la finestra dal 5 aprile a 14 giorni lo scavalca.
 describe('progressStats — finestre temporali sul fuso locale', () => {
   const squat = kg => ({ sessione: [{ nome: 'Squat', serie: [{ kg: String(kg), reps: '5' }] }] });
-
-  it('recentEstimated1RM ignora la sessione appena fuori finestra', () => {
-    const arr = sessionsToArray({
-      '2026-03-21': squat(200),  // fuori: non deve gonfiare il massimale recente
-      '2026-03-22': squat(100),
-    });
-    expect(recentEstimated1RM(arr, 14, 6, '2026-04-05').squat).toBe(116.5); // epley(100, 5)
-  });
 
   it('consistency conta lo streak a cavallo del cambio ora legale', () => {
     const arr = sessionsToArray({
@@ -92,7 +75,6 @@ describe('progressStats — finestre temporali sul fuso locale', () => {
     expect(() => {
       sessionsToArray({});
       consistency([], null);
-      rmTimeline([]);
     }).not.toThrow();
   });
 });

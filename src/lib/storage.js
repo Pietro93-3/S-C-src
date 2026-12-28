@@ -2,6 +2,8 @@
 // Layer I/O localStorage con fallback in-memory, sistema backup completo.
 // Nessuna dipendenza esterna. Zero React.
 
+import { comprimi, decomprimi } from "./compressione.js";
+
 // ── Prefisso profilo (globale mutabile) ───────────────────────────────────────
 // ⚠️ Chiamare setActivePrefix() dentro un useEffect([storagePrefix]), non nel corpo del componente.
 export let ACTIVE_PREFIX = "";
@@ -166,7 +168,21 @@ export function saveInternalBackupsList(list) {
   return rawSet(INTERNAL_BACKUPS_KEY, list);
 }
 
-export function createInternalBackup(label) {
+// Le copie sono compresse (`z`), una decina di volte più piccole: in chiaro, dopo un anno
+// ce ne stavano due e dopo due anni nessuna. Quelle vecchie, o dove il browser non sa
+// comprimere, hanno `json`. Una copia compressa si riapre e si confronta prima di fidarsi.
+async function corpoCopia(json) {
+  if (typeof CompressionStream === "function") {
+    try { const z = await comprimi(json); if (await decomprimi(z) === json) return { z }; } catch { /* resta in chiaro */ }
+  }
+  return { json };
+}
+export const leggiCopia = async entry => (entry.z ? decomprimi(entry.z) : entry.json);
+
+const COPIA_FALLITA = "sc_copia_fallita";   // senza pb_: riguarda questo telefono
+export const copiaFallita = () => { try { return window.localStorage.getItem(COPIA_FALLITA) || null; } catch { return null; } };
+
+export async function createInternalBackup(label) {
   const backup = buildBackup();
   const json = JSON.stringify(backup);
   const entry = {
@@ -176,15 +192,20 @@ export function createInternalBackup(label) {
     deviceInfo: backup.deviceInfo,
     summary: backupSummary(backup),
     label: label || null,
-    json,
+    ...await corpoCopia(json),
   };
-  let list = [entry, ...listInternalBackups()].slice(0, MAX_INTERNAL_BACKUPS);
+  // Le copie di prima ancora in chiaro si comprimono adesso
+  const strette = {};
+  for (const b of listInternalBackups()) if (b.json && !b.z) strette[b.id] = await corpoCopia(b.json);
+  // Riletta dopo le attese: nel frattempo una copia può essere stata eliminata
+  let list = [entry, ...listInternalBackups().map(b => (strette[b.id]?.z ? { ...b, json: undefined, ...strette[b.id] } : b))].slice(0, MAX_INTERNAL_BACKUPS);
   let ok = saveInternalBackupsList(list);
   while (!ok && list.length > 1) {
     list = list.slice(0, list.length - 1);
     ok = saveInternalBackupsList(list);
   }
   entry.saveFailed = !ok;
+  try { if (ok) window.localStorage.removeItem(COPIA_FALLITA); else window.localStorage.setItem(COPIA_FALLITA, backup.createdAt); } catch { /* lo dice già lo spazio esaurito */ }
   return entry;
 }
 

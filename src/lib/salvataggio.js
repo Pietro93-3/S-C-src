@@ -2,7 +2,7 @@
 // I backup interni stanno nello stesso posto dei dati: se si perde il telefono o
 // si cancellano i dati del browser spariscono insieme. Qui c'è l'unica copia che
 // conta davvero, quella mandata altrove, e quando è il caso di ricordarla.
-import { buildBackup } from "./storage.js";
+import { buildBackup, copiaFallita } from "./storage.js";
 import { giorniTra, oggiChiave, giorniPrima, chiaveData } from "./dateKeys.js";
 import { sedutaFatta } from "./progressoProtocollo.js";
 
@@ -27,11 +27,11 @@ export const segnaCopia = (giorno = oggiChiave()) => {
 export const rimandaCopia = (oggi = oggiChiave()) => scrivi({ rimandata: giorniPrima(oggi, -RIMANDA_GIORNI) });
 
 // null = niente da dire; altrimenti i giorni passati (Infinity = mai salvato fuori)
-export function copiaDaFare(sessions = {}, oggi = oggiChiave(), { data, rimandata } = statoCopia()) {
+export function copiaDaFare(sessions = {}, oggi = oggiChiave(), { data, rimandata } = statoCopia(), fallita = copiaFallita()) {
   if (rimandata && oggi < rimandata) return null;
   if (data) {
     const giorni = giorniTra(data, oggi);
-    return giorni >= OGNI_GIORNI ? giorni : null;
+    return giorni >= (fallita ? RIMANDA_GIORNI : OGNI_GIORNI) ? giorni : null;
   }
   let fatte = 0;
   for (const k of Object.keys(sessions)) if (k <= oggi && sedutaFatta(sessions[k]) && ++fatte >= PRIMA_VOLTA) return Infinity;

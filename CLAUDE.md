@@ -115,6 +115,10 @@ src/
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
 - **Copia fuori dal telefono** (`lib/salvataggio.js`): `sc_copia_fuori` non ha il prefisso `pb_` di
   proposito, così non entra nei backup. Chrome su Android non condivide i `.json`: si mandano come `.txt`.
+- **Copie nell'app** (`lib/storage.js`, `lib/compressione.js`): compresse nel campo `z`; quelle vecchie hanno `json`. Si leggono solo con
+  `leggiCopia()`, asincrona come `createInternalBackup()`. Se una non ci sta, `copiaFallita()` lo fa dire all'app.
+- **Calcoli su tutto il diario**: nel DayLog passano da `ricorda()` (`lib/memoria.js`), perché la vista si rimonta a ogni ritorno. Lo stato
+  è immutabile: chi riceve quei risultati non li modifica.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
   suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni

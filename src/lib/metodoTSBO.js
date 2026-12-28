@@ -26,13 +26,6 @@ export const TSBO_TOP_REPS = 5;
 export const TSBO_BACKOFF_SETS = 4;
 export const TSBO_BACKOFF_REPS = 5;
 
-// 1RM panca inclinata derivato dalla panca piana (80%, "20% in meno").
-export function inclineOneRepMax(benchOneRepMax) {
-  const rm = Number(benchOneRepMax) || 0;
-  if (rm <= 0) return 0;
-  return Math.round((rm * 0.80) * 2) / 2;
-}
-
 function kgDa(oneRepMax, pct) {
   const rm = Number(oneRepMax) || 0;
   const p = Number(pct) || 0;

@@ -1,7 +1,7 @@
 // ─── PROGRESS CHARTS ──────────────────────────────────────────────────────────
 // Sotto-componenti di visualizzazione PURI per la dashboard "Progressi".
 // Tutti SVG inline, nessuna dipendenza esterna, nessuno stato globale.
-import { color, ui } from "../lib/tokens.js";
+import { ui } from "../lib/tokens.js";
 // Ricevono dati già calcolati (da progressStats.js) e li disegnano.
 
 // Sparkline minimale per il hero: mostra l'andamento del totale.

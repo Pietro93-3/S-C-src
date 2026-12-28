@@ -176,29 +176,27 @@ import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx
 import { epley, recalcSession, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
 import { serieDaMostrareFatta, carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
 import { oggiChiave } from "../lib/dateKeys.js";
+import { ricorda } from "../lib/memoria.js";
+
+const rifDi = ricorda((sessions, profile, bwLog) => carichiRiferimento(sessions, profile, { dettaglio: true, bwLog }));
+const rmsDi = ricorda((sessions, profile, bwLog) => riferimentiTutti(sessions, profile, { bwLog }));
+const indiceDi = ricorda((sessions, profile, bwLog) => indiceEsercizi(sessions, { profile, bwLog }));
+const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(sessions, dkey, { profile, bwLog }), 4);
 
   export function DayLog({ dkey }) {
   const {
     addSetToEx,
     cardioLog,
-    confirmDeleteCycle,
     exMenu,
-    goToday,
     profile,
     bwLog,
     sessions,
-    setCalOpen,
-    setCardioModal,
-    setLogExpanded,
-    setConfirmDeleteCycle,
     setCopyFrom,
     setExMenu,
     setExNote,
     setExPicker,
     setLastTimeView,
-    setMovingDay,
     toggleSuperset,
-    removeSession,
     removeDayExercise,
     reorderDayExercises,
     protocolState,
@@ -207,9 +205,6 @@ import { oggiChiave } from "../lib/dateKeys.js";
     setTimerDkey,
     timerWodLog,
     setSessions,
-    setShowBackup,
-    setBackupMsg,
-    setRestoreConfirm,
   } = useAppContext();
 
 
@@ -311,19 +306,19 @@ import { oggiChiave } from "../lib/dateKeys.js";
   // `dettaglio` porta anche la fonte, così la UI può dirlo invece di lasciar
   // credere che sia sempre il valore inserito a mano.
   const riferimenti = useMemo(
-    () => carichiRiferimento(sessions, profile, { dettaglio: true, bwLog }),
+    () => rifDi(sessions, profile, bwLog),
     [sessions, profile, bwLog]
   );
   // La stessa cosa in forma piatta, per i metodi che vogliono { squat: 140, … }.
-  const rmsRiferimento = useMemo(() => riferimentiTutti(sessions, profile, { bwLog }), [sessions, profile, bwLog]);
+  const rmsRiferimento = useMemo(() => rmsDi(sessions, profile, bwLog), [sessions, profile, bwLog]);
 
   // Per tutti gli altri esercizi: una passata sola sul diario, solo per il pannello.
   const indiceCarichi = useMemo(
-    () => indiceEsercizi(sessions, { profile, bwLog }),
+    () => indiceDi(sessions, profile, bwLog),
     [sessions, profile, bwLog]
   );
 
-  const recordOggi = useMemo(() => recordDelGiorno(sessions, dkey, { profile, bwLog }), [sessions, dkey, profile, bwLog]);
+  const recordOggi = useMemo(() => recordDi(sessions, dkey, profile, bwLog), [sessions, dkey, profile, bwLog]);
 
   const [rmOpenMap, setRmOpenMap] = useState({});
   const [riscOpenMap, setRiscOpenMap] = useState({});

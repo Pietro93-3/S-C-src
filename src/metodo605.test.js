@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { carico605, carichi605, variante605, VARIANTI_605, RECUPERO_605, stima6RM } from './lib/metodo605.js';
+import { carichi605, variante605, VARIANTI_605, RECUPERO_605, stima6RM } from './lib/metodo605.js';
 
 // Decremento e incremento non sono fissi: dipendono dalla fascia del 6RM.
 //   605 → 50-90 kg   · −5  / +2,5
@@ -59,11 +59,11 @@ describe('Metodo 605 — carichi con 6RM 80 kg (variante 605: −5 / +2,5)', () 
 
 describe('Metodo 605 — regole comuni', () => {
   it('la prima serie del primo allenamento è esattamente il 6RM', () => {
-    expect(carico605(100, 0, 0)).toBe(100);
-    expect(carico605(72.5, 0, 0)).toBe(72.5);
+    expect(carichi605(100, 0, 4)[0]).toBe(100);
+    expect(carichi605(72.5, 0, 4)[0]).toBe(72.5);
   });
   it('non produce mai carichi negativi (clamp a 0)', () => {
-    expect(carico605(10, 5, 0)).toBe(0);
+    expect(Math.min(...carichi605(10, 0, 6))).toBe(0);
   });
   it('i carichi salgono di seduta in seduta a ogni fascia', () => {
     [70, 100, 150, 200].forEach(six => {

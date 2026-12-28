@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MICRONUTRIENTI, MICRO_IDS, getMicro, microDelGruppo, GRUPPI_MICRO, riferimento, totaliMicro, statoMicro, percentualeMicro } from "./lib/micronutrienti.js";
-import { riscalaVoce, livelloVita, vitaAltezza, incrocioPesoVita } from "./lib/nutrizione.js";
+import { riscalaVoce, livelloVita, incrocioPesoVita } from "./lib/nutrizione.js";
 
 describe("catalogo micronutrienti", () => {
   it("ogni voce ha id, etichetta, unità e un gruppo valido", () => {
@@ -114,15 +114,8 @@ describe("circonferenza vita", () => {
     expect(livelloVita(84, "M").id).toBe("basso");
   });
 
-  it("calcola il rapporto vita/altezza", () => {
-    expect(vitaAltezza(78, 168)).toBe(0.46);
-    expect(vitaAltezza(90, 170)).toBe(0.53);
-  });
-
   it("senza dati non si pronuncia", () => {
     expect(livelloVita(0, "M")).toBe(null);
-    expect(vitaAltezza(78, 0)).toBe(null);
-    expect(vitaAltezza(0, 168)).toBe(null);
   });
 });
 

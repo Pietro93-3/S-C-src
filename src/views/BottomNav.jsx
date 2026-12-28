@@ -45,7 +45,7 @@ function etichettaData(dkey, oggiKey) {
 export function BottomNav() {
   const {
     view, selectedDay, calOpen, setCalOpen, goToday, todayKeyNow,
-    setMovingDay, setLogExpanded, removeSession, sessions, setRicevuto,
+    setMovingDay, removeSession, sessions, setRicevuto,
   } = useAppContext();
   const [menu, setMenu] = useState(false);
   const [invia, setInvia] = useState(false);
@@ -98,7 +98,7 @@ export function BottomNav() {
         <>
           <div onClick={chiudiMenu} style={{ position: "fixed", inset: 0, zIndex: 330 }} />
           <div style={{ position: "fixed", top: "calc(var(--topbar-h) + 4px)", right: "max(12px, calc((100vw - 480px) / 2 + 12px))", zIndex: 331, background: ui.card2, borderRadius: 18, padding: 7, minWidth: 216, boxShadow: "0 16px 44px rgba(0,0,0,0.6)" }}>
-            <button onClick={() => { setMovingDay(selectedDay); setLogExpanded(null); chiudiMenu(); }}
+            <button onClick={() => { setMovingDay(selectedDay); chiudiMenu(); }}
               style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", background: "transparent", border: "none", borderRadius: 12, padding: "12px 13px", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <IconMove size={18} color={ui.t2} />
               <span style={{ fontSize: 15, fontWeight: 550, color: ui.t1, letterSpacing: "-0.01em" }}>Sposta allenamento</span>

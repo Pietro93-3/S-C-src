@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  trainingMax, incrementoTM, carico531, serie531, e1rmFromAmrap,
+  trainingMax, incrementoTM, carico531, serie531,
   aggiornaTMdopoAmrap, SCHEMA_531,
 } from './lib/metodo531.js';
 
@@ -53,12 +53,6 @@ describe('5/3/1 — schema settimanale', () => {
     expect(SCHEMA_531[3].deload).toBe(true);
     const s = serie531(90, 4);
     expect(s.every(x => !x.amrap)).toBe(true);
-  });
-});
-
-describe('5/3/1 — stima e1RM dall\'AMRAP', () => {
-  it('85.5 kg × 5 reps → 99.75 arrotondato a 100', () => {
-    expect(e1rmFromAmrap(85.5, 5)).toBe(100);  // 99.75 → 100 (arrotondato 0.5)
   });
 });
 

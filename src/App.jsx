@@ -26,7 +26,7 @@ import { useAppState } from "./store/useAppState.js";
 import { AppContext } from "./store/AppContext.jsx";
 import { nomeFile, mandaFuori, statoCopia, segnaCopia, ESITI } from "./lib/salvataggio.js";
 import { chiaveData } from "./lib/dateKeys.js";
-import { buildBackup, backupSummary, listInternalBackups, createInternalBackup, deleteInternalBackup, formatBackupSize, restoreBackup, resetAppToFreshProfile, isAppBackupKey, setActivePrefix, BACKUP_SCHEMA_VERSION, MAX_INTERNAL_BACKUPS } from "./lib/storage.js";
+import { buildBackup, backupSummary, listInternalBackups, createInternalBackup, leggiCopia, copiaFallita, deleteInternalBackup, formatBackupSize, restoreBackup, resetAppToFreshProfile, isAppBackupKey, setActivePrefix, BACKUP_SCHEMA_VERSION, MAX_INTERNAL_BACKUPS } from "./lib/storage.js";
 
 
 
@@ -156,8 +156,7 @@ function PowerbuildingApp({ storagePrefix }) {
   const appState = useAppState(storagePrefix);
   const {
     view,
-    setView,    profile,
-    setProfile,
+    setView,
     showBackup,
     setShowBackup,
     backupMsg,
@@ -171,8 +170,6 @@ function PowerbuildingApp({ storagePrefix }) {
     backupListTick,
     setBackupListTick,
     backupScrollRef,
-    pianificaProtocollo,
-    sessions,
     // Overlay che coprono il diario: senza di loro nel gestore qui sotto, il
     // gesto "indietro" li attraversa e chiude l'app invece di richiuderli.
     exPicker,
@@ -368,15 +365,15 @@ function PowerbuildingApp({ storagePrefix }) {
         void backupListTick;
         const lastBackup = list[0] || null;
 
-        const doCreate = () => {
-          const entry = createInternalBackup();
+        const doCreate = async () => {
+          const entry = await createInternalBackup();
           setBackupListTick(t => t + 1);
           setBackupMsg(entry.saveFailed
-            ? { type: "err", text: "Spazio insufficiente sul dispositivo: elimina vecchi backup e riprova." }
+            ? { type: "err", text: "Non c'è più spazio per le copie nell'app: salvane una fuori dal telefono." }
             : { type: "ok", text: "Backup creato correttamente." });
         };
         const copiaFuori = statoCopia().data;
-        const doShare = async (entry) => setBackupMsg(ESITI[await (entry ? mandaFuori(entry.json, nomeFile(entry.createdAt), navigator, chiaveData(new Date(entry.createdAt))) : mandaFuori())]);
+        const doShare = async (entry) => setBackupMsg(ESITI[await (entry ? leggiCopia(entry).then(json => mandaFuori(json, nomeFile(entry.createdAt), navigator, chiaveData(new Date(entry.createdAt)))).catch(() => "errore") : mandaFuori())]);
         const doDelete = (id) => { deleteInternalBackup(id); setBackupListTick(t => t + 1); };
 
         const onFile = (e) => {
@@ -423,9 +420,9 @@ function PowerbuildingApp({ storagePrefix }) {
             setRestoreConfirm(null);
           }
         };
-        const restoreFromInternal = (entry) => {
+        const restoreFromInternal = async (entry) => {
           try {
-            const obj = JSON.parse(entry.json);
+            const obj = JSON.parse(await leggiCopia(entry));
             setSafetyBackupPrompt({ obj, s: entry.summary, name: nomeFile(entry.createdAt) });
           } catch { setBackupMsg({ type: "err", text: "Backup interno corrotto." }); }
         };
@@ -462,6 +459,9 @@ function PowerbuildingApp({ storagePrefix }) {
                 )}
               </div>
 
+              {!backupMsg && copiaFallita() && (
+                <div style={{ marginBottom: 14, fontSize: 13, lineHeight: 1.5, color: "#F0883E" }}>L'ultima copia automatica non è riuscita: lo spazio dell'app è pieno. Usa "Salva fuori dal telefono".</div>
+              )}
               {backupMsg && (
                 <div style={{ background: backupMsg.type === "ok" ? "rgba(39,174,96,0.15)" : "rgba(231,76,60,0.15)", border: `1px solid ${backupMsg.type === "ok" ? "rgba(39,174,96,0.5)" : "rgba(231,76,60,0.5)"}`, borderRadius: 14, padding: "13px 15px", marginBottom: 16, fontSize: 13, color: backupMsg.type === "ok" ? "#3FB950" : "#F85149", fontWeight: 600 }}>
                   {backupMsg.text}
@@ -475,7 +475,7 @@ function PowerbuildingApp({ storagePrefix }) {
                     Vuoi creare un backup di sicurezza dei dati attuali prima di ripristinare «{safetyBackupPrompt.name}»?
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    <button onClick={() => { createInternalBackup("Sicurezza · prima del ripristino"); setBackupListTick(t => t + 1); proceedToRestore(); }}
+                    <button onClick={async () => { const c = await createInternalBackup("Sicurezza · prima del ripristino"); setBackupListTick(t => t + 1); if (c.saveFailed) setBackupMsg({ type: "err", text: "La copia di sicurezza non è riuscita: non c'è spazio. Se continui, i dati di adesso si perdono." }); proceedToRestore(); }}
                       style={{ background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 12, padding: "13px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                       Crea Backup e Continua
                     </button>

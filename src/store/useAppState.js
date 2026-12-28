@@ -36,12 +36,6 @@ export function useAppState(storagePrefix) {
   // Imposta il prefisso profilo prima di qualsiasi lettura/scrittura storage.
   // Usato in useEffect per evitare side-effect durante il render (CRITICO-3 fix).
   useEffect(() => { setActivePrefix(storagePrefix); }, [storagePrefix]);
-// I 17 mesocicli storici NON compaiono mai automaticamente: ogni utente vede solo i protocolli
-// che ha generato e confermato lui stesso (salvati in pb_saved_cycles → savedCycles).
-// "freshProfile" resta utile solo per decidere la view iniziale (questionario vs calendario).
-const savedInit = loadLS("pb_saved_cycles", []);
-const BASE_CYCLES = []; // mai i 17 storici hardcoded: ogni profilo parte vuoto
-
 const [view, setView] = useState("calendar");
 // Esposto per l'error boundary: "Torna alla Home" riporta al calendario senza ricaricare.
 useEffect(() => {
@@ -49,29 +43,7 @@ useEffect(() => {
   return () => { if (window.__pbGoHome) delete window.__pbGoHome; };
 }, []);
 
-// Protocolli salvati oltre ai 17 storici (i nuovi protocolli confermati diventano correnti)
-const [savedCycles, setSavedCycles] = useState(savedInit);
-// Protocolli storici nascosti dall'utente (#1-17 sono fissi, nascondibili e ripristinabili).
-const ALL_CYCLES = [...BASE_CYCLES, ...savedCycles];
-const [selectedCycle, setSelectedCycle] = useState(() => {
-  if (savedInit.length) return savedInit[savedInit.length - 1].id;
-  return null; // nessun ciclo salvato → null (mostra questionario)
-});
-const [selectedWeek, setSelectedWeek] = useState(0);
-const [expandedEx, setExpandedEx] = useState(null);
-const [feedback, setFeedback] = useState(() => loadLS("pb_feedback", {
-  squat_amrap: "", bench_amrap: "", dead_amrap: "", pullup_zav_amrap: "", dip_zav_amrap: "", leg_press_amrap: "", hip_thrust_amrap: "",
-  init_squat: "", init_bench: "", init_dead: "", init_pullup_zav: "", init_dip_zav: "", init_leg_press: "", init_hip_thrust: "", init_military: "", tempo_stop: "Meno di un mese", strengthMethod: "none",
-  peso: "", difficulty: 7, feeling: "Normale", miglioramenti: "Non saprei", sonno: "",
-  diff_squat: "Non lo so", diff_bench: "Non lo so", diff_dead: "Non lo so",
-  impegno: 8, sessioni: 4, giorni_sett: ["Lun", "Mar", "Gio", "Ven"], attrezzatura: "Bilanciere,Manubri,Macchine",
-  focus: "Ipertrofia (Squat/Panca/Stacco)", liftStyle: "Squat/Panca/Stacco", metodo: "Powerbuilding – Focus BodyBuilding",
-  dieta: "Massa", carente: "Nessuno", tut: false
-}));
-
 // Editing state
-const [addRir, setAddRir] = useState("");        // RIR scelto per il nuovo esercizio in scheda
-const [confirmDeleteCycle, setConfirmDeleteCycle] = useState(null);
 
 // Profilo utente per gli standard di forza
 const [profile, setProfile] = useState(() => loadLS("pb_profile", { sex: "M", age: 25, weight: 75 }));
@@ -93,13 +65,11 @@ const goToday = () => {
   const d = new Date();
   setCalMonth({ y: d.getFullYear(), m: d.getMonth() });
   setSelectedDay(dayKey(d.getFullYear(), d.getMonth(), d.getDate()));
-  setLogExpanded(null);
 };
 const [calOpen, setCalOpen] = useState(false); // calendario collassato di default: si apre/chiude col pulsante calendario
 const [selectedDay, setSelectedDay] = useState(() => { const d = new Date(); return dayKey(d.getFullYear(), d.getMonth(), d.getDate()); }); // "YYYY-MM-DD", default: oggi
 const [movingDay, setMovingDay] = useState(null);
-  const [logExpanded, setLogExpanded] = useState(null); // esercizio espanso nel log giornaliero // giorno-allenamento da spostare nel calendario
-// popup inserimento serie: { di, ei, kg, reps, sforzo } oppure null
+  // popup inserimento serie: { di, ei, kg, reps, sforzo } oppure null
 const [setPopup, setSetPopup] = useState(null);
 const [exMenu, setExMenu] = useState(null);       // menu ⋮ per esercizio: { dkey, ei }
 const [exPicker, setExPicker] = useState(null);   // selettore esercizio: { mode:"add"|"replace", dkey, ei }
@@ -152,26 +122,19 @@ useEffect(() => {
 
 useEffect(() => { proteggiDati(); }, []);
 
-// Backup automatico giornaliero: una volta al giorno, alla prima apertura (non blocca l'avvio).
+// Backup automatico giornaliero: una volta al giorno, poco dopo la prima apertura.
 useEffect(() => {
-  try {
-    const today = (() => { const d = new Date(); return dayKey(d.getFullYear(), d.getMonth(), d.getDate()); })();
-    const last = rawGet("pb_last_auto_backup");
-    if (last !== today) {
-      createInternalBackup("Automatico · giornaliero");
+  const t = setTimeout(async () => {
+    try {
+      const today = oggiChiave();
+      if (rawGet("pb_last_auto_backup") === today) return;
+      await createInternalBackup("Automatico · giornaliero");
       rawSet("pb_last_auto_backup", today);
-      setBackupListTick(t => t + 1);
-    }
-  } catch {}
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+      setBackupListTick(n => n + 1);
+    } catch { /* si riprova alla prossima apertura */ }
+  }, 1500);
+  return () => clearTimeout(t);
 }, []);
-
-const cycle = ALL_CYCLES.find(c => c.id === selectedCycle) || ALL_CYCLES[ALL_CYCLES.length - 1] || null;
-const currentId = ALL_CYCLES.length ? ALL_CYCLES[ALL_CYCLES.length - 1].id : null;
-// Programma corrente: nessuno finché l'utente non genera e conferma il primo protocollo.
-const [program, setProgram] = useState(() => loadLS("pb_program", null));
-// La scheda mostrata: per i protocolli salvati usa la loro scheda; il protocollo corrente è editabile.
-const savedProgramFor = id => (savedCycles.find(c => c.id === id) || {}).program;
 
 // ── Persistenza automatica sul dispositivo ──
 // Correzione EVAt: le sessioni generate prima della correzione usavano la fascia
@@ -289,15 +252,12 @@ useEffect(() => {
 
 const saveP = (key, value) => { setActivePrefix(storagePrefix); saveLS(key, value); };
 useEffect(() => { saveP("pb_profile", profile); }, [profile]);
-useEffect(() => { saveP("pb_program", program); }, [program]);
-useEffect(() => { saveP("pb_feedback", feedback); }, [feedback]);
 // Il peso del profilo segue l'ultima pesata: calorie, livelli di forza e carichi
 // devono partire tutti dallo stesso numero.
 useEffect(() => {
   const w = latestBodyweight(bwLog, null);
   if (w > 0) setProfile(q => (Number(q.weight) === w ? q : { ...q, weight: w }));
 }, [bwLog]);
-useEffect(() => { saveP("pb_saved_cycles", savedCycles); }, [savedCycles]);
 useEffect(() => { saveP("pb_sessions", sessions); }, [sessions]);
 useEffect(() => { saveP("pb_bw_log", bwLog); }, [bwLog]);
 useEffect(() => { saveP("pb_wod_log", wodLog); }, [wodLog]);
@@ -319,12 +279,6 @@ const SFORZO = { warmup: { color: "#58A6FF", label: "Risc." }, easy: { color: "#
 // amrapTestEntries e buildSessionFromProgramDay sono a livello di modulo (testabili): vedi sopra.
 
 // Pianifica le 4 settimane di un protocollo nel calendario, a partire da startDate, sui giorni scelti
-
-
-
-const latest = ALL_CYCLES[ALL_CYCLES.length - 1] || null;
-
-
 
 // ── EXERCISE EDITING (mantiene serie × reps × RIR invariati) ──
 // ── Stato protocollo attivo ──────────────────────────────────────────────────
@@ -386,8 +340,6 @@ useEffect(() => {
   const oggiKey = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, "0")}-${String(oggi.getDate()).padStart(2, "0")}`;
 
   setSessions(prev => {
-    const rms = { squat: Number(profile?.squat1rm) || 0, bench: Number(profile?.bench1rm) || 0,
-                  dead: Number(profile?.dead1rm) || 0, military: Number(profile?.military1rm) || 0 };
     const sixState = protocolState?.sixRM || {};
     let cambiato = false;
     const next = { ...prev };
@@ -430,24 +382,6 @@ useEffect(() => {
 
 useEffect(() => { saveP("pb_operator_state", operatorState); }, [operatorState]);
 
-// Protocollo SE multi-blocco
-const [seProtocolloState, setSeProtocolloState] = useState(
-  () => loadLS("pb_se_protocollo", null)
-);
-useEffect(() => { saveP("pb_se_protocollo", seProtocolloState); }, [seProtocolloState]);
-
-const startSeProtocollo = (blocco, settimana = 1) => {
-  setSeProtocolloState({ blocco, settimana, dataInizio: oggiChiave() });
-};
-const avanzaSeSettimana = () => {
-  setSeProtocolloState(prev => {
-    if (!prev) return prev;
-    if (prev.settimana < 4) return { ...prev, settimana: prev.settimana + 1 };
-    if (prev.blocco < 7) return { ...prev, blocco: prev.blocco + 1, settimana: 1 };
-    return prev;
-  });
-};
-const resetSeProtocollo = () => setSeProtocolloState(null);
 
 // Piazza le sessioni future del protocollo sul calendario dal punto di ripresa.
 // `sostituisci`: nei giorni già occupati da una seduta generata e mai svolta mette
@@ -515,45 +449,6 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
     }
     return next;
   });
-  // Se l'utente ha inserito i 1RM nell'onboarding e non esistono ancora cicli salvati,
-  // crea automaticamente un ciclo iniziale così ProgressView mostra subito i dati.
-  const sq = Number(profile?.squat1rm) || 0;
-  const bp = Number(profile?.bench1rm) || 0;
-  const dl = Number(profile?.dead1rm) || 0;
-  if ((sq > 0 || bp > 0 || dl > 0)) {
-    setSavedCycles(prev => {
-      // Aggiorna il ciclo esistente se già presente con i nuovi 1RM, oppure crea il primo
-      if (prev.length > 0) {
-        // Aggiorna solo se i valori del profilo sono maggiori (non degrada dati storici)
-        return prev.map((c, i) => i === prev.length - 1 ? {
-          ...c,
-          squat1rm: sq > 0 ? Math.max(c.squat1rm || 0, sq) : (c.squat1rm || 0),
-          bench1rm: bp > 0 ? Math.max(c.bench1rm || 0, bp) : (c.bench1rm || 0),
-          dead1rm:  dl > 0 ? Math.max(c.dead1rm  || 0, dl) : (c.dead1rm  || 0),
-          pullupZav1rm: Math.max(c.pullupZav1rm || 0, Number(profile?.pullupZav1rm) || 0),
-          dipZav1rm:    Math.max(c.dipZav1rm    || 0, Number(profile?.dipZav1rm)    || 0),
-          military1rm:  Math.max(c.military1rm  || 0, Number(profile?.military1rm)  || 0),
-        } : c);
-      }
-      // Nessun ciclo esistente: crea il ciclo #1 con i 1RM del profilo
-      const newCycle = {
-        id: `cycle_init_${Date.now()}`,
-        num: 1,
-        date: oggi,
-        type: protocollo.id === "3" ? "Strength" : "Hypertrophy",
-        squat1rm: sq,
-        bench1rm: bp,
-        dead1rm:  dl,
-        pullupZav1rm: Number(profile?.pullupZav1rm) || 0,
-        dipZav1rm:    Number(profile?.dipZav1rm)    || 0,
-        military1rm:  Number(profile?.military1rm)  || 0,
-        legPress1rm:  0,
-        hipThrust1rm: 0,
-        protocolloId: protocollo.id,
-      };
-      return [newCycle];
-    });
-  }
   const stato = {
     protocolloId: protocollo.id,
     giorni,
@@ -799,7 +694,6 @@ const cancellaProtocollo = () => {
     setSessions(prev => applySessionMove(prev, from, to));
     setSelectedDay(to);
     setMovingDay(null);
-    setLogExpanded(null);
   };
   // === logCardio ===
   const logCardio = (input, dateKey = todayKeyNow()) => {
@@ -923,18 +817,6 @@ const cancellaProtocollo = () => {
     setFoodLog(giorni); setPianoPasti(giorni);
     setRecipes(prev => prev.map(r => ({ ...r, ingredienti: cambia(r.ingredienti || []) })));
   };
-  const addMyFood = (cibo) => {
-    const nome = (cibo.nome || "").trim();
-    if (!nome) return false;
-    setMyFoods(prev => [...prev, {
-      id: "mf_" + Date.now() + "_" + Math.floor(Math.random() * 1e6),
-      nome, qta: (cibo.qta || "").trim(),
-      kcal: Number(cibo.kcal) || 0, carb: Number(cibo.carb) || 0,
-      prot: Number(cibo.prot) || 0, gras: Number(cibo.gras) || 0,
-    }]);
-    return true;
-  };
-
   // === Ricette ===
   // Una ricetta è un insieme di ingredienti diviso in porzioni: aggiungendola
   // al diario si conteggia una porzione, non l'intera preparazione.
@@ -1060,39 +942,6 @@ const cancellaProtocollo = () => {
       return { ...prev, [key]: recalcSession(base) };
     });
   };
-  // === addHicToDay ===
-  const addHicToDay = (key, workout, versione) => {
-    setSessions(prev => {
-      const base = prev[key] ? deepClone(prev[key]) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
-      base.sessione.push({
-        nome: workout.nome, lift: null, rec: "", rir: "", serie: [],
-        hicData: {
-          hicId: workout.id, categoria: workout.categoria, schema: workout.schema || [],
-          versione: versione ? versione.id : "classica",
-          versioneLabel: versione ? versione.label : "Classica",
-          versioneTesto: versione ? versione.testo : null,
-        },
-      });
-      return { ...prev, [key]: recalcSession(base) };
-    });
-  };
-  // === addEnduranceToDay ===
-  const addEnduranceToDay = (key, sessione, versione) => {
-    setSessions(prev => {
-      const base = prev[key] ? deepClone(prev[key]) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
-      base.sessione.push({
-        nome: sessione.nome, lift: null, rec: "", rir: "", serie: [],
-        enduranceData: {
-          enduranceId: sessione.id,
-          schema: (sessione.dettaglio && sessione.dettaglio.schema) || [],
-          versione: versione ? versione.id : "classica",
-          versioneLabel: versione ? versione.label : "Classica",
-          versioneTesto: versione ? versione.testo : null,
-        },
-      });
-      return { ...prev, [key]: recalcSession(base) };
-    });
-  };
   // === addConditioningToDay ===
   const daCircuito = (workout, versione) => ({
     nome: workout.nome, lift: null, rec: "", rir: "", serie: [],
@@ -1127,22 +976,6 @@ const cancellaProtocollo = () => {
     }
     return { ...prev, [key]: recalcSession(base) };
   });
-  // === addSeToDay ===
-  const addSeToDay = (key, cluster) => {
-    setSessions(prev => {
-      const base = prev[key] ? deepClone(prev[key]) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
-      base.sessione.push({
-        nome: cluster.nome, lift: null, rec: "", rir: "", serie: [],
-        seData: {
-          clusterId: cluster.id,
-          clusterLabel: cluster.nome,
-          esercizi: cluster.esercizi,
-          colore: cluster.colore,
-        },
-      });
-      return { ...prev, [key]: recalcSession(base) };
-    });
-  };
   // === addWodToDay ===
   const addWodToDay = (key, wod, scaling) => {
     setSessions(prev => {
@@ -1229,13 +1062,6 @@ const cancellaProtocollo = () => {
     setSessions(prev => { const next = { ...prev }; delete next[key]; return next; });
   };
 
-  const addFreeSession = (dateKey) => {
-    setSessions(prev => ({
-      ...prev,
-      [dateKey]: { sessione: [], groups: [], exs: 0, sets: 0, kg: 0, fromProtocol: false },
-    }));
-  };
-
   const logBw = (dateKey, kg) => {
     if (!kg || isNaN(Number(kg))) return;
     setBwLog(prev => ({ ...prev, [dateKey]: { kg: Number(kg), ts: Date.now() } }));
@@ -1309,11 +1135,6 @@ const cancellaProtocollo = () => {
     });
   };
 
-  const logWod = (dateKey, wod, scaling, result) => {
-    const entry = { id: "wod_" + Date.now(), wodId: wod.id, nome: wod.nome, scaling, result: result || null, ts: Date.now() };
-    setWodLog(prev => ({ ...prev, [dateKey]: [...(prev[dateKey] || []), entry] }));
-  };
-
   // Risultato di un WOD svolto col Timer standalone. Stesso formato di
   // saveWodResult (risultato { tipo:"time"|"rounds", ... }): un WOD per giorno,
   // il nuovo risultato sostituisce il precedente. Aggiorna anche wodData nel diario.
@@ -1349,52 +1170,38 @@ const cancellaProtocollo = () => {
   return {
     // Navigazione
     view, setView,
-    // Cicli e progressi
-    savedCycles, setSavedCycles, ALL_CYCLES, selectedCycle, setSelectedCycle,
-    selectedWeek, setSelectedWeek, expandedEx, setExpandedEx,
-    cycle, currentId, latest,
-    // Feedback questionario
-    feedback, setFeedback,
-    // Editing scheda
-
-    addRir, setAddRir, confirmDeleteCycle, setConfirmDeleteCycle,
     // Profilo
     profile, setProfile,
     // Sessioni e diario
-    sessions, setSessions, bwLog, setBwLog,
+    sessions, setSessions, bwLog,
     salvaCardioEsercizio, cardioModal, setCardioModal, cardioDraft, setCardioDraft,
     calMonth, setCalMonth, goToday,
     calOpen, setCalOpen,
     selectedDay, setSelectedDay,
     movingDay, setMovingDay,
-    logExpanded, setLogExpanded,
     setPopup, setSetPopup, exMenu, setExMenu, exPicker, setExPicker,
     lastTimeView, setLastTimeView, exNote, setExNote, copyFrom, setCopyFrom,
-    conditioningModal, setConditioningModal, wodLog, setWodLog, cardioLog, setCardioLog,
+    conditioningModal, setConditioningModal, wodLog, setWodLog, cardioLog,
     timerWodLog, logTimerWod, removeTimerWod, logWodResult, timerDkey, setTimerDkey,
     foodLog, myFoods, nutriGoals, setNutriGoals, addFood, removeFood, removeMyFood, setRiepilogoGiorno,
     pianoPasti, setPianoPasti, programmaPasti, togliPrevisti, mangiatiPrevisti, rimettiFood, rinominaCibo,
-    updateMyFood, addMyFood, recipes, saveRecipe, removeRecipe, updateFoodQta,
+    updateMyFood, recipes, saveRecipe, removeRecipe, updateFoodQta,
     waistLog, logVita, copiaGiornoCibo,
     // Backup
     showBackup, setShowBackup, backupMsg, setBackupMsg,
     restoreConfirm, setRestoreConfirm, safetyBackupPrompt, setSafetyBackupPrompt,
     resetConfirm, setResetConfirm, backupListTick, setBackupListTick, backupScrollRef,
-    // Programma
-    program, setProgram, savedProgramFor,
-    saveP,
     // Protocollo attivo
-    protocolState, setProtocolState,
+    protocolState,
     pianificaProtocollo, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
     // Program editing helpers (need state closure)
     SFORZO,
     // Session action handlers
-    todayKeyNow, updateSet, topSetOf, addSetToEx, removeSet, moveSession,
+    todayKeyNow, updateSet, addSetToEx, removeSet, moveSession,
     logCardio, updateCardio, removeCardio, setExerciseComment, toggleSuperset, addExerciseToDay,
-    addHicToDay, addEnduranceToDay, addConditioningToDay, addSeToDay, addWodToDay, copyExercisesFromDay, replaceDayExercise, removeDayExercise,
-    removeSession, addFreeSession, reorderDayExercises, logBw, pesoAMano, logWod, removeWod, setSixRM,
+    addConditioningToDay, addWodToDay, copyExercisesFromDay, replaceDayExercise, removeDayExercise,
+    removeSession, reorderDayExercises, logBw, pesoAMano, removeWod, setSixRM,
     operatorState, setOperatorState,
-    seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo,
     mieiCircuiti, salvaCircuito, eliminaCircuito, traguardi, setTraguardi, ricevuto, setRicevuto, importaSeduta, importaDieta, circuitoBozza, setCircuitoBozza,
     mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,
   };

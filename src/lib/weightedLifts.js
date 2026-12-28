@@ -36,22 +36,20 @@ export function latestBodyweight(bwLog, profile) {
 // Peso corporeo che si aveva in un certo giorno: l'ultima pesata fino ad allora,
 // altrimenti la prima dopo, altrimenti il profilo. Una trazione di due mesi fa ha
 // spostato il corpo di due mesi fa: sommarle il peso di oggi falsa il massimale.
-export function bodyweightAt(bwLog, profile, dateKey) {
-  const kg = k => Number(bwLog[k]?.kg) || 0;
-  const keys = Object.keys(bwLog || {}).filter(k => kg(k) > 0).sort();
-  if (!keys.length) return latestBodyweight(null, profile);
-  return kg(keys.filter(k => k <= dateKey).at(-1) || keys[0]);
+// Si chiede una volta per ogni seduta del diario: l'elenco delle pesate si ordina una
+// volta sola per diario del peso, non a ogni domanda.
+const ordinate = new WeakMap();
+function pesate(bwLog) {
+  let v = ordinate.get(bwLog);
+  if (!v) ordinate.set(bwLog, v = Object.keys(bwLog).filter(k => Number(bwLog[k]?.kg) > 0).sort());
+  return v;
 }
-
-// 1RM totale (corpo + zavorra) da una serie zavorrata realmente eseguita.
-// zavorraKg può essere 0 (corpo libero). Ritorna null se input non valido.
-export function totalOneRepMax(bodyweightKg, zavorraKg, reps) {
-  const bw = Number(bodyweightKg) || 0;
-  const zav = Number(zavorraKg) || 0;
-  const r = Number(reps) || 0;
-  if (bw <= 0 || r <= 0) return null;
-  const total = bw + zav;
-  return total * (1 + r / 30); // Epley sul carico totale
+export function bodyweightAt(bwLog, profile, dateKey) {
+  const keys = bwLog && typeof bwLog === 'object' ? pesate(bwLog) : [];
+  if (!keys.length) return latestBodyweight(null, profile);
+  let giu = 0, su = keys.length;              // la prima pesata dopo quel giorno
+  while (giu < su) { const m = (giu + su) >> 1; if (keys[m] <= dateKey) giu = m + 1; else su = m; }
+  return Number(bwLog[keys[Math.max(0, giu - 1)]].kg);
 }
 
 // Carico totale bersaglio per una percentuale del 1RM totale.
