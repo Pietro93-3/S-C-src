@@ -168,6 +168,10 @@ src/
 - **Traguardi** (`lib/traguardi.js`, `pb_traguardi`): si salva cosa si vuole, a che punto si è lo dicono i dati. **Il tuo anno**
   (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
 - **I tuoi soliti** (`lib/soliti.js`): in cima a ogni gruppo nella scelta esercizi. Si calcolano dai giorni svolti degli ultimi 90, non si salvano.
+- **L'app resta aperta per giorni, e anche in due finestre** (`useAppState.js`): dopo un'ora di pausa in un giorno nuovo si torna su oggi
+  (non subito a mezzanotte: c'è chi si allena). L'evento `storage` prende quello che ha salvato l'altra finestra: una nuova chiave `pb_`
+  tenuta nello stato va aggiunta a quell'elenco, o l'altra la cancella.
+- **I totali di una seduta** vengono da `totaliSeduta` / `sessionsToArray`, mai da `sess.kg`: con le serie spuntate di un protocollo resta a zero.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
   (classe `tocco`), non si conta sul fatto che su Android funzioni.
 - **Test dei massimali** (`lib/testMassimale.js`, `TestMaxView`): in corso sta in `pb_test_max`. Finisce nel diario come serie normali;

@@ -49,7 +49,7 @@ export function recalcSession(sess) {
   if (!sess?.sessione) return sess;
   sess.sessione.forEach(ex => {
     let exLogged = false;
-    ex.serie.forEach(s => {
+    (ex.serie || []).forEach(s => {
       const hasLoad = s.kg != null && s.kg !== "" && s.reps != null && s.reps !== "";
       const hasReps = s.reps != null && s.reps !== "";
       const hasTime = s.sec != null && s.sec !== "";
@@ -71,6 +71,16 @@ export function recalcSession(sess) {
     if (ex.gruppo) groups.add(ex.gruppo);
   });
   return { ...sess, exs: sess.sessione.length, sets, kg: Math.round(kg), groups: [...groups] };
+}
+
+// I totali di quello che si è fatto davvero. Finché non si è segnato niente (o il giorno
+// deve ancora arrivare) valgono quelli in programma. Non si leggono da sess.kg: spuntando
+// le serie di un protocollo, che ha già i carichi scritti, quel numero restava a zero.
+export function totaliSeduta(sess, futuro = false) {
+  const fatte = recalcSession({ ...sess, sessione: (sess?.sessione || []).map(ex => ({ ...ex, serie: (ex.serie || []).filter(s => serieSvolta(s, ex, sess)) })) });
+  if (futuro || !fatte.sets) return recalcSession({ ...sess, sessione: sess?.sessione || [] });
+  // Un esercizio saltato non si conta; un circuito, che serie non ne ha, sì
+  return { ...fatte, exs: fatte.sessione.filter((ex, i) => ex.serie.length || !sess.sessione[i].serie?.length).length };
 }
 
 // Ultima volta che un esercizio è stato eseguito prima di una certa data: solo le

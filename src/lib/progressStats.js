@@ -41,12 +41,10 @@ export function sessionsToArray(sessions = {}) {
       if (!sesioneEseguita.some(ex => ex.finisher?.fatti > 0 || ex.serie.some(sr => Number(sr.kg) > 0))) continue;
       result.push({ date, ...s, sessione: sesioneEseguita });
     } else {
-      let saltate = false;
       const sessione = s.sessione.map(ex => {
         if (!Array.isArray(ex.serie)) return ex;
         const serie = ex.serie.filter(sr => serieSvolta(sr, ex, s));
         if (serie.length === ex.serie.length) return ex;
-        saltate = true;
         return { ...ex, serie };
       });
       // Un circuito di condizionamento non ha serie da spuntare: lo schema È il
@@ -54,7 +52,8 @@ export function sessionsToArray(sessions = {}) {
       // spariva dalle statistiche e l'addome risultava "mai allenato".
       const haCircuito = sessione.some(ex => ex.condData?.schema?.length);
       if (!haCircuito && !sessione.some(ex => Array.isArray(ex.serie) && ex.serie.some(serieDaContare))) continue;
-      result.push({ date, ...(saltate ? recalcSession({ ...s, sessione }) : s) });
+      // Sempre ricontati: spuntare le serie di un protocollo non aggiorna i kg salvati
+      result.push({ date, ...recalcSession({ ...s, sessione }) });
     }
   }
   return result.sort((a, b) => a.date.localeCompare(b.date));

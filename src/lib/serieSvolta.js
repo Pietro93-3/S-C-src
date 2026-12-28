@@ -10,6 +10,10 @@
 // `daFare` vince su tutto: è la serie appena aggiunta o copiata (kg e ripetizioni
 // li ha messi l'app), quella a cui si è tolta la spunta, o preparata in anticipo
 // per un giorno futuro. Lo toglie updateSet appena la serie si fa davvero.
+// Oltre, è un errore di battitura: un "99999" diventava record e carico di riferimento per un mese
+export const MASSIMI_SERIE = { kg: 1000, reps: 1000, sec: 7200 };
+export const assurdo = (campo, v) => Number(v) > MASSIMI_SERIE[campo];
+
 export function serieSvolta(s, ex, sess) {
   if (s.daFare) return false;
   if (s.ts || s.eseguita || s.sforzo || (s.rir !== "" && s.rir != null)) return true;

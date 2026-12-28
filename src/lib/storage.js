@@ -50,10 +50,11 @@ export function loadLS(key, fallback) {
   }
 }
 
-// Flag globale: true se almeno un salvataggio ha dovuto degradare in memoria.
-// La UI lo legge per avvisare l'utente di esportare un backup.
-export let STORAGE_DEGRADED = false;
-export function isStorageDegraded() { return STORAGE_DEGRADED; }
+// Le chiavi che non sono riuscite a salvarsi: vivono solo in memoria, e finché ce n'è
+// una la UI avvisa di esportare un backup. L'avviso si sveglia con l'evento.
+const nonSalvate = new Set();
+export function isStorageDegraded() { return nonSalvate.size > 0; }
+const dillo = () => { try { window.dispatchEvent(new Event("sc-spazio")); } catch { /* fuori dal browser */ } };
 
 // Scrive, e se lo spazio è finito sacrifica le copie interne più vecchie: i dati
 // di oggi valgono più di un backup di sei giorni fa. L'ultima copia resta.
@@ -72,8 +73,16 @@ export function saveLS(key, value) {
     scriviFacendoPosto(k, JSON.stringify(value));
   } catch {
     MEM_FALLBACK[k] = value;
-    STORAGE_DEGRADED = true;
+    if (!nonSalvate.has(k)) { nonSalvate.add(k); dillo(); }
+    return;
   }
+  if (!nonSalvate.size) return;
+  // Si è liberato spazio: si riprova anche quello rimasto indietro
+  nonSalvate.delete(k);
+  for (const x of [...nonSalvate]) {
+    try { window.localStorage.setItem(x, JSON.stringify(MEM_FALLBACK[x])); nonSalvate.delete(x); } catch { break; }
+  }
+  if (!nonSalvate.size) dillo();
 }
 
 // ── Accesso grezzo (backup: tutte le chiavi, tutti i profili) ─────────────────
@@ -138,6 +147,8 @@ export function deviceInfo() {
 export function buildBackup() {
   const data = {};
   rawKeys().forEach(k => { if (k !== INTERNAL_BACKUPS_KEY && isAppBackupKey(k)) data[k] = rawGet(k); });
+  // A memoria piena il più recente non è sul telefono: la copia da esportare deve averlo
+  for (const k of nonSalvate) data[k] = MEM_FALLBACK[k];
   return {
     app: "powerbuilding-ai",
     version: 1,
@@ -219,7 +230,10 @@ export function formatBackupSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const dimenticaNonSalvate = () => { nonSalvate.clear(); for (const k in MEM_FALLBACK) delete MEM_FALLBACK[k]; dillo(); };
+
 export function resetAppToFreshProfile() {
+  dimenticaNonSalvate();
   rawKeys().forEach(k => { if (k !== INTERNAL_BACKUPS_KEY && isAppBackupKey(k)) rawRemove(k); });
 }
 
@@ -250,6 +264,7 @@ export function restoreBackup(obj) {
     rawKeys().forEach(k => { if (k !== INTERNAL_BACKUPS_KEY && isAppBackupKey(k)) rawRemove(k); });
     // rawSet non segnala gli errori: qui servono, o un ripristino a metà passa per riuscito
     entries.forEach(([k, v]) => scriviFacendoPosto(k, JSON.stringify(v)));
+    dimenticaNonSalvate();
   } catch {
     // Il ripristino è fallito a metà: proviamo a riportare i dati precedenti dallo snapshot.
     // Se anche QUESTO fallisce, l'utente deve saperlo — non possiamo promettere una sicurezza che non c'è.

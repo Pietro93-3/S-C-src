@@ -6,7 +6,7 @@ import { programma, pulisciPiano, stacca } from "../lib/programmaPasti.js";
 import { proteggiDati } from "../lib/salvataggio.js";
 import { useState, useEffect, useRef } from "react";
 import {
-  loadLS, saveLS, setActivePrefix, rawGet, rawSet,
+  loadLS, saveLS, setActivePrefix, rawGet, rawSet, nsKey,
   createInternalBackup, deepClone, newSerieId,
 } from "../lib/storage.js";
 import { getProtocollo, registraProtocolli } from "../data/protocols.js";
@@ -17,14 +17,14 @@ import { generaSlotCalendario, buildSessioneProtocollo, normalizeCardio, applySe
 import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/metodoEvat.js";
 import { carichi605 } from "../lib/metodo605.js";
 import { riscalaVoce } from "../lib/nutrizione.js";
-import { MICRO_IDS } from "../lib/micronutrienti.js";
+import { MICRO_IDS, soloMicro } from "../lib/micronutrienti.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { latestBodyweight, isWeightedLift, zavorraFromTotal } from "../lib/weightedLifts.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { compilaProtocollo } from "../lib/metodi.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
-import { serieSvolta } from "../lib/serieSvolta.js";
+import { serieSvolta, assurdo } from "../lib/serieSvolta.js";
 import { versioni } from "../lib/versioni.js";
 import { liftOf } from "../lib/liftOf.js";
 import { eFinisher, giriDalTimer } from "../lib/finisher.js";
@@ -66,6 +66,24 @@ const goToday = () => {
   setCalMonth({ y: d.getFullYear(), m: d.getMonth() });
   setSelectedDay(dayKey(d.getFullYear(), d.getMonth(), d.getDate()));
 };
+// L'app resta viva per giorni: ripresa il mattino dopo mostrava ancora ieri, e l'allenamento
+// finiva nel giorno sbagliato. Serve una pausa vera (un'ora), o chi si allena a cavallo della
+// mezzanotte verrebbe spostato fra una serie e l'altra.
+const [giornoAperto, setGiornoAperto] = useState(oggiChiave);
+useEffect(() => {
+  let via = null;
+  const cambia = () => {
+    if (document.visibilityState === "hidden") { via = Date.now(); return; }
+    const oggi = oggiChiave(), pausa = via && Date.now() - via;
+    via = null;
+    if (oggi === giornoAperto || !(pausa >= 3600000)) return;
+    setGiornoAperto(oggi);
+    setSelectedDay(k => (k === giornoAperto ? oggi : k));
+    setCalMonth(m => { const [y, mm] = oggi.split("-").map(Number); return m.y === Number(giornoAperto.slice(0, 4)) && m.m === Number(giornoAperto.slice(5, 7)) - 1 ? { y, m: mm - 1 } : m; });
+  };
+  document.addEventListener("visibilitychange", cambia);
+  return () => document.removeEventListener("visibilitychange", cambia);
+}, [giornoAperto]);
 const [calOpen, setCalOpen] = useState(false); // calendario collassato di default: si apre/chiude col pulsante calendario
 const [selectedDay, setSelectedDay] = useState(() => { const d = new Date(); return dayKey(d.getFullYear(), d.getMonth(), d.getDate()); }); // "YYYY-MM-DD", default: oggi
 const [movingDay, setMovingDay] = useState(null);
@@ -134,7 +152,7 @@ useEffect(() => {
     } catch { /* si riprova alla prossima apertura */ }
   }, 1500);
   return () => clearTimeout(t);
-}, []);
+}, [giornoAperto]);
 
 // ── Persistenza automatica sul dispositivo ──
 // Correzione EVAt: le sessioni generate prima della correzione usavano la fascia
@@ -315,6 +333,24 @@ const salvaCircuito = dati => {
 // I traguardi (lib/traguardi.js) e un allenamento arrivato da un link
 const [traguardi, setTraguardi] = useState(() => loadLS("pb_traguardi", []));
 useEffect(() => { saveP("pb_traguardi", traguardi); }, [traguardi]);
+// La stessa app aperta due volte (icona e Chrome, dopo un link): ognuna salvava tutto il suo
+// stato e cancellava quello scritto dall'altra. Qui si prende il nuovo appena l'altra salva.
+// Una chiave tolta si ignora: è un ripristino a metà, il valore vero arriva subito dopo.
+useEffect(() => {
+  const chi = {
+    pb_profile: setProfile, pb_sessions: setSessions, pb_bw_log: setBwLog, pb_wod_log: setWodLog, pb_food_log: setFoodLog,
+    pb_piano_pasti: setPianoPasti, pb_my_foods: setMyFoods, pb_nutri_goals: setNutriGoals, pb_recipes: setRecipes, pb_waist_log: setWaistLog,
+    pb_cardio_log: setCardioLog, pb_timerwod_log: setTimerWodLog, pb_protocol_state: setProtocolState, pb_operator_state: setOperatorState_,
+    pb_miei_protocolli: setMieiProtocolli, pb_miei_circuiti: setMieiCircuiti, pb_traguardi: setTraguardi,
+  };
+  const arriva = e => {
+    const k = Object.keys(chi).find(x => nsKey(x) === e.key);
+    if (!k || e.newValue == null) return;
+    try { const v = JSON.parse(e.newValue); chi[k](prev => (JSON.stringify(prev) === e.newValue ? prev : v)); } catch { /* scrittura illeggibile: resta la nostra */ }
+  };
+  window.addEventListener("storage", arriva);
+  return () => window.removeEventListener("storage", arriva);
+}, []);
 const [ricevuto, setRicevuto] = useState(null);
 const eliminaCircuito = id => setMieiCircuiti(prev => prev.filter(x => x.id !== id));
 const salvaProtocollo = (p) => setMieiProtocolli(prev =>
@@ -550,6 +586,9 @@ const cancellaProtocollo = () => {
   // `id`: la serie che si crede di scrivere. Chi salva mentre sparisce dallo schermo
   // può arrivare quando gli indici sono già scalati: se non è più lei, si ignora.
   const updateSet = (key, ei, si, patch, id) => {
+    const buone = Object.entries(patch).filter(([k, v]) => !assurdo(k, v));
+    if (!buone.length) return;
+    patch = Object.fromEntries(buone);
     const altra = g => id && g?.sessione?.[ei]?.serie?.[si]?._id !== id;
     if (altra(sessions[key])) return;
     setSessions(prev => {
@@ -772,7 +811,11 @@ const cancellaProtocollo = () => {
   const updateFoodQta = (dateKey, id, nuovaQta) => {
     setFoodLog(prev => ({
       ...prev,
-      [dateKey]: (prev[dateKey] || []).map(v => v.id === id ? riscalaVoce(v, nuovaQta) : v),
+      [dateKey]: (prev[dateKey] || []).map(v => {
+        if (v.id !== id) return v;
+        const n = riscalaVoce(v, nuovaQta);
+        return n.kcal > 20000 ? v : n; // uno zero di troppo: resta com'era
+      }),
     }));
   };
 
@@ -831,6 +874,7 @@ const cancellaProtocollo = () => {
         nome: (i.nome || "").trim(), qta: (i.qta || "").trim(),
         kcal: Number(i.kcal) || 0, carb: Number(i.carb) || 0,
         prot: Number(i.prot) || 0, gras: Number(i.gras) || 0,
+        ...soloMicro(i),
       })),
     };
     setRecipes(prev => prev.some(x => x.id === r.id) ? prev.map(x => x.id === r.id ? r : x) : [...prev, r]);
@@ -1021,7 +1065,8 @@ const cancellaProtocollo = () => {
       // valori privi di senso (es. 80kg ereditati dalla panca finiti sulle croci). Li azzero, mantenendo
       // le reps come prescrizione di volume. Se le serie erano ancora vuote, è un no-op innocuo.
       if (Array.isArray(ex.serie)) {
-        ex.serie = ex.serie.map(s => ({ ...s, kg: "", sforzo: undefined, rir: undefined }));
+        // E tornano da fare: con la spunta di prima il movimento nuovo risultava già svolto.
+        ex.serie = ex.serie.map(({ ts, eseguita, sec, ...s }) => ({ ...s, kg: "", sforzo: undefined, rir: undefined, daFare: true })); // eslint-disable-line no-unused-vars
       }
       return { ...prev, [key]: recalcSession(sess) };
     });

@@ -337,7 +337,7 @@ function PowerbuildingApp({ storagePrefix }) {
       // figlio a height:100% coincide esattamente con l'area visibile.
       ...(view === "nutrizione" ? { height: "100dvh", boxSizing: "border-box" } : null),
     }}>
-      <StorageWarningBanner />
+      {view !== "calendar" && <StorageWarningBanner />}
       {view === "dashboard" && <Dashboard />}
       {view === "calendar" && <CalendarView />}
       {view === "conditioning" && <ConditioningView />}

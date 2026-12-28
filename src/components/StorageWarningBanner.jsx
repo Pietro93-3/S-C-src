@@ -1,8 +1,16 @@
 // ─── STORAGEWARNINGBANNER ───────────────────────────────────────────────────────────
+import { useEffect, useState } from "react";
 import { isStorageDegraded } from "../lib/storage.js";
 
 
   export function StorageWarningBanner() {
+ // I salvataggi avvengono dopo il disegno: senza l'evento l'avviso usciva al tocco dopo
+ const [, ridisegna] = useState(0);
+ useEffect(() => {
+   const f = () => ridisegna(n => n + 1);
+   window.addEventListener("sc-spazio", f);
+   return () => window.removeEventListener("sc-spazio", f);
+ }, []);
 
  if (!isStorageDegraded()) return null;
  return (

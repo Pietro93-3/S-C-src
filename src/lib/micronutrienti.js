@@ -63,6 +63,8 @@ export const MICRONUTRIENTI = [
 ];
 
 export const MICRO_IDS = MICRONUTRIENTI.map(m => m.id);
+// I soli micronutrienti valorizzati di una voce, da portare dietro copiandola
+export const soloMicro = v => Object.fromEntries(MICRO_IDS.filter(id => Number(v?.[id]) > 0).map(id => [id, Number(v[id])]));
 export const getMicro = id => MICRONUTRIENTI.find(m => m.id === id) || null;
 export const microDelGruppo = g => MICRONUTRIENTI.filter(m => m.gruppo === g);
 

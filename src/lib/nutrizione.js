@@ -89,9 +89,15 @@ export const PASTI_DEFAULT = ["Colazione", "Pranzo", "Cena", "Spuntino"];
 export function totaliRicetta(ricetta) {
   const t = totaliVoci(ricetta?.ingredienti || []);
   const p = Math.max(1, Number(ricetta?.porzioni) || 1);
+  // Fibre, sale, vitamine: solo quelle scritte in almeno un ingrediente
+  const micro = {};
+  for (const id of MICRO_IDS) {
+    const n = (ricetta?.ingredienti || []).reduce((s, i) => s + (Number(i[id]) || 0), 0);
+    if (n > 0) micro[id] = Math.round(n / p * 100) / 100;
+  }
   return {
     totale: t,
-    perPorzione: { kcal: Math.round(t.kcal / p), carb: r1(t.carb / p), prot: r1(t.prot / p), gras: r1(t.gras / p) },
+    perPorzione: { kcal: Math.round(t.kcal / p), carb: r1(t.carb / p), prot: r1(t.prot / p), gras: r1(t.gras / p), ...micro },
   };
 }
 

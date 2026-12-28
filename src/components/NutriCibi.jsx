@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
 import { IconPlus, IconClose } from "./icons.jsx";
 import { totaliVoci, r0, r1 } from "../lib/nutrizione.js";
+import { soloMicro } from "../lib/micronutrienti.js";
 
 const LIME = "#CFEF32", C_CARB = "#2BC4A3", C_PROT = "#5B8DFF", C_GRAS = "#E98B5B";
 const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
@@ -82,7 +83,7 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onElimina, onClose })
             {mostraLibreria && (
               <div style={{ maxHeight: 160, overflowY: "auto", marginBottom: 12, ...card }}>
                 {myFoods.map(mf => (
-                  <button key={mf.id} onClick={() => aggiungiIng({ nome: mf.nome, qta: mf.qta, kcal: mf.kcal, carb: mf.carb, prot: mf.prot, gras: mf.gras })}
+                  <button key={mf.id} onClick={() => aggiungiIng({ nome: mf.nome, qta: mf.qta, kcal: mf.kcal, carb: mf.carb, prot: mf.prot, gras: mf.gras, ...soloMicro(mf) })}
                     style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, padding: "8px 11px", background: "transparent", border: "none", borderBottom: "1px solid #1a1a1d", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, color: "#F2F3F5" }}>{mf.nome}</div>

@@ -1,4 +1,5 @@
 // ─── INLINESETCARD ───────────────────────────────────────────────────────────
+import { assurdo } from "../lib/serieSvolta.js";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -51,9 +52,9 @@ import { useAppContext } from "../store/AppContext.jsx";
    const n = Number(v);
    return Number.isFinite(n) ? n : null; // null = input non valido, da ignorare
  };
- const commitKg = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(kgL); if (n !== null && n > 0) updateSet(dkey, ei, si, { kg: n }); else if (n !== null && n <= 0) setKgL(""); else if (kgL.trim() === "") updateSet(dkey, ei, si, { kg: "" }); };
- const commitReps = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(repsL); if (n !== null && n > 0) updateSet(dkey, ei, si, { reps: Math.round(n) }); else if (n !== null && n <= 0) setRepsL(""); };
- const commitSec = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(secL); if (n !== null && n > 0) updateSet(dkey, ei, si, { sec: Math.round(n) }); else if (n !== null && n <= 0) setSecL(""); else if (secL.trim() === "") updateSet(dkey, ei, si, { sec: "" }); };
+ const commitKg = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(kgL); if (assurdo("kg", n)) setKgL(s.kg == null ? "" : String(s.kg)); else if (n !== null && n > 0) updateSet(dkey, ei, si, { kg: n }); else if (n !== null && n <= 0) setKgL(""); else if (kgL.trim() === "") updateSet(dkey, ei, si, { kg: "" }); };
+ const commitReps = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(repsL); if (assurdo("reps", n)) setRepsL(s.reps == null ? "" : String(s.reps)); else if (n !== null && n > 0) updateSet(dkey, ei, si, { reps: Math.round(n) }); else if (n !== null && n <= 0) setRepsL(""); };
+ const commitSec = () => { if (!toccato.current) return; if (!done) appenaScritta.current = Date.now(); const n = parseNum(secL); if (assurdo("sec", n)) setSecL(s.sec == null ? "" : String(s.sec)); else if (n !== null && n > 0) updateSet(dkey, ei, si, { sec: Math.round(n) }); else if (n !== null && n <= 0) setSecL(""); else if (secL.trim() === "") updateSet(dkey, ei, si, { sec: "" }); };
  // Prima di azioni che toccano il diario (e quindi forzano la risincronizzazione del componente),
  // committo i valori inline ancora in stato locale, altrimenti la digitazione non salvata va persa.
  const flushPending = () => {
@@ -64,9 +65,9 @@ import { useAppContext } from "../store/AppContext.jsx";
    // uscirne perché le serie precompilate prendessero il timbro di svolte.
    const diverso = (n, salvato) => salvato === "" || salvato == null || n !== Number(salvato);
    // Stesso filtro di commitKg/commitReps/commitSec: valori <= 0 vengono scartati, mai persistiti.
-   if (nk !== null && nk > 0 && diverso(nk, s.kg)) patch.kg = nk; else if (kgL.trim() === "" && s.kg !== "" && s.kg != null) patch.kg = "";
-   if (nr !== null && nr > 0 && diverso(nr, s.reps)) patch.reps = Math.round(nr);
-   if (ns !== null && ns > 0 && diverso(ns, s.sec)) patch.sec = Math.round(ns); else if (secL.trim() === "" && s.sec !== "" && s.sec != null) patch.sec = "";
+   if (nk !== null && nk > 0 && !assurdo("kg", nk) && diverso(nk, s.kg)) patch.kg = nk; else if (kgL.trim() === "" && s.kg !== "" && s.kg != null) patch.kg = "";
+   if (nr !== null && nr > 0 && !assurdo("reps", nr) && diverso(nr, s.reps)) patch.reps = Math.round(nr);
+   if (ns !== null && ns > 0 && !assurdo("sec", ns) && diverso(ns, s.sec)) patch.sec = Math.round(ns); else if (secL.trim() === "" && s.sec !== "" && s.sec != null) patch.sec = "";
    if (Object.keys(patch).length) updateSet(dkey, ei, si, patch, s._id);
  };
  // Allo smontaggio serve la funzione dell'ultimo render: quella del primo vedeva i

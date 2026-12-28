@@ -178,6 +178,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
         const kgCalc = (s.ref && s.ref !== 'A') ? '' : calcolaKgSuggerito(ex.lift, nRM > 1 ? s.pct / (1 + nRM / 30) : s.pct);
         const repsLabel = s.reps === 'Max' ? '' : String(s.reps);
         return {
+          _id: newSerieId(),
           reps: repsLabel,
           kg: kgCalc,
           pct: s.pct,

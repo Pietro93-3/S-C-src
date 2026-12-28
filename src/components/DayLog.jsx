@@ -173,7 +173,7 @@ import { IconTrash } from "../components/icons.jsx";
 import { recordCircuiti } from "../lib/recordCardio.js";
 import { TimerWodList } from "../components/TimerWodList.jsx";
 import { GROUP_COLORS, isTimedExercise, groupLabel } from "../data/exercises.jsx";
-import { epley, recalcSession, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
+import { epley, recalcSession, totaliSeduta, lastTimeForExercise, calcolaCaricoKg, calcolaAutoregolazione } from "../lib/calc.js";
 import { serieDaMostrareFatta, carichiRiferimento, riferimentiTutti, indiceEsercizi, pannelloCarichi } from "../lib/carichiRiferimento.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { ricorda } from "../lib/memoria.js";
@@ -502,7 +502,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
 
      {/* Statistiche di riepilogo: secondarie, da rivedere a fine sessione (non il focus durante l'allenamento) */}
      <div style={{ display: "flex", gap: 7, color: "#8B9199", fontSize: 13, fontWeight: 600, flexWrap: "wrap", marginBottom: 10, padding: "0 4px", justifyContent: "center" }}>
-       <span>{sess.exs} esercizi</span><span>·</span><span>{sess.sets} serie</span><span>·</span><span>{sess.kg} kg</span>
+       {(t => <><span>{t.exs} {t.exs === 1 ? "esercizio" : "esercizi"}</span><span>·</span><span>{t.sets} serie</span><span>·</span><span>{t.kg.toLocaleString("it-IT")} kg</span></>)(totaliSeduta(sess, dkey > oggiChiave()))}
       </div>
      <div style={{ display: "flex", justifyContent: "center", gap: 14, marginBottom: 14 }}>
        {(sess.groups || []).map(g => <span key={g} style={{ fontSize: 13, fontWeight: 700, color: GROUP_COLORS[g] || "#A3A9B1" }}>{groupLabel(g)}</span>)}
