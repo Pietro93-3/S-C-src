@@ -6,6 +6,7 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
 import { FoglioDieta } from "./Condivisione.jsx";
 import { FoglioSpesa } from "./FoglioSpesa.jsx";
+import { Previsto, Annulla } from "./Previsto.jsx";
 import { settimanaCibo, settimanaDaChiudere, MIN_STIMA } from "../lib/settimanaCibo.js";
 import { SwipeGiorni } from "./SwipeGiorni.jsx";
 import { RiepilogoMicro } from "./NutriMicro.jsx";
@@ -168,7 +169,8 @@ function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
 }
 
 export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi, inPiu = 0, digiuni = [], consiglio, onConsiglio, ctx }) {
-  const { foodLog, myFoods, recipes, profile, bwLog, waistLog, logBw, logVita, addFood, removeFood, removeMyFood, saveRecipe, updateFoodQta, copiaGiornoCibo, setRiepilogoGiorno } = ctx;
+  const { foodLog, myFoods, recipes, profile, bwLog, waistLog, logBw, logVita, addFood, removeFood, removeMyFood, saveRecipe, updateFoodQta, copiaGiornoCibo, setRiepilogoGiorno, pianoPasti, setPianoPasti, programmaPasti, togliPrevisti, mangiatiPrevisti, rimettiFood, updateMyFood, rinominaCibo } = ctx;
+  const [tolto, setTolto] = useState(null);
   const [aggiungi, setAggiungi] = useState(null);       // pasto a cui aggiungere
   const [editQta, setEditQta] = useState(null);
   const [copiaDa, setCopiaDa] = useState(false);
@@ -183,16 +185,21 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
   }, [foodLog, oggiKey, kcalDi]);
   const nascondi = () => { setVista(chiusa.lunedi); try { localStorage.setItem(VISTA, chiusa.lunedi); } catch { /* ricompare domani */ } };
   const domani = shiftKey(oggiKey, 1);                  // la giornata si può preparare la sera prima
+  const ultimo = Object.keys(pianoPasti).reduce((m, k) => (k > m ? k : m), domani);   // o vedere fin dove c'è un programma
   const voci = foodLog[dkey] || [];
   const tot = totaliVoci(voci);
   const veri = voci.filter(v => !v.riepilogo);
   const riepilogo = voci.find(v => v.riepilogo);
   // Un digiuno sta nel riepilogo: segnando un pasto vero sparisce da solo
   const digiuno = eDigiuno(voci), soliti = pastiSoliti(profile);
-  const stimate = kcalPerPastoVuoto(soliti.filter(p => !veri.some(v => v.pasto === p)), kcalTarget - tot.kcal);
+  const previsti = digiuno ? [] : pianoPasti[dkey] || [], totPrevisto = r0(totaliVoci(previsti).kcal), pastiPrevisti = [...new Set(previsti.map(v => v.pasto))];
+  const togli = v => { const posto = voci.findIndex(x => x.id === v.id); removeFood(dkey, v.id); setTolto({ testo: v.digiuno ? "Tolto il digiuno" : `Tolto: ${v.nome}`, rimetti: () => rimettiFood(dkey, v, posto) }); };
+  const togliPiano = (pasto, testo) => { const prima = pianoPasti[dkey]; togliPrevisti(dkey, pasto); setTolto({ testo, rimetti: () => setPianoPasti(p => ({ ...p, [dkey]: prima })) }); };
+  const daConfermare = dkey === oggiKey && pianoPasti[shiftKey(oggiKey, -1)]?.length > 0;
+  const stimate = kcalPerPastoVuoto(soliti.filter(p => !veri.some(v => v.pasto === p) && !previsti.some(v => v.pasto === p)), kcalTarget - tot.kcal - totPrevisto);
   // Pasti con altri nomi, da backup vecchi: si mostrano comunque
   // I pasti che non si fanno si vedono solo se quel giorno c'è dentro qualcosa
-  const pasti = digiuno ? [] : [...PASTI_DEFAULT.filter(p => soliti.includes(p) || veri.some(v => v.pasto === p)), ...new Set(veri.map(v => v.pasto).filter(p => !PASTI_DEFAULT.includes(p)))];
+  const pasti = digiuno ? [] : [...PASTI_DEFAULT.filter(p => soliti.includes(p) || veri.some(v => v.pasto === p) || pastiPrevisti.includes(p)), ...new Set([...veri, ...previsti].map(v => v.pasto).filter(p => !PASTI_DEFAULT.includes(p)))];
   const ieri = shiftKey(dkey, -1);
   const nIeri = (foodLog[ieri] || []).filter(v => !v.riepilogo).length;
   const secondario = { flex: 1, minHeight: 48, background: ui.card2, border: "none", borderRadius: 14, color: ui.t1, padding: "0 10px", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" };
@@ -203,9 +210,9 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
         <CalendarioScelta dkey={dkey} oggiKey={oggiKey} maxKey={domani} registrati={foodLog}
           onScegli={k => { if (k !== dkey) copiaGiornoCibo(k, dkey); setCopiaDa(false); }} onChiudi={() => setCopiaDa(false)} />
       )}
-      <TestataGiorno dkey={dkey} oggiKey={oggiKey} maxKey={domani} registrati={foodLog} onScegli={onGiorno} />
-      <SwipeGiorni dkey={dkey} puoAvanzare={dkey < domani}
-        onCambia={dir => { const k = shiftKey(dkey, dir); if (k <= domani) onGiorno(k); }}
+      <TestataGiorno dkey={dkey} oggiKey={oggiKey} maxKey={ultimo} registrati={foodLog} onScegli={onGiorno} />
+      <SwipeGiorni dkey={dkey} puoAvanzare={dkey < ultimo}
+        onCambia={dir => { const k = shiftKey(dkey, dir); if (k <= ultimo) onGiorno(k); }}
         anteprima={dir => {
           const k = shiftKey(dkey, dir);
           return (
@@ -217,6 +224,20 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
         }}>
         <Quanto tot={tot} kcalTarget={digiuno ? 0 : kcalTarget} target={digiuno ? {} : target} />
         {inPiu > 0 && <p style={{ ...testo, margin: "-8px 0 16px" }}>{inPiu} kcal in più {digiuni.length > 1 ? `per ${digiuni.length} digiuni` : `per il digiuno di ${new Date(digiuni[0] + "T00:00:00").toLocaleDateString("it-IT", { weekday: "long" })}`}.</p>}
+
+        {daConfermare && (
+          <button onClick={() => onGiorno(shiftKey(oggiKey, -1))} style={{ ...card, width: "100%", minHeight: 50, display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "8px 18px", border: "none", color: ui.t1, fontSize: 15, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+            <span style={{ flex: 1 }}>Ieri hai dei pasti da confermare</span><span style={{ color: ui.accent, fontWeight: 600 }}>Vedi</span>
+          </button>
+        )}
+        {previsti.length > 0 && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 12px" }}>
+            <span style={{ flex: 1, fontSize: 15, lineHeight: 1.4, color: ui.t2 }}>{dkey > oggiKey ? `Previste ${totPrevisto} kcal` : `Col resto del programma arrivi a ${r0(tot.kcal) + totPrevisto} kcal`}</span>
+            {dkey <= oggiKey && pastiPrevisti.length > 1
+              ? <button onClick={() => mangiatiPrevisti(dkey)} style={{ minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, padding: 0, cursor: "pointer", fontFamily: "inherit" }}>Mangiato tutto</button>
+              : <button onClick={() => togliPiano(null, "Tolto il programma del giorno")} style={{ minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.t2, fontSize: 15, fontWeight: 600, padding: 0, cursor: "pointer", fontFamily: "inherit" }}>Togli tutto</button>}
+          </div>
+        )}
 
         {consiglio && dkey === oggiKey && (
           <button onClick={onConsiglio}
@@ -238,8 +259,8 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
 
         {!voci.length && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            {nIeri > 0 && <button onClick={() => copiaGiornoCibo(ieri, dkey)} style={secondario}>Ripeti il giorno prima</button>}
-            <button onClick={() => setCopiaDa(true)} style={secondario}>Copia un altro giorno</button>
+            {nIeri > 0 && !previsti.length && <button onClick={() => copiaGiornoCibo(ieri, dkey)} style={secondario}>Ripeti il giorno prima</button>}
+            {!previsti.length && <button onClick={() => setCopiaDa(true)} style={secondario}>Copia un altro giorno</button>}
             <button onClick={() => setRiepilogoGiorno(dkey, { kcal: 0, digiuno: true })} style={{ ...secondario, flex: "1 0 100%" }}>{dkey === oggiKey ? "Oggi digiuno" : "Giorno di digiuno"}</button>
           </div>
         )}
@@ -252,14 +273,17 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
                 {digiuno && <span style={{ display: "block", marginTop: 2, fontSize: 13, color: ui.t2 }}>{profile?.digiunoDaSolo === true ? "Conta come zero." : "Le sue calorie vanno nei prossimi sei giorni."} Se poi mangi, segnalo e si toglie da solo.</span>}
               </span>
               {digiuno
-                ? <button onClick={() => removeFood(dkey, riepilogo.id)} style={{ minWidth: TAP_MIN, minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Togli</button>
+                ? <button onClick={() => togli(riepilogo)} style={{ minWidth: TAP_MIN, minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Togli</button>
                 : <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1 }}>{r0(riepilogo.kcal)}</span>}
             </div>
           )}
-          {pasti.map(p => (
-            <Pasto key={`${dkey}${p}`} nome={p} voci={veri.filter(v => v.pasto === p)} stimate={dkey >= oggiKey ? stimate[p] : 0}
-              onAggiungi={() => setAggiungi(p)} onQta={setEditQta} onTogli={v => removeFood(dkey, v.id)} />
-          ))}
+          {pasti.flatMap(p => [
+            pastiPrevisti.includes(p) && <Previsto key={`${dkey}${p}p`} nome={p} voci={previsti.filter(v => v.pasto === p)} futuro={dkey > oggiKey}
+              onMangiato={() => mangiatiPrevisti(dkey, p)} onTogli={() => togliPiano(p, `Tolto dal programma: ${p.toLowerCase()}`)}
+              onAltro={() => { togliPiano(p, `Tolto dal programma: ${p.toLowerCase()}`); setAggiungi(p); }} />,
+            (!pastiPrevisti.includes(p) || veri.some(v => v.pasto === p)) && <Pasto key={`${dkey}${p}`} nome={p} voci={veri.filter(v => v.pasto === p)} stimate={dkey >= oggiKey ? stimate[p] : 0}
+              onAggiungi={() => setAggiungi(p)} onQta={setEditQta} onTogli={togli} />,
+          ])}
         </div>
 
         {/* Mandarla e riceverla: chi usa l'app dalla Home dell'iPhone deve incollare */}
@@ -285,9 +309,10 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
       <button onClick={() => setAggiungi(dkey === oggiKey ? pastoDellOra(new Date().getHours(), soliti) : soliti.find(p => !veri.some(v => v.pasto === p)) || "Spuntino")}
         style={{ ...primario, flexShrink: 0, margin: "10px 0 30px" }}>Aggiungi cibo</button>
 
-      {spesa === "ultimi" && ultimi && <FoglioSpesa giorni={ultimi.giorni} settimana={ultimi} ricette={recipes} sotto={ultimi.giorni.at(-1).data < dkey || dkey < oggiKey ? "Dai pasti degli ultimi 7 giorni" : "Dai pasti di oggi"} onClose={() => setSpesa(false)} />}
-      {spesa === "settimana" && chiusa && <FoglioSpesa titolo="La tua settimana" giorni={chiusa.giorni} settimana={chiusa} ricette={recipes} onClose={() => { setSpesa(false); nascondi(); }}
+      {spesa === "ultimi" && ultimi && <FoglioSpesa giorni={ultimi.giorni} settimana={ultimi} onRipeti={programmaPasti} ricette={recipes} sotto={ultimi.giorni.at(-1).data < dkey || dkey < oggiKey ? "Dai pasti degli ultimi 7 giorni" : "Dai pasti di oggi"} onClose={() => setSpesa(false)} />}
+      {spesa === "settimana" && chiusa && <FoglioSpesa titolo="La tua settimana" giorni={chiusa.giorni} settimana={chiusa} onRipeti={programmaPasti} ricette={recipes} onClose={() => { setSpesa(false); nascondi(); }}
         sotto={`Dal ${giornoCorto(chiusa.lunedi)} al ${giornoCorto(shiftKey(chiusa.lunedi, 6))}`} />}
+      <Annulla tolto={tolto} onFine={() => setTolto(null)} />
       {invia && <FoglioDieta foodLog={foodLog} dkey={dkey} onClose={() => setInvia(false)} />}
       {editQta && (
         <EditQtaModal voce={editQta} onClose={() => setEditQta(null)}
@@ -295,7 +320,9 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
       )}
       {aggiungi && (
         <AddFoodModal pastoIniziale={aggiungi} myFoods={myFoods} recipes={recipes} onClose={() => setAggiungi(null)}
-          onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood} onSalvaRicetta={saveRecipe}
+          onAdd={(voce, salva) => addFood(dkey, voce, salva)} onRemoveMyFood={removeMyFood}
+          onModificaCibo={(prima, c, ovunque) => { updateMyFood(prima.id, c); if (ovunque) rinominaCibo(prima.nome, c.nome); }}
+          volteSegnato={nome => Object.values(foodLog).flat().filter(v => !v.riepilogo && v.nome?.trim().toLowerCase() === nome.trim().toLowerCase()).length} onSalvaRicetta={saveRecipe}
           targetKcal={kcalTarget} targetMacro={target} />
       )}
     </>

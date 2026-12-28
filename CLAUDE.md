@@ -159,6 +159,8 @@ src/
   arrotonda in su. Quello che non ha un numero resta in lista senza quantità: non inventarne una.
 - **La tua settimana** (`lib/settimanaCibo.js`): da domenica a martedì compare in Oggi, con la spesa pronta. I giorni non segnati valgono
   la media degli altri; `sc_settimana_vista` ricorda quella già guardata.
+- **Pasti previsti** (`lib/programmaPasti.js`, `pb_piano_pasti`): "Ripeti la settimana". Stanno fuori da `foodLog` finché non si dice
+  "Mangiato": così non contano in nessun calcolo. Non metterli mai in `foodLog` con un segno da filtrare.
 - **Traguardi** (`lib/traguardi.js`, `pb_traguardi`): si salva cosa si vuole, a che punto si è lo dicono i dati. **Il tuo anno**
   (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area

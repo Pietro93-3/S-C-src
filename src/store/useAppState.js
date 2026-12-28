@@ -2,6 +2,7 @@
 // Custom hook che raccoglie tutti gli useState, useRef, useEffect di persistenza
 // e le azioni sui protocolli. Restituisce tutto ciò di cui le view hanno bisogno.
 
+import { programma, pulisciPiano, stacca } from "../lib/programmaPasti.js";
 import { proteggiDati } from "../lib/salvataggio.js";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -118,6 +119,8 @@ const [cardioLog, setCardioLog] = useState(() => loadLS("pb_cardio_log", {}));
 // myFoods: alimenti riutilizzabili creati dall'utente (nessun database precaricato)
 // nutriGoals: { kcal, carb, prot, gras, bonusAllenamento, auto }
 const [foodLog, setFoodLog] = useState(() => loadLS("pb_food_log", {}));
+// Pasti previsti (lib/programmaPasti.js): fuori da foodLog finché non si confermano
+const [pianoPasti, setPianoPasti] = useState(() => pulisciPiano(loadLS("pb_piano_pasti", {}), oggiChiave()));
 const [myFoods, setMyFoods] = useState(() => loadLS("pb_my_foods", []));
 const [nutriGoals, setNutriGoals] = useState(() => loadLS("pb_nutri_goals", null));
 // recipes: [{ id, nome, porzioni, ingredienti: [{ nome, qta, kcal, carb, prot, gras }] }]
@@ -299,6 +302,7 @@ useEffect(() => { saveP("pb_sessions", sessions); }, [sessions]);
 useEffect(() => { saveP("pb_bw_log", bwLog); }, [bwLog]);
 useEffect(() => { saveP("pb_wod_log", wodLog); }, [wodLog]);
 useEffect(() => { saveP("pb_food_log", foodLog); }, [foodLog]);
+useEffect(() => { saveP("pb_piano_pasti", pianoPasti); }, [pianoPasti]);
 useEffect(() => { saveP("pb_my_foods", myFoods); }, [myFoods]);
 useEffect(() => { saveP("pb_nutri_goals", nutriGoals); }, [nutriGoals]);
 useEffect(() => { saveP("pb_recipes", recipes); }, [recipes]);
@@ -851,6 +855,24 @@ const cancellaProtocollo = () => {
       return { ...prev, [dateKey]: list };
     });
   };
+  // "Annulla" dopo una ×: la voce torna dov'era
+  const rimettiFood = (dateKey, voce, posto) => setFoodLog(prev => {
+    const list = prev[dateKey] || [];
+    if (list.some(f => f.id === voce.id) || (voce.riepilogo && list.length)) return prev;
+    return { ...prev, [dateKey]: [...list.slice(0, posto), voce, ...list.slice(posto)] };
+  });
+  const programmaPasti = (giorni) => {
+    const nuovi = programma(giorni, foodLog, oggiChiave());
+    setPianoPasti(prev => ({ ...prev, ...nuovi }));
+    return Object.keys(nuovi).sort();
+  };
+  const togliPrevisti = (dateKey, pasto = null) => setPianoPasti(prev => stacca(prev, dateKey, pasto).piano);
+  const mangiatiPrevisti = (dateKey, pasto = null) => {
+    const presi = stacca(pianoPasti, dateKey, pasto).presi.map(v => ({ ...v, ts: Date.now() }));
+    if (!presi.length) return;
+    togliPrevisti(dateKey, pasto);
+    setFoodLog(prev => ({ ...prev, [dateKey]: [...(prev[dateKey] || []).filter(v => !v.riepilogo), ...presi] }));
+  };
   // Cambia la quantità di una voce già nel diario: kcal e macro si riscalano in
   // proporzione, così non serve rifare i conti a mano.
   const updateFoodQta = (dateKey, id, nuovaQta) => {
@@ -887,7 +909,20 @@ const cancellaProtocollo = () => {
   };
 
   const removeMyFood = (id) => setMyFoods(prev => prev.filter(f => f.id !== id));
-  const updateMyFood = (id, patch) => setMyFoods(prev => prev.map(f => f.id === id ? { ...f, ...patch } : f));
+  const updateMyFood = (id, cibo) => setMyFoods(prev => prev.map(f => {
+    if (f.id !== id) return f;
+    const n = k => Math.max(0, Number(cibo[k]) || 0);
+    const nuovo = { id, nome: cibo.nome.trim(), qta: (cibo.qta || "").trim(), kcal: n("kcal"), carb: n("carb"), prot: n("prot"), gras: n("gras") };
+    for (const m of MICRO_IDS) if (n(m) > 0) nuovo[m] = n(m);
+    return nuovo;
+  }));
+  // Stesso cibo, nome nuovo: nel diario, nei pasti previsti e dentro le ricette
+  const rinominaCibo = (vecchio, nome) => {
+    const v = vecchio.trim().toLowerCase(), cambia = l => l.map(x => (x.nome?.trim().toLowerCase() === v && !x.riepilogo ? { ...x, nome } : x));
+    const giorni = log => Object.fromEntries(Object.entries(log).map(([k, l]) => [k, cambia(l)]));
+    setFoodLog(giorni); setPianoPasti(giorni);
+    setRecipes(prev => prev.map(r => ({ ...r, ingredienti: cambia(r.ingredienti || []) })));
+  };
   const addMyFood = (cibo) => {
     const nome = (cibo.nome || "").trim();
     if (!nome) return false;
@@ -1338,6 +1373,7 @@ const cancellaProtocollo = () => {
     conditioningModal, setConditioningModal, wodLog, setWodLog, cardioLog, setCardioLog,
     timerWodLog, logTimerWod, removeTimerWod, logWodResult, timerDkey, setTimerDkey,
     foodLog, myFoods, nutriGoals, setNutriGoals, addFood, removeFood, removeMyFood, setRiepilogoGiorno,
+    pianoPasti, setPianoPasti, programmaPasti, togliPrevisti, mangiatiPrevisti, rimettiFood, rinominaCibo,
     updateMyFood, addMyFood, recipes, saveRecipe, removeRecipe, updateFoodQta,
     waistLog, logVita, copiaGiornoCibo,
     // Backup

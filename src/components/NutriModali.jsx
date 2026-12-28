@@ -4,6 +4,7 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
 import { IconClose, IconBarcode } from "./icons.jsx";
 import { BarcodeScanner, ProdottoTrovato } from "./BarcodeScanner.jsx";
+import { ModificaCibo } from "./ModificaCibo.jsx";
 import { RicettaModal } from "./NutriCibi.jsx";
 import { CampiMicro } from "./NutriMicro.jsx";
 import { ImpattoObiettivi } from "./NutriPrimitive.jsx";
@@ -34,7 +35,7 @@ function Scelta({ nome, sotto, kcal, onUsa, children }) {
 
 // Aggiungi cibo. Prima si cerca fra quello che si mangia di solito, che è il
 // caso di ogni giorno; il modulo per un alimento nuovo sta dietro un tasto.
-export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood, onSalvaRicetta, targetKcal = 0, targetMacro = {} }) {
+export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onClose, onRemoveMyFood, onModificaCibo, volteSegnato, onSalvaRicetta, targetKcal = 0, targetMacro = {} }) {
   const [pasto, setPasto] = useState(pastoIniziale);
   const [f, setF] = useState({ nome: "", qta: "", kcal: "", carb: "", prot: "", gras: "" });
   const [salva, setSalva] = useState(true);
@@ -43,6 +44,7 @@ export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onCl
   const [cerca, setCerca] = useState("");
   const [ricetta, setRicetta] = useState(null);   // {} = nuova, oggetto = modifica
   const [daEliminare, setDaEliminare] = useState(null);
+  const [modifica, setModifica] = useState(null);
   const vuota = !myFoods.length && !recipes.length;
   const [nuovo, setNuovo] = useState(vuota);
 
@@ -93,7 +95,7 @@ export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onCl
               {cibi.map(mf => (
                 <Scelta key={mf.id} nome={mf.nome} kcal={mf.kcal} onUsa={() => usa(mf)}
                   sotto={[mf.qta, `${r1(mf.prot)} g di proteine`].filter(Boolean).join(" · ")}>
-                  <button onClick={() => setDaEliminare(mf)} aria-label={`Elimina ${mf.nome} dai tuoi alimenti`} style={tastoRiga}>×</button>
+                  <button onClick={() => setModifica(mf)} aria-label={`Modifica ${mf.nome}`} style={tastoRiga}>✎</button>
                 </Scelta>
               ))}
               {piatti.map(r => {
@@ -158,6 +160,8 @@ export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onCl
         </div>
       </div>
       <div onClick={e => e.stopPropagation()}>
+        {modifica && <ModificaCibo cibo={modifica} volte={volteSegnato} onClose={() => setModifica(null)}
+          onSalva={(c, ovunque) => onModificaCibo(modifica, c, ovunque)} onElimina={() => { setDaEliminare(modifica); setModifica(null); }} />}
         <ConfirmDialog open={!!daEliminare} message={`Togliere «${daEliminare?.nome}» dai tuoi cibi? Nei giorni passati resta.`}
           confirmLabel="Togli" onConfirm={() => onRemoveMyFood(daEliminare.id)} onClose={() => setDaEliminare(null)} />
       </div>

@@ -6,7 +6,10 @@ import { Interruttore } from "./Recupero.jsx";
 import { MIN_STIMA } from "../lib/settimanaCibo.js";
 import { listaSpesa, testoSpesa } from "../lib/spesa.js";
 import { mandaLink } from "../lib/condividi.js";
+import { giorniPrima, oggiChiave } from "../lib/dateKeys.js";
 import { ui } from "../lib/tokens.js";
+
+const giorno = k => (k === oggiChiave() ? "oggi" : new Date(k + "T00:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric" }));
 
 const tondo = { width: 44, height: 44, border: "none", borderRadius: 13, background: "#26282D", color: ui.t1, fontSize: 20, cursor: "pointer", fontFamily: "inherit" };
 
@@ -32,12 +35,13 @@ function Riepilogo({ s }) {
 }
 
 // `settimana` (lib/settimanaCibo.js) aggiunge il riepilogo e la stima dei giorni mancanti
-export function FoglioSpesa({ giorni, ricette, settimana, titolo = "Lista della spesa", sotto, onClose }) {
+export function FoglioSpesa({ giorni, ricette, settimana, onRipeti, titolo = "Lista della spesa", sotto, onClose }) {
   const manca = !!settimana && settimana.dettagliati < 7 && settimana.cibi > 0;
   const [tutta, setTutta] = useState(manca && settimana.dettagliati >= MIN_STIMA);
   const [persone, setPersone] = useState(1);
   const [inCasa, setInCasa] = useState([]);
   const [esito, setEsito] = useState(null);
+  const [previsti, setPrevisti] = useState(null);
   const lista = useMemo(() => listaSpesa(giorni, { ricette, volte: persone * (tutta ? settimana.completa : 1) }), [giorni, ricette, persone, tutta, settimana]);
   const serve = lista.filter(r => !inCasa.includes(r.id));
   const manda = async () => {
@@ -74,6 +78,15 @@ export function FoglioSpesa({ giorni, ricette, settimana, titolo = "Lista della 
       {!lista.length && <p style={{ ...testo, marginTop: 14 }}>Hai segnato solo i totali: per la lista della spesa servono i cibi.</p>}
       {esito === "copiato" && <p role="status" style={{ ...testo, marginTop: 12, color: ui.green }}>Copiata: incollala nella chat o nelle note.</p>}
       {esito === "errore" && <p role="status" style={{ ...testo, marginTop: 12, color: ui.orange }}>Non riesco ad aprire la condivisione su questo telefono.</p>}
+      {onRipeti && lista.length > 0 && giorni.some(g => giorniPrima(g.data, -7) >= oggiChiave()) && (
+        <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 18, paddingTop: 16 }}>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: ui.t1 }}>Ripeti la settimana</h3>
+          <p style={{ ...testo, marginTop: 4 }}>{!previsti ? "Metto gli stessi pasti sette giorni dopo. Contano solo quando dici di averli mangiati."
+            : !previsti.length ? "Non c'è niente da aggiungere: quei pasti li hai già segnati."
+            : `Fatto: ${previsti.length === 1 ? `li trovi ${giorno(previsti[0])}` : `li trovi da ${giorno(previsti[0])} a ${giorno(previsti.at(-1))}`}. I giorni che non avevi segnato restano vuoti.`}</p>
+          {!previsti && <button onClick={() => setPrevisti(onRipeti(giorni))} style={{ ...primario, background: "#26282D", color: ui.t1, fontSize: 15, fontWeight: 600, marginTop: 12 }}>Metti i pasti nei prossimi giorni</button>}
+        </div>
+      )}
       <button onClick={onClose} style={{ ...primario, background: "transparent", color: ui.t2, fontSize: 15, fontWeight: 600, marginTop: 8 }}>Chiudi</button>
     </Foglio>
   );
