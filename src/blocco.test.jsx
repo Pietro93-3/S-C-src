@@ -2,11 +2,11 @@ import { it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/react';
 import App from './App.jsx';
 import { vaiA } from './testUtils/naviga.js';
-import { raccontaBlocco, corseRipetute, circuitiRipetuti } from './lib/blocco.js';
+import { raccontaBlocco, confrontaPrima, corseRipetute, circuitiRipetuti } from './lib/blocco.js';
 import { kmPerSettimana } from './lib/statsCardio.js';
 import { sessionsToArray } from './lib/progressStats.js';
 import { daScrivere, differenzaPasso } from './components/GraficiConfronto.jsx';
-import { disegnaBlocco } from './views/BloccoView.jsx';
+import { disegnaBlocco, righeConfronto } from './views/BloccoView.jsx';
 
 const O = '2026-12-30';   // mercoledì
 const s = (kg, reps, x = {}) => ({ kg: String(kg), reps: String(reps), ts: 1, ...x });
@@ -73,6 +73,33 @@ it("l'immagine si disegna anche quando manca quasi tutto", () => {
   const x = new Proxy({}, { get: (t, k) => t[k] ?? (() => {}), set: (t, k, v) => { t[k] = v; return true; } });
   const crea = () => ({ getContext: () => x });
   const r = blocco();
-  expect(disegnaBlocco(r, r.carichi[0], crea).height).toBeGreaterThan(1500);
-  expect(disegnaBlocco({ ...r, forza: [], corse: [], circuiti: [], km: null }, undefined, crea).height).toBeLessThan(700);
+  expect(disegnaBlocco(r, r.carichi[0], {}, crea).height).toBeGreaterThan(1500);
+  expect(disegnaBlocco({ ...r, forza: [], corse: [], circuiti: [], km: null }, undefined, {}, crea).height).toBeLessThan(700);
+});
+
+it('corse: facile con facile, intensa con intensa', () => {
+  const c = (min, intensita) => [{ ...corsa(5, min)[0], intensita }];
+  const g = corseRipetute({ '2026-12-01': c(33, 'facile'), '2026-12-05': c(25, 'intensa'), '2026-12-09': c(32, 'facile'), '2026-12-12': c(24, undefined) });
+  expect(g).toHaveLength(1);
+  expect(g[0]).toMatchObject({ km: 5, intensita: 'facile' });
+  expect(g[0].corse.map(x => x.sec / 60)).toEqual([33, 32]);
+});
+it('peso: medie di una settimana, non due pesate secche; calorie senza oggi e senza i giorni vuoti', () => {
+  const bwLog = { '2026-11-20': { kg: 90 }, '2026-11-24': { kg: 82 }, '2026-11-26': { kg: 81 }, '2026-12-24': { kg: 80.4 }, '2026-12-29': { kg: 79.6 } };
+  const foodLog = { '2026-12-01': [{ kcal: 2000 }], '2026-12-02': [{ kcal: 2400 }], '2026-12-03': [], [O]: [{ kcal: 100 }] };
+  const { corpo } = blocco({ bwLog, foodLog });
+  expect(corpo.peso).toMatchObject({ prima: 81.5, poi: 80, delta: -1.5 });
+  expect(corpo.cibo).toEqual({ kcal: 2200, giorni: 2 });
+  expect(blocco({ bwLog: { '2026-12-24': { kg: 80 }, '2026-12-29': { kg: 79 } } }).corpo).toBeNull();
+});
+it('le settimane prima finiscono nello stesso giorno della settimana', () => {
+  const sessions = { ...dati.sessions, '2026-10-13': ses('Squat', s(80, 5)), '2026-11-17': ses('Squat', s(90, 5), s(90, 5)), '2026-11-19': ses('Squat', s(95, 5)) };
+  const x = { settimane: 6, sessions, sessArr: sessionsToArray(sessions), cardioLog: dati.cardioLog, profile: { weight: 80 }, oggi: O };
+  const c = confrontaPrima(x);
+  expect(c.prima).toMatchObject({ da: '2026-10-12', a: '2026-11-18', giorni: 2, serie: 3, km: 0 });   // giovedì 19 resta fuori
+  expect(c.ora).toMatchObject({ da: '2026-11-23', giorni: 7, km: 15.1 });
+  const righe = righeConfronto(c, blocco({ sessions, sessArr: x.sessArr }).forza);
+  expect(righe[0]).toEqual(['Allenamenti', '7', '2', true]);
+  expect(righe.some(q => q[0] === 'Squat, kg in più')).toBe(true);
+  expect(confrontaPrima({ ...x, sessions: {}, sessArr: [] })).toBeNull();
 });

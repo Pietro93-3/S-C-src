@@ -41,8 +41,8 @@ function StessaDistanza({ gruppi }) {
   return (
     <>
       <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Stessa distanza</h2>
-      <p style={{ ...testo, marginBottom: 12 }}>Il tuo tempo: più scende la linea, più sei veloce.</p>
-      {gruppi.length > 1 && <Scelta etichetta="Distanza" valore={gruppi.indexOf(g)} onChange={setI} voci={gruppi.slice(0, 4).map((x, n) => [n, `${virgola(x.km)} km`])} />}
+      <p style={{ ...testo, marginBottom: 12 }}>{virgola(g.km)} km{g.intensita ? `, sempre a intensità ${g.intensita}` : ""}. Più scende la linea, più sei veloce.</p>
+      {gruppi.length > 1 && <Scelta etichetta="Distanza" valore={gruppi.indexOf(g)} onChange={setI} voci={gruppi.slice(0, 4).map((x, n) => [n, `${virgola(x.km)} km${x.intensita ? `, ${x.intensita}` : ""}`])} />}
       <GraficoLinea punti={g.corse.map(c => ({ key: c.data, v: c.sec, grezzo: c.sec }))} respiro={8} formato={v => fmtClock(v)} etichetta={`${virgola(g.km)} km, da ${fmtClock(g.corse[0].sec)} a ${fmtClock(g.corse.at(-1).sec)}`} />
       <div style={{ marginTop: 10 }}><Riga label="La migliore" centro={`${fmtPace(migliore.passo)} al km`} valore={fmtClock(migliore.sec)} /><Riga label="L'ultima" centro={`${fmtPace(g.corse.at(-1).passo)} al km`} valore={fmtClock(g.corse.at(-1).sec)} /></div>
     </>
@@ -69,7 +69,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
       <Riga label="Ultima corsa" valore={`${fmtPace(corsa.recentPace)} al km`} />
       <Riga label="Chilometri" centro={volte(corsa.count)} valore={`${virgola(corsa.totalKm)} km`} />
       <Riga label="Livello" valore={corsa.level.label} />
-      {ripetute.length > 0 ? <StessaDistanza gruppi={ripetute} /> : corsa.speedSeries.length > 1 && <><h2 style={{ ...titolo, margin: "26px 0 10px" }}>Velocità nel tempo</h2><Sparkline values={corsa.speedSeries} color={ui.accent} height={56} /><p style={{ ...testo, marginTop: 10 }}>Quando rifai una distanza, qui vedi i tempi a confronto.</p></>}
+      {ripetute.length > 0 ? <StessaDistanza gruppi={ripetute} /> : corsa.speedSeries.length > 1 && <><h2 style={{ ...titolo, margin: "26px 0 10px" }}>Velocità nel tempo</h2><Sparkline values={corsa.speedSeries} color={ui.accent} height={56} /><p style={{ ...testo, marginTop: 10 }}>Quando rifai una distanza con la stessa intensità, qui vedi i tempi a confronto.</p></>}
       <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Tempi che puoi fare</h2>
       {corsa.projections.map(p => <Riga key={p.label} label={p.label} valore={fmtClock(p.sec)} />)}
       <p style={{ ...testo, marginTop: 10 }}>Stima dalla tua corsa migliore, se la gara la corri al massimo.</p>

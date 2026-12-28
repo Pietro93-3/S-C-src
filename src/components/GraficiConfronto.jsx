@@ -48,12 +48,12 @@ export const differenzaPasso = c => {
 export function CorsaPrimaEPoi({ c }) {
   const meglio = c.poi.passo < c.prima.passo;
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "56px auto minmax(20px, 1fr) auto", alignItems: "center", gap: "2px 10px", padding: "10px 0", fontVariantNumeric: "tabular-nums" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "62px auto minmax(20px, 1fr) auto", alignItems: "center", gap: "2px 10px", padding: "10px 0", fontVariantNumeric: "tabular-nums" }}>
       <span style={{ fontSize: 15, color: ui.t2 }}>{virgola(c.km)} km</span>
       <span style={{ fontSize: 20, fontWeight: 700, color: ui.t1 }}>{fmtClock(c.prima.sec)}</span>
       <span aria-hidden="true" style={{ height: 2, background: "#4E5A17" }} />
       <span style={{ fontSize: 20, fontWeight: 700, color: meglio ? ui.accent : ui.t1 }}>{fmtClock(c.poi.sec)}</span>
-      <span /><span style={{ fontSize: 13, color: ui.t2 }}>{giornoMese(c.prima.data)}</span>
+      <span style={{ fontSize: 13, color: ui.t2 }}>{c.intensita}</span><span style={{ fontSize: 13, color: ui.t2 }}>{giornoMese(c.prima.data)}</span>
       <span style={{ gridColumn: "3 / 5", fontSize: 13, color: ui.t2, textAlign: "right" }}>{giornoMese(c.poi.data)}, {differenzaPasso(c)}</span>
     </div>
   );

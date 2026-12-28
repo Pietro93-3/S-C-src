@@ -16,12 +16,12 @@ const it = n => String(Math.round(n * 100) / 100).replace(".", ",");
 export function attivita(cardioLog, sessions, data) {
   const out = [];
   for (const e of cardioLog[data] || []) {
-    out.push({ rif: e.id, tipo: e.tipo, km: Number(e.distanzaKm) || 0, sec: (Number(e.durataMin) || 0) * 60 + (Number(e.durataSec) || 0) });
+    out.push({ rif: e.id, tipo: e.tipo, km: Number(e.distanzaKm) || 0, sec: (Number(e.durataMin) || 0) * 60 + (Number(e.durataSec) || 0), intensita: e.intensita || "" });
   }
   const s = sessions[data];
   (s?.sessione || []).forEach((ex, ei) => {
     const rd = ex.runData;
-    if (rd) out.push({ rif: `ex-${ei}`, tipo: tipoCardio(rd), km: Number(rd.km) || 0, sec: Number(rd.sec) || 0, fuori: eAfterburner(ex) });
+    if (rd) out.push({ rif: `ex-${ei}`, tipo: tipoCardio(rd), km: Number(rd.km) || 0, sec: Number(rd.sec) || 0, intensita: rd.intensita || "", fuori: eAfterburner(ex) });
   });
   if (s?.logE) out.push({ rif: "logE", tipo: s.logE.tipo || "altro", km: Number(s.logE.km) || 0, sec: (Number(s.logE.minuti) || 0) * 60 });
   return out.filter(a => a.km > 0);
