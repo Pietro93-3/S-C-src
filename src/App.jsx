@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { AppErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { LastTimeModal, ExNoteModal } from "./components/Modals.jsx";
 import { ProtocolliView } from "./views/ProtocolliView.jsx";
@@ -234,6 +234,10 @@ function PowerbuildingApp({ storagePrefix }) {
     }
   }, [view, showBackup,
       exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro, ricevuto]);
+
+  // Le viste scorrono tutte nello stesso documento: senza, la nuova si apre dove si era
+  // arrivati in quella di prima. Prima del disegno, così non si vede il salto.
+  useLayoutEffect(() => { try { window.scrollTo(0, 0); } catch { /* jsdom */ } }, [view]);
 
   // Si può ricaricare senza far perdere niente? Lo chiede index.html quando arriva una
   // versione nuova: solo dal diario di oggi, senza fogli aperti né tempi che corrono.
