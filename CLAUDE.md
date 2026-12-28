@@ -170,6 +170,8 @@ src/
 - **Un massimale solo per esercizio**: in Progressi viene da `lib/statsAlzate.js` ed è lo stesso
   dei carichi di riferimento (30 giorni, solo serie svolte, trazioni e dip col peso di quel
   giorno). Non tornare a mostrare accanto il valore del profilo o il record come se fossero lui.
+- **Progressi, muscoli**: "Questa settimana" e le 8 settimane del dettaglio vengono da `settimaneMuscoli`, che usa lo stesso conteggio
+  della media di 4 settimane (`serieSettimanaliPerGruppo`). Non contare le serie in un altro modo.
 - **Su iOS `new AudioContext()` può lanciare** (limite per pagina): nel timer il
   comando va eseguito *prima* dell'audio, e l'audio va sempre in `try/catch`.
 

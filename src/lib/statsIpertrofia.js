@@ -10,7 +10,7 @@
 // ma da solo confronta male gruppi diversi: le gambe muovono numeri molto più
 // grandi delle braccia senza per questo essere allenate meglio.
 import { groupOf } from "../data/exercises.jsx";
-import { giorniPrima } from "./dateKeys.js";
+import { giorniPrima, lunediDi } from "./dateKeys.js";
 import { serieFinisher } from "./finisher.js";
 import { gruppiSecondari, QUOTA_INDIRETTA } from "./gruppiSecondari.js";
 
@@ -53,8 +53,8 @@ export function eDura(serie) {
 // gruppo solo faceva risultare braccia e spalle sotto la soglia anche a chi
 // spinge e tira tre volte a settimana, perché panca e trazioni finivano
 // interamente su petto e schiena.
-export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, todayKey } = {}) {
-  const da = giorniPrima(todayKey, settimane * 7 - 1);
+export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, todayKey, dal } = {}) {
+  const da = dal || giorniPrima(todayKey, settimane * 7 - 1);
   const out = {};
   for (const g of Object.keys(GRUPPI_LABEL)) {
     out[g] = { serie: 0, serieSettimana: 0, serieDure: 0, serieDureSettimana: 0,
@@ -147,6 +147,15 @@ export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, tod
     o.volume = Math.round(o.volume);
   }
   return out;
+}
+
+// Le settimane del calendario, da lunedì a domenica: [{ inizio, gruppi }], l'ultima è quella
+// in corso. Il conteggio è lo stesso della media di 4 settimane.
+export function settimaneMuscoli(sessionsArr = [], { settimane = 8, todayKey } = {}) {
+  return Array.from({ length: settimane }, (_, i) => {
+    const inizio = giorniPrima(lunediDi(todayKey), (settimane - 1 - i) * 7), domenica = giorniPrima(inizio, -6);
+    return { inizio, gruppi: serieSettimanaliPerGruppo(sessionsArr, { settimane: 1, dal: inizio, todayKey: domenica > todayKey ? todayKey : domenica }) };
+  });
 }
 
 // Come leggere il numero di serie settimanali di un gruppo.

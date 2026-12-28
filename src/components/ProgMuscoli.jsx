@@ -3,11 +3,13 @@
 // cresce. Il dettaglio di un gruppo si apre toccandolo.
 import { useState, useMemo } from "react";
 import { TermineTecnico } from "./Glossario.jsx";
-import { PaginaInterna, RigaPagina, testo, titolo, virgola } from "./NutriBase.jsx";
-import { serieSettimanaliPerGruppo, statoGruppo, distribuzioneRipetizioni, confrontoBlocchi, SOGLIE_SERIE, GRUPPI_LABEL } from "../lib/statsIpertrofia.js";
+import { BarreSettimane } from "./ProgressCharts.jsx";
+import { PaginaInterna, RigaPagina, Segmento, testo, titolo, virgola } from "./NutriBase.jsx";
+import { serieSettimanaliPerGruppo, statoGruppo, distribuzioneRipetizioni, confrontoBlocchi, settimaneMuscoli, SOGLIE_SERIE, GRUPPI_LABEL } from "../lib/statsIpertrofia.js";
 import { eserciziFinisher, fmtDurata } from "../lib/finisher.js";
 import { consistency } from "../lib/progressStats.js";
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
+import { giorniTra } from "../lib/dateKeys.js";
 import { ui } from "../lib/tokens.js";
 
 const ARANCIO = "#E98B5B", SCALA = 24;
@@ -36,8 +38,39 @@ function Riga({ label, sotto, valore, colore }) {
   );
 }
 
+// Da lunedì a oggi: quanto manca a ogni muscolo per arrivare al minimo che fa crescere
+function QuestaSettimana({ s, oggi, onApri }) {
+  const min = SOGLIE_SERIE.minimo, righe = Object.entries(s.gruppi).sort((a, b) => b[1].serie - a[1].serie);
+  const fatti = righe.filter(([, g]) => g.serie >= min).length, giorni = 6 - giorniTra(s.inizio, oggi);
+  return (
+    <>
+      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+        {fatti === righe.length ? "Questa settimana è completa" : fatti ? `${fatti} ${fatti === 1 ? "muscolo" : "muscoli"} su ${righe.length} a posto` : righe[0][1].serie ? "Nessun muscolo è ancora a posto" : "La settimana è appena da iniziare"}
+      </h1>
+      <p style={{ ...testo, marginTop: 6 }}>Servono almeno {min} serie per muscolo. {giorni ? `${giorni === 1 ? "Resta" : "Restano"} ${giorni} ${giorni === 1 ? "giorno" : "giorni"} dopo oggi.` : "Oggi è l'ultimo giorno."}</p>
+      <div style={{ marginTop: 14 }}>
+        {righe.map(([id, g]) => {
+          const manca = Math.ceil(min - g.serie);
+          return (
+            <button key={id} onClick={() => onApri(id)} style={{ width: "100%", minHeight: 62, border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", padding: "10px 0", textAlign: "left", fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+              <span style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                <span style={{ fontWeight: 600, color: ui.t1 }}>{GRUPPI_LABEL[id]}</span>
+                <span style={{ color: ui.t2 }}><b style={{ fontWeight: 600, color: ui.t1 }}>{virgola(g.serie)} serie</b>{manca > 0 ? `, ${manca === 1 ? "ne manca" : "ne mancano"} ${manca}` : ", a posto"}</span>
+              </span>
+              <span aria-hidden="true" style={{ display: "block", height: 8, borderRadius: 4, background: "#1F2126", marginTop: 9, overflow: "hidden" }}><span style={{ display: "block", width: `${Math.min(100, g.serie / min * 100)}%`, height: 8, borderRadius: 4, background: ui.accent }} /></span>
+            </button>
+          );
+        })}
+      </div>
+      <p style={{ ...testo, fontSize: 13, marginTop: 10 }}>Se lavora di sponda, una serie vale mezza: la panca conta anche per le braccia.</p>
+    </>
+  );
+}
+
 export function ProgMuscoli({ sessArr, oggi, settimana }) {
   const [pagina, setPagina] = useState(null);
+  const [vista, setVista] = useState("media");
+  const storia = useMemo(() => settimaneMuscoli(sessArr, { settimane: 8, todayKey: oggi }), [sessArr, oggi]);
   const gruppi = useMemo(() => serieSettimanaliPerGruppo(sessArr, { settimane: 4, todayKey: oggi }), [sessArr, oggi]);
   const blocchi = useMemo(() => confrontoBlocchi(sessArr, { settimane: 4, todayKey: oggi }), [sessArr, oggi]);
   const finisher = useMemo(() => eserciziFinisher(sessArr, { giorni: 28, todayKey: oggi }), [sessArr, oggi]);
@@ -85,6 +118,13 @@ export function ProgMuscoli({ sessArr, oggi, settimana }) {
     return (
       <PaginaInterna indietro="Muscoli" nome={GRUPPI_LABEL[pagina]} onIndietro={indietro}>
         <p style={{ ...testo, marginBottom: 14 }}>{virgola(g.serieSettimana)} serie a settimana: {statoGruppo(g.serieSettimana).label}.</p>
+        {storia.some(s => s.gruppi[pagina].serie > 0) && (
+          <div style={{ marginBottom: 26 }}>
+            <h2 style={{ ...titolo, marginBottom: 14 }}>Serie, settimana per settimana</h2>
+            <BarreSettimane dati={storia.map(s => ({ inizio: s.inizio, v: s.gruppi[pagina].serie }))} />
+          </div>
+        )}
+        <h2 style={{ ...titolo, marginBottom: 6 }}>Media di 4 settimane</h2>
         <Riga label="Volte a settimana" valore={virgola(g.frequenza)} />
         <Riga label="Serie dirette" sotto="il muscolo è il bersaglio" valore={virgola(g.diretteSettimana)} />
         <Riga label={<TermineTecnico termine="Volume indiretto">Serie indirette</TermineTecnico>} sotto="lavora di sponda, vale metà" valore={virgola(g.indiretteSettimana)} />
@@ -100,8 +140,11 @@ export function ProgMuscoli({ sessArr, oggi, settimana }) {
   const righe = Object.entries(gruppi).sort((a, b) => b[1].serieSettimana - a[1].serieSettimana);
   const serieFin = finisher.reduce((t, m) => t + m.serie, 0);
   const da = SOGLIE_SERIE.minimo / SCALA * 100, larga = (SOGLIE_SERIE.massimo - SOGLIE_SERIE.minimo) / SCALA * 100;
+  const scelta = <div style={{ marginBottom: 20 }}><Segmento valore={vista} onChange={setVista} opzioni={[["media", "Ultime 4 settimane"], ["ora", "Questa settimana"]]} etichetta="Periodo" /></div>;
+  if (vista === "ora") return <>{scelta}<QuestaSettimana s={storia.at(-1)} oggi={oggi} onApri={setPagina} /></>;
   return (
     <>
+      {scelta}
       <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto || "Nessuna serie nelle ultime 4 settimane"}</h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>Per crescere servono da {SOGLIE_SERIE.minimo} a {SOGLIE_SERIE.massimo} serie a settimana.</p>
       <div style={{ margin: "18px 0 12px", display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}>

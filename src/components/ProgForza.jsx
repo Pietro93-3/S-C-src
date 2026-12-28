@@ -49,6 +49,16 @@ function Andamento({ punti, colore }) {
   return <svg width="72" height="30" viewBox="0 0 72 30" aria-hidden="true"><polyline points={pts} fill="none" stroke={colore} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
+// "110 kg × 5, 5, 5": le serie di una seduta, raccolte finché il carico non cambia
+export function testoSeduta(serie, zavorra) {
+  const gruppi = [];
+  for (const s of serie) {
+    const u = gruppi.at(-1), tempo = s.sec > 0, n = tempo ? s.sec : s.reps;
+    if (u && u.kg === s.kg && u.tempo === tempo) u.n.push(n); else gruppi.push({ kg: s.kg, tempo, n: [n] });
+  }
+  return gruppi.map(g => `${g.kg > 0 ? `${zavorra ? "+" : ""}${virgola(g.kg)} kg × ` : ""}${g.n.join(", ")}${g.tempo ? " s" : g.kg > 0 ? "" : " rip"}`).join(" · ");
+}
+
 // I punti di un periodo, più quello che valeva quando il periodo comincia
 function puntiDal(a, oggi, giorni) {
   if (!giorni) return a.punti;
@@ -114,7 +124,7 @@ function Numero({ v, sotto }) {
   return <div><div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{v}</div><div style={{ marginTop: 3, fontSize: 15, color: ui.t2 }}>{sotto}</div></div>;
 }
 
-function Dettaglio({ a, oggi, indietro, onIndietro }) {
+function Dettaglio({ a, oggi, indietro, onIndietro, onGiorno }) {
   const [periodo, setPeriodo] = useState(90);
   const zav = a.zavorra ? zavorraDi(a, a.valore) : 0;
   const g = a.giorniDaUltima;
@@ -141,6 +151,25 @@ function Dettaglio({ a, oggi, indietro, onIndietro }) {
         {a.metrica === "kg" && a.peso > 0 && <Numero v={`${virgola(a.valore / a.peso, 2)}×`} sotto="il tuo peso" />}
         {g != null && <Numero v={g === 0 ? "oggi" : g === 1 ? "ieri" : `${g} giorni`} sotto={g > 1 ? "dall'ultima volta" : "ultima volta"} />}
       </div>
+      {a.ultime.length > 0 && (
+        <>
+          <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Le ultime volte</h2>
+          {a.ultime.map(u => (
+            <button key={u.data} onClick={() => onGiorno(u.data)} aria-label={`${dataBreve(u.data)}, apri nel diario`}
+              style={{ width: "100%", minHeight: 52, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 10, border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", padding: "8px 0", textAlign: "left", fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+              <span style={{ width: 62, flexShrink: 0, color: ui.t2 }}>{u.data === oggi ? "oggi" : dataBreve(u.data)}</span>
+              <span style={{ flex: 1, minWidth: 0, lineHeight: 1.45, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{testoSeduta(u.serie, a.zavorra)}</span>
+              <span aria-hidden="true" style={{ color: ui.t2, fontSize: 20 }}>›</span>
+            </button>
+          ))}
+          <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Quanto ci lavori</h2>
+          <div style={{ minHeight: 58, display: "flex", alignItems: "center", gap: 10, borderTop: `1px solid ${ui.hairline}`, fontSize: 15 }}>
+            <span style={{ flex: 1 }}><span style={{ display: "block", color: ui.t1 }}>Ultime 4 settimane</span><span style={{ color: ui.t2 }}>{a.lavoro.prima == null ? "prima non la facevi" : `${a.lavoro.prima} nelle 4 prima`}</span></span>
+            <span style={{ fontWeight: 600, color: ui.t1 }}>{a.lavoro.ora} serie</span>
+          </div>
+          {daSmuovere(a) && a.lavoro.prima > 0 && a.lavoro.ora < a.lavoro.prima * 0.8 && <p style={{ ...testo, marginTop: 6 }}>Ne fai meno di prima: può essere anche per questo che non sale.</p>}
+        </>
+      )}
       {a.serie.length > 0 && (
         <>
           <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Le tue serie migliori</h2>
@@ -229,7 +258,8 @@ export function ProgForza({ alzate, oggi }) {
   if (pagina === "altri") return <Altri altri={altri} oggi={oggi} onIndietro={() => setPagina(null)} onApri={chiave => setPagina({ chiave, da: "altri" })} />;
   if (pagina) {
     const a = [...principali, ...altri].find(x => x.chiave === pagina.chiave);
-    if (a) return <Dettaglio key={a.chiave} a={a} oggi={oggi} indietro={pagina.da ? "Altri esercizi" : "Forza"} onIndietro={() => setPagina(pagina.da || null)} />;
+    if (a) return <Dettaglio key={a.chiave} a={a} oggi={oggi} indietro={pagina.da ? "Altri esercizi" : "Forza"} onIndietro={() => setPagina(pagina.da || null)}
+      onGiorno={k => { ctx.setSelectedDay(k); ctx.setView("calendar"); }} />;
   }
 
   const verdetto = verdettoForza(principali, nomeEn);

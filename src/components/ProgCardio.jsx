@@ -2,7 +2,7 @@
 // Ne faccio abbastanza? I minuti contro i 150 a settimana delle linee guida OMS.
 import { useState, useMemo } from "react";
 import { TermineTecnico } from "./Glossario.jsx";
-import { Sparkline } from "./ProgressCharts.jsx";
+import { Sparkline, BarreSettimane } from "./ProgressCharts.jsx";
 import { PaginaInterna, RigaPagina, testo, titolo, virgola } from "./NutriBase.jsx";
 import { riepilogoCardio, distribuzioneIntensita, minutiPerSettimana, settimanaCardio, LINEE_GUIDA } from "../lib/statsCardio.js";
 import { runningSummary, fmtPace, fmtClock } from "../lib/runningStats.js";
@@ -74,7 +74,6 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
   }
 
   const fatti = ora.fatti, niente = !r.sessioni, minimo = LINEE_GUIDA.moderatiMin;
-  const max = Math.max(...sett.map(s => s.minuti), 1);
   const attivita = Object.entries(r.perTipo).sort((a, b) => b[1].minuti - a[1].minuti);
   return (
     <>
@@ -91,13 +90,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
       {sett.some(s => s.minuti > 0) && (
         <>
           <h2 style={{ ...titolo, margin: "28px 0 14px" }}>Minuti per settimana, tutti</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 1fr))", gap: 8, alignItems: "end", textAlign: "center", fontSize: 15 }}>
-            {sett.map((s, i) => {
-              const attuale = i === sett.length - 1;
-              return <div key={s.inizio} style={{ color: attuale ? ui.t1 : ui.t2, fontWeight: attuale ? 700 : 400 }}>{s.minuti}<div style={{ marginTop: 6, height: Math.max(3, s.minuti / max * 104), borderRadius: 6, background: attuale ? ui.accent : "#4E5A17" }} /></div>;
-            })}
-          </div>
-          <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}><span>dal {new Date(sett[0].inizio + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" })}</span><span>questa</span></div>
+          <BarreSettimane dati={sett.map(s => ({ inizio: s.inizio, v: s.minuti }))} />
         </>
       )}
       {attivita.length > 0 && (

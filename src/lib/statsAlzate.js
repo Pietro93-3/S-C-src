@@ -32,10 +32,11 @@ export function storicoEsercizi(sessions = {}, { profile = {}, bwLog = null, tod
     for (const ex of sess?.sessione || []) {
       if (!ex?.nome || !Array.isArray(ex.serie)) continue;
       const k = chiaveEsercizio(ex.nome);
-      const g = { data, forte: 0, medio: 0, rip: 0, sec: 0, serie: [] };
+      const g = { data, forte: 0, medio: 0, rip: 0, sec: 0, serie: [], fatte: [] };
       for (const s of ex.serie) {
         if (!serieSvolta(s, ex, sess)) continue;
         const reps = Number(s.reps) || 0, sec = Number(s.sec) || 0;
+        if ((reps > 0 || sec > 0) && s.sforzo !== "warmup") g.fatte.push({ kg: Number(s.kg) || 0, reps, sec });
         if (sec > 0) { g.sec = Math.max(g.sec, sec); continue; }
         if (!(reps > 0)) continue;
         const carico = caricoSpostato(s, ex, sess, peso);
@@ -52,6 +53,7 @@ export function storicoEsercizi(sessions = {}, { profile = {}, bwLog = null, tod
       if (ultimo?.data === data) {                       // lo stesso esercizio due volte nel giorno
         for (const c of ["forte", "medio", "rip", "sec"]) ultimo[c] = Math.max(ultimo[c], g[c]);
         ultimo.serie.push(...g.serie);
+        ultimo.fatte.push(...g.fatte);
         if (g.riparti) ultimo.riparti = true;
       } else v.giorni.push(g);
     }
@@ -104,7 +106,17 @@ export function schedaAlzata(voce, { riferimento = null, peso = 0, todayKey, gio
     : settimaneFerma >= SETTIMANE_FERMA ? "ferma"
     : delta > 0 ? "cresce" : "stabile";
 
-  return { nome: voce?.nome, zavorra: !!voce?.zavorra, metrica, valore, daProfilo, delta, stato, settimaneFerma, punti, record, ultima, giorniDaUltima, peso, serie: serieMigliori(utili) };
+  return { nome: voce?.nome, zavorra: !!voce?.zavorra, metrica, valore, daProfilo, delta, stato, settimaneFerma, punti, record, ultima, giorniDaUltima, peso, serie: serieMigliori(utili),
+    ultime: g.filter(x => x.fatte.length).slice(-5).reverse().map(x => ({ data: x.data, serie: x.fatte })), lavoro: lavoroRecente(g, oggi) };
+}
+
+// Le serie fatte nelle ultime 4 settimane e nelle 4 prima, senza i riscaldamenti.
+// `prima` è null se allora non la si faceva ancora: non è un aumento, è l'inizio.
+function lavoroRecente(giorni, oggi) {
+  const conta = (da, a) => giorni.reduce((t, x) => (x.data >= da && x.data <= a ? t + x.fatte.length : t), 0);
+  const inizio = giorniPrima(oggi, 27);
+  const nuova = !giorni.length || giorni[0].data >= inizio;
+  return { ora: conta(inizio, oggi), prima: nuova ? null : conta(giorniPrima(oggi, 55), giorniPrima(oggi, 28)) };
 }
 
 // Le serie migliori per numero di ripetizioni, senza quelle battute da un'altra

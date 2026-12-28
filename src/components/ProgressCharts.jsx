@@ -1,7 +1,7 @@
 // ─── PROGRESS CHARTS ──────────────────────────────────────────────────────────
 // Sotto-componenti di visualizzazione PURI per la dashboard "Progressi".
 // Tutti SVG inline, nessuna dipendenza esterna, nessuno stato globale.
-import { color } from "../lib/tokens.js";
+import { color, ui } from "../lib/tokens.js";
 // Ricevono dati già calcolati (da progressStats.js) e li disegnano.
 
 // Sparkline minimale per il hero: mostra l'andamento del totale.
@@ -42,5 +42,21 @@ export function LevelBar({ pct = 0, color = "#CFEF32" }) {
     <div style={{ height: 8, background: "#2A2A2E", borderRadius: 4, overflow: "hidden" }}>
       <div style={{ width: `${w}%`, height: "100%", background: color, borderRadius: 4, transition: "width 0.4s ease" }} />
     </div>
+  );
+}
+
+// Una colonna per settimana, l'ultima è quella in corso. dati: [{ inizio, v }]
+export function BarreSettimane({ dati }) {
+  const max = Math.max(...dati.map(s => s.v), 1);
+  return (
+    <>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${dati.length}, minmax(0, 1fr))`, gap: 8, alignItems: "end", textAlign: "center", fontSize: 15 }}>
+        {dati.map((s, i) => {
+          const attuale = i === dati.length - 1;
+          return <div key={s.inizio} style={{ color: attuale ? ui.t1 : ui.t2, fontWeight: attuale ? 700 : 400 }}>{String(s.v).replace(".", ",")}<div style={{ marginTop: 6, height: Math.max(3, s.v / max * 104), borderRadius: 6, background: attuale ? ui.accent : "#4E5A17" }} /></div>;
+        })}
+      </div>
+      <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}><span>dal {new Date(dati[0].inizio + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" })}</span><span>questa</span></div>
+    </>
   );
 }
