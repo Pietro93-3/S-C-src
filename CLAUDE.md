@@ -124,6 +124,8 @@ src/
 - **I miei circuiti** (`lib/mieiCircuiti.js`, `pb_miei_circuiti`): si creano e si modificano nella schermata del
   Timer (`circuitoBozza`). Nel diario ne resta una copia in `condData.mio`; `prova` dice se due risultati
   sono confrontabili. `ex.fatto` = circuito con un risultato, lo scrive `logTimerWod`.
+- **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
+  nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
   descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
   formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.

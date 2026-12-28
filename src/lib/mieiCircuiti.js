@@ -3,6 +3,7 @@
 // Lo stesso oggetto serve al Timer (parte con quei tempi) e a Condizionamento (si
 // mette in diario). Nel diario ne resta una copia dentro `condData`, così
 // modificarlo o eliminarlo non cambia quello che si è già fatto.
+import { minutiEmom, nomeMinuto, testoEsercizio } from "./emom.js";
 import { nomeAmrap } from "./timerDaCondizionamento.js";
 
 export const CATEGORIA_MIO = "mio";
@@ -13,7 +14,7 @@ export const NOME_MAX = 40;
 const CAMPI = {
   amrap: ["amrapMin", "amrapExtra"],
   fortime: ["capMin", "ftSets", "ftSetRest", "ftSignal", "ftSignalSec"],
-  emom: ["emomRounds", "emomIntSec", "emomSets", "emomSetRest"],
+  emom: ["emomRounds", "emomIntSec", "emomSets", "emomSetRest", "emomMinuti"],
   tabata: ["tabWorkSec", "tabRestSec", "tabRounds", "tabSets", "tabSetRest"],
   deathby: ["dbIntSec", "dbStartRep"],
 };
@@ -25,7 +26,7 @@ export function creaCircuito({ id, nome, mode, cfg, esercizi, cardio }) {
     id: id || `mio-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
     nome: String(nome || "").trim().slice(0, NOME_MAX),
     mode, cfg: soloDelModo(mode, cfg),
-    esercizi: (esercizi || []).map(e => ({ nome: e.nome, reps: e.reps || null })),
+    esercizi: (esercizi || []).map(e => ({ nome: e.nome, reps: e.reps || null, ...(mode === "emom" && e.min ? { min: e.min } : {}) })),
     cardio: cardio || null,
   };
 }
@@ -47,10 +48,15 @@ export function firmaProva({ mode, cfg = {}, esercizi }) {
   const { ftSignal, ftSignalSec, ...tempi } = cfg; // eslint-disable-line no-unused-vars
   for (const [set, riposo] of [["ftSets", "ftSetRest"], ["emomSets", "emomSetRest"], ["tabSets", "tabSetRest"]]) if (!(tempi[set] > 1)) { delete tempi[riposo]; delete tempi[set]; }
   if (!tempi.amrapExtra?.length) delete tempi.amrapExtra;
-  return JSON.stringify([mode, Object.keys(tempi).sort().map(k => tempi[k]), (esercizi || []).map(e => [e.nome.toLowerCase(), e.reps || 0])]);
+  return JSON.stringify([mode, Object.keys(tempi).sort().map(k => tempi[k]), (esercizi || []).map(e => [e.nome.toLowerCase(), e.reps || 0, ...(mode === "emom" && e.min ? [e.min] : [])])]);
 }
 
-const righe = c => [riassunto(c), ...(c.esercizi || []).map(e => (e.reps ? `${e.reps} ${e.nome}` : e.nome))];
+export function righeEsercizi({ mode, cfg, esercizi }) {
+  const minuti = mode === "emom" ? minutiEmom(esercizi, cfg.emomMinuti) : [];
+  if (minuti.length < 2 || !esercizi?.length) return (esercizi || []).map(testoEsercizio);
+  return minuti.map((g, i) => `${nomeMinuto(i, cfg)}: ${g.map(testoEsercizio).join(" + ") || "riposo"}`);
+}
+const righe = c => [riassunto(c), ...righeEsercizi(c)];
 
 // Nella forma dei circuiti del catalogo, per diario, sostituzione e storico
 export function comeWorkout(c) {

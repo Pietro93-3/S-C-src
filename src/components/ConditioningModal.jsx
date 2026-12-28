@@ -11,7 +11,7 @@ import { FAMOUS_WODS, generateRandomWOD, wodToTimerConfig } from "../data/wods.j
 import { setTimerSession } from "../lib/timerStore.js";
 import { conditioningScalingAdvice } from "../lib/calc.js";
 import { deepClone } from "../lib/storage.js";
-import { sbloccaAudio, beep } from "../lib/suonoTimer.js";
+import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
 
 const isTimeBased = wod => wod.tipo === "For Time" || wod.tipo === "Chipper";
 const formatResult = r => r.risultato.tipo === "time"
@@ -78,22 +78,22 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
   useEffect(() => {
     if (!running) return;
     const key = `${elapsed}`;
-    // Fase preparazione: beep sugli ultimi 3 secondi, beep "via!" allo zero.
+    // Fase preparazione: conto sugli ultimi 3 secondi, "via" allo zero.
     if (elapsed < 0) {
-      if (-elapsed <= 3 && !beepedRef.current.has("prep:" + key)) { beepedRef.current.add("prep:" + key); beep(1100, 120); }
+      if (-elapsed <= 3 && !beepedRef.current.has("prep:" + key)) { beepedRef.current.add("prep:" + key); segnala("conta", -elapsed); }
       return;
     }
-    if (elapsed === 0 && !beepedRef.current.has("go")) { beepedRef.current.add("go"); beep(880, 350); }
+    if (elapsed === 0 && !beepedRef.current.has("go")) { beepedRef.current.add("go"); segnala("via"); }
     if (isCountdown) {
       const remaining = wod.tipo === "EMOM" ? (roundSec - (elapsed % roundSec)) % roundSec : totalSec - elapsed;
-      if (remaining === 3 && !beepedRef.current.has("warn:" + key)) { beepedRef.current.add("warn:" + key); beep(1100, 120); }
+      if (remaining <= 3 && remaining > 0 && !beepedRef.current.has("warn:" + key)) { beepedRef.current.add("warn:" + key); segnala("conta", remaining); }
       // Col telefono bloccato i secondi saltano: lo zero esatto può non passare mai
       if (totalSec > 0 && elapsed >= totalSec) {
-        if (!beepedRef.current.has("end")) { beepedRef.current.add("end"); beep(440, 500); }
+        if (!beepedRef.current.has("end")) { beepedRef.current.add("end"); segnala("fine"); }
         setRunning(false);
       } else if (remaining === 0 && elapsed > 0) {
-        if (wod.tipo === "EMOM" && elapsed < totalSec) { if (!beepedRef.current.has("round:" + key)) { beepedRef.current.add("round:" + key); beep(660, 250); } }
-        else if (!beepedRef.current.has("end:" + key)) { beepedRef.current.add("end:" + key); beep(440, 500); setRunning(false); }
+        if (wod.tipo === "EMOM" && elapsed < totalSec) { if (!beepedRef.current.has("round:" + key)) { beepedRef.current.add("round:" + key); segnala("via"); } }
+        else if (!beepedRef.current.has("end:" + key)) { beepedRef.current.add("end:" + key); segnala("fine"); setRunning(false); }
       }
     }
   }, [elapsed, running]);

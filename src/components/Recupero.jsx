@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
-import { beep } from "../lib/suonoTimer.js";
+import { segnala } from "../lib/suonoTimer.js";
 import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, PASSO } from "../lib/recupero.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
 import { tabularNums, ui } from "../lib/tokens.js";
@@ -23,8 +23,7 @@ export function useRecupero(cede) {
       if (resta > 0) { batti(x => x + 1); return; }
       // Riaprendo l'app molto dopo, un avviso scaduto sarebbe solo un disturbo
       if (resta > -10) {
-        beep(880, 250);
-        setTimeout(() => beep(1100, 350), 300);
+        segnala("recupero");
         try { navigator.vibrate?.([300, 120, 300]); } catch { /* facoltativa */ }
       }
       fermaRecupero();

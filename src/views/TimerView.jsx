@@ -16,7 +16,10 @@ import { ui } from "../lib/tokens.js";
 import { SalvaCircuito, ScegliCircuito } from "../components/MieiCircuiti.jsx";
 import { riassunto, comeWorkout, condDelMio, sessioneTimer, soloDelModo } from "../lib/mieiCircuiti.js";
 import { nomeAmrap, nomeDeathby } from "../lib/timerDaCondizionamento.js";
-import { sbloccaAudio, beep, volumeTimer, impostaVolumeTimer, provaSuono } from "../lib/suonoTimer.js";
+import { SuonoTimer } from "../components/SuonoTimer.jsx";
+import { EditorEsercizi, EditorMinuti, ListaEsercizi } from "../components/EserciziTimer.jsx";
+import { minutiEmom, daMinuti, insieme } from "../lib/emom.js";
+import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
 import { giriDaIstanti, statisticheGiri, letturaDeriva, fmtGiro } from "../lib/giri.js";
 
 const PREP_SEC = 10;
@@ -104,32 +107,6 @@ function PickerModal({ title, options, value, onPick, onClose, colore, custom })
 }
 
 // ── Riga valore: etichetta + box grande tappabile ─────────────────────────────
-// Volume dei segnali acustici. Serve perché con la musica nelle cuffie il beep
-// al volume di prima non si sentiva: la scala arriva oltre l'unità, e il tasto
-// di prova permette di tararlo mentre la musica sta suonando davvero.
-function VolumeTimer() {
-  const [vol, setVol] = useState(() => volumeTimer());
-  const pct = Math.round(vol * 100);
-  const cambia = (v) => setVol(impostaVolumeTimer(v));
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0 2px" }}>
-      <span style={{ fontSize: 13, color: "#8B9199", flexShrink: 0 }}>Volume</span>
-      <input type="range" min="0" max="100" step="5" value={pct}
-        onChange={e => cambia(Number(e.target.value) / 100)}
-        onPointerUp={() => provaSuono()}
-        aria-label="Volume dei segnali acustici"
-        style={{ flex: 1, accentColor: "#CFEF32", minWidth: 0 }} />
-      <span style={{ fontSize: 13, color: pct === 0 ? "#F0883E" : ui.t2, width: 42, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
-        {pct === 0 ? "muto" : `${pct}%`}
-      </span>
-      <button type="button" onClick={provaSuono}
-        style={{ background: ui.inset, border: "none", borderRadius: 10, color: ui.t2, fontSize: 13, padding: "6px 11px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
-        Prova
-      </button>
-    </div>
-  );
-}
-
 // Resoconto di fine lavoro: quanto è durato ogni giro. Il totale dice se sei
 // arrivato in fondo, i giri dicono come — tre giri a 1'40" e gli ultimi a 2'30"
 // sono una gestione del ritmo, e quella informazione non si recupera dopo.
@@ -250,6 +227,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
   const { mode, cfg, startTs, pausedAt, marks, fermato, esercizi, cond } = session;
   const prepSec = Math.min(cfg.prepSec ?? PREP_SEC, 10);
   const def = modoDef(mode);
+  const minuti = mode === "emom" ? minutiEmom(esercizi, cfg.emomMinuti) : [];
   const [, setTick] = useState(0);
   const beeped = useRef(new Set());
 
@@ -470,21 +448,26 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
   useEffect(() => {
     if (!running) return;
     const k = String(sec);
-    const once = (id, f, ms) => { if (!beeped.current.has(id)) { beeped.current.add(id); beep(f, ms); } };
-    if (t < 0) { if (-t <= 3.5) once("prep:" + k, 1100, 120); return; }
-    if (sec === 0) once("go", 880, 350);
+    const once = (id, evento, n) => { if (!beeped.current.has(id)) { beeped.current.add(id); segnala(evento, n); } };
+    if (t < 0) { if (-sec <= 3) once("prep:" + k, "conta", -sec); return; }
+    if (sec === 0) once("go", "via");
     if (mode === "amrap") {
       // Avviso a fine di ogni blocco (non solo alla fine del totale)
       let acc2 = 0;
       for (const b of amBlocks) {
-        if (b.rest) acc2 += b.rest;
+        if (b.rest) {
+          const via = acc2 + b.rest - sec;
+          if (via <= 3 && via > 0) once("warn:" + k, "conta", via);
+          acc2 += b.rest;
+          if (sec === acc2) once("blk:" + k, "via");
+        }
         const fine = acc2 + b.min * 60;
         const rem = fine - sec;
-        if (rem <= 3 && rem > 0) once("warn:" + k, 1100, 120);
-        if (sec === fine && sec < amTotal) once("blk:" + k, 660, 250);
+        if (rem <= 3 && rem > 0) once("warn:" + k, "conta", rem);
+        if (sec === fine && sec < amTotal) once("blk:" + k, amBlocks[amBlocks.indexOf(b) + 1]?.rest ? "riposo" : "via");
         acc2 = fine;
       }
-      if (sec >= amTotal) once("end", 440, 600);
+      if (sec >= amTotal) once("end", "fine");
     } else if (mode === "fortime" && cfg.capMin > 0) {
       const macro2 = ftOne + ftSetRest;
       const setIdx2 = ftSets > 1 ? Math.min(ftSets - 1, Math.floor(sec / macro2)) : 0;
@@ -492,19 +475,21 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       const inRest2 = ftSets > 1 && setIdx2 < ftSets - 1 && inMacro2 >= ftOne;
       if (inRest2) {
         const restRem2 = ftSetRest - (inMacro2 - ftOne);
-        if (restRem2 <= 3 && restRem2 > 0) once("srwarn:" + k, 1100, 120);
+        if (inMacro2 === ftOne) once("setrest:" + k, "riposo");
+        if (restRem2 <= 3 && restRem2 > 0) once("srwarn:" + k, "conta", restRem2);
       } else {
+        if (setIdx2 > 0 && inMacro2 === 0) once("set:" + k, "via");
         const rem = ftOne - inMacro2;
-        if (rem <= 3 && rem > 0) once("warn:" + k, 1100, 120);
+        if (rem <= 3 && rem > 0) once("warn:" + k, "conta", rem);
         // Segnale a intervalli opzionale: un bip ogni N secondi dentro il set
         if (cfg.ftSignal && cfg.ftSignalSec > 0 && inMacro2 > 0 && inMacro2 % cfg.ftSignalSec === 0 && inMacro2 < ftOne) {
-          once("sig:" + k, 550, 180);
+          once("sig:" + k, "meta");
         }
       }
-      if (sec >= ftTotal) once("end", 440, 600);
+      if (sec >= ftTotal) once("end", "fine");
     } else if (mode === "fortime") {
       // Senza cap: solo il segnale a intervalli, se attivo
-      if (cfg.ftSignal && cfg.ftSignalSec > 0 && sec > 0 && sec % cfg.ftSignalSec === 0) once("sig:" + k, 550, 180);
+      if (cfg.ftSignal && cfg.ftSignalSec > 0 && sec > 0 && sec % cfg.ftSignalSec === 0) once("sig:" + k, "meta");
     } else if (mode === "emom") {
       // Con i set il tempo va letto dentro il blocco corrente, non sul totale
       const macroCiclo2 = emOneSec + emSetRest;
@@ -513,15 +498,16 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       const inSetRest2 = emSets > 1 && setIdx2 < emSets - 1 && inMacro2 >= emOneSec;
       if (inSetRest2) {
         const restRem2 = emSetRest - (inMacro2 - emOneSec);
-        if (restRem2 <= 3 && restRem2 > 0) once("srwarn:" + k, 1100, 120);
+        if (inMacro2 === emOneSec) once("setrest:" + k, "riposo");
+        if (restRem2 <= 3 && restRem2 > 0) once("srwarn:" + k, "conta", restRem2);
       } else {
         const inInt = inMacro2 % cfg.emomIntSec;
         const rem = cfg.emomIntSec - inInt;
-        if (rem <= 3 && sec < totalSec) once("warn:" + k, 1100, 120);
-        if (sec > 0 && inInt === 0 && sec < totalSec) once("round:" + k, 660, 250);
-        if (inInt === Math.floor(cfg.emomIntSec / 2) && sec < totalSec) once("half:" + k, 550, 180);
+        if (rem <= 3 && sec < totalSec) once("warn:" + k, "conta", rem);
+        if (sec > 0 && inInt === 0 && sec < totalSec) once("round:" + k, minuti.length > 1 && !minuti[Math.floor(inMacro2 / cfg.emomIntSec) % minuti.length].length ? "riposo" : "via");
+        if (inInt === Math.floor(cfg.emomIntSec / 2) && sec < totalSec) once("half:" + k, "meta");
       }
-      if (sec >= totalSec) once("end", 440, 600);
+      if (sec >= totalSec) once("end", "fine");
     } else if (mode === "tabata") {
       const ciclo = cfg.tabWorkSec + cfg.tabRestSec;
       const macroCiclo2 = tabOneSec + tabSetRest;
@@ -531,24 +517,24 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       if (sec > 0 && sec < tabTotal) {
         if (inSetRest2) {
           const restRem2 = tabSetRest - (inMacro2 - tabOneSec);
-          if (inMacro2 === tabOneSec) once("setrest:" + k, 440, 500);
-          if (restRem2 <= 3 && restRem2 > 0) once("warn:" + k, 1100, 120);
+          if (inMacro2 === tabOneSec) once("setrest:" + k, "riposo");
+          if (restRem2 <= 3 && restRem2 > 0) once("warn:" + k, "conta", restRem2);
         } else {
           const inCiclo = inMacro2 % ciclo;
-          if (inMacro2 > 0 && inCiclo === 0) once("work:" + k, 880, 300);
-          if (inCiclo === cfg.tabWorkSec) once("rest:" + k, 660, 300);
+          if (inMacro2 > 0 && inCiclo === 0) once("work:" + k, "via");
+          if (inCiclo === cfg.tabWorkSec) once("rest:" + k, "riposo");
           const remPhase = inCiclo < cfg.tabWorkSec ? cfg.tabWorkSec - inCiclo : ciclo - inCiclo;
-          if (remPhase <= 3) once("warn:" + k, 1100, 120);
+          if (remPhase <= 3) once("warn:" + k, "conta", remPhase);
         }
       }
-      if (sec >= tabTotal) once("end", 440, 600);
+      if (sec >= tabTotal) once("end", "fine");
     } else if (mode === "deathby") {
       if (sec > 0) {
         const inInt = sec % cfg.dbIntSec;
-        if (inInt === 0) once("round:" + k, 880, 350);
-        if (inInt === Math.floor(cfg.dbIntSec / 2)) once("half:" + k, 550, 180);
+        if (inInt === 0) once("round:" + k, "via");
+        if (inInt === Math.floor(cfg.dbIntSec / 2)) once("half:" + k, "meta");
         const remInInt = cfg.dbIntSec - inInt;
-        if (remInInt <= 3 && remInInt > 0) once("warn:" + k, 1100, 120);
+        if (remInInt <= 3 && remInInt > 0) once("warn:" + k, "conta", remInInt);
       }
     }
   }, [sec, running]);
@@ -585,16 +571,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
           Tempo totale: <span style={{ color: "#F2F3F5", fontWeight: 700 }}>0:00</span>
         </div>
         <SchedaCircuito cond={cond} colore={def.colore} />
-        {(!cond || cond.mio) && esercizi?.length > 0 && (
-          <div style={{ marginTop: 16, background: ui.inset, border: "none", borderRadius: 14, padding: "13px 14px", textAlign: "left" }}>
-            {esercizi.map((e, i) => (
-              <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13 }}>
-                <span style={{ fontWeight: 700, color: def.colore, minWidth: 32, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{e.reps ? `${e.reps}×` : "·"}</span>
-                <span style={{ color: ui.t1 }}>{testoEn(e.nome)}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        {(!cond || cond.mio) && esercizi?.length > 0 && <ListaEsercizi esercizi={esercizi} minuti={minuti} cfg={cfg} />}
         {/* Preparazione e volume anche qui: da un circuito questa è l'unica
             schermata che si vede prima di partire. */}
         <div style={{ marginTop: 16, borderTop: `1px solid ${ui.hairline}`, paddingTop: 12 }}>
@@ -615,7 +592,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
               })}
             </div>
           </div>
-          <VolumeTimer />
+          <SuonoTimer />
         </div>
       </div>
     );
@@ -680,40 +657,27 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         </>
       )}
 
-      {/* EMOM con esercizi: mostra l'esercizio del minuto corrente, a rotazione */}
+      {/* EMOM con esercizi: quelli del minuto in corso, poi si ricomincia dal primo.
+          L'indice segue i round del set: al set successivo si riparte da capo. */}
       {mode === "emom" && esercizi?.length > 0 && !inPrep && !done && !dial?.riposo && (() => {
-        // L'indice segue i round del set corrente: durante il riposo la card sparisce
-        // e al set successivo la rotazione riparte dal primo esercizio.
         const macroCiclo3 = emOneSec + emSetRest;
         const inMacro3 = emSets > 1 ? t - Math.min(emSets - 1, Math.floor(t / macroCiclo3)) * macroCiclo3 : t;
-        const idx = Math.floor(inMacro3 / cfg.emomIntSec) % esercizi.length;
-        const cur = esercizi[idx];
-        const next = esercizi[(idx + 1) % esercizi.length];
+        const idx = Math.floor(inMacro3 / cfg.emomIntSec) % minuti.length;
+        const cur = minuti[idx], next = minuti[(idx + 1) % minuti.length];
+        const uno = e => `${e.reps ? `${e.reps} × ` : ""}${testoEn(e.nome)}`;
         return (
-          <div style={{ marginTop: 16, background: `${def.colore}14`, border: "none", borderRadius: 14, padding: "14px 12px" }}>
-            <div style={{ fontSize: 20, fontWeight: 700, color: def.colore }}>
-              {cur.reps ? `${cur.reps} × ` : ""}{testoEn(cur.nome)}
-            </div>
-            {esercizi.length > 1 && (
-              <div style={{ fontSize: 13, color: ui.t2, marginTop: 4 }}>
-                prossimo: {next.reps ? `${next.reps} × ` : ""}{testoEn(next.nome)}
-              </div>
+          <div style={{ marginTop: 16, background: cur.length ? `${def.colore}14` : "rgba(88,166,255,0.12)", border: "none", borderRadius: 14, padding: "14px 12px" }}>
+            {cur.length ? cur.map((e, i) => <div key={i} style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.35, color: def.colore, overflowWrap: "anywhere" }}>{uno(e)}</div>)
+              : <div style={{ fontSize: 20, fontWeight: 700, color: "#58A6FF" }}>Riposo</div>}
+            {minuti.length > 1 && (
+              <div style={{ fontSize: 13, color: ui.t2, marginTop: 6, lineHeight: 1.4 }}>poi: {next.map(uno).join(" + ") || "riposo"}</div>
             )}
           </div>
         );
       })()}
 
       {/* Altri modi con esercizi: lista fissa del round sotto il cronometro */}
-      {mode !== "emom" && esercizi?.length > 0 && !inPrep && (
-        <div style={{ marginTop: 16, background: ui.inset, border: "none", borderRadius: 14, padding: "13px 14px", textAlign: "left" }}>
-          {esercizi.map((e, i) => (
-            <div key={i} style={{ display: "flex", gap: 8, padding: "4px 0", fontSize: 13 }}>
-              <span style={{ fontWeight: 700, color: def.colore, minWidth: 32, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{e.reps ? `${e.reps}×` : "·"}</span>
-              <span style={{ color: "#F2F3F5" }}>{testoEn(e.nome)}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {mode !== "emom" && esercizi?.length > 0 && !inPrep && <ListaEsercizi esercizi={esercizi} />}
 
       {/* La scheda resta sotto gli occhi anche a cronometro avviato: e' li'
           che serve leggerla, non prima di partire. */}
@@ -856,7 +820,7 @@ export function TimerView() {
     dbIntSec: 60, dbStartRep: 1,
     prepSec: PREP_SEC,
     esercizi: [],
-    ...(bozza ? { ...bozza.cfg, esercizi: bozza.esercizi || [] } : loadLS("pb_timer_cfg", {})),
+    ...(bozza ? { ...bozza.cfg, esercizi: bozza.esercizi || [], ...(bozza.mode === "emom" ? daMinuti(minutiEmom(bozza.esercizi, bozza.cfg.emomMinuti || 1)) : {}) } : loadLS("pb_timer_cfg", {})),
   }));
   const up = patch => setCfg(c => { const next = { ...c, ...patch }; if (!bozza) saveLS("pb_timer_cfg", next); return next; });
   const def = modoDef(mode);
@@ -864,24 +828,18 @@ export function TimerView() {
   const prep = Math.min(cfg.prepSec ?? PREP_SEC, 10); // max 10": i vecchi valori salvati vengono limitati
 
   // Esercizi del round (opzionali): nome + reps, scritti liberi
-  const [exNome, setExNome] = useState("");
-  const [exReps, setExReps] = useState("");
   const esercizi = cfg.esercizi || [];
-  const addEx = () => {
-    const nome = exNome.trim();
-    if (!nome) return;
-    up({ esercizi: [...esercizi, { nome, reps: Number(exReps) > 0 ? Number(exReps) : null }] });
-    setExNome(""); setExReps("");
-  };
-  const removeEx = i => up({ esercizi: esercizi.filter((_, j) => j !== i) });
+  const minutiEdit = minutiEmom(insieme(esercizi), Math.max(1, cfg.emomMinuti || 1));
+  // Quello che parte o si salva: in un EMOM ogni esercizio porta il suo minuto
+  const pronto = mode === "emom" ? daMinuti(minutiEdit) : { esercizi };
 
   const avvia = () => {
     sbloccaAudio();
     // Non parte subito: arma il timer (startTs null) e si va col ▶ "tocca per iniziare"
     setTimerSession({
-      mode, cfg,
+      mode, cfg: { ...cfg, ...pronto },
       label: def.label, colore: def.colore,
-      esercizi: esercizi.length ? esercizi : null,
+      esercizi: pronto.esercizi.length ? pronto.esercizi : null,
       dkey: timerDkey || (todayKeyNow ? todayKeyNow() : new Date().toISOString().slice(0, 10)),
       startTs: null,
       pausedAt: null, marks: [], fermato: null,
@@ -893,7 +851,7 @@ export function TimerView() {
   const alSalva = ({ nome, cardio }) => {
     // A timer finito il circuito nasce da quello che si è appena fatto
     const s = !bozza && getTimerSession();
-    const c = salvaCircuito({ id: bozza?.id, nome, cardio, ...(s ? { mode: s.mode, cfg: s.cfg, esercizi: s.esercizi } : { mode, cfg, esercizi }) });
+    const c = salvaCircuito({ id: bozza?.id, nome, cardio, ...(s ? { mode: s.mode, cfg: s.cfg, esercizi: s.esercizi } : { mode, cfg: { ...cfg, ...pronto }, esercizi: pronto.esercizi }) });
     setFoglio(null);
     if (s) setTimerSession(x => ({ ...x, cond: condDelMio(comeWorkout(c)) }));
     if (bozza) setView("conditioning");
@@ -1137,35 +1095,17 @@ export function TimerView() {
           {/* Esercizi del round — opzionali, entrano nel diario col risultato */}
           <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 12 }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em", marginBottom: 10 }}>
-              Esercizi {mode === "emom" ? "(uno per round, a rotazione)" : "del round"} — opzionale
+              Esercizi {mode === "emom" ? "" : "del round "}— opzionale
             </div>
-            {esercizi.map((e, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1a1a1e" }}>
-                <span style={{ fontSize: 15, fontWeight: 700, color: def.colore, minWidth: 34, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
-                  {e.reps ? `${e.reps}×` : "—"}
-                </span>
-                <span style={{ flex: 1, fontSize: 15, color: "#F2F3F5" }}>{testoEn(e.nome)}</span>
-                <button onClick={() => removeEx(i)} aria-label={`Rimuovi ${testoEn(e.nome)}`}
-                  style={{ background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: "2px 6px" }}>✕</button>
-              </div>
-            ))}
-            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <input type="number" inputMode="numeric" placeholder="reps" value={exReps}
-                onChange={e => setExReps(e.target.value)}
-                style={{ width: 72, background: ui.inset, border: "none", borderRadius: 12, color: ui.t1, fontSize: 15, padding: "11px 12px", fontFamily: "inherit", boxSizing: "border-box" }} />
-              <input type="text" placeholder="es. Pull-up" value={exNome}
-                onChange={e => setExNome(e.target.value)}
-                onKeyDown={e => { if (e.key === "Enter") addEx(); }}
-                style={{ flex: 1, background: ui.inset, border: "none", borderRadius: 12, color: ui.t1, fontSize: 15, padding: "11px 12px", fontFamily: "inherit", boxSizing: "border-box", minWidth: 0 }} />
-              <button onClick={addEx} disabled={!exNome.trim()}
-                style={{ background: exNome.trim() ? `${def.colore}22` : ui.inset, border: "none", borderRadius: 12, padding: "11px 15px", color: exNome.trim() ? def.colore : "#8B9199", fontWeight: 700, fontSize: 15, cursor: exNome.trim() ? "pointer" : "default", fontFamily: "inherit" }}>+</button>
-            </div>
+            {mode === "emom"
+              ? <EditorMinuti minuti={minutiEdit} cfg={cfg} onChange={m => up(daMinuti(m))} />
+              : <EditorEsercizi esercizi={esercizi} onChange={lista => up({ esercizi: lista })} />}
           </div>
 
           {/* Preparazione — riga piccola */}
           <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 8 }}>
             <ValueRow label="Preparazione" display={prep === 0 ? "—" : `${prep}"`} onTap={() => setPicker("prep")} colore="#3A3A40" piccolo />
-            <VolumeTimer />
+            <SuonoTimer />
           </div>
 
           {bozza ? (
@@ -1190,7 +1130,7 @@ export function TimerView() {
             Salva come circuito
           </button>
           <div style={{ fontSize: 13, color: ui.t3, textAlign: "center", marginTop: 8 }}>
-            Dopo l'avvio: ▶ tocca per iniziare{prep > 0 ? ` · poi ${prep}" di preparazione` : ""} · beep sugli ultimi 3 secondi
+            Dopo l'avvio: ▶ tocca per iniziare{prep > 0 ? ` · poi ${prep}" di preparazione` : ""} · conto sugli ultimi 3 secondi
           </div>
           <InterruttoreRecupero />
             </>

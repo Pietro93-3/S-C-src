@@ -1,28 +1,16 @@
 // ─── I MIEI CIRCUITI: fogli e schede ──────────────────────────────────────────
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
+import { Foglio } from "./Foglio.jsx";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
 import { useAggiungiCircuito } from "./useAggiungiCircuito.js";
 import { risultatiDiCircuito } from "../lib/storicoCondizionamento.js";
-import { riassunto, comeWorkout, versioneMio, NOME_MAX } from "../lib/mieiCircuiti.js";
+import { riassunto, righeEsercizi, comeWorkout, versioneMio, NOME_MAX } from "../lib/mieiCircuiti.js";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { ui, radiusUi, typeUi, TAP_MIN } from "../lib/tokens.js";
 
 const CARDIO = [[null, "No"], ["facile", "Facile"], ["moderata", "Moderato"], ["intensa", "Intenso"]];
 const inCardio = c => (c ? ` · ${CARDIO.find(x => x[0] === c)[1].toLowerCase()}` : "");
-
-function Foglio({ titolo, sotto, onClose, children }) {
-  return createPortal(
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div role="dialog" aria-label={titolo} onClick={e => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: 480, maxHeight: "85vh", overflowY: "auto", boxSizing: "border-box", background: ui.card2, borderRadius: "24px 24px 0 0", padding: "22px 20px calc(20px + env(safe-area-inset-bottom, 0px))" }}>
-        <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em" }}>{titolo}</div>
-        {sotto && <div style={{ ...typeUi.meta, color: ui.t2, marginTop: 4 }}>{sotto}</div>}
-        {children}
-      </div>
-    </div>, document.body);
-}
 
 const grande = (on = true) => ({ width: "100%", minHeight: 50, borderRadius: 14, border: "none", background: on ? ui.accent : ui.card, color: on ? "#1A1A00" : "#6B7178", fontSize: 15, fontWeight: 700, cursor: on ? "pointer" : "default", fontFamily: "inherit" });
 
@@ -88,7 +76,7 @@ function Scheda({ c, giorno }) {
         <div style={{ padding: "0 18px 10px" }}>
           {c.esercizi.length > 0 && (
             <div style={{ background: ui.inset, borderRadius: radiusUi.chip, padding: "13px 15px", fontSize: 15, lineHeight: 1.7, color: ui.t2 }}>
-              {c.esercizi.map((e, i) => <div key={i}>{e.reps ? `${e.reps} ` : ""}{testoEn(e.nome)}</div>)}
+              {righeEsercizi(c).map((r, i) => <div key={i}>{testoEn(r)}</div>)}
             </div>
           )}
           {volte.length > 0 && (

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { setTimerSession } from "../lib/timerStore.js";
-import { sbloccaAudio, beep } from "../lib/suonoTimer.js";
+import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
 import { eAfterburner, posizione, saltaTappa, finisciQui, risultatoTappe, testoRiposo, nomeMezzo, minuti } from "../lib/afterburner.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
 import { ProfiloAfterburner } from "./Afterburner.jsx";
@@ -41,14 +41,14 @@ export function TimerTappe({ session }) {
   useEffect(() => {
     if (i !== prima.current) {
       prima.current = i;
-      if (finito) { beep(440, 600); vibra([200, 100, 200, 100, 400]); }
-      else if (tappe[i]?.tipo === "riposo") { beep(660, 350); vibra(200); }
-      else { beep(880, 450); vibra([300, 100, 300]); }
+      if (finito) { segnala("fine"); vibra([200, 100, 200, 100, 400]); }
+      else if (tappe[i]?.tipo === "riposo") { segnala("riposo"); vibra(200); }
+      else { segnala("via"); vibra([300, 100, 300]); }
       return;
     }
     if (corre && restaSec <= 3 && restaSec > 0 && avviso.current !== `${i}:${restaSec}`) {
       avviso.current = `${i}:${restaSec}`;
-      beep(1100, 120);
+      segnala("conta", restaSec);
     }
   }, [i, restaSec, corre, finito, tappe]);
 
