@@ -5,6 +5,8 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { creaLink, leggiLink, mandaLink, haPacchetto } from "../lib/condividi.js";
 import { riassunto, righeEsercizi, firmaProva } from "../lib/mieiCircuiti.js";
 import { oggiChiave, giorniPrima } from "../lib/dateKeys.js";
+import { pacchettoDieta, testoDieta, giorniDieta, scalaDieta, nomeGiorno } from "../lib/dieta.js";
+import { totaliVoci, r0 } from "../lib/nutrizione.js";
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
 import { Interruttore } from "./Recupero.jsx";
@@ -49,6 +51,75 @@ export function FoglioInvia({ titolo, prepara, seduta, haPesi, onClose }) {
   );
 }
 
+// La dieta: un messaggio che si legge da solo, col link in fondo per chi ha l'app
+export function FoglioDieta({ foodLog, dkey, onClose }) {
+  const [quanti, setQuanti] = useState(1);
+  const [esito, setEsito] = useState(null);
+  const [link, setLink] = useState(null);
+  const giorni = useMemo(() => giorniDieta(foodLog, dkey, quanti), [foodLog, dkey, quanti]);
+  const settimana = giorniDieta(foodLog, dkey, 7).length;
+  useEffect(() => { let vivo = true; setLink(null); creaLink(pacchettoDieta(giorni), base()).then(l => { if (vivo) setLink(l); }); return () => { vivo = false; }; }, [giorni]);
+  const corpo = testoDieta(giorni);
+  const manda = async () => { const r = await mandaLink(`Per metterlo in S&C:\n${link}`, quanti === 1 ? "Cosa ho mangiato" : "La mia settimana a tavola", navigator, corpo); if (r === "condiviso") onClose(); else setEsito(r); };
+  const chip = on => ({ minHeight: TAP_MIN, padding: "0 15px", borderRadius: 999, border: "none", background: on ? ui.accent : "#26282D", color: on ? "#1A1A00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
+  return (
+    <Foglio titolo="Condividi la dieta" sotto="Si legge anche senza l'app. Il tuo peso e i tuoi obiettivi non partono" onClose={onClose}>
+      {settimana > 1 && (
+        <div role="radiogroup" aria-label="Quanti giorni" style={{ display: "flex", gap: 8, marginTop: 16 }}>
+          <button role="radio" aria-checked={quanti === 1} onClick={() => setQuanti(1)} style={chip(quanti === 1)}>Questo giorno</button>
+          <button role="radio" aria-checked={quanti === 7} onClick={() => setQuanti(7)} style={chip(quanti === 7)}>7 giorni ({settimana} segnati)</button>
+        </div>
+      )}
+      <div style={{ background: ui.inset, borderRadius: 14, padding: "12px 14px", marginTop: 14, maxHeight: "34vh", overflowY: "auto", whiteSpace: "pre-line", fontSize: 13, lineHeight: 1.6, color: ui.t2, overflowWrap: "anywhere" }}>{corpo.replace(/\*/g, "")}</div>
+      <button onClick={manda} disabled={!link} style={{ ...primario, marginTop: 16, opacity: link ? 1 : 0.5 }}>Condividi</button>
+      {esito === "copiato" && <p role="status" style={{ ...testo, marginTop: 12, color: ui.green }}>Copiato: incollalo nella chat.</p>}
+      {esito === "errore" && <p role="status" style={{ ...testo, marginTop: 12, color: "#F0883E" }}>Non riesco ad aprire la condivisione su questo telefono.</p>}
+      <button onClick={onClose} style={{ ...secondario, background: "transparent", color: ui.t2 }}>{esito === "copiato" ? "Chiudi" : "Annulla"}</button>
+    </Foglio>
+  );
+}
+
+function DietaRicevuta({ giorni, avviso, onChiudi }) {
+  const { importaDieta, foodLog, nutriGoals, setView } = useAppContext();
+  const [quale, setQuale] = useState(0);
+  const [domani, setDomani] = useState(false);
+  const [adatta, setAdatta] = useState(false);
+  const g = giorni[quale], mio = Number(nutriGoals?.kcal) || 0, suo = totaliVoci(g.voci).kcal;
+  const scalabile = mio > 0 && suo > 0 && Math.abs(mio / suo - 1) > 0.05 && !g.voci.some(v => v.riepilogo);
+  const voci = scalabile && adatta ? scalaDieta(g.voci, mio / suo) : g.voci;
+  const key = domani ? giorniPrima(oggiChiave(), -1) : oggiChiave(), gia = (foodLog[key] || []).some(v => !v.riepilogo);
+  const intero = g.digiuno || g.voci.some(v => v.riepilogo);
+  const chip = on => ({ minHeight: TAP_MIN, padding: "0 14px", borderRadius: 999, border: "none", background: on ? ui.accent : "#26282D", color: on ? "#1A1A00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
+  return (
+    <Foglio titolo="Ti hanno mandato una dieta" sotto={giorni.length > 1 ? `${giorni.length} giorni: scegline uno` : nomeGiorno(g.data)} onClose={onChiudi}>
+      {giorni.length > 1 && (
+        <div role="radiogroup" aria-label="Giorno ricevuto" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
+          {giorni.map((x, i) => <button key={x.data} role="radio" aria-checked={i === quale} onClick={() => setQuale(i)} style={chip(i === quale)}>{new Date(x.data + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric" })}</button>)}
+        </div>
+      )}
+      <div style={{ background: ui.inset, borderRadius: 14, padding: "4px 14px", marginTop: 14 }}>
+        {g.digiuno && <div style={{ padding: "12px 0", fontSize: 15, color: ui.t1 }}>Digiuno</div>}
+        {voci.map((v, i) => (
+          <div key={i} style={{ display: "flex", gap: 12, alignItems: "baseline", padding: "10px 0", borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
+            <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, color: ui.t1, overflowWrap: "anywhere" }}>{v.nome}</span><span style={{ fontSize: 13, color: ui.t2 }}>{[!v.riepilogo && v.pasto, v.qta].filter(Boolean).join(" · ")}</span></span>
+            <span style={{ fontSize: 15, color: ui.t2, fontVariantNumeric: "tabular-nums" }}>{r0(v.kcal)}</span>
+          </div>
+        ))}
+        {!g.digiuno && <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderTop: `1px solid ${ui.hairline}`, fontSize: 15, fontWeight: 700, color: ui.t1 }}><span>In tutto</span><span>{r0(totaliVoci(voci).kcal)} kcal</span></div>}
+      </div>
+      {scalabile && <div style={{ marginTop: 10 }}><Interruttore nome="Adatta alle mie calorie" sotto={`Cambia le quantità per arrivare vicino a ${r0(mio)} kcal`} on={adatta} onClick={() => setAdatta(!adatta)} /></div>}
+      {avviso}
+      <div role="radiogroup" aria-label="Dove metterla" style={{ display: "flex", gap: 8, marginTop: 14 }}>
+        <button role="radio" aria-checked={!domani} onClick={() => setDomani(false)} style={chip(!domani)}>Oggi</button>
+        <button role="radio" aria-checked={domani} onClick={() => setDomani(true)} style={chip(domani)}>Domani</button>
+      </div>
+      {gia && <p style={{ ...testo, fontSize: 13, marginTop: 10 }}>{intero ? "Quel giorno ha già dei pasti segnati: questo totale non si può aggiungere." : "Si aggiunge a quello che hai già segnato."}</p>}
+      <button disabled={gia && intero} onClick={() => { importaDieta(key, { voci, digiuno: g.digiuno }); try { localStorage.setItem("pb_nutri_tab", "oggi"); } catch { /* si apre sull'ultima scheda */ } onChiudi(); setView("nutrizione"); }} style={{ ...primario, marginTop: 14, opacity: gia && intero ? 0.4 : 1 }}>Metti in Nutrizione</button>
+      <button onClick={onChiudi} style={{ ...secondario, background: "transparent", color: ui.t2 }}>No, grazie</button>
+    </Foglio>
+  );
+}
+
 const righeSerie = e => {
   const s = e.serie, uguali = s.every(x => x.reps === s[0].reps && x.sec === s[0].sec && x.kg === s[0].kg);
   const una = x => `${x.sec ? `${x.sec} s` : x.reps || "—"}${x.kg ? ` a ${String(x.kg).replace(".", ",")} kg` : ""}`;
@@ -84,8 +155,8 @@ export function Ricevi() {
   if (ricevuto === "incolla" || ricevuto === "errore") {
     const apri = async () => { const pacchetto = await leggiLink(incollato); setRicevuto(pacchetto ? { pacchetto } : "errore"); };
     return (
-      <Foglio titolo="Incolla un allenamento" sotto="Copia il messaggio che ti hanno mandato e incollalo qui" onClose={chiudi}>
-        {ricevuto === "errore" && <p role="alert" style={{ ...testo, marginTop: 14, color: "#F0883E" }}>Questo link non contiene un allenamento, oppure è stato tagliato. Copia tutto il messaggio e riprova.</p>}
+      <Foglio titolo="Incolla quello che hai ricevuto" sotto="Copia il messaggio che ti hanno mandato e incollalo qui" onClose={chiudi}>
+        {ricevuto === "errore" && <p role="alert" style={{ ...testo, marginTop: 14, color: "#F0883E" }}>Qui non c'è un allenamento o una dieta, oppure il link è stato tagliato. Copia tutto il messaggio e riprova.</p>}
         <textarea value={incollato} onChange={e => setIncollato(e.target.value)} rows={4} aria-label="Messaggio ricevuto" placeholder="https://…" style={{ ...field, marginTop: 16, resize: "none" }} />
         <button onClick={apri} disabled={!incollato.trim()} style={{ ...primario, marginTop: 14, opacity: incollato.trim() ? 1 : 0.4 }}>Apri</button>
         <button onClick={chiudi} style={{ ...secondario, background: "transparent", color: ui.t2 }}>Annulla</button>
@@ -107,6 +178,7 @@ export function Ricevi() {
     </div>
   );
 
+  if (p.tipo === "dieta") return <DietaRicevuta giorni={p.giorni} avviso={avviso} onChiudi={chiudi} />;
   if (p.tipo === "circuito") {
     const c = p.circuito, gia = mieiCircuiti.some(x => x.nome === c.nome && firmaProva(x) === firmaProva(c));
     const righe = righeEsercizi(c);

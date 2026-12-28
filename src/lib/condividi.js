@@ -7,6 +7,7 @@
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { CARDIO_TYPES } from "../data/cardio.js";
 import { creaCircuito, soloDelModo, comeWorkout } from "./mieiCircuiti.js";
+import { apriDieta } from "./dieta.js";
 import { normale, valida, RITMI, FASE_NOME_MAX } from "./fasi.js";
 
 const SEGNO = "ricevi=";
@@ -88,6 +89,7 @@ export const pacchettoCircuito = c => ({ v: 1, t: "c", c: { nome: c.nome, mode: 
 export function apriPacchetto(d) {
   if (!d || typeof d !== "object" || d.v !== 1) return null;
   if (d.t === "c") { const circuito = pulisciCircuito(d.c); return circuito ? { tipo: "circuito", circuito } : null; }
+  if (d.t === "d") return apriDieta(d);
   if (d.t !== "s") return null;
   const esercizi = lista(d.e, 40).map(e => {
     if (!e || typeof e !== "object") return null;
@@ -148,8 +150,8 @@ export async function leggiLink(scritto) {
 export const haPacchetto = hash => String(hash || "").includes(`#${SEGNO}`);
 
 // "condiviso" | "copiato" | "annullato" | "errore"
-export async function mandaLink(link, titolo, nav = navigator) {
-  const text = `${titolo}\n${link}`;
+export async function mandaLink(link, titolo, nav = navigator, corpo = "") {
+  const text = [titolo, corpo, link].filter(Boolean).join(corpo ? "\n\n" : "\n");
   try {
     if (nav.share) { await nav.share({ title: titolo, text }); return "condiviso"; }
   } catch (e) { if (e?.name === "AbortError") return "annullato"; }

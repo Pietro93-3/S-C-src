@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
+import { FoglioDieta } from "./Condivisione.jsx";
 import { SwipeGiorni } from "./SwipeGiorni.jsx";
 import { RiepilogoMicro } from "./NutriMicro.jsx";
 import { AddFoodModal, EditQtaModal, RiepilogoVeloce } from "./NutriModali.jsx";
@@ -165,6 +166,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
   const [aggiungi, setAggiungi] = useState(null);       // pasto a cui aggiungere
   const [editQta, setEditQta] = useState(null);
   const [copiaDa, setCopiaDa] = useState(false);
+  const [invia, setInvia] = useState(false);
   const domani = shiftKey(oggiKey, 1);                  // la giornata si può preparare la sera prima
   const voci = foodLog[dkey] || [];
   const tot = totaliVoci(voci);
@@ -234,6 +236,11 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
           ))}
         </div>
 
+        {/* Mandarla e riceverla: chi usa l'app dalla Home dell'iPhone deve incollare */}
+        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+          {voci.length > 0 && <button onClick={() => setInvia(true)} style={secondario}>Condividi la dieta</button>}
+          <button onClick={() => ctx.setRicevuto("incolla")} style={secondario}>Incolla ricevuta</button>
+        </div>
         <div style={{ marginTop: 8 }}>
           <Misure key={dkey} dkey={dkey} oggiKey={oggiKey} bwLog={bwLog} waistLog={waistLog} logBw={logBw} logVita={logVita} />
         </div>
@@ -251,6 +258,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
       <button onClick={() => setAggiungi(dkey === oggiKey ? pastoDellOra(new Date().getHours(), soliti) : soliti.find(p => !veri.some(v => v.pasto === p)) || "Spuntino")}
         style={{ ...primario, flexShrink: 0, margin: "10px 0 30px" }}>Aggiungi cibo</button>
 
+      {invia && <FoglioDieta foodLog={foodLog} dkey={dkey} onClose={() => setInvia(false)} />}
       {editQta && (
         <EditQtaModal voce={editQta} onClose={() => setEditQta(null)}
           onSalva={q => { updateFoodQta(dkey, editQta.id, q); setEditQta(null); }} />

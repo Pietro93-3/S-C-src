@@ -943,6 +943,18 @@ const cancellaProtocollo = () => {
     });
   };
 
+  // Una giornata ricevuta (lib/dieta.js) si aggiunge ai pasti già segnati; un totale
+  // senza pasti o un digiuno vanno solo in un giorno vuoto.
+  const importaDieta = (dateKey, { voci, digiuno }) => {
+    if (digiuno) { setRiepilogoGiorno(dateKey, { kcal: 0, digiuno: true }); return; }
+    const somma = voci.filter(v => v.riepilogo);
+    if (somma.length) { setRiepilogoGiorno(dateKey, somma[0]); return; }
+    setFoodLog(prev => ({
+      ...prev,
+      [dateKey]: [...(prev[dateKey] || []).filter(v => !v.riepilogo), ...voci.map((v, i) => ({ ...v, id: `food_${Date.now()}_${i}_${Math.floor(Math.random() * 1e4)}`, ts: Date.now() }))],
+    }));
+  };
+
   // === updateCardio ===
   // Un'attività aerobica si registra spesso in due momenti: prima il tempo che
   // si vuole fare, poi al rientro i chilometri effettivi. Aggiornare la voce
@@ -1347,7 +1359,7 @@ const cancellaProtocollo = () => {
     removeSession, addFreeSession, reorderDayExercises, logBw, pesoAMano, logWod, removeWod, setSixRM,
     operatorState, setOperatorState,
     seProtocolloState, startSeProtocollo, avanzaSeSettimana, resetSeProtocollo,
-    mieiCircuiti, salvaCircuito, eliminaCircuito, traguardi, setTraguardi, ricevuto, setRicevuto, importaSeduta, circuitoBozza, setCircuitoBozza,
+    mieiCircuiti, salvaCircuito, eliminaCircuito, traguardi, setTraguardi, ricevuto, setRicevuto, importaSeduta, importaDieta, circuitoBozza, setCircuitoBozza,
     mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,
   };
 }
