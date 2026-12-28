@@ -114,7 +114,3 @@ export function percentualeMicro(id, valore, sesso = "M") {
   return Math.min(200, Math.round((Number(valore) || 0) / base * 100));
 }
 
-// Vero se la voce ha almeno un micronutriente compilato.
-export function haMicro(voce) {
-  return MICRO_IDS.some(id => Number(voce?.[id]) > 0);
-}

@@ -8,9 +8,6 @@ import { serieSvolta } from "./carichiRiferimento.js";
 import { oggiChiave, giorniPrima, giorniTra } from "./dateKeys.js";
 import { liftOf } from "./liftOf.js";
 
-const FUND = { squat: "squat1rm", bench: "bench1rm", dead: "dead1rm" };
-const FUND_KEYS = ["squat", "bench", "dead"];
-
 // Nome esercizio → lift fondamentale (per stimare 1RM dai log).
 
 // Converte la mappa sessions in un array ordinato di { date:"YYYY-MM-DD", ts, sessione, kg, sets, groups }.
@@ -104,44 +101,6 @@ export function recentEstimated1RM(sessionsArr, days = 30, maxReps = 6, todayKey
   return best;
 }
 
-// HERO: totale powerlifting attuale + delta sugli ultimi N giorni + sparkline.
-// totaleOggi usa i 1RM di profile (fonte di verità corrente); il delta confronta
-// la miglior stima Epley dai log fino a oggi vs fino a (oggi - giorni).
-export function heroTotals(sessionsArr, profile, giorni = 30, todayKey) {
-  const today = todayKey || oggiChiave();
-  const profTotal = FUND_KEYS.reduce((a, k) => a + (Number(profile?.[FUND[k]]) || 0), 0);
-
-  // Stima dai log per il confronto temporale
-  const estNow = estimated1RMUpTo(sessionsArr, today);
-  const cutoffKey = giorniPrima(today, giorni);
-  const estPast = estimated1RMUpTo(sessionsArr, cutoffKey);
-
-  const estNowTotal = FUND_KEYS.reduce((a, k) => a + estNow[k], 0);
-  const estPastTotal = FUND_KEYS.reduce((a, k) => a + estPast[k], 0);
-
-  // Il totale "ufficiale" è quello del profilo se presente, altrimenti la stima dai log.
-  const total = profTotal > 0 ? profTotal : estNowTotal;
-  // Il delta è basato sulle stime dai log (le uniche con dimensione temporale).
-  const delta = estPastTotal > 0 ? Math.round(estNowTotal - estPastTotal) : (estNowTotal > 0 ? Math.round(estNowTotal) : 0);
-
-  // Sparkline: totale Epley stimato cumulativo a ogni sessione (max progressivo).
-  const spark = [];
-  const running = { squat: 0, bench: 0, dead: 0 };
-  for (const s of sessionsArr) {
-    for (const ex of s.sessione || []) {
-      const lift = liftOf(ex.nome, ex.lift);
-      if (!lift) continue;
-      for (const set of ex.serie || []) {
-        const e = epley(Number(set.kg), Number(set.reps));
-        if (e && e > running[lift]) running[lift] = e;
-      }
-    }
-    spark.push(running.squat + running.bench + running.dead);
-  }
-
-  return { total, delta, estNowTotal: Math.round(estNowTotal), spark, hasData: profTotal > 0 || sessionsArr.length > 0 };
-}
-
 // COSTANZA: streak giorni consecutivi (fino a oggi/ieri) + media sessioni/settimana ult. 30g.
 export function consistency(sessionsArr, todayKey) {
   if (!sessionsArr.length) return { streak: 0, perWeek: 0, totalSessions: 0 };
@@ -194,125 +153,6 @@ export function rmTimeline(sessionsArr) {
   return points;
 }
 
-// Filtra la timeline per finestra temporale (giorni; null = tutto).
-export function filterTimeline(timeline, giorni, todayKey) {
-  if (!giorni) return timeline;
-  const today = todayKey || oggiChiave();
-  const cutoffKey = giorniPrima(today, giorni);
-  return timeline.filter(p => p.date >= cutoffKey);
-}
-
-// CRESCITA / STALLO: per ogni esercizio calcola il trend dell'Epley nel tempo.
-// "in crescita" = miglioramento % positivo recente; "stallo" = nessun nuovo PR da N settimane.
-export function trendByExercise(sessionsArr, todayKey, stallWeeks = 3) {
-  const today = todayKey || oggiChiave();
-  const perEx = {}; // nome → [{date, best}]
-  for (const s of sessionsArr) {
-    for (const ex of s.sessione || []) {
-      if (!ex.nome) continue;
-      let best = 0;
-      for (const set of ex.serie || []) {
-        const e = epley(Number(set.kg), Number(set.reps));
-        if (e && e > best) best = e;
-      }
-      if (best > 0) (perEx[ex.nome] ||= []).push({ date: s.date, best });
-    }
-  }
-
-  const growing = [], stalling = [];
-  for (const [nome, hist] of Object.entries(perEx)) {
-    if (hist.length < 2) continue; // serve almeno 2 punti per un trend
-    const first = hist[0].best;
-    const peak = Math.max(...hist.map(h => h.best));
-    const peakEntry = hist.find(h => h.best === peak);
-    const growthPct = first > 0 ? Math.round(((peak - first) / first) * 100) : 0;
-
-    // Settimane dall'ultimo PR
-    const weeksSincePeak = Math.floor(giorniTra(peakEntry.date, today) / 7);
-
-    if (growthPct >= 1 && weeksSincePeak < stallWeeks) {
-      growing.push({ nome, growthPct, current: Math.round(peak) });
-    } else if (weeksSincePeak >= stallWeeks) {
-      stalling.push({ nome, weeks: weeksSincePeak, current: Math.round(peak) });
-    }
-  }
-
-  growing.sort((a, b) => b.growthPct - a.growthPct);
-  stalling.sort((a, b) => b.weeks - a.weeks);
-  return { growing: growing.slice(0, 5), stalling: stalling.slice(0, 5) };
-}
-
-// HEATMAP: mappa data → numero allenamenti (per intensità colore). Stile GitHub.
-export function heatmapData(sessionsArr) {
-  const map = {};
-  for (const d of sessionsArr) {
-    const setCount = (d.sessione || []).reduce(
-      (acc, ex) => acc + (ex.serie || []).filter(s => Number(s.kg) > 0).length, 0
-    );
-    if (setCount > 0) map[d.date] = setCount;
-  }
-  return map;
-}
-
-// RECORD PERSONALI: timeline dei PR (quando un esercizio supera il suo massimo storico).
-export function personalRecords(sessionsArr, limit = 8) {
-  const best = {}; // nome → miglior epley finora
-  const prs = [];
-  for (const s of sessionsArr) {
-    for (const ex of s.sessione || []) {
-      if (!ex.nome) continue;
-      for (const set of ex.serie || []) {
-        const e = epley(Number(set.kg), Number(set.reps));
-        if (e && e > (best[ex.nome] || 0)) {
-          const prev = best[ex.nome] || 0;
-          best[ex.nome] = e;
-          // Registra come PR solo se migliora un valore precedente (non il primissimo log)
-          if (prev > 0) prs.push({ nome: ex.nome, value: Math.round(e), date: s.date, gain: Math.round(e - prev) });
-        }
-      }
-    }
-  }
-  return prs.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
-}
-
-// STATISTICHE AGGREGATE: volume totale, volume mese, carico medio, n. allenamenti, n. serie, frequenza gruppi.
-export function aggregateStats(sessionsArr, todayKey) {
-  const today = todayKey || oggiChiave();
-  const monthPrefix = today.slice(0, 7); // "YYYY-MM"
-
-  let volTotal = 0, volMonth = 0, setsTotal = 0, setsWithLoad = 0;
-  const groupFreq = {};
-
-  for (const s of sessionsArr) {
-    for (const g of s.groups || []) groupFreq[g] = (groupFreq[g] || 0) + 1;
-    for (const ex of s.sessione || []) {
-      for (const set of ex.serie || []) {
-        const kg = Number(set.kg), reps = Number(set.reps);
-        if (kg > 0 && reps > 0) {
-          const v = kg * reps;
-          volTotal += v;
-          setsWithLoad++;
-          if (s.date.startsWith(monthPrefix)) volMonth += v;
-        }
-        setsTotal++;
-      }
-    }
-  }
-
-  const avgLoad = setsWithLoad > 0 ? Math.round(volTotal / setsWithLoad) : 0;
-  const monthSessions = sessionsArr.filter(s => s.date.startsWith(monthPrefix)).length;
-
-  return {
-    volTotal: Math.round(volTotal),
-    volMonth: Math.round(volMonth),
-    avgLoad,
-    sessions: sessionsArr.length,
-    monthSessions,
-    sets: setsTotal,
-    groupFreq,
-  };
-}
-
 // STATISTICHE HIC / SE: conta sessioni, durata, tipo per condizionamento e circuiti.
 export function conditioningStats(sessions, todayKey) {
   const today = todayKey || oggiChiave();
@@ -342,33 +182,6 @@ export function conditioningStats(sessions, todayKey) {
   return { hic, se };
 }
 
-// STORICO PER ESERCIZIO: per ogni esercizio, timeline di best Epley + miglior serie grezza.
-export function exerciseHistory(sessionsArr) {
-  const perEx = {};
-  for (const s of sessionsArr) {
-    for (const ex of s.sessione || []) {
-      if (!ex.nome) continue;
-      let bestE = 0, bestKg = 0, bestReps = 0;
-      for (const set of ex.serie || []) {
-        const kg = Number(set.kg), reps = Number(set.reps);
-        if (!kg || !reps) continue;
-        const e = epley(kg, reps);
-        if (e > bestE) { bestE = e; bestKg = kg; bestReps = reps; }
-      }
-      if (bestE > 0) {
-        if (!perEx[ex.nome]) perEx[ex.nome] = { points: [], peak: { est: 0, kg: 0, reps: 0 }, count: 0 };
-        perEx[ex.nome].points.push({ date: s.date, est: Math.round(bestE), kg: bestKg, reps: bestReps });
-        perEx[ex.nome].count++;
-        if (bestE > perEx[ex.nome].peak.est) perEx[ex.nome].peak = { est: Math.round(bestE), kg: bestKg, reps: bestReps };
-      }
-    }
-  }
-  return Object.entries(perEx)
-    .filter(([, v]) => v.count >= 2)
-    .sort((a, b) => b[1].count - a[1].count)
-    .map(([nome, v]) => ({ nome, ...v }));
-}
-
 // BEST SET PER RANGE DI RIPETIZIONI: per i Big 3, miglior peso a 1, 3, 5, 10 reps.
 export function bestByRepRange(sessionsArr) {
   const ranges = [1, 3, 5, 10];
@@ -391,83 +204,3 @@ export function bestByRepRange(sessionsArr) {
   return lifts;
 }
 
-// TIMELINE CONDIZIONAMENTO: conteggio mensile HIC / SE / E + km e minuti corsa per mese.
-export function conditioningTimeline(sessions, todayKey) {
-  const today = todayKey || oggiChiave();
-  const byMonth = {};
-  for (const [date, s] of Object.entries(sessions || {})) {
-    if (date > today || !s) continue;
-    const month = date.slice(0, 7);
-    if (!byMonth[month]) byMonth[month] = { hic: 0, se: 0, e: 0, km: 0, minuti: 0 };
-    const m = byMonth[month];
-    if (s.fromHybrid && s.tipoHybrid === "hic") m.hic++;
-    if (s.hicLogged) m.hic++;
-    if (s.fromHybrid && s.tipoHybrid === "se") m.se++;
-    if (s.seLogged) m.se++;
-    if (s.fromHybrid && s.tipoHybrid === "e") {
-      m.e++;
-      const log = s.logE;
-      if (log?.km) m.km += Number(log.km);
-      if (log?.minuti) m.minuti += Number(log.minuti);
-    }
-  }
-  return Object.entries(byMonth)
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([month, v]) => ({ month, ...v }));
-}
-
-// TIMELINE BW vs FORZA RELATIVA: punti allineati per grafico dual-axis.
-export function bwVsStrengthTimeline(bwLog, sessionsArr, todayKey) {
-  const today = todayKey || oggiChiave();
-  const cutoffKey = giorniPrima(today, 180);
-
-  const bwPoints = Object.entries(bwLog || {})
-    .filter(([d, v]) => d >= cutoffKey && d <= today && Number(v?.kg) > 0)
-    .map(([d, v]) => ({ date: d, kg: Number(v.kg) }))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  if (bwPoints.length < 2) return null;
-
-  const bwAt = (date) => {
-    let last = null;
-    for (const p of bwPoints) { if (p.date <= date) last = p.kg; else break; }
-    return last || bwPoints[0]?.kg;
-  };
-
-  const runMax = { squat: 0, bench: 0, dead: 0 };
-  const strengthPoints = [];
-  for (const s of sessionsArr) {
-    if (s.date < cutoffKey || s.date > today) continue;
-    let changed = false;
-    for (const ex of s.sessione || []) {
-      const lift = liftOf(ex.nome, ex.lift);
-      if (!lift) continue;
-      for (const set of ex.serie || []) {
-        const kg = Number(set.kg), reps = Number(set.reps);
-        if (!kg || !reps) continue;
-        const e = epley(kg, reps);
-        if (e > runMax[lift]) { runMax[lift] = e; changed = true; }
-      }
-    }
-    if (changed) {
-      const bw = bwAt(s.date);
-      const total = (runMax.squat + runMax.bench + runMax.dead) / bw;
-      strengthPoints.push({ date: s.date, total: Math.round(total * 100) / 100, bw });
-    }
-  }
-
-  return { bwPoints, strengthPoints };
-}
-
-// % COMPLETAMENTO: sessioni loggate / sessioni protocollo pianificate fino a oggi.
-export function completionRate(sessions, todayKey) {
-  const today = todayKey || oggiChiave();
-  let planned = 0, done = 0;
-  for (const [date, s] of Object.entries(sessions || {})) {
-    if (date > today) continue;
-    if (s?.fromProtocol) {
-      planned++;
-      if (Array.isArray(s.sessione) && s.sessione.some(ex => ex.serie?.some(set => Number(set.kg) > 0))) done++;
-    }
-  }
-  return { planned, done, pct: planned > 0 ? Math.round((done / planned) * 100) : 0 };
-}

@@ -1,5 +1,5 @@
 // ─── CALENDAR VIEW ────────────────────────────────────────────────────────────
-import { useEffect, useState, useCallback, useRef, memo } from "react";
+import { useState, useCallback, useRef, memo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { dayKey } from "../lib/schedule.js";
 import { DayPager } from "../components/DayPager.jsx";
@@ -7,7 +7,7 @@ import { settimanaCorrente, sedutaFatta } from "../lib/progressoProtocollo.js";
 import { getProtocollo } from "../data/protocols.js";
 import { StorageWarningBanner } from "../components/StorageWarningBanner.jsx";
 import { color, ui } from "../lib/tokens.js";
-import { IconActivity, IconCalendar, IconMove, IconTrash } from "../components/icons.jsx";
+import { IconActivity } from "../components/icons.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 
 // Cella giorno memoizzata: quando cambia il giorno selezionato si ri-renderizzano

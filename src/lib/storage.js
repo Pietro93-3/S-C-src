@@ -96,11 +96,6 @@ export function rawRemove(k) {
 }
 
 // ── Validazione ───────────────────────────────────────────────────────────────
-export function parseBodyweight(raw) {
-  const kg = Number(String(raw).replace(",", "."));
-  if (!Number.isFinite(kg) || kg < 20 || kg > 300) return null;
-  return Math.round(kg * 10) / 10;
-}
 
 export function isAppBackupKey(k) {
   return typeof k === "string" && (/^pb_/.test(k) || /^[\w-]+__pb_/.test(k));

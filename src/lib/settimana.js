@@ -61,10 +61,3 @@ export function riepilogoSettimana({ sessArr = [], cardioLog = {}, sessions = {}
   } };
 }
 
-// Come leggere i giorni senza allenamento della settimana.
-export function statoRiposo(giorniRiposo, sedute) {
-  if (sedute === 0) return { id: "fermo", label: "settimana ferma", colore: "#5f5e5a" };
-  if (giorniRiposo === 0) return { id: "nessuno", label: "nessun giorno di stacco", colore: "#F0883E" };
-  if (giorniRiposo <= 3) return { id: "buono", label: `${giorniRiposo} ${giorniRiposo === 1 ? "giorno" : "giorni"} di stacco`, colore: "#3FB950" };
-  return { id: "molti", label: `${giorniRiposo} giorni di stacco`, colore: "#58A6FF" };
-}

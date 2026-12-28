@@ -428,69 +428,6 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
         serieIniziali = serie.map(s => ({ _id: newSerieId(), reps: s.amrap ? '' : String(s.reps), kg: '', pct: s.pct, amrap: s.amrap, tipo: '531', note: s.note }));
         commento = `Metodo: 5/3/1\nInserisci il tuo 1RM per calcolare il Training Max.`;
       }
-
-    } else if (ex.tipo === '605') {
-      // 605 — piramide discendente autoregolata. settimanaIdx = indice allenamento (0-based).
-      // 6RM letto da rms['<lift>_6rm']; se assente, serie vuote con promemoria.
-      const sixRM = ex.lift ? (Number(rms[`${ex.lift}_6rm`]) || 0) : 0;
-      const numSerie = ex.numSerie || 4;
-      if (sixRM > 0) {
-        const carichi = carichi605(sixRM, settimanaIdx, numSerie);
-        carichi.forEach((kg) => {
-          serieIniziali.push({
-            _id: newSerieId(),
-            reps: '',                 // a cedimento tecnico
-            kg: String(kg),
-            tipo: '605',
-            note: `${kg} kg — a cedimento`,
-          });
-        });
-        const righe = [
-          `Metodo: 605 (piramidale discendente)`,
-          `6RM: ${sixRM} kg · variante ${variante605(sixRM).nome} · −${variante605(sixRM).decPerSerie} kg/serie · +${variante605(sixRM).incPerSessione} kg/allenamento`,
-          `Allenamento ${settimanaIdx + 1} · a cedimento tecnico`,
-        ];
-        commento = righe.join('\n');
-      } else {
-        for (let i = 0; i < numSerie; i++) {
-          serieIniziali.push({ _id: newSerieId(), reps: '', kg: '', note: 'Inserisci il 6RM' });
-        }
-        commento = `Metodo: 605\nInserisci il 6RM di ${ex.nome} per calcolare i carichi.`;
-      }
-
-    } else if (ex.tipo === 'percentuale_531') {
-      // 5/3/1 — carichi sul Training Max. TM letto lazy da rms['<lift>_tm'] (Opzione B).
-      // settimanaIdx 0-based → settimana 1-based per lo schema.
-      const tm = ex.lift ? (Number(rms[`${ex.lift}_tm`]) || 0) : 0;
-      const wk = settimanaIdx + 1;
-      if (tm > 0) {
-        const serie = serie531(tm, wk);
-        serie.forEach((s) => {
-          serieIniziali.push({
-            _id: newSerieId(),
-            reps: s.amrap ? '' : String(s.reps),  // AMRAP: reps vuote (le inserisce l'utente)
-            kg: String(s.kg),
-            pct: s.pct,
-            amrap: s.amrap,
-            tipo: '531',
-            note: s.note,
-          });
-        });
-        const isDeload = wk === 4 || wk === 8;
-        const righe = [
-          `Metodo: 5/3/1 (carichi sul Training Max)`,
-          `TM: ${tm} kg${isDeload ? ' · deload' : ''}`,
-        ];
-        const amrapS = serie.find(s => s.amrap);
-        if (amrapS) righe.push(`Ultima serie AMRAP: ${amrapS.reps}+ @ ${amrapS.pct}% TM`);
-        commento = righe.join('\n');
-      } else {
-        for (let i = 0; i < 3; i++) {
-          serieIniziali.push({ _id: newSerieId(), reps: '', kg: '', note: 'Manca il Training Max' });
-        }
-        commento = `Metodo: 5/3/1\nManca il 1RM di ${ex.nome} per calcolare il Training Max.`;
-      }
-
     } else if (Array.isArray(settimaneEx) && parseEmom(settimaneEx)) {
       // EMOM — "EMOM 4' · 5 reps" significa 4 minuti, 5 ripetizioni all'inizio di
       // ogni minuto: sono 4 serie da 5, non una sola. Generarne una con reps "-"

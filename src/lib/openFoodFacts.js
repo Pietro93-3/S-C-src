@@ -88,9 +88,6 @@ export function prodottoInCache(code) {
 export function svuotaCache() {
   try { localStorage.removeItem(CACHE_KEY); } catch { /* no-op */ }
 }
-export function dimensioneCache() {
-  return Object.keys(leggiCache()).length;
-}
 
 const num = v => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
 

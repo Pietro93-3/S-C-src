@@ -3,7 +3,7 @@ import { CampoNumero } from "../components/CampoNumero.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useState, useCallback, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
-import { color, tabularNums, sectionColor } from "../lib/tokens.js";
+import { color, tabularNums } from "../lib/tokens.js";
 import { epley, recalcSession } from "../lib/calc.js";
 import { latestBodyweight } from "../lib/weightedLifts.js";
 import { newSerieId } from "../lib/storage.js";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { riepilogoSettimana, statoRiposo } from './lib/settimana.js';
+import { riepilogoSettimana } from './lib/settimana.js';
 import { giorniPrima } from './lib/dateKeys.js';
 
 const OGGI = '2026-07-29';
@@ -77,11 +77,3 @@ describe('Riepilogo della settimana', () => {
   });
 });
 
-describe('Lettura dei giorni di stacco', () => {
-  it('distingue chi non stacca mai da chi si è fermato del tutto', () => {
-    expect(statoRiposo(7, 0).id).toBe('fermo');
-    expect(statoRiposo(0, 6).id).toBe('nessuno');
-    expect(statoRiposo(3, 4).id).toBe('buono');
-    expect(statoRiposo(5, 2).id).toBe('molti');
-  });
-});

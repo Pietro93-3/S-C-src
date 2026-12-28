@@ -55,17 +55,6 @@ export function kcalDaMacro({ carb, prot, gras }) {
   return Math.round((Number(carb) || 0) * KCAL_G.carb + (Number(prot) || 0) * KCAL_G.prot + (Number(gras) || 0) * KCAL_G.gras);
 }
 
-// Percentuali dei tre macro sul totale delle kcal (per l'anello)
-export function ripartizione({ carb, prot, gras }) {
-  const kc = (Number(carb) || 0) * KCAL_G.carb;
-  const kp = (Number(prot) || 0) * KCAL_G.prot;
-  const kg = (Number(gras) || 0) * KCAL_G.gras;
-  const tot = kc + kp + kg;
-  if (tot <= 0) return { carb: 0, prot: 0, gras: 0 };
-  const pc = Math.round(kc / tot * 100), pp = Math.round(kp / tot * 100);
-  return { carb: pc, prot: pp, gras: Math.max(0, 100 - pc - pp) };
-}
-
 // Somma di una lista di voci alimentari
 export function totaliVoci(voci = []) {
   return voci.reduce((t, v) => ({
@@ -318,20 +307,6 @@ export function mediaMobilePeso(bwLog = {}, giorni = 7) {
 }
 
 // ─── CALORIE RIMANENTI ────────────────────────────────────────────────────────
-// Quanto resta per i pasti non ancora registrati: più azionabile del totale.
-export function rimanentiPerPasto({ voci = [], obiettivoKcal = 0, pasti = PASTI_DEFAULT }) {
-  const consumate = totaliVoci(voci).kcal;
-  const rimanenti = Math.max(0, obiettivoKcal - consumate);
-  const vuoti = pasti.filter(p => !voci.some(v => v.pasto === p));
-  return {
-    consumate,
-    rimanenti,
-    sforate: Math.max(0, consumate - obiettivoKcal),
-    pastiVuoti: vuoti.length,
-    perPasto: vuoti.length > 0 ? Math.round(rimanenti / vuoti.length) : 0,
-    prossimoPasto: vuoti[0] || null,
-  };
-}
 
 // ─── CIRCONFERENZA VITA ───────────────────────────────────────────────────────
 // Soglie di rischio cardiometabolico indicate dall'OMS, distinte per sesso.

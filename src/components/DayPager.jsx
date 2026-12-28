@@ -5,7 +5,6 @@
 // visivo e al rilascio scatta il cambio giorno con animazione di uscita/entrata.
 
 import { useRef, useState, useCallback, useEffect } from "react";
-import { dayKey } from "../lib/schedule.js";
 import { DayLog } from "./DayLog.jsx";
 import { OperatorDayLog } from "./OperatorDayLog.jsx";
 import { useAppContext } from "../store/AppContext.jsx";

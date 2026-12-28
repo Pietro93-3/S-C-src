@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  MICRONUTRIENTI, MICRO_IDS, getMicro, microDelGruppo, GRUPPI_MICRO,
-  riferimento, totaliMicro, statoMicro, percentualeMicro, haMicro,
-} from "./lib/micronutrienti.js";
+import { MICRONUTRIENTI, MICRO_IDS, getMicro, microDelGruppo, GRUPPI_MICRO, riferimento, totaliMicro, statoMicro, percentualeMicro } from "./lib/micronutrienti.js";
 import { riscalaVoce, livelloVita, vitaAltezza, incrocioPesoVita } from "./lib/nutrizione.js";
 
 describe("catalogo micronutrienti", () => {
@@ -66,10 +63,6 @@ describe("totali giornalieri", () => {
   it("con nessuna voce non inventa zeri", () => {
     expect(totaliMicro([])).toEqual({});
     expect(totaliMicro()).toEqual({});
-  });
-  it("riconosce se una voce ha micronutrienti", () => {
-    expect(haMicro(voci[0])).toBe(true);
-    expect(haMicro(voci[2])).toBe(false);
   });
 });
 

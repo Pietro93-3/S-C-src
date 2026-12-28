@@ -19,7 +19,7 @@
 //     "pannello di controllo"; il tondo dice "prodotto".
 import { useMemo, useState } from "react";
 import { stimaAdattiva, suggerimentoCalorie, proiezionePeso } from "../lib/tdeeAdattivo.js";
-import { fabbisognoReale, r0, r1 } from "../lib/nutrizione.js";
+import { fabbisognoReale, r0 } from "../lib/nutrizione.js";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 
 const LIME = ui.accent, BLU = ui.blue, VERDE = ui.green, ARANCIO = ui.orange, ROSSO = ui.red;
@@ -38,52 +38,9 @@ const superficie = {
 const etichetta = { ...typeUi.section, color: T1 };
 const num = { fontFamily: "var(--font-display)", fontVariantNumeric: "tabular-nums" };
 
-const COL_REGIME = { definizione: BLU, massa: ARANCIO, mantenimento: VERDE };
-const NOME_REGIME = { definizione: "Definizione", massa: "Massa", mantenimento: "Mantenimento" };
-
 // ─── Pastiglia di variazione ──────────────────────────────────────────────────
-// Il colore da solo non basta: la freccia porta il significato anche per chi non
-// distingue blu e arancio.
-function Pastiglia({ valore, unita }) {
-  const su = valore > 0;
-  const neutro = Math.abs(valore) < 0.05;
-  // Freddo quando scende, caldo quando sale. Nessun giudizio di merito: un calo
-  // non e' "buono" in assoluto, dipende dalla fase — che e' scritta accanto.
-  const col = neutro ? T2 : (su ? ARANCIO : BLU);
-  return (
-    <span style={{
-      display: "inline-flex", alignItems: "center", gap: 4,
-      background: `${col}1A`, color: col, borderRadius: 999,
-      padding: "4px 10px", fontSize: 12.5, fontWeight: 700,
-      fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap",
-    }}>
-      {!neutro && <span style={{ fontSize: 11.5 }}>{su ? "▲" : "▼"}</span>}
-      {su ? "+" : ""}{r1(valore)} {unita}
-    </span>
-  );
-}
 
 // ─── Barra di confidenza ──────────────────────────────────────────────────────
-function Confidenza({ valore }) {
-  const col = valore >= 65 ? VERDE : valore >= 40 ? ARANCIO : ROSSO;
-  const testo = valore >= 65 ? "buona" : valore >= 40 ? "discreta" : "bassa";
-  return (
-    <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 7 }}>
-        <span style={{ fontSize: 12.5, color: T3 }}>Confidenza della stima</span>
-        <span style={{ fontSize: 12.5, color: col, fontWeight: 600 }}>{valore}% · {testo}</span>
-      </div>
-      {/* traccia incassata: l'ombra interna la fa sembrare scavata, non disegnata */}
-      <div style={{ height: 6, background: ui.inset, borderRadius: 999, overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)" }}>
-        <div style={{
-          width: `${valore}%`, height: "100%", borderRadius: 999,
-          background: `linear-gradient(90deg, ${col}99, ${col})`,
-          transition: "width .5s cubic-bezier(.2,0,0,1)",
-        }} />
-      </div>
-    </div>
-  );
-}
 
 // ─── Selettore di periodo ─────────────────────────────────────────────────────
 export function Periodo({ valore, onChange, opzioni }) {
@@ -110,78 +67,6 @@ export function Periodo({ valore, onChange, opzioni }) {
 }
 
 // ─── Grafico ──────────────────────────────────────────────────────────────────
-// Punti grezzi tenui, linea di tendenza piena, riempimento sfumato sotto.
-// I punti non si nascondono mai: mostrarli è ciò che rende credibile la linea.
-function Grafico({ serie }) {
-  if (serie.length < 3) return null;
-
-  const W = 320, H = 180, padT = 14, padB = 22, padR = 34;
-  const grezzi = serie.filter(p => p.pesoGrezzo != null);
-
-  // Le pesate rifiutate non entrano nella scala: un errore da +9 kg dilaterebbe
-  // l'asse e schiaccerebbe i dati veri in una riga. Restano disegnate al bordo.
-  const valori = [
-    ...grezzi.filter(p => !p.rifiutata).map(p => p.pesoGrezzo),
-    ...serie.map(p => p.pesoTrend),
-  ];
-  const min = Math.min(...valori), max = Math.max(...valori);
-  const span = Math.max(0.8, max - min);
-  const lo = min - span * 0.18, hi = max + span * 0.18;
-
-  const x = i => (i / Math.max(1, serie.length - 1)) * (W - padR);
-  const yRaw = kg => padT + (1 - (kg - lo) / (hi - lo)) * (H - padT - padB);
-  const y = kg => Math.max(padT, Math.min(H - padB, yRaw(kg)));
-
-  const dTrend = serie.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${yRaw(p.pesoTrend).toFixed(1)}`).join(" ");
-  const dArea = `${dTrend} L${x(serie.length - 1).toFixed(1)},${H - padB} L0,${H - padB} Z`;
-
-  const ultimo = serie[serie.length - 1];
-  const primo = serie[0];
-  const tickKg = [hi - span * 0.18, (lo + hi) / 2, lo + span * 0.18];
-
-  return (
-    <div style={{ marginTop: 14 }}>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} style={{ display: "block", overflow: "visible" }}
-        role="img" aria-label={`Peso da ${r1(primo.pesoTrend)} a ${r1(ultimo.pesoTrend)} chili in ${serie.length} giorni`}>
-        <defs>
-          <linearGradient id="areaPeso" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={LIME} stopOpacity="0.22" />
-            <stop offset="100%" stopColor={LIME} stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {/* griglia continua e quasi invisibile: una tacca sopra il fondo */}
-        {tickKg.map((kg, i) => (
-          <g key={i}>
-            <line x1="0" y1={yRaw(kg)} x2={W - padR} y2={yRaw(kg)} stroke="#232327" strokeWidth="1" />
-            <text x={W - padR + 6} y={yRaw(kg) + 3.5} fontSize="10" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {r1(kg)}
-            </text>
-          </g>
-        ))}
-
-        <path d={dArea} fill="url(#areaPeso)" />
-
-        {grezzi.map(p => {
-          const i = serie.indexOf(p);
-          return <circle key={p.key} cx={x(i)} cy={y(p.pesoGrezzo)} r={p.rifiutata ? 2.6 : 1.9}
-            fill={p.rifiutata ? ROSSO : "#FFFFFF"} opacity={p.rifiutata ? 0.85 : 0.2} />;
-        })}
-
-        <path d={dTrend} fill="none" stroke={LIME} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* punto finale: alone tenue + anello del colore della card, così stacca */}
-        <circle cx={x(serie.length - 1)} cy={yRaw(ultimo.pesoTrend)} r="9" fill={LIME} opacity="0.16" />
-        <circle cx={x(serie.length - 1)} cy={yRaw(ultimo.pesoTrend)} r="4.2" fill={LIME} stroke="#151517" strokeWidth="2.5" />
-      </svg>
-
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T3, marginTop: 8, paddingRight: 34 }}>
-        <span>{serie.length} giorni fa</span>
-        <span>oggi</span>
-      </div>
-    </div>
-  );
-}
 
 // ─── Dato secondario ──────────────────────────────────────────────────────────
 function Dato({ label, valore, unita, colore = T1, nota }) {

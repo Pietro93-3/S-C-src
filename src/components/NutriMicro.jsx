@@ -4,10 +4,7 @@
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
 import { IconChevron } from "./icons.jsx";
-import {
-  GRUPPI_MICRO, MICRONUTRIENTI, microDelGruppo, getMicro,
-  riferimento, statoMicro, percentualeMicro,
-} from "../lib/micronutrienti.js";
+import { GRUPPI_MICRO, MICRONUTRIENTI, microDelGruppo, riferimento, statoMicro, percentualeMicro } from "../lib/micronutrienti.js";
 
 const LIME = "#CFEF32", VERDE = "#3FB950", ARANCIO = "#F0883E", ROSSO = "#F85149";
 const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };

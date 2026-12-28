@@ -12,9 +12,7 @@ import { CardioModal } from "./components/CardioModal.jsx";
 import { CopyFromModal } from "./components/CopyFromModal.jsx";
 import { Dashboard } from "./views/Dashboard.jsx";
 import { CalendarView } from "./views/CalendarView.jsx";
-import { ExercisesView } from "./views/ExercisesView.jsx";
 import { ConditioningView } from "./views/ConditioningView.jsx";
-import { SeView } from "./views/SeView.jsx";
 import { NutritionView } from "./views/NutritionView.jsx";
 import { TimerView } from "./views/TimerView.jsx";
 import { TestMaxView } from "./views/TestMaxView.jsx";
@@ -322,7 +320,6 @@ function PowerbuildingApp({ storagePrefix }) {
       {view === "dashboard" && <Dashboard />}
       {view === "calendar" && <CalendarView />}
       {view === "conditioning" && <ConditioningView />}
-      {view === "se" && <SeView />}
       {view === "nutrizione" && <NutritionView />}
       {view === "timer" && <TimerView />}
       {view === "testmax" && <TestMaxView />}
@@ -414,7 +411,7 @@ function PowerbuildingApp({ storagePrefix }) {
             setTimeout(() => {
               try {
                 if (window.__pbRemount) { window.__pbRemount(); }
-                else { window.location.href = window.location.href; }
+                else { window.location.reload(); }
               } catch { try { window.location.reload(true); } catch {} }
             }, 600);
           } catch (err) {

@@ -120,7 +120,6 @@ export const FASI = [
 
 export const getFase = (id) => FASI.find(f => f.id === id) || null;
 
-const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const arrotonda10 = v => Math.round(v / 10) * 10;
 
 // Calcola calorie e macro di una fase, applicando i limiti di sicurezza.

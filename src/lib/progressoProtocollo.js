@@ -83,69 +83,6 @@ export function progressoProtocollo(sessions = {}, { appartiene, startDate, tot,
 }
 
 // ── Quali giornate appartengono a quale protocollo ───────────────────────────
-// Ogni famiglia marchia le sessioni che genera con un `tipoHybrid`. La mappa sta
-// qui perché è la stessa che le schermate di gestione usano per rimuovere le
-// sessioni: tenerne due copie vuol dire vederle divergere.
-export const TIPI_PROTOCOLLO = {
-  zulu:       ["zulu"],
-  fighter:    ["schema_fighter"],
-  gladiator:  ["schema_gladiator"],
-  zeus:       ["schema_zeus"],
-  operator:   ["operator", "operator_peak"],
-  bloccobase: ["blocco_base"],
-  wcblock:    ["wc_block"],
-  ipertrofia: ["ipertrofia"],
-  fr:         ["fr"],
-  // Kratos, Atlante e Ares montano una base di forza diversa a seconda del
-  // template scelto: si accettano tutte, la finestra di date fa da filtro.
-  kratos:     ["schema_fighter", "operator", "operator_peak", "zulu", "kratos_cond"],
-  sp:         ["blocco_base", "ipertrofia", "operator", "operator_peak", "zulu", "schema_fighter", "kratos_cond", "wc_block"],
-};
-
-// Le sessioni di un protocollo ibrido, limitate alla sua finestra di date: due
-// protocolli che generano lo stesso tipo di seduta non si rubano le giornate.
-export function appartienePerTipi(tipi = [], { dal, al } = {}) {
-  const set = new Set(tipi);
-  return (sess, data) => {
-    if (!set.has(sess?.tipoHybrid)) return false;
-    if (dal && data < dal) return false;
-    if (al && data > al) return false;
-    return true;
-  };
-}
-
-// Le sessioni di un protocollo classico, riconoscibili dal loro id.
-export function appartieneAProtocollo(protocolloId) {
-  return (sess) => !!sess?.fromProtocol && (!protocolloId || sess.protocolloId === protocolloId);
-}
-
-// Ultimo giorno coperto da un protocollo che parte il `startDate` e dura `tot`
-// settimane — l'estremo della finestra sopra.
-export function fineProtocollo(startDate, tot) {
-  if (!startDate || !Number(tot)) return null;
-  const d = new Date(startDate + "T12:00:00");
-  d.setDate(d.getDate() + Number(tot) * 7 - 1);
-  const p = n => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-// Scorciatoia per le schermate di gestione, che hanno tutte gli stessi tre dati
-// sottomano (tipi, data di inizio, durata) e ripetevano tutte lo stesso calcolo
-// sbagliato sul calendario.
-export function avanzamentoProtocollo(sessions, { tipi, startDate, tot } = {}) {
-  return progressoProtocollo(sessions, {
-    appartiene: appartienePerTipi(tipi, { dal: startDate, al: fineProtocollo(startDate, tot) }),
-    startDate, tot,
-  });
-}
-
-// La riga sotto la barra: "3 sedute su 12" quando le sessioni ci sono, la sola
-// percentuale quando non c'è altro da dire.
-export function etichettaAvanzamento(avanz) {
-  if (!avanz) return "";
-  if (avanz.fonte !== "sedute") return `${avanz.pct}% completato`;
-  return `${avanz.fatte} ${avanz.fatte === 1 ? "seduta" : "sedute"} su ${avanz.pianificate} · ${avanz.pct}%`;
-}
 
 // "oggi", "ieri", "3 giorni fa" — l'ultima seduta detta se il protocollo è vivo.
 export function quandoUltima(data, todayKey) {

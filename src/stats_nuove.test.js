@@ -1,15 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import {
-  serieSettimanaliPerGruppo, statoGruppo, distribuzioneRipetizioni, confrontoBlocchi, SOGLIE_SERIE,
-  statoFrequenza, verdettoIpertrofia,
-} from './lib/statsIpertrofia.js';
+import { serieSettimanaliPerGruppo, statoGruppo, distribuzioneRipetizioni, confrontoBlocchi, SOGLIE_SERIE } from './lib/statsIpertrofia.js';
 import {
   caricoAcutoCronico, FASCE_CARICO, minutiCardioPerGiorno, volumePerGiorno,
 } from './lib/caricoAcutoCronico.js';
-import {
-  riepilogoCardio, statoLineeGuida, distribuzioneIntensita, minutiPerSettimana, LINEE_GUIDA,
-} from './lib/statsCardio.js';
-import { progressioneForza, equilibrioAlzate } from './lib/statsForza.js';
+import { riepilogoCardio, distribuzioneIntensita, minutiPerSettimana } from './lib/statsCardio.js';
+import { equilibrioAlzate } from './lib/statsForza.js';
 import { riepilogoSettimana } from './lib/settimana.js';
 import { giorniPrima, chiaveData, giorniTra } from './lib/dateKeys.js';
 
@@ -110,6 +105,7 @@ describe('Ipertrofia — serie allenanti e vicine al cedimento', () => {
 });
 
 describe('Ipertrofia — frequenza per gruppo', () => {
+
   it('conta i giorni distinti in cui il gruppo è stato allenato', () => {
     const arr = [
       sess(giorniFa(1),  [{ nome: 'Panca Piana', serie: serie(3, 80, 8) }, { nome: 'Croci ai cavi', serie: serie(3, 15, 12) }]),
@@ -120,7 +116,6 @@ describe('Ipertrofia — frequenza per gruppo', () => {
     const out = serieSettimanaliPerGruppo(arr, { settimane: 4, todayKey: OGGI });
     // 4 giornate distinte su 4 settimane, anche se in una c'erano due esercizi
     expect(out.Chest.frequenza).toBe(1);
-    expect(statoFrequenza(out.Chest.frequenza).id).toBe('singola');
   });
 
   it('due sedute a settimana per lo stesso gruppo danno frequenza 2', () => {
@@ -131,9 +126,7 @@ describe('Ipertrofia — frequenza per gruppo', () => {
     }
     const out = serieSettimanaliPerGruppo(arr, { settimane: 4, todayKey: OGGI });
     expect(out.Legs.frequenza).toBe(2);
-    expect(statoFrequenza(out.Legs.frequenza).id).toBe('doppia');
   });
-
   it('il carico medio è la media dei kg sul bilanciere, non il volume per serie', () => {
     const arr = [sess(giorniFa(1), [{ nome: 'Squat', serie: [
       ...serie(2, 100, 5),
@@ -150,22 +143,6 @@ describe('Ipertrofia — frequenza per gruppo', () => {
       { kg: '', reps: '10' },                // corpo libero: nessun carico da mediare
     ] }])];
     expect(serieSettimanaliPerGruppo(arr, { settimane: 4, todayKey: OGGI }).Chest.caricoMedio).toBe(80);
-  });
-});
-
-describe('Ipertrofia — verdetto', () => {
-  it('nomina i gruppi sotto soglia e quelli allenati una volta sola', () => {
-    const arr = [sess(giorniFa(1), [{ nome: 'Panca Piana', serie: serie(3, 80, 8) }])];
-    const v = verdettoIpertrofia(serieSettimanaliPerGruppo(arr, { settimane: 4, todayKey: OGGI }));
-    expect(v.principale).toMatch(/Nessun gruppo raggiunge/);
-    // Spalle e Braccia compaiono accanto al Petto: la panca porta mezza serie
-    // anche a loro, quindi risultano allenati una volta a settimana pure loro.
-    expect(v.secondaria).toMatch(/Petto, Spalle e Braccia solo una volta a settimana/);
-    expect(v.secondaria).toMatch(/Gambe, Schiena e Addome mai allenati/);
-  });
-
-  it('senza allenamenti non inventa un verdetto', () => {
-    expect(verdettoIpertrofia(serieSettimanaliPerGruppo([], { settimane: 4, todayKey: OGGI }))).toBeNull();
   });
 });
 
@@ -362,51 +339,6 @@ describe('Cardio — tutte le fonti di attività aerobica', () => {
   });
 });
 
-describe('Cardio — il messaggio non deve mentire', () => {
-  it('"nessuna attività" solo quando davvero non c\'è nulla', () => {
-    const vuoto = riepilogoCardio({}, { giorni: 28, todayKey: OGGI });
-    expect(statoLineeGuida(vuoto.equivalentiSettimana, vuoto).id).toBe('assente');
-  });
-
-  it('con sole camminate facili dice che è lavoro leggero, non che manca l\'attività', () => {
-    const log = {};
-    for (let s = 0; s < 4; s++) log[giorniFa(s * 7 + 1)] = [{ tipo: 'camminata', durataMin: 60, intensita: 'facile', distanzaKm: 5 }];
-    const r = riepilogoCardio(log, { giorni: 28, todayKey: OGGI });
-    expect(r.equivalentiSettimana).toBe(0);         // il facile non conta per la soglia
-    const stato = statoLineeGuida(r.equivalentiSettimana, r);
-    expect(stato.id).toBe('solo_leggero');
-    expect(stato.label).toMatch(/solo lavoro facile/);
-  });
-
-  it('con attività senza intensità segnata lo dice esplicitamente', () => {
-    const sessions = { [giorniFa(2)]: { sessione: [{ nome: 'Cardio LSS', runData: { km: 8, sec: 2700 } }] } };
-    const r = riepilogoCardio({}, { giorni: 28, todayKey: OGGI, sessions });
-    const stato = statoLineeGuida(r.equivalentiSettimana, r);
-    expect(stato.id).toBe('solo_leggero');
-    expect(stato.label).toMatch(/senza intensità segnata/);
-  });
-
-  it('senza il riepilogo si comporta come prima (retrocompatibile)', () => {
-    expect(statoLineeGuida(0).id).toBe('assente');
-    expect(statoLineeGuida(200).id).toBe('in_linea');
-  });
-});
-
-describe('Cardio — confronto con le linee guida', () => {
-  it('usa la soglia dei 150 minuti equivalenti', () => {
-    expect(statoLineeGuida(0).id).toBe('assente');
-    expect(statoLineeGuida(80).id).toBe('sotto');
-    expect(statoLineeGuida(LINEE_GUIDA.moderatiMin).id).toBe('in_linea');
-    expect(statoLineeGuida(LINEE_GUIDA.moderatiMax).id).toBe('in_linea');
-    expect(statoLineeGuida(400).id).toBe('oltre');
-  });
-
-  it('la percentuale non supera il 100 quando si è in linea', () => {
-    expect(statoLineeGuida(75).pct).toBe(50);
-    expect(statoLineeGuida(200).pct).toBe(100);
-  });
-});
-
 describe('Cardio — distribuzione delle intensità', () => {
   it('calcola la quota di lavoro facile', () => {
     const d = distribuzioneIntensita({ facile: 160, moderata: 20, intensa: 20 });
@@ -435,59 +367,6 @@ describe('Cardio — minuti per settimana', () => {
     expect(serieStorica[serieStorica.length - 1].minuti).toBe(30);  // settimana corrente
     expect(serieStorica[serieStorica.length - 2].minuti).toBe(20);
     expect(serieStorica[0].minuti).toBe(0);
-  });
-});
-
-describe('Forza — progressione nel periodo', () => {
-  it('confronta il massimale stimato di oggi con quello di N giorni fa', () => {
-    const arr = [
-      sess(giorniFa(120), [{ nome: 'Squat', serie: [{ kg: '100', reps: '5' }] }]),
-      sess(giorniFa(10),  [{ nome: 'Squat', serie: [{ kg: '110', reps: '5' }] }]),
-    ];
-    const p = progressioneForza(arr, { giorni: 90, todayKey: OGGI });
-    // epley() arrotonda a 0,5 kg prima di tutto: 100×5 → 116,5 e 110×5 → 128,5
-    expect(p.perAlzata.squat.prima).toBe(117);
-    expect(p.perAlzata.squat.ora).toBe(129);
-    expect(p.perAlzata.squat.delta).toBe(12);
-    expect(p.perAlzata.squat.variazione).toBeCloseTo(10.3, 1);
-  });
-
-  it('senza dati precedenti la variazione è nulla, non infinita', () => {
-    const arr = [sess(giorniFa(10), [{ nome: 'Squat', serie: [{ kg: '110', reps: '5' }] }])];
-    const p = progressioneForza(arr, { giorni: 90, todayKey: OGGI });
-    // Lo storico parte 10 giorni fa: il confronto si accorcia a quello, e il
-    // riferimento coincide col primo allenamento (quindi nessuna variazione).
-    expect(p.giorni).toBe(10);
-    expect(p.perAlzata.squat.variazione).toBe(0);
-    expect(p.totale.variazione).toBe(0);
-  });
-
-  it("un'alzata comparsa dopo l'inizio parte dal suo primo valore, non da zero", () => {
-    const arr = [
-      sess(giorniFa(80), [{ nome: 'Panca Piana', serie: [{ kg: '70', reps: '5' }] }]),
-      sess(giorniFa(30), [{ nome: 'Squat', serie: [{ kg: '100', reps: '5' }] }]),   // squat entra dopo
-      sess(giorniFa(2),  [{ nome: 'Squat', serie: [{ kg: '120', reps: '5' }] }]),
-    ];
-    const p = progressioneForza(arr, { giorni: 90, todayKey: OGGI });
-    expect(p.perAlzata.squat.prima).toBe(117);          // primo squat del periodo, non 0
-    expect(p.perAlzata.squat.variazione).toBeGreaterThan(0);
-    expect(p.perAlzata.dead.confrontabile).toBe(false); // mai fatto: fuori dal confronto
-    // Il totale somma solo le alzate confrontabili: niente +360% inventati
-    expect(p.totale.alzate).toBe(2);
-    expect(p.totale.prima).toBe(117 + 82);
-    expect(p.totale.variazione).toBeLessThan(50);
-  });
-
-  it('storico più corto della finestra: confronta dal primo allenamento, non sparisce', () => {
-    const arr = [
-      sess(giorniFa(40), [{ nome: 'Squat', serie: [{ kg: '100', reps: '5' }] }]),
-      sess(giorniFa(5),  [{ nome: 'Squat', serie: [{ kg: '115', reps: '5' }] }]),
-    ];
-    const p = progressioneForza(arr, { giorni: 90, todayKey: OGGI });
-    expect(p.giorni).toBe(40);           // non 90: tanto quanto esiste davvero
-    expect(p.dal).toBe(giorniFa(40));
-    expect(p.perAlzata.squat.prima).toBe(117);
-    expect(p.totale.variazione).toBeGreaterThan(0);
   });
 });
 

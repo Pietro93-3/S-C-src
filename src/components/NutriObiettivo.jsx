@@ -9,13 +9,12 @@
 // "stai scendendo" non è una contraddizione: è un litro d'acqua.
 import { useState } from "react";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
-import { r0, r1 } from "../lib/nutrizione.js";
+import { r1 } from "../lib/nutrizione.js";
 import { giorniTra, giorniPrima } from "../lib/dateKeys.js";
 
 const VERDE = "#3FB950", VIOLA = "#8B71EE";
 const T1 = ui.t1, T2 = ui.t2, T3 = ui.t3;
 
-const dataIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
 const dataBreve = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
 
 // ─── Barre della distanza ─────────────────────────────────────────────────────

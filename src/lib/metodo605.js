@@ -32,8 +32,6 @@ export function variante605(sixRM) {
   return VARIANTI_605.find(v => rm < v.maxRM) || VARIANTI_605[VARIANTI_605.length - 1];
 }
 
-export const METODO_605 = VARIANTI_605[0];
-
 // 6RM stimato dal massimale, con la stessa formula (Epley) usata dai carichi di
 // riferimento: nRM = 1RM / (1 + n/30), quindi il 6RM è il 1RM diviso 1,2.
 // Serve solo come punto di partenza: il 6RM misurato resta più affidabile.

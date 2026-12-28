@@ -34,15 +34,6 @@ export const color = {
   pressedOverlay:"rgba(0,0,0,0.20)",
 };
 
-// Colori grafici (serie 1RM, gruppi) — derivati dalla palette, coerenti.
-export const chartColor = {
-  squat: "#CFEF32",
-  bench: "#58A6FF",
-  dead:  "#3FB950",
-  grid:  "#2A2A2E",
-  axis:  "#71717A",
-};
-
 // Colori sezione — palette coerente per tutte le aree dell'app.
 export const sectionColor = {
   hic:       "#F0883E", // arancione — condizionamento anaerobico
@@ -89,28 +80,12 @@ export const font = {
 export const tabularNums = { fontVariantNumeric: "tabular-nums" };
 
 // ── SPAZIATURA (griglia 4px) ──────────────────────────────────────────────────
-export const space = {
-  xs: 4, sm: 8, md: 12, lg: 16, xl: 20, "2xl": 24, "3xl": 32, "4xl": 40, "5xl": 48,
-};
 
 // ── RADIUS ────────────────────────────────────────────────────────────────────
-export const radius = {
-  sm: 8, md: 12, lg: 16, xl: 20, pill: 999,
-};
 
 // ── OMBRE / ELEVAZIONE ────────────────────────────────────────────────────────
-export const shadow = {
-  card: "0 1px 3px rgba(0,0,0,0.3)",
-  elevated: "0 4px 16px rgba(0,0,0,0.5)",
-  nav: "0 -4px 16px rgba(0,0,0,0.4)",
-};
 
 // ── MOTION ────────────────────────────────────────────────────────────────────
-export const motion = {
-  fast: "120ms ease-out",
-  base: "180ms ease-out",
-  slow: "250ms ease-out",
-};
 
 // ── MIN TAP TARGET (WCAG 2.2 / Apple HIG) ─────────────────────────────────────
 export const TAP_MIN = 44;
@@ -189,62 +164,4 @@ export const cardUi = {
 };
 
 // ── STILI COMPONENTE PRECONFEZIONATI (riuso) ──────────────────────────────────
-// Card standard: superficie 1, bordo sottile, radius md, padding lg.
-export const cardStyle = {
-  background: color.surface1,
-  borderRadius: radius.md,
-  border: `1px solid ${color.border}`,
-  padding: space.lg,
-};
 
-// Titolo di card (label uppercase).
-export const cardTitleStyle = {
-  ...font.label,
-  color: color.textSecondary,
-  marginBottom: space.md,
-};
-
-// Pulsante primario (accento).
-export const btnPrimary = {
-  background: color.accent,
-  color: color.accentText,
-  border: "none",
-  borderRadius: radius.md,
-  padding: `${space.md}px ${space["2xl"]}px`,
-  fontSize: font.bodyStrong.fontSize,
-  fontWeight: 800,
-  fontFamily: font.family,
-  cursor: "pointer",
-  minHeight: TAP_MIN,
-  transition: `transform ${motion.fast}, background ${motion.fast}`,
-};
-
-// Pulsante secondario (ghost con bordo accento).
-export const btnGhost = {
-  background: "transparent",
-  color: color.accent,
-  border: `1px solid ${color.accent}`,
-  borderRadius: radius.sm,
-  padding: `${space.sm}px ${space.lg}px`,
-  fontSize: font.caption.fontSize,
-  fontWeight: 700,
-  fontFamily: font.family,
-  cursor: "pointer",
-  minHeight: TAP_MIN,
-  transition: `background ${motion.fast}`,
-};
-
-// Input di testo/numero.
-export const inputStyle = {
-  width: "100%",
-  background: color.surface3,
-  border: `1px solid ${color.border}`,
-  borderRadius: radius.sm,
-  color: color.textPrimary,
-  fontSize: font.body.fontSize,
-  padding: `${space.md}px ${space.md}px`,
-  fontFamily: font.family,
-  boxSizing: "border-box",
-  minHeight: TAP_MIN,
-  transition: `border-color ${motion.fast}`,
-};

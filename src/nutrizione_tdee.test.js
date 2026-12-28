@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fabbisognoReale, pendenza, metabolismoBasale, macroConsigliati, totaliRicetta, analisiPeriodo, mediaMobilePeso, rimanentiPerPasto, PASTI_DEFAULT } from "./lib/nutrizione.js";
+import { fabbisognoReale, pendenza, metabolismoBasale, macroConsigliati, totaliRicetta, analisiPeriodo, mediaMobilePeso } from "./lib/nutrizione.js";
 
 const key = (offset) => {
   const x = new Date(2026, 6, 24);
@@ -218,26 +218,3 @@ describe("mediaMobilePeso", () => {
   });
 });
 
-describe("rimanentiPerPasto", () => {
-  it("divide le calorie residue sui pasti ancora vuoti", () => {
-    const r = rimanentiPerPasto({ voci: [{ pasto: "Colazione", kcal: 600 }], obiettivoKcal: 2400 });
-    expect(r.rimanenti).toBe(1800);
-    expect(r.pastiVuoti).toBe(3);
-    expect(r.perPasto).toBe(600);
-    expect(r.prossimoPasto).toBe("Pranzo");
-  });
-
-  it("segnala lo sforamento invece di mostrare valori negativi", () => {
-    const r = rimanentiPerPasto({ voci: [{ pasto: "Colazione", kcal: 2600 }], obiettivoKcal: 2400 });
-    expect(r.rimanenti).toBe(0);
-    expect(r.sforate).toBe(200);
-    expect(r.perPasto).toBe(0);
-  });
-
-  it("a giornata completa non propone più nulla", () => {
-    const voci = PASTI_DEFAULT.map(p => ({ pasto: p, kcal: 500 }));
-    const r = rimanentiPerPasto({ voci, obiettivoKcal: 2400 });
-    expect(r.pastiVuoti).toBe(0);
-    expect(r.prossimoPasto).toBe(null);
-  });
-});

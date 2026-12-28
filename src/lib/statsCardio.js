@@ -11,10 +11,9 @@
 // e una quota minore ad alta, non un blocco unico a intensità media.
 import { CARDIO_TYPES } from "../data/cardio.js";
 import { minutiCardioPerGiorno } from "./caricoAcutoCronico.js";
-import { giorniPrima, oggiChiave, giorniTra } from "./dateKeys.js";
+import { giorniPrima } from "./dateKeys.js";
 
 export const LINEE_GUIDA = { moderatiMin: 150, moderatiMax: 300 };
-export const QUOTA_FACILE_IDEALE = 0.8; // ~80% del tempo a bassa intensità
 
 const LABEL_TIPO = Object.fromEntries(CARDIO_TYPES.map(t => [t.id, t.label]));
 
@@ -107,35 +106,6 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, todayKey, session
     perTipo,
     equivalentiSettimana,
   };
-}
-
-// Come sta il volume settimanale rispetto alle linee guida.
-//
-// Il conteggio della soglia esclude il lavoro facile e quello senza intensità
-// segnata, quindi può restare a zero anche con parecchia attività alle spalle:
-// in quel caso dire "nessuna attività registrata" sarebbe falso. `riepilogo`
-// serve a distinguere il non aver fatto niente dall'aver fatto solo lavoro che
-// per le linee guida non conta.
-export function statoLineeGuida(equivalentiSettimana, riepilogo = null) {
-  const v = Number(equivalentiSettimana) || 0;
-  if (v <= 0) {
-    const minuti = Number(riepilogo?.minuti) || 0;
-    if (minuti > 0) {
-      return {
-        id: "solo_leggero",
-        label: riepilogo?.minutiSenzaIntensita >= minuti
-          ? "attività senza intensità segnata: fuori dal conteggio"
-          : "solo lavoro facile: sotto la soglia",
-        colore: "#F0883E",
-        pct: 0,
-      };
-    }
-    return { id: "assente", label: "nessuna attività registrata", colore: "#5f5e5a", pct: 0 };
-  }
-  const pct = Math.min(100, Math.round((v / LINEE_GUIDA.moderatiMin) * 100));
-  if (v < LINEE_GUIDA.moderatiMin) return { id: "sotto", label: "sotto il minimo consigliato", colore: "#F0883E", pct };
-  if (v <= LINEE_GUIDA.moderatiMax) return { id: "in_linea", label: "in linea con le raccomandazioni", colore: "#3FB950", pct: 100 };
-  return { id: "oltre", label: "oltre la fascia raccomandata", colore: "#58A6FF", pct: 100 };
 }
 
 // DISTRIBUZIONE DELLE INTENSITÀ: quota di tempo a bassa intensità sul totale.

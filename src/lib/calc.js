@@ -73,30 +73,6 @@ export function recalcSession(sess) {
   return { ...sess, exs: sess.sessione.length, sets, kg: Math.round(kg), groups: [...groups] };
 }
 
-// Durata reale di una sessione in minuti (da timestamp delle serie).
-export function sessionDurationMin(sess) {
-  if (!sess?.sessione) return null;
-  const ts = [];
-  for (const ex of sess.sessione) for (const s of (ex.serie || [])) if (typeof s.ts === "number") ts.push(s.ts);
-  if (ts.length < 2) return null;
-  const min = Math.min(...ts), max = Math.max(...ts);
-  const mins = Math.round((max - min) / 60000);
-  return (mins >= 5 && mins <= 180) ? mins : null;
-}
-
-// Fascia di durata tipica dell'atleta (IQR 25–75 su storico sessioni).
-export function habitualDurationBand(sessionsMap) {
-  const durs = Object.values(sessionsMap || {})
-    .map(s => sessionDurationMin(s)).filter(v => v != null).sort((a, b) => a - b);
-  if (durs.length < 3) return null;
-  const q = p => {
-    const i = (durs.length - 1) * p;
-    const lo = Math.floor(i), hi = Math.ceil(i);
-    return Math.round(durs[lo] + (durs[hi] - durs[lo]) * (i - lo));
-  };
-  return { low: q(0.25), high: q(0.75) };
-}
-
 // Ultima volta che un esercizio è stato eseguito prima di una certa data: solo le
 // serie svolte. Una seduta programmata e saltata ha già i carichi scritti, e finiva
 // per suggerire come "ultima volta" pesi mai sollevati.

@@ -1271,7 +1271,6 @@ const cancellaProtocollo = () => {
     pianificaProtocollo, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
     // Program editing helpers (need state closure)
     SFORZO,
-    latest,
     // Session action handlers
     todayKeyNow, updateSet, topSetOf, addSetToEx, removeSet, moveSession,
     logCardio, updateCardio, removeCardio, setExerciseComment, toggleSuperset, addExerciseToDay,

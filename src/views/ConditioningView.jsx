@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { COND_WORKOUTS, COND_CATEGORIE } from "../data/conditioning.js";
 import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
-import { sectionColor, ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
+import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
 import { TAB_COLORS, versioni, VersionePicker } from "../components/VersionePicker.jsx";
 import { WodPanel } from "../components/ConditioningModal.jsx";
 

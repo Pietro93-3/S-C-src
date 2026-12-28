@@ -10,7 +10,7 @@
 // ma da solo confronta male gruppi diversi: le gambe muovono numeri molto più
 // grandi delle braccia senza per questo essere allenate meglio.
 import { groupOf } from "../data/exercises.jsx";
-import { giorniPrima, oggiChiave, giorniTra } from "./dateKeys.js";
+import { giorniPrima } from "./dateKeys.js";
 import { serieFinisher } from "./finisher.js";
 import { gruppiSecondari, QUOTA_INDIRETTA } from "./gruppiSecondari.js";
 
@@ -149,15 +149,6 @@ export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, tod
   return out;
 }
 
-// Come leggere la frequenza settimanale di un gruppo.
-export function statoFrequenza(frequenza) {
-  const f = Number(frequenza) || 0;
-  if (f <= 0) return { id: "assente", label: "mai" };
-  if (f < 1.5) return { id: "singola", label: "1 volta a settimana" };
-  if (f < 2.5) return { id: "doppia", label: "2 volte a settimana" };
-  return { id: "alta", label: `${Math.round(f)} volte a settimana` };
-}
-
 // Come leggere il numero di serie settimanali di un gruppo.
 export function statoGruppo(serieSettimana) {
   const v = Number(serieSettimana) || 0;
@@ -166,32 +157,6 @@ export function statoGruppo(serieSettimana) {
   if (v < SOGLIE_SERIE.minimo) return { id: "mantenimento", label: "mantieni, non cresci", colore: "#F0883E" };
   if (v <= SOGLIE_SERIE.massimo) return { id: "ottimale", label: "zona di crescita", colore: "#3FB950" };
   return { id: "eccesso", label: "oltre la zona utile", colore: "#F0883E" };
-}
-
-// VERDETTO della scheda: la frase che riassume cosa dicono le barre, così il
-// lavoro di sintesi non ricade ogni volta su chi guarda.
-export function verdettoIpertrofia(gruppi = {}) {
-  const voci = Object.entries(gruppi).map(([id, g]) => ({ id, ...g }));
-  const allenati = voci.filter(g => g.serie > 0);
-  if (!allenati.length) return null;
-
-  const sotto = allenati.filter(g => g.serieSettimana < SOGLIE_SERIE.minimo).map(g => GRUPPI_LABEL[g.id]);
-  const mai = voci.filter(g => g.serie === 0).map(g => GRUPPI_LABEL[g.id]);
-  const unaVolta = allenati.filter(g => g.frequenza > 0 && g.frequenza < 1.5).map(g => GRUPPI_LABEL[g.id]);
-
-  const elenco = (arr) => arr.length === 1 ? arr[0]
-    : `${arr.slice(0, -1).join(", ")} e ${arr[arr.length - 1]}`;
-
-  let principale;
-  if (sotto.length === 0) principale = "Tutti i gruppi allenati sono nella zona di crescita.";
-  else if (sotto.length === allenati.length) principale = "Nessun gruppo raggiunge la soglia di crescita.";
-  else principale = `${elenco(sotto)} ${sotto.length === 1 ? "è" : "sono"} sotto la soglia di crescita.`;
-
-  const note = [];
-  if (unaVolta.length) note.push(`${elenco(unaVolta)} solo una volta a settimana.`);
-  if (mai.length) note.push(`${elenco(mai)} mai ${mai.length === 1 ? "allenato" : "allenati"}.`);
-
-  return { principale, secondaria: note.join(" ") || null };
 }
 
 // DISTRIBUZIONE PER FASCIA DI RIPETIZIONI.
