@@ -101,9 +101,9 @@ export const GIORNI_ABBANDONO = 14;
 
 export function statoProtocollo({ sospeso, ultima, pct, todayKey }) {
   if (sospeso) return { id: "sospeso", label: "In pausa", colore: "#F0883E" };
-  if (pct >= 100) return { id: "completo", label: "Completato", colore: "#58A6FF" };
+  if (pct >= 100) return { id: "completo", label: "Completato", colore: "#3FB950" };
   if (ultima && giorniTra(ultima, todayKey || oggiChiave()) > GIORNI_ABBANDONO) {
-    return { id: "fermo", label: "Fermo", colore: "#5f5e5a" };
+    return { id: "fermo", label: "Fermo", colore: "#8B9199" };
   }
   return { id: "attivo", label: "Attivo", colore: "#3FB950" };
 }

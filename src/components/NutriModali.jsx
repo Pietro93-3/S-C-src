@@ -14,7 +14,7 @@ import { ui, radiusUi, spaceUi, typeUi, TAP_MIN } from "../lib/tokens.js";
 const LIME = ui.accent;
 
 const riga = { display: "flex", alignItems: "center", gap: 4, background: ui.card, borderRadius: radiusUi.tight, marginBottom: 8, paddingLeft: 16 };
-const tastoRiga = { width: TAP_MIN, height: TAP_MIN, background: "transparent", border: "none", color: ui.t2, fontSize: 19, cursor: "pointer", flexShrink: 0, fontFamily: "inherit" };
+const tastoRiga = { width: TAP_MIN, height: TAP_MIN, background: "transparent", border: "none", color: ui.t2, fontSize: 20, cursor: "pointer", flexShrink: 0, fontFamily: "inherit" };
 
 // Una riga della libreria: si tocca e finisce nel pasto
 function Scelta({ nome, sotto, kcal, onUsa, children }) {
@@ -22,10 +22,10 @@ function Scelta({ nome, sotto, kcal, onUsa, children }) {
     <div style={riga}>
       <button onClick={onUsa} style={{ flex: 1, minWidth: 0, minHeight: 60, display: "flex", alignItems: "center", gap: 10, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", padding: "8px 0" }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 15.5, color: ui.t1, fontWeight: 500 }}>{nome}</span>
-          <span style={{ display: "block", fontSize: 13.5, color: ui.t2, marginTop: 2 }}>{sotto}</span>
+          <span style={{ display: "block", fontSize: 15, color: ui.t1, fontWeight: 500 }}>{nome}</span>
+          <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>{sotto}</span>
         </span>
-        <span style={{ fontSize: 15.5, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(kcal)} kcal</span>
+        <span style={{ fontSize: 15, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(kcal)} kcal</span>
       </button>
       {children}
     </div>
@@ -135,7 +135,7 @@ export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onCl
               <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: TAP_MIN, cursor: "pointer" }}>
                 <input type="checkbox" checked={salva} onChange={e => setSalva(e.target.checked)}
                   style={{ width: 20, height: 20, accentColor: LIME, flexShrink: 0 }} />
-                <span style={{ fontSize: 14.5, color: ui.t2 }}>Salvalo fra i tuoi cibi, così lo riusi</span>
+                <span style={{ fontSize: 15, color: ui.t2 }}>Salvalo fra i tuoi cibi, così lo riusi</span>
               </label>
             </>
           )}
@@ -144,7 +144,7 @@ export function AddFoodModal({ pastoIniziale, myFoods, recipes = [], onAdd, onCl
         <div style={{ flexShrink: 0, padding: "12px 20px calc(16px + env(safe-area-inset-bottom, 0px))", borderTop: `1px solid ${ui.hairline}`, display: "flex", gap: 10 }}>
           {nuovo ? (
             <button onClick={() => { if (valido) { onAdd({ ...f, pasto }, salva); onClose(); } }} disabled={!valido}
-              style={{ ...secondario, height: 54, fontSize: 16.5, fontWeight: 700, background: valido ? LIME : ui.card2, color: valido ? "#0B0C0D" : ui.t2, cursor: valido ? "pointer" : "default" }}>
+              style={{ ...secondario, height: 54, fontSize: 17, fontWeight: 700, background: valido ? LIME : ui.card2, color: valido ? "#0B0C0D" : ui.t2, cursor: valido ? "pointer" : "default" }}>
               {valido ? `Aggiungi ${r0(f.kcal)} kcal` : "Scrivi nome e calorie"}
             </button>
           ) : (
@@ -178,38 +178,38 @@ export function EditQtaModal({ voce, onSalva, onClose }) {
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
-          <span style={{ color: "#fff", fontSize: 16, fontWeight: 800, flex: 1 }}>{voce.nome}</span>
-          <button onClick={onClose} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#71717A", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
+          <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, flex: 1 }}>{voce.nome}</span>
+          <button onClick={onClose} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
         </div>
-        <div style={{ fontSize: 12.5, color: "#71717A", marginBottom: 14 }}>Registrato con {voce.qta}</div>
+        <div style={{ fontSize: 13, color: "#8B9199", marginBottom: 14 }}>Registrato con {voce.qta}</div>
 
         <div style={lbl}>Quantità{unita ? ` (${unita})` : ""}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button onClick={() => setQ(String(Math.max(0, (numeroQta(q) || 0) - 10)))} aria-label="Diminuisci"
-            style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", width: 44, height: 44, fontSize: 18, cursor: "pointer", fontFamily: "inherit" }}>−</button>
+            style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A3A9B1", width: 44, height: 44, fontSize: 17, cursor: "pointer", fontFamily: "inherit" }}>−</button>
           <CampoNumero value={q} onChange={e => setQ(e.target.value)} autoFocus
-            style={{ ...field, flex: 1, textAlign: "center", fontFamily: "var(--font-display)", fontSize: 22 }} />
+            style={{ ...field, flex: 1, textAlign: "center", fontFamily: "var(--font-display)", fontSize: 20 }} />
           <button onClick={() => setQ(String((numeroQta(q) || 0) + 10))} aria-label="Aumenta"
-            style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", width: 44, height: 44, fontSize: 18, cursor: "pointer", fontFamily: "inherit" }}>+</button>
+            style={{ background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A3A9B1", width: 44, height: 44, fontSize: 17, cursor: "pointer", fontFamily: "inherit" }}>+</button>
         </div>
 
         <div style={{ background: "#0A0A0B", borderRadius: 12, padding: 12, marginTop: 14, display: "flex", alignItems: "center", gap: 10 }}>
           <div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 30, color: LIME, lineHeight: 1 }}>{r0(anteprima.kcal)}</div>
-            <div style={{ fontSize: 11.5, color: "#71717A" }}>kcal</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 34, color: LIME, lineHeight: 1 }}>{r0(anteprima.kcal)}</div>
+            <div style={{ fontSize: 13, color: "#8B9199" }}>kcal</div>
           </div>
           <div style={{ display: "flex", gap: 12, marginLeft: "auto", textAlign: "right" }}>
             {[["C", anteprima.carb, C_CARB], ["P", anteprima.prot, C_PROT], ["G", anteprima.gras, C_GRAS]].map(([k, val, c]) => (
               <div key={k}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: c }}>{r1(val)}</div>
-                <div style={{ fontSize: 11.5, color: "#71717A" }}>{k}</div>
+                <div style={{ fontSize: 13, color: "#8B9199" }}>{k}</div>
               </div>
             ))}
           </div>
         </div>
 
         <button onClick={() => valido && onSalva(nuovaQta)} disabled={!valido}
-          style={{ width: "100%", marginTop: 14, background: valido ? LIME : "#222226", color: valido ? "#1a1a00" : "#555", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: valido ? "pointer" : "default", fontFamily: "inherit" }}>
+          style={{ width: "100%", marginTop: 14, background: valido ? LIME : "#222226", color: valido ? "#1a1a00" : "#6B7178", border: "none", borderRadius: 10, padding: "13px", fontWeight: 700, fontSize: 15, cursor: valido ? "pointer" : "default", fontFamily: "inherit" }}>
           Salva
         </button>
       </div>
@@ -240,7 +240,7 @@ export function RiepilogoVeloce({ dkey, valore, onSalva }) {
           style={{
             height: 44, padding: "0 20px", borderRadius: radiusUi.chip, border: "none",
             background: cambiato ? ui.accent : ui.card2, color: cambiato ? "#0B0C0D" : ui.t4,
-            fontWeight: 650, fontSize: 14, cursor: cambiato ? "pointer" : "default", fontFamily: "inherit",
+            fontWeight: 650, fontSize: 15, cursor: cambiato ? "pointer" : "default", fontFamily: "inherit",
           }}>
           Salva
         </button>

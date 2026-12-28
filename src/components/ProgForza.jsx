@@ -64,14 +64,14 @@ function RigaAlzata({ a, sotto, oggi, onApri }) {
     <Riga {...(apribile ? { onClick: onApri } : null)}
       style={{ width: "100%", minHeight: 72, boxSizing: "border-box", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 72px auto", alignItems: "center", gap: 12, border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", padding: "8px 0", textAlign: "left", color: ui.t1, cursor: apribile ? "pointer" : "default", fontFamily: "inherit" }}>
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 16, fontWeight: 600, color: vuota ? ui.t2 : ui.t1 }}>{nomeEn(a.nome)}</span>
-        {(stato || sotto) && <span style={{ display: "block", marginTop: 3, fontSize: 14, color: arancio ? ARANCIO : ui.t2 }}>{stato || sotto}</span>}
+        <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: vuota ? ui.t2 : ui.t1 }}>{nomeEn(a.nome)}</span>
+        {(stato || sotto) && <span style={{ display: "block", marginTop: 3, fontSize: 15, color: arancio ? ARANCIO : ui.t2 }}>{stato || sotto}</span>}
       </span>
       <Andamento punti={puntiDal(a, oggi, 90)} colore={arancio ? ARANCIO : a.stato === "assente" ? ui.t2 : ui.accent} />
       <span style={{ textAlign: "right", minWidth: 78 }}>
         <span style={{ display: "block", fontSize: a.zavorra && valoreTesto(a) === "corpo libero" ? 15 : 20, fontWeight: 700, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: vuota ? ui.t2 : ui.t1 }}>{valoreTesto(a)}</span>
         {a.delta != null && a.stato !== "assente" && (
-          <span style={{ display: "block", marginTop: 2, fontSize: 14, color: arancio ? ARANCIO : a.delta > 0 ? ui.accent : ui.t2 }}>
+          <span style={{ display: "block", marginTop: 2, fontSize: 15, color: arancio ? ARANCIO : a.delta > 0 ? ui.accent : ui.t2 }}>
             {a.delta === 0 ? "come prima" : `${conSegno(a.delta)} ${unita(a)}`}
           </span>
         )}
@@ -110,7 +110,7 @@ function Grafico({ a, punti }) {
 }
 
 function Numero({ v, sotto }) {
-  return <div><div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{v}</div><div style={{ marginTop: 3, fontSize: 14, color: ui.t2 }}>{sotto}</div></div>;
+  return <div><div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{v}</div><div style={{ marginTop: 3, fontSize: 15, color: ui.t2 }}>{sotto}</div></div>;
 }
 
 function Dettaglio({ a, oggi, indietro, onIndietro }) {
@@ -123,7 +123,7 @@ function Dettaglio({ a, oggi, indietro, onIndietro }) {
         <span style={{ fontSize: 48, lineHeight: 1.05, fontWeight: 700, letterSpacing: "-0.03em", color: ui.t1 }}>
           {a.zavorra ? `+${virgola(zav)}` : virgola(a.valore)}
         </span>
-        <span style={{ fontSize: 16, color: ui.t2 }}>
+        <span style={{ fontSize: 15, color: ui.t2 }}>
           {a.metrica === "rip" ? "ripetizioni di fila" : a.metrica === "sec" ? "secondi" : a.zavorra ? `kg di zavorra, ${virgola(a.valore)} col corpo` : "kg, massimale stimato"}
         </span>
       </div>
@@ -132,7 +132,7 @@ function Dettaglio({ a, oggi, indietro, onIndietro }) {
       <div role="group" aria-label="Periodo" style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6 }}>
         {PERIODI.map(([v, l]) => (
           <button key={v} onClick={() => setPeriodo(v)} aria-pressed={periodo === v}
-            style={{ height: 44, border: "none", borderRadius: 12, background: periodo === v ? "#1F2126" : "transparent", color: periodo === v ? ui.t1 : ui.t2, fontSize: 14.5, fontWeight: periodo === v ? 600 : 500, cursor: "pointer", fontFamily: "inherit" }}>{l}</button>
+            style={{ height: 44, border: "none", borderRadius: 12, background: periodo === v ? "#1F2126" : "transparent", color: periodo === v ? ui.t1 : ui.t2, fontSize: 15, fontWeight: periodo === v ? 600 : 500, cursor: "pointer", fontFamily: "inherit" }}>{l}</button>
         ))}
       </div>
       <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
@@ -144,10 +144,10 @@ function Dettaglio({ a, oggi, indietro, onIndietro }) {
         <>
           <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Le tue serie migliori</h2>
           {a.serie.map(s => (
-            <div key={s.reps} style={{ minHeight: 48, display: "flex", alignItems: "center", borderTop: `1px solid ${ui.hairline}`, fontSize: 16 }}>
+            <div key={s.reps} style={{ minHeight: 48, display: "flex", alignItems: "center", borderTop: `1px solid ${ui.hairline}`, fontSize: 15 }}>
               <span style={{ flex: 1, color: ui.t2 }}>{s.reps} {s.reps === 1 ? "ripetizione" : "ripetizioni"}</span>
               <span style={{ fontWeight: 600, color: ui.t1 }}>{a.zavorra ? (s.kg > 0 ? `+${virgola(s.kg)} kg` : "corpo libero") : `${virgola(s.kg)} kg`}</span>
-              <span style={{ width: 78, textAlign: "right", fontSize: 14, color: ui.t2 }}>{dataBreve(s.data)}</span>
+              <span style={{ width: 78, textAlign: "right", fontSize: 15, color: ui.t2 }}>{dataBreve(s.data)}</span>
             </div>
           ))}
         </>
@@ -185,7 +185,7 @@ function Livello({ alzate, peso, ctx, onIndietro }) {
         return (
           <div key={a.chiave} style={{ marginBottom: 20 }}>
             <div style={{ display: "flex", alignItems: "baseline", marginBottom: 8 }}>
-              <span style={{ ...titolo, fontSize: 16, flex: 1 }}>{nomeEn(a.nome)}</span>
+              <span style={{ ...titolo, fontSize: 15, flex: 1 }}>{nomeEn(a.nome)}</span>
               <span style={{ fontSize: 15, color: ui.t1 }}>{c.label}</span>
             </div>
             <LevelBar pct={c.pct} color={ui.accent} />
@@ -193,13 +193,13 @@ function Livello({ alzate, peso, ctx, onIndietro }) {
           </div>
         );
       })}
-      {tre.length === 3 && <p style={{ ...testo, fontSize: 15.5, color: ui.t1 }}>Totale: <b>{virgola(totale)} kg</b>, {virgola(totale / bw, 2)} volte il tuo peso.</p>}
+      {tre.length === 3 && <p style={{ ...testo, fontSize: 15, color: ui.t1 }}>Totale: <b>{virgola(totale)} kg</b>, {virgola(totale / bw, 2)} volte il tuo peso.</p>}
       {equilibrio.length > 0 && (
         <>
           <h2 style={{ ...titolo, margin: "26px 0 6px" }}>Equilibrio</h2>
           {equilibrio.map(r => (
             <div key={r.id} style={{ minHeight: 58, display: "flex", alignItems: "center", gap: 10, borderTop: `1px solid ${ui.hairline}` }}>
-              <span style={{ flex: 1 }}><span style={{ display: "block", fontSize: 15.5, color: ui.t1 }}>{r.label}</span><span style={{ fontSize: 14, color: ui.t2 }}>{virgola(r.valore, 2)}, di solito {virgola(r.atteso, 2)}</span></span>
+              <span style={{ flex: 1 }}><span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{r.label}</span><span style={{ fontSize: 15, color: ui.t2 }}>{virgola(r.valore, 2)}, di solito {virgola(r.atteso, 2)}</span></span>
               <span style={{ fontSize: 15, color: r.stato.id === "indietro" ? ARANCIO : ui.t1 }}>{r.stato.label}</span>
             </div>
           ))}
@@ -242,12 +242,12 @@ export function ProgForza({ alzate, oggi }) {
   return (
     <>
       <BilancioTitano />
-      <h1 style={{ margin: 0, fontSize: 25, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto?.testo || "I tuoi massimali"}</h1>
+      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto?.testo || "I tuoi massimali"}</h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>
         {!verdetto ? "Dopo due sedute della stessa alzata ti dico se stai salendo."
           : verdetto.daSmuovere.length ? `Da smuovere: ${verdetto.daSmuovere.join(", ")}.` : "Continua così."}
       </p>
-      <div style={{ margin: "16px 0 6px", display: "flex", justifyContent: "space-between", fontSize: 14, color: ui.t2 }}>
+      <div style={{ margin: "16px 0 6px", display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}>
         <TermineTecnico termine="1RM">Massimale stimato</TermineTecnico><span>ultimi 3 mesi</span>
       </div>
       {principali.map(a => <RigaAlzata key={a.chiave} a={a} sotto={sotto(a)} oggi={oggi} onApri={() => setPagina({ chiave: a.chiave })} />)}

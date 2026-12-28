@@ -89,7 +89,7 @@ import { useAppContext } from "../store/AppContext.jsx";
  const sf = s.sforzo ? SFORZO[s.sforzo] : null;
  const inputStyle = (filled) => ({
    width: "100%", background: "transparent", border: "none", textAlign: "center",
-   color: filled ? "#fff" : "#555", fontSize: 21, fontWeight: 800, fontFamily: "inherit",
+   color: filled ? "#F2F3F5" : "#8B9199", fontSize: 20, fontWeight: 700, fontFamily: "inherit",
    padding: 0, outline: "none", boxSizing: "border-box", letterSpacing: -0.5,
    fontVariantNumeric: "tabular-nums",
  });
@@ -122,12 +122,12 @@ import { useAppContext } from "../store/AppContext.jsx";
        style={{ position: "absolute", top: 6, left: 6, width: 13, height: 13, borderRadius: "50%", background: sf ? sf.color : "#444", cursor: "pointer", border: "2px solid #242428", boxSizing: "content-box", padding: 2 }} />
      {/* menu serie completo (RIR/note/elimina) */}
      <span onClick={openPopup}
-       style={{ position: "absolute", top: 3, right: 5, color: "#71717A", fontSize: 14, cursor: "pointer", lineHeight: 1, padding: 2 }}>⋯</span>
+       style={{ position: "absolute", top: 3, right: 5, color: "#8B9199", fontSize: 15, cursor: "pointer", lineHeight: 1, padding: 2 }}>⋯</span>
      {isAmrap ? (
        // Il carico va visto prima di sollevarlo: con la sola scritta AMRAP
        // bisognava aprire il menu per sapere quanto mettere sul bilanciere.
        <button onClick={openPopup} style={{ display: "block", width: "100%", background: "transparent", border: "none", padding: "1px 0 2px", cursor: "pointer", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" }}>
-         <span style={{ display: "block", color: "#fff", fontSize: 18, fontWeight: 800 }}>{isEmpty ? "AMRAP" : `${s.kg} kg`}</span>
+         <span style={{ display: "block", color: "#F2F3F5", fontSize: 17, fontWeight: 700 }}>{isEmpty ? "AMRAP" : `${s.kg} kg`}</span>
          <span style={{ display: "block", color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 2 }}>{repsL !== "" ? `${repsL} rep` : isEmpty ? "scrivi" : "AMRAP"}</span>
        </button>
      ) : timed ? (
@@ -136,7 +136,7 @@ import { useAppContext } from "../store/AppContext.jsx";
          <input type="number" inputMode="numeric" step="5" min={0} value={secL} placeholder={prev && prev.sec != null && prev.sec !== "" ? String(prev.sec) : "–"}
            onChange={e => { toccato.current = true; setSecL(e.target.value); }} onBlur={commitSec}
            onFocus={e => e.target.select()} style={{ ...inputStyle(secL !== ""), width: 44 }} />
-         <span style={{ fontSize: 12, color: "#A1A1AA" }}>sec</span>
+         <span style={{ fontSize: 13, color: "#A3A9B1" }}>sec</span>
        </div>
      ) : (
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3 }}>
@@ -144,30 +144,30 @@ import { useAppContext } from "../store/AppContext.jsx";
            onChange={e => { toccato.current = true; setKgL(e.target.value); }} onBlur={commitKg}
            onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(kgL !== ""),
              // "100.5" non ci stava: si leggeva 100, cioè un altro carico
-             width: kgL.length > 4 ? 60 : kgL.length > 2 ? 52 : 46, fontSize: kgL.length > 4 ? 19 : 21 }} />
-         <span style={{ fontSize: 12, color: "#A1A1AA" }}>kg</span>
+             width: kgL.length > 4 ? 60 : kgL.length > 2 ? 52 : 46, fontSize: kgL.length > 4 ? 20 : 20 }} />
+         <span style={{ fontSize: 13, color: "#A3A9B1" }}>kg</span>
        </div>
      )}
      {!isAmrap && !timed && (
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3, marginTop: 2 }}>
          <input type="number" inputMode="numeric" step="1" min={0} value={repsL} placeholder={isRepsRange ? s.reps : (prevValid ? String(prev.reps) : "?")}
            onChange={e => { toccato.current = true; setRepsL(e.target.value); }} onBlur={commitReps}
-           onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(repsL !== ""), width: 40, fontSize: 16, fontWeight: 600, color: repsL !== "" ? "#B4B4BC" : "#555", letterSpacing: 0 }} />
-         <span style={{ fontSize: 12, color: "#A1A1AA" }}>rep</span>
+           onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(repsL !== ""), width: 40, fontSize: 15, fontWeight: 600, color: repsL !== "" ? "#A3A9B1" : "#8B9199", letterSpacing: 0 }} />
+         <span style={{ fontSize: 13, color: "#A3A9B1" }}>rep</span>
        </div>
      )}
-     {(s.rir !== "" && s.rir != null) && <div style={{ color: "#777", fontSize: 12, marginTop: 1 }}>RIR {s.rir}</div>}
-     {isEmpty && prevValid && <span style={{ position: "absolute", bottom: 2, left: 7, fontSize: 8, color: "#71717A" }}>prec.</span>}
+     {(s.rir !== "" && s.rir != null) && <div style={{ color: "#8B9199", fontSize: 13, marginTop: 1 }}>RIR {s.rir}</div>}
+     {isEmpty && prevValid && <span style={{ position: "absolute", bottom: 2, left: 7, fontSize: 13, color: "#8B9199" }}>prec.</span>}
      {!futuro && (
        <button type="button" onClick={spunta} aria-pressed={done} aria-label={done ? `Serie ${si + 1} fatta: tocca per togliere la spunta` : `Segna fatta la serie ${si + 1}`}
          style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "calc(100% + 12px)", height: 36, margin: "2px -6px 0", padding: 0, background: "transparent", border: "none", cursor: "pointer" }}>
          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-           <circle cx="11" cy="11" r="9.5" fill={done ? "#3FB950" : "none"} stroke={done ? "#3FB950" : "#7C828B"} strokeWidth="1.6" />
-           <path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke={done ? "#08200E" : "#7C828B"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+           <circle cx="11" cy="11" r="9.5" fill={done ? "#3FB950" : "none"} stroke={done ? "#3FB950" : "#8B9199"} strokeWidth="1.6" />
+           <path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke={done ? "#08200E" : "#8B9199"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
          </svg>
        </button>
      )}
-     {s.nota ? <span title="Nota presente" style={{ position: "absolute", bottom: 4, right: 6, width: 5, height: 5, borderRadius: "50%", background: "#58A6FF" }} /> : null}
+     {s.nota ? <span title="Nota presente" style={{ position: "absolute", bottom: 4, right: 6, width: 5, height: 5, borderRadius: "50%", background: "#A3A9B1" }} /> : null}
    </div>
  );
   };

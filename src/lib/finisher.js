@@ -10,8 +10,8 @@
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { giorniPrima } from "./dateKeys.js";
 
-export const FINISHER_COLORE = "#FBBF24";
-export const FINISHER_FONDO = "#1A160C";
+export const FINISHER_COLORE = "#CFEF32";
+export const FINISHER_FONDO = "#12140C";
 export const GIRI_MAX = 30;
 
 const CATALOGO = new Map(COND_WORKOUTS.map(w => [w.id, w]));

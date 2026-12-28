@@ -39,7 +39,7 @@ export function caricoAcutoCronico(valorePerGiorno = {}, { todayKey, settimaneCr
 }
 
 export function statoCarico(rapporto) {
-  if (rapporto == null) return { id: "insufficiente", label: "servono 4 settimane di storico", colore: "#5f5e5a" };
+  if (rapporto == null) return { id: "insufficiente", label: "servono 4 settimane di storico", colore: "#8B9199" };
   if (rapporto < FASCE_CARICO.scarico) return { id: "scarico", label: "settimana più leggera del solito", colore: "#58A6FF" };
   if (rapporto <= FASCE_CARICO.ottimale) return { id: "ottimale", label: "progressione sostenibile", colore: "#3FB950" };
   if (rapporto <= FASCE_CARICO.attenzione) return { id: "attenzione", label: "salita rapida: tieni d'occhio il recupero", colore: "#F0883E" };

@@ -43,28 +43,28 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
      : logCardio(d, cardioModal.dkey);
    if (fatto) close();
  };
- const field = { background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "9px 11px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
+ const field = { background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "9px 11px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
  return (
    <div onClick={close}
      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
      <div onClick={e => e.stopPropagation()}
        style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "88vh", overflowY: "auto" }}>
-       <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, marginBottom: circuito ? 4 : 14 }}>
+       <div style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, marginBottom: circuito ? 4 : 14 }}>
          {circuito ? `${testoEn(circuito.nome)} come cardio` : modifica ? "Modifica attività aerobica" : "Aggiungi attività aerobica"}
        </div>
 
        {circuito && (
-         <div style={{ fontSize: 13, color: "#A1A1AA", lineHeight: 1.5, marginBottom: 14 }}>
+         <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginBottom: 14 }}>
            Scegli con cosa l'hai fatto e quanti minuti. Finisce nel cardio dei Progressi.
          </div>
        )}
-       <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>{circuito ? "Con cosa" : "Tipo"}</div>
+       <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>{circuito ? "Con cosa" : "Tipo"}</div>
        <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
          {CARDIO_TYPES.map(t => {
            const on = d.tipo === t.id;
            return (
              <div key={t.id} onClick={() => setCardioDraft(p => ({ ...p, tipo: t.id }))}
-               style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", borderRadius: 20, cursor: "pointer", fontSize: 13, fontWeight: 700, background: on ? "#CFEF32" : "#1C1C1F", color: on ? "#242428" : "#aaa", border: on ? "none" : "1px solid #3A3A40" }}>
+               style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", borderRadius: 20, cursor: "pointer", fontSize: 13, fontWeight: 700, background: on ? "#CFEF32" : "#1C1C1F", color: on ? "#242428" : "#A3A9B1", border: on ? "none" : "1px solid #3A3A40" }}>
                {(() => { const Ic = cardioIconMap[t.icon]; return Ic ? <Ic size={16} color="currentColor" /> : null; })()} {t.label}
              </div>
            );
@@ -73,18 +73,18 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
 
        <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
          <div style={{ flex: 1 }}>
-           <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>Minuti</div>
+           <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Minuti</div>
            <input type="number" inputMode="numeric" min={0} max={600} placeholder="es. 45"
              value={d.durataMin} onChange={e => setCardioDraft(p => ({ ...p, durataMin: e.target.value }))} style={field} />
          </div>
          <div style={{ flex: 1 }}>
-           <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>Secondi</div>
+           <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Secondi</div>
            <input type="number" inputMode="numeric" min={0} max={59} placeholder="es. 12"
              value={d.durataSec} onChange={e => setCardioDraft(p => ({ ...p, durataSec: e.target.value }))} style={field} />
          </div>
          {typeMeta.hasDist && (
            <div style={{ flex: 1.1 }}>
-             <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>Distanza (km)</div>
+             <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Distanza (km)</div>
              <CampoNumero min={0} step={0.1} placeholder="es. 8"
                value={d.distanzaKm} onChange={e => setCardioDraft(p => ({ ...p, distanzaKm: e.target.value }))} style={field} />
            </div>
@@ -94,28 +94,28 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
        {/* Analisi corsa: passo, velocità, livello, proiezioni */}
        {mostraAnalisi && <div style={{ marginBottom: 14 }}><RunningAnalysis km={kmN} totalSec={totalSec} /></div>}
 
-       <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>Intensità</div>
+       <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Intensità</div>
        <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
          {CARDIO_INTENSITIES.map(it => {
            const on = d.intensita === it.id;
            return (
              <div key={it.id} onClick={() => setCardioDraft(p => ({ ...p, intensita: it.id }))}
-               style={{ padding: "8px 12px", borderRadius: 20, cursor: "pointer", fontSize: 13, fontWeight: 700, background: on ? it.color : "#1C1C1F", color: on ? "#242428" : "#aaa", border: on ? "none" : "1px solid #3A3A40" }}>
+               style={{ padding: "8px 12px", borderRadius: 20, cursor: "pointer", fontSize: 13, fontWeight: 700, background: on ? it.color : "#1C1C1F", color: on ? "#242428" : "#A3A9B1", border: on ? "none" : "1px solid #3A3A40" }}>
                {it.label}
              </div>
            );
          })}
        </div>
 
-       <div style={{ fontSize: 12, color: "#A1A1AA", marginBottom: 6 }}>Nota — opzionale</div>
+       <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Nota — opzionale</div>
        <input type="text" placeholder="es. defaticamento, recupero attivo…"
          value={d.nota} onChange={e => setCardioDraft(p => ({ ...p, nota: e.target.value }))} style={{ ...field, marginBottom: 18 }} />
 
        <div style={{ display: "flex", gap: 10 }}>
          <button onClick={close}
-           style={{ flex: 1, background: "#222226", color: "#bbb", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>{cardioModal.appenaAggiunto ? "Non ora" : "Annulla"}</button>
+           style={{ flex: 1, background: "#222226", color: "#A3A9B1", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>{cardioModal.appenaAggiunto ? "Non ora" : "Annulla"}</button>
          <button onClick={save} disabled={!canSave}
-           style={{ flex: 2, background: canSave ? "#CFEF32" : "#222226", color: canSave ? "#242428" : "#555", border: "none", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 14, cursor: canSave ? "pointer" : "default", fontFamily: "inherit" }}>{modifica ? "Salva modifiche" : "Salva attività"}</button>
+           style={{ flex: 2, background: canSave ? "#CFEF32" : "#222226", color: canSave ? "#242428" : "#6B7178", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 15, cursor: canSave ? "pointer" : "default", fontFamily: "inherit" }}>{modifica ? "Salva modifiche" : "Salva attività"}</button>
        </div>
      </div>
    </div>

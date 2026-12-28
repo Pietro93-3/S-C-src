@@ -30,20 +30,20 @@ export function NutriGrassoCorporeo({ profile, onScegli, direzione = "perdere", 
 
   return (
     <div style={{ marginBottom: spaceUi.block }}>
-      <div style={{ fontSize: 19, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 4 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 4 }}>
         Quanta massa grassa hai?
       </div>
-      <div style={{ fontSize: 13.5, color: ui.t2, lineHeight: 1.5, marginBottom: 16 }}>
+      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginBottom: 16 }}>
         A occhio va benissimo. Serve a capire quanto in fretta puoi scendere senza perdere muscolo.
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
         {fasce.map(f => {
           const sel = attuale && attuale.min === f.min;
           return (
             <button key={f.min} onClick={() => onScegli(centroFascia(f))}
-              aria-pressed={sel} title={f.desc}
-              style={{
+              aria-pressed={sel} title={f.desc} lang="it"
+              style={{ minWidth: 0, hyphens: "auto", overflowWrap: "anywhere",
                 background: sel ? "rgba(207,240,50,0.14)" : ui.card,
                 border: sel ? `1.5px solid ${ui.accent}` : "1.5px solid transparent",
                 borderRadius: radiusUi.tight, padding: "13px 8px", cursor: "pointer",
@@ -52,7 +52,7 @@ export function NutriGrassoCorporeo({ profile, onScegli, direzione = "perdere", 
               <div style={{ fontSize: 15, fontWeight: 650, color: sel ? ui.accent : ui.t1, letterSpacing: "-0.02em" }}>
                 {f.label}
               </div>
-              <div style={{ fontSize: 11.5, color: ui.t3, lineHeight: 1.35, marginTop: 5, minHeight: 31 }}>
+              <div style={{ fontSize: 13, color: ui.t3, lineHeight: 1.35, marginTop: 5, minHeight: 31 }}>
                 {f.desc.split(",")[0]}
               </div>
             </button>
@@ -61,7 +61,7 @@ export function NutriGrassoCorporeo({ profile, onScegli, direzione = "perdere", 
       </div>
 
       {attuale && (
-        <div style={{ fontSize: 12.5, color: ui.t3, lineHeight: 1.5, marginTop: 12 }}>
+        <div style={{ fontSize: 13, color: ui.t3, lineHeight: 1.5, marginTop: 12 }}>
           {attuale.desc}.
         </div>
       )}
@@ -76,11 +76,11 @@ export function NutriGrassoCorporeo({ profile, onScegli, direzione = "perdere", 
                 {" "}· circa {(Math.abs(ritmo.pctSett) / 100 * peso).toFixed(2)} kg
               </span>
             </div>
-            <div style={{ fontSize: 12.5, color: ui.t2, marginTop: 5, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 13, color: ui.t2, marginTop: 5, lineHeight: 1.5 }}>
               {ritmo.spiegazione}
             </div>
             {ritmo.avviso && (
-              <div style={{ fontSize: 12.5, color: "#D9713C", marginTop: 7, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 13, color: "#D9713C", marginTop: 7, lineHeight: 1.5 }}>
                 {ritmo.avviso}
               </div>
             )}

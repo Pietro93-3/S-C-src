@@ -32,8 +32,8 @@ const dataIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { week
 const uid = () => `mio_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const generata = s => !!(s?.fromProtocol || s?.fromHybrid || s?.tipoHybrid);
 
-const secondario = { minHeight: TAP_MIN, background: ui.card2, color: ui.t1, border: "none", borderRadius: 12, padding: "0 14px", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
-const icona = { width: TAP_MIN, height: TAP_MIN, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 18, flexShrink: 0 };
+const secondario = { minHeight: TAP_MIN, background: ui.card2, color: ui.t1, border: "none", borderRadius: 12, padding: "0 14px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
+const icona = { width: TAP_MIN, height: TAP_MIN, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 17, flexShrink: 0 };
 
 // Un'azione che non si annulla chiede un secondo tocco, nello stesso posto.
 function Conferma({ children, conferma, onConferma, stile }) {
@@ -108,7 +108,7 @@ function Elenco({ crea, vai }) {
 
   return (
     <>
-      <h1 style={{ fontSize: 28, fontWeight: 800, color: ui.t1, letterSpacing: "-0.015em", margin: "0 0 16px" }}>Protocolli</h1>
+      <h1 style={{ fontSize: 26, fontWeight: 700, color: ui.t1, letterSpacing: "-0.015em", margin: "0 0 16px" }}>Protocolli</h1>
       {protocolState?.protocolloId && getProtocollo(protocolState.protocolloId) && <InCorso />}
 
       {mieiProtocolli.length > 0 && <div style={{ ...sectionLabel, marginTop: 22 }}>I miei protocolli</div>}
@@ -130,7 +130,7 @@ function Elenco({ crea, vai }) {
         );
       })}
       {!mieiProtocolli.length && (
-        <div style={{ ...card, fontSize: 14, color: ui.t2, lineHeight: 1.55 }}>
+        <div style={{ ...card, fontSize: 15, color: ui.t2, lineHeight: 1.55 }}>
           Componi il tuo: scegli le sedute e gli esercizi, e per ognuno il metodo. L'app calcola i carichi e mette tutto in calendario.
         </div>
       )}
@@ -155,7 +155,7 @@ function Elenco({ crea, vai }) {
               <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1 }}>{m.nome}</span>
               <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>{m.breve}</span>
             </span>
-            <span style={{ color: ui.t2, fontSize: 18 }}>›</span>
+            <span style={{ color: ui.t2, fontSize: 17 }}>›</span>
           </button>
         ))}
       </div>
@@ -177,7 +177,7 @@ function InCorso() {
         <span style={{ fontSize: 13, fontWeight: 600, color: stato.id === "fermo" ? ui.t2 : stato.colore }}>{stato.label}</span>
       </div>
       <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, margin: "4px 0 2px", letterSpacing: "-0.02em" }}>{p.nome}</div>
-      <div style={{ fontSize: 13.5, color: ui.t2 }}>Settimana {Math.min(settimanaCorrente(sessions, st), p.settimane)} di {p.settimane}</div>
+      <div style={{ fontSize: 13, color: ui.t2 }}>Settimana {Math.min(settimanaCorrente(sessions, st), p.settimane)} di {p.settimane}</div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 0 5px" }}>
         <div style={{ flex: 1, height: 6, background: ui.inset, borderRadius: 3, overflow: "hidden" }}><div style={{ width: `${av.pct}%`, height: "100%", background: stato.colore }} /></div>
         <span style={{ fontSize: 13, fontWeight: 700, color: ui.t1, ...tabularNums }}>{av.pct}%</span>
@@ -240,7 +240,7 @@ function Passo({ v, min, max, passo = 1, onCambia, testo, nome }) {
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
       <button aria-label={`Meno ${nome}`} onClick={() => va(-passo)} style={b}>−</button>
-      <span style={{ minWidth: 62, textAlign: "center", fontSize: 16, fontWeight: 650, color: ui.t1, ...tabularNums }}>{testo}</span>
+      <span style={{ minWidth: 62, textAlign: "center", fontSize: 15, fontWeight: 650, color: ui.t1, ...tabularNums }}>{testo}</span>
       <button aria-label={`Più ${nome}`} onClick={() => va(passo)} style={b}>+</button>
     </span>
   );
@@ -271,7 +271,7 @@ function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
                 <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{nomeEn(e.nome)}</span>
                 <span style={{ display: "block", fontSize: 13, color: e.metodo === "libero" ? ui.t2 : ui.accent, marginTop: 1 }}>{riassuntoEsercizio(e)}</span>
               </span>
-              <span style={{ color: ui.t2, fontSize: 18, transform: on ? "rotate(90deg)" : "none" }}>›</span>
+              <span style={{ color: ui.t2, fontSize: 17, transform: on ? "rotate(90deg)" : "none" }}>›</span>
             </button>
             {on && (
               <div style={{ paddingBottom: 14 }}>
@@ -279,7 +279,7 @@ function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
                   {metodi.map(m => {
                     const sel = m.id === e.metodo;
                     return <button key={m.id} aria-pressed={sel} onClick={() => setEs(i, { metodo: m.id })}
-                      style={{ minHeight: 40, padding: "0 13px", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.accent : ui.card2, color: sel ? "#1a1a00" : ui.t1, fontSize: 13.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m.nome}</button>;
+                      style={{ minHeight: 40, padding: "0 13px", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.accent : ui.card2, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m.nome}</button>;
                   })}
                 </div>
                 <Parametri e={e} settimane={settimane} set={patch => setEs(i, patch)} vediMetodo={vediMetodo} />
@@ -300,10 +300,10 @@ function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
 
 function Parametri({ e, settimane, set, vediMetodo }) {
   const m = metodoDi(e.metodo);
-  const riga = { display: "flex", alignItems: "center", minHeight: 50, fontSize: 14, color: ui.t2 };
+  const riga = { display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2 };
   if (m.righe) {
     return (
-      <div style={{ fontSize: 13.5, color: ui.t2, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>
         {m.breve}. {m.base}.
         {m.durata && m.durata < settimane ? ` Dura ${m.durata} settimane, poi ricomincia.` : ""}
         {m.durata && m.durata > settimane ? ` Ne dura ${m.durata}: con ${settimane} ti fermi prima.` : ""}
@@ -389,7 +389,7 @@ function Avvio({ p, vai, indietro }) {
               <div key={lift} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 56, borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
                 <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>{nome}{lift === "pullupZav" || lift === "dipZav" ? <span style={{ fontSize: 13, color: ui.t2 }}> · corpo + zavorra</span> : null}</span>
                 {campo && (!noto || Number(profile?.[campo]) === rif[lift])
-                  ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: ui.t2, fontSize: 14 }}>
+                  ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: ui.t2, fontSize: 15 }}>
                       <CampoNumero min={0} value={profile?.[campo] || ""} placeholder="—" aria-label={`Massimale ${nome}`}
                         onChange={e => setProfile(x => ({ ...x, [campo]: e.target.value === "" ? "" : Number(e.target.value) }))}
                         style={{ ...inputStyle, width: 84, boxSizing: "border-box", textAlign: "center" }} />kg</span>
@@ -406,14 +406,14 @@ function Avvio({ p, vai, indietro }) {
           <div style={{ fontSize: 15, fontWeight: 600, color: ui.t1, marginBottom: 4 }}>{occupati.length === 1 ? "Un giorno è già occupato" : `${occupati.length} giorni sono già occupati`}</div>
           {fissi > 0 && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{fissi === 1 ? "In uno c'è" : `In ${fissi} ci sono`} allenamenti svolti o scritti da te: restano, e quel giorno la seduta nuova salta.</div>}
           {sostituibili.length > 0 && (
-            <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: TAP_MIN, marginTop: 6, fontSize: 14, color: ui.t1, lineHeight: 1.4, cursor: "pointer" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: TAP_MIN, marginTop: 6, fontSize: 15, color: ui.t1, lineHeight: 1.4, cursor: "pointer" }}>
               <input type="checkbox" checked={sostituisci} onChange={e => setSostituisci(e.target.checked)} style={{ width: 22, height: 22, accentColor: ui.accent, flexShrink: 0 }} />
               Sostituisci {sostituibili.length === 1 ? "la seduta di un altro protocollo mai svolta" : `le ${sostituibili.length} sedute di altri protocolli mai svolte`}
             </label>
           )}
         </div>
       )}
-      {altro && !protocolState.sospeso && <div style={{ fontSize: 13.5, color: ui.orange, lineHeight: 1.5, marginBottom: 10 }}>«{altro.nome}» è in corso: avviando questo si chiude, e le sue sedute future escono dal calendario.</div>}
+      {altro && !protocolState.sospeso && <div style={{ fontSize: 13, color: ui.orange, lineHeight: 1.5, marginBottom: 10 }}>«{altro.nome}» è in corso: avviando questo si chiude, e le sue sedute future escono dal calendario.</div>}
 
       <button disabled={!giorni.length} onClick={avvia} style={{ ...btnPrimary, ...(giorni.length ? {} : { background: ui.card2, color: ui.t2 }) }}>
         {giorni.length ? `Avvia: ${nuove} ${nuove === 1 ? "seduta" : "sedute"}` : "Scegli i giorni"}
@@ -435,17 +435,17 @@ function SchedaMetodo({ id, indietro }) {
         <table style={{ borderCollapse: "collapse", width: "100%", ...tabularNums }}>
           <thead><tr>
             <th style={{ position: "sticky", left: 0, background: ui.card }} />
-            {m.intestazioni.map(h => <th key={h} scope="col" style={{ padding: "10px 10px", fontSize: 12.5, fontWeight: 500, color: ui.t2, whiteSpace: "nowrap" }}>{h}</th>)}
+            {m.intestazioni.map(h => <th key={h} scope="col" style={{ padding: "10px 10px", fontSize: 13, fontWeight: 500, color: ui.t2, whiteSpace: "nowrap" }}>{h}</th>)}
           </tr></thead>
           <tbody>{m.righe.map(r => (
             <tr key={r.etichetta}>
-              <th scope="row" style={{ position: "sticky", left: 0, background: ui.card, textAlign: "left", padding: "12px 10px 12px 18px", fontSize: 13.5, fontWeight: 600, color: ui.accent, whiteSpace: "nowrap", borderTop: `1px solid ${ui.hairline}` }}>{r.etichetta}</th>
-              {r.celle.map((c, i) => <td key={i} style={{ padding: "12px 10px", fontSize: 14, color: ui.t1, textAlign: "center", whiteSpace: "nowrap", borderTop: `1px solid ${ui.hairline}` }}>{c}</td>)}
+              <th scope="row" style={{ position: "sticky", left: 0, background: ui.card, textAlign: "left", padding: "12px 10px 12px 18px", fontSize: 13, fontWeight: 600, color: ui.accent, whiteSpace: "nowrap", borderTop: `1px solid ${ui.hairline}` }}>{r.etichetta}</th>
+              {r.celle.map((c, i) => <td key={i} style={{ padding: "12px 10px", fontSize: 15, color: ui.t1, textAlign: "center", whiteSpace: "nowrap", borderTop: `1px solid ${ui.hairline}` }}>{c}</td>)}
             </tr>
           ))}</tbody>
         </table>
       </div>
-      <div style={{ fontSize: 14, color: ui.t2, lineHeight: 1.6 }}>
+      <div style={{ fontSize: 15, color: ui.t2, lineHeight: 1.6 }}>
         <p style={{ margin: "0 0 8px" }}>{m.base}.</p>
         <p style={{ margin: "0 0 8px" }}>Recupero {m.recupero}.</p>
         {m.nota && <p style={{ margin: "0 0 8px" }}>{m.nota}</p>}

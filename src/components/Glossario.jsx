@@ -41,8 +41,8 @@ export function TermineTecnico({ termine, children }) {
         aria-expanded={aperto}
         style={{
           width: 16, height: 16, borderRadius: "50%", border: "1px solid #555",
-          background: aperto ? "#CFEF32" : "transparent", color: aperto ? "#242428" : "#aaa",
-          fontSize: 12, fontWeight: 800, lineHeight: 1, cursor: "pointer",
+          background: aperto ? "#CFEF32" : "transparent", color: aperto ? "#242428" : "#A3A9B1",
+          fontSize: 13, fontWeight: 700, lineHeight: 1, cursor: "pointer",
           display: "inline-flex", alignItems: "center", justifyContent: "center",
           padding: 0, fontFamily: "inherit", flexShrink: 0,
         }}
@@ -54,7 +54,7 @@ export function TermineTecnico({ termine, children }) {
             position: "absolute", top: "calc(100% + 6px)", left: 0, zIndex: 50,
             width: 240, maxWidth: "80vw", background: "#222226", border: "1px solid #3A3A40",
             borderRadius: 8, padding: "10px 12px", fontSize: 13, lineHeight: 1.5,
-            color: "#ddd", fontWeight: 400, boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
+            color: "#F2F3F5", fontWeight: 400, boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
             textTransform: "none", letterSpacing: 0,
           }}
         >{testoEn(definizione)}</span>

@@ -5,10 +5,10 @@
 import { useState, useMemo } from "react";
 import { analisiPeriodo, mediaMobilePeso, shiftKey, livelloVita, vitaAltezza, incrocioPesoVita, SOGLIE_VITA, r0, r1 } from "../lib/nutrizione.js";
 
-const LIME = "#CFEF32", C_CARB = "#58A6FF", C_PROT = "#B47FE0", C_GRAS = "#F0883E", ACQUA = "#2DD4BF", VERDE = "#3FB950";
+const LIME = "#CFEF32", C_CARB = "#2BC4A3", C_PROT = "#5B8DFF", C_GRAS = "#E98B5B", ACQUA = "#2DD4BF", VERDE = "#3FB950";
 const COL_LIV = { basso: VERDE, medio: C_GRAS, alto: "#F85149" };
 const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
-const lbl = { fontSize: 12, color: "#71717A", marginBottom: 4 };
+const lbl = { fontSize: 13, color: "#8B9199", marginBottom: 4 };
 const titolo = { ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700, marginBottom: 10 };
 
 // Barre delle calorie giorno per giorno, con la linea dell'obiettivo
@@ -34,10 +34,10 @@ function GraficoKcal({ serie, obiettivo }) {
       </div>
       {yObiettivo != null && (
         <div style={{ position: "absolute", left: 0, right: 0, top: yObiettivo, borderTop: "1px dashed #58A6FF88", pointerEvents: "none" }}>
-          <span style={{ position: "absolute", right: 0, top: -13, fontSize: 11.5, color: "#58A6FF" }}>{obiettivo}</span>
+          <span style={{ position: "absolute", right: 0, top: -13, fontSize: 13, color: "#58A6FF" }}>{obiettivo}</span>
         </div>
       )}
-      <div style={{ display: "flex", gap: 12, fontSize: 11.5, color: "#5f5e5a", marginTop: 6, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 12, fontSize: 13, color: "#8B9199", marginTop: 6, flexWrap: "wrap" }}>
         <span><span style={{ color: LIME }}>■</span> giorno di allenamento</span>
         <span><span style={{ color: LIME, opacity: 0.55 }}>■</span> riposo</span>
         <span><span style={{ color: C_GRAS }}>■</span> sopra obiettivo</span>
@@ -78,14 +78,14 @@ function GraficoPeso({ serie, trendKgSett, mediaMobile = [] }) {
     <>
       <svg width="100%" height="72" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ display: "block", marginTop: 8, overflow: "visible" }}>
         <path d={d} fill="none" stroke="#2A2A2E" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-        {punti.map(p => <circle key={p.i} cx={x(p.i)} cy={y(p.kg)} r="0.8" fill="#4a4a50" vectorEffect="non-scaling-stroke" />)}
+        {punti.map(p => <circle key={p.i} cx={x(p.i)} cy={y(p.kg)} r="0.8" fill="#8B9199" vectorEffect="non-scaling-stroke" />)}
         {giorniSpan > 0 && (
           <line x1={x(punti[0].i)} y1={yTrend(punti[0].i)} x2={x(punti[punti.length - 1].i)} y2={yTrend(punti[punti.length - 1].i)}
             stroke={ACQUA} strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
         )}
         {dMedia && <path d={dMedia} fill="none" stroke={LIME} strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
       </svg>
-      <div style={{ display: "flex", gap: 12, fontSize: 11.5, color: "#5f5e5a", marginTop: 5, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 12, fontSize: 13, color: "#8B9199", marginTop: 5, flexWrap: "wrap" }}>
         <span><span style={{ color: LIME }}>—</span> media 7 giorni</span>
         <span><span style={{ color: ACQUA }}>‑ ‑</span> tendenza</span>
         <span style={{ marginLeft: "auto" }}>{r1(min)} – {r1(max)} kg</span>
@@ -125,24 +125,24 @@ function CardVita({ waistLog, oggiKey, giorni, sesso = "M", altezzaCm, trendPeso
     <div style={{ ...card, padding: 14, marginBottom: 12 }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}>
         <span style={{ ...titolo, marginBottom: 0, flex: 1 }}>Circonferenza vita</span>
-        <span style={{ fontSize: 12, color: "#71717A" }}>{dati.punti.length} misure</span>
+        <span style={{ fontSize: 13, color: "#8B9199" }}>{dati.punti.length} misure</span>
       </div>
       {dati.pronto ? (
         <>
           <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-            <span style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 600, color: dati.delta > 0 ? C_GRAS : dati.delta < 0 ? VERDE : "#e8e8e8", lineHeight: 1 }}>
+            <span style={{ fontFamily: "var(--font-display)", fontSize: 34, fontWeight: 600, color: dati.delta > 0 ? C_GRAS : dati.delta < 0 ? VERDE : "#F2F3F5", lineHeight: 1 }}>
               {dati.delta > 0 ? "+" : ""}{dati.delta}
             </span>
-            <span style={{ fontSize: 11.5, color: "#71717A" }}>cm nel periodo</span>
-            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#A1A1AA" }}>oggi {dati.attuale} cm</span>
+            <span style={{ fontSize: 13, color: "#8B9199" }}>cm nel periodo</span>
+            <span style={{ marginLeft: "auto", fontSize: 13, color: "#A3A9B1" }}>oggi {dati.attuale} cm</span>
           </div>
 
           {/* Dove ti colloca la misura, con le soglie di riferimento */}
           {liv && (
             <div style={{ marginTop: 9 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 5 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: COL_LIV[liv.id] }}>{liv.label}</span>
-                {vh && <span style={{ fontSize: 12, color: "#5f5e5a" }}>· vita/altezza {vh}{vh < 0.5 ? " (sotto 0,50: buono)" : " (sopra 0,50)"}</span>}
+                <span style={{ fontSize: 13, fontWeight: 700, color: COL_LIV[liv.id] }}>{liv.label}</span>
+                {vh && <span style={{ fontSize: 13, color: "#8B9199" }}>· vita/altezza {vh}{vh < 0.5 ? " (sotto 0,50: buono)" : " (sopra 0,50)"}</span>}
               </div>
               {/* Barra con le due soglie OMS per il sesso */}
               <div style={{ position: "relative", height: 4, background: "#1f1f22", borderRadius: 2 }}>
@@ -151,7 +151,7 @@ function CardVita({ waistLog, oggiKey, giorni, sesso = "M", altezzaCm, trendPeso
                   <span key={s} style={{ position: "absolute", left: `${s / (soglie.alto * 1.25) * 100}%`, top: -2, width: 1, height: 8, background: "#5f5e5a" }} />
                 ))}
               </div>
-              <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 3 }}>
+              <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>
                 soglie {soglie.ok} e {soglie.alto} cm ({sesso === "F" ? "donna" : "uomo"})
               </div>
             </div>
@@ -162,20 +162,20 @@ function CardVita({ waistLog, oggiKey, giorni, sesso = "M", altezzaCm, trendPeso
             <div style={{ marginTop: 10, padding: "9px 11px", borderRadius: 9,
               background: incrocio.esito === "buono" ? "rgba(63,185,80,0.07)" : incrocio.esito === "attenzione" ? "rgba(240,136,62,0.07)" : "#0A0A0B",
               border: `1px solid ${incrocio.esito === "buono" ? "#3FB95044" : incrocio.esito === "attenzione" ? "#F0883E44" : "#1f1f22"}` }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: incrocio.esito === "buono" ? VERDE : incrocio.esito === "attenzione" ? C_GRAS : "#A1A1AA", marginBottom: 3 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: incrocio.esito === "buono" ? VERDE : incrocio.esito === "attenzione" ? C_GRAS : "#A3A9B1", marginBottom: 3 }}>
                 {incrocio.titolo}
               </div>
-              <div style={{ fontSize: 11.5, color: "#A1A1AA", lineHeight: 1.55 }}>{incrocio.testo}</div>
+              <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.55 }}>{incrocio.testo}</div>
             </div>
           )}
 
-          <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 9, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 7 }}>
+          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 9, lineHeight: 1.55, borderTop: "1px solid #1f1f22", paddingTop: 7 }}>
             Misura all'altezza dell'ombelico, a digiuno e senza trattenere il respiro, una volta a settimana.
             Le soglie sono riferimenti di popolazione: su un fisico molto muscoloso il girovita può essere alto senza essere grasso viscerale.
           </div>
         </>
       ) : (
-        <div style={{ fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.6 }}>
           Una sola misura: serve una seconda misurazione per vedere l'andamento.
           Misura all'altezza dell'ombelico, a digiuno, una volta a settimana e sempre allo stesso modo.
         </div>
@@ -194,17 +194,17 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
 
   if (a.giorniLoggati === 0) {
     return (
-      <div style={{ ...card, padding: 22, textAlign: "center", fontSize: 12.5, color: "#71717A", lineHeight: 1.6 }}>
+      <div style={{ ...card, padding: 22, textAlign: "center", fontSize: 13, color: "#8B9199", lineHeight: 1.6 }}>
         Nessun dato in questo periodo. Registra i pasti nel diario, oppure inserisci lo storico dalla scheda Storico.
       </div>
     );
   }
 
-  const tile = (valore, etichetta, colore = "#e8e8e8", sotto = null) => (
+  const tile = (valore, etichetta, colore = "#F2F3F5", sotto = null) => (
     <div style={{ flex: 1, background: "#0A0A0B", borderRadius: 10, padding: "10px 6px", textAlign: "center", minWidth: 0 }}>
       <div style={{ fontFamily: "var(--font-display)", fontSize: 20, color: colore, lineHeight: 1.1 }}>{valore}</div>
-      <div style={{ fontSize: 11.5, color: "#71717A" }}>{etichetta}</div>
-      {sotto && <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 2 }}>{sotto}</div>}
+      <div style={{ fontSize: 13, color: "#8B9199" }}>{etichetta}</div>
+      {sotto && <div style={{ fontSize: 13, color: "#8B9199", marginTop: 2 }}>{sotto}</div>}
     </div>
   );
 
@@ -213,7 +213,7 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
       <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
         {[14, 30, 90].map(g => (
           <button key={g} onClick={() => setGiorni(g)}
-            style={{ flex: 1, padding: "7px 0", borderRadius: 9, border: "none", background: giorni === g ? "#222226" : "transparent", color: giorni === g ? "#ededed" : "#71717A", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flex: 1, padding: "7px 0", borderRadius: 9, border: "none", background: giorni === g ? "#222226" : "transparent", color: giorni === g ? "#F2F3F5" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
             {g} giorni
           </button>
         ))}
@@ -223,11 +223,11 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
       <div style={{ ...card, padding: 14, marginBottom: 12 }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
           <span style={{ ...titolo, marginBottom: 0, flex: 1 }}>Calorie</span>
-          <span style={{ fontSize: 12, color: "#71717A" }}>{a.giorniLoggati} giorni su {a.giorni}</span>
+          <span style={{ fontSize: 13, color: "#8B9199" }}>{a.giorniLoggati} giorni su {a.giorni}</span>
         </div>
         <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
           <span style={{ fontFamily: "var(--font-display)", fontSize: 34, fontWeight: 600, color: LIME, lineHeight: 1 }}>{a.kcalMedia}</span>
-          <span style={{ fontSize: 11.5, color: "#71717A" }}>kcal in media</span>
+          <span style={{ fontSize: 13, color: "#8B9199" }}>kcal in media</span>
         </div>
         <GraficoKcal serie={a.serie} obiettivo={obiettivoKcal} />
         <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
@@ -236,7 +236,7 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
           {a.aderenza && tile(`${a.aderenza.pct}%`, "in linea", a.aderenza.pct >= 70 ? "#3FB950" : a.aderenza.pct >= 50 ? C_GRAS : "#F85149", `${a.aderenza.dentro}/${a.aderenza.totale} giorni`)}
         </div>
         {a.aderenza && (
-          <div style={{ fontSize: 12, color: "#5f5e5a", marginTop: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 8, lineHeight: 1.5 }}>
             Giorni entro il 10% dell'obiettivo. Scarto medio {a.aderenza.scartoMedio > 0 ? "+" : ""}{a.aderenza.scartoMedio} kcal al giorno.
           </div>
         )}
@@ -251,7 +251,7 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
           {tile(`${a.macroMedi.gras} g`, "grassi", C_GRAS)}
         </div>
         {a.protPerKg != null && (
-          <div style={{ fontSize: 12, color: a.protPerKg >= 1.6 ? "#3FB950" : C_GRAS, marginTop: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: a.protPerKg >= 1.6 ? "#3FB950" : C_GRAS, marginTop: 8, lineHeight: 1.5 }}>
             {a.protPerKg >= 1.6
               ? `Proteine adeguate per chi si allena con i pesi (${a.protPerKg} g per kg di peso).`
               : `Proteine sotto il riferimento di 1,6 g/kg usato per chi si allena con i pesi (sei a ${a.protPerKg}).`}
@@ -265,15 +265,15 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
         <div style={{ ...card, padding: 14, marginBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
             <span style={{ ...titolo, marginBottom: 0, flex: 1 }}>Peso</span>
-            <span style={{ fontSize: 12, color: "#71717A" }}>{a.pesate} pesate</span>
+            <span style={{ fontSize: 13, color: "#8B9199" }}>{a.pesate} pesate</span>
           </div>
           {a.trendKgSett != null && (
             <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-              <span style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 600, lineHeight: 1, color: a.trendKgSett < -0.05 ? C_CARB : a.trendKgSett > 0.05 ? C_GRAS : "#e8e8e8" }}>
+              <span style={{ fontFamily: "var(--font-display)", fontSize: 34, fontWeight: 600, lineHeight: 1, color: a.trendKgSett < -0.05 ? C_CARB : a.trendKgSett > 0.05 ? C_GRAS : "#F2F3F5" }}>
                 {a.trendKgSett > 0 ? "+" : ""}{a.trendKgSett}
               </span>
-              <span style={{ fontSize: 11.5, color: "#71717A" }}>kg a settimana</span>
-              <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#A1A1AA" }}>oggi {a.pesoRif} kg</span>
+              <span style={{ fontSize: 13, color: "#8B9199" }}>kg a settimana</span>
+              <span style={{ marginLeft: "auto", fontSize: 13, color: "#A3A9B1" }}>oggi {a.pesoRif} kg</span>
             </div>
           )}
           <GraficoPeso serie={a.serie} trendKgSett={a.trendKgSett} mediaMobile={mediaMobile} />
@@ -290,11 +290,11 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
           <>
             <div style={{ display: "flex", gap: 8 }}>
               {tile(a.confrontoAllenamento.allenamento, "giorni allenamento", LIME, `${a.confrontoAllenamento.giorniAll} giorni`)}
-              {tile(a.confrontoAllenamento.riposo, "giorni riposo", "#A1A1AA", `${a.confrontoAllenamento.giorniRip} giorni`)}
+              {tile(a.confrontoAllenamento.riposo, "giorni riposo", "#A3A9B1", `${a.confrontoAllenamento.giorniRip} giorni`)}
               {tile(`${a.confrontoAllenamento.differenza > 0 ? "+" : ""}${a.confrontoAllenamento.differenza}`, "differenza",
-                Math.abs(a.confrontoAllenamento.differenza) < 50 ? "#71717A" : a.confrontoAllenamento.differenza > 0 ? "#3FB950" : C_GRAS)}
+                Math.abs(a.confrontoAllenamento.differenza) < 50 ? "#8B9199" : a.confrontoAllenamento.differenza > 0 ? "#3FB950" : C_GRAS)}
             </div>
-            <div style={{ fontSize: 12, color: "#5f5e5a", marginTop: 8, lineHeight: 1.55 }}>
+            <div style={{ fontSize: 13, color: "#8B9199", marginTop: 8, lineHeight: 1.55 }}>
               {Math.abs(a.confrontoAllenamento.differenza) < 50
                 ? "Mangi praticamente allo stesso modo nei giorni di allenamento e in quelli di riposo."
                 : a.confrontoAllenamento.differenza > 0
@@ -303,13 +303,13 @@ export function AnalisiTab({ foodLog, bwLog, sessions, todayKeyNow, obiettivoKca
             </div>
           </>
         ) : (
-          <div style={{ fontSize: 12, color: "#71717A", lineHeight: 1.6 }}>
+          <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.6 }}>
             Servono almeno 3 giorni di allenamento e 3 di riposo con i pasti registrati per confrontarli.
           </div>
         )}
       </div>
 
-      <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 12, lineHeight: 1.55 }}>
+      <div style={{ fontSize: 13, color: "#8B9199", marginTop: 12, lineHeight: 1.55 }}>
         I giorni senza pasti registrati sono esclusi dalle medie, non contati come zero.
       </div>
     </>

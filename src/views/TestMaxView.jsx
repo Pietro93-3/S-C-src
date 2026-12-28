@@ -39,10 +39,10 @@ function ResultTable({ oneRM, corpo = 0 }) {
           borderBottom: `1px solid ${color.divider}`,
           background: r.reps === 1 ? "rgba(207,240,50,0.06)" : "transparent",
         }}>
-          <span style={{ fontSize: 13, color: r.reps === 1 ? ACCENT : "#aaa", fontWeight: r.reps === 1 ? 800 : 600 }}>
+          <span style={{ fontSize: 13, color: r.reps === 1 ? ACCENT : "#A3A9B1", fontWeight: r.reps === 1 ? 700 : 600 }}>
             {r.reps}RM
           </span>
-          <span style={{ fontSize: 14, fontWeight: 800, color: r.reps === 1 ? "#fff" : "#ddd", ...tabularNums }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: r.reps === 1 ? "#F2F3F5" : "#F2F3F5", ...tabularNums }}>
             {r.kg} kg
           </span>
         </div>
@@ -81,22 +81,22 @@ function TestPerEsercizio({ esercizio, corpo, onComplete, onSkip }) {
   if (done && oneRM > 0) {
     return (
       <div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>{nomeEn(esercizio.nome)}</div>
-        <div style={{ fontSize: 12, color: "#71717A", marginBottom: 12 }}>
+        <div style={{ fontSize: 17, fontWeight: 700, color: "#F2F3F5", marginBottom: 4 }}>{nomeEn(esercizio.nome)}</div>
+        <div style={{ fontSize: 13, color: "#8B9199", marginBottom: 12 }}>
           Serie migliore: {corpo > 0 ? "+" : ""}{bestSet.kg} kg × {bestSet.reps} reps
         </div>
         <div style={{ background: "#141416", borderRadius: 12, padding: 16, border: `1px solid ${ACCENT}33` }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: ACCENT, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 6 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 6 }}>
             Stima massimali
           </div>
-          <div style={{ fontSize: 32, fontWeight: 900, color: ACCENT, ...tabularNums, lineHeight: 1 }}>
-            {corpo > 0 ? `+${zavorra(oneRM, corpo)}` : oneRM} <span style={{ fontSize: 14, color: "#A1A1AA" }}>{corpo > 0 ? `kg di zavorra · ${oneRM} kg col corpo` : "kg (1RM)"}</span>
+          <div style={{ fontSize: 34, fontWeight: 700, color: ACCENT, ...tabularNums, lineHeight: 1 }}>
+            {corpo > 0 ? `+${zavorra(oneRM, corpo)}` : oneRM} <span style={{ fontSize: 15, color: "#A3A9B1" }}>{corpo > 0 ? `kg di zavorra · ${oneRM} kg col corpo` : "kg (1RM)"}</span>
           </div>
           <ResultTable oneRM={oneRM} corpo={corpo} />
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
           <button onClick={() => onComplete(esercizio, oneRM, serie)}
-            style={{ flex: 1, background: ACCENT, color: "#1a1a00", border: "none", borderRadius: 10, padding: "12px 0", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flex: 1, background: ACCENT, color: "#1a1a00", border: "none", borderRadius: 10, padding: "12px 0", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
             Conferma e prosegui
           </button>
         </div>
@@ -106,21 +106,21 @@ function TestPerEsercizio({ esercizio, corpo, onComplete, onSkip }) {
 
   return (
     <div>
-      <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>{nomeEn(esercizio.nome)}</div>
-      <div style={{ fontSize: 12, color: "#A1A1AA", lineHeight: 1.6, marginBottom: 16 }}>
-        Esegui serie da <strong style={{ color: "#fff" }}>3 ripetizioni</strong> aumentando il carico progressivamente.
+      <div style={{ fontSize: 17, fontWeight: 700, color: "#F2F3F5", marginBottom: 4 }}>{nomeEn(esercizio.nome)}</div>
+      <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.6, marginBottom: 16 }}>
+        Esegui serie da <strong style={{ color: "#F2F3F5" }}>3 ripetizioni</strong> aumentando il carico progressivamente.
         Pause libere — allungale (2-5') quando il peso diventa impegnativo.
         Quando fallisci la tripletta (1-2 reps) o la chiudi a RIR 0, inserisci l'ultima serie e premi "Fine".
       </div>
 
       {serie.length > 0 && (
         <div style={{ marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 6 }}>Serie registrate</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 6 }}>Serie registrate</div>
           {serie.map((s, i) => (
             <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${color.divider}` }}>
-              <span style={{ fontSize: 12, color: "#999" }}>Serie {i + 1}</span>
-              <span style={{ fontSize: 13, color: "#ddd", ...tabularNums }}>
-                {corpo > 0 ? "+" : ""}{s.kg} kg × {s.reps} → <span style={{ fontWeight: 800, color: s === bestSet ? ACCENT : "#eee" }}>{corpo > 0 ? `+${zavorra(s.est, corpo)}` : Math.round(s.est)}</span>
+              <span style={{ fontSize: 13, color: "#A3A9B1" }}>Serie {i + 1}</span>
+              <span style={{ fontSize: 13, color: "#F2F3F5", ...tabularNums }}>
+                {corpo > 0 ? "+" : ""}{s.kg} kg × {s.reps} → <span style={{ fontWeight: 700, color: s === bestSet ? ACCENT : "#F2F3F5" }}>{corpo > 0 ? `+${zavorra(s.est, corpo)}` : Math.round(s.est)}</span>
               </span>
             </div>
           ))}
@@ -129,22 +129,22 @@ function TestPerEsercizio({ esercizio, corpo, onComplete, onSkip }) {
 
       <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
         <div style={{ flex: 2 }}>
-          <label style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", display: "block", marginBottom: 4 }}>{corpo > 0 ? "Zavorra kg" : "Kg"}</label>
+          <label style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", display: "block", marginBottom: 4 }}>{corpo > 0 ? "Zavorra kg" : "Kg"}</label>
           <CampoNumero step="0.5" value={kg}
             placeholder={corpo > 0 ? "es. 20, 0 a corpo libero" : "es. 100"} onChange={e => setKg(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") addSerie(); }}
-            style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box" }} />
+            style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box" }} />
         </div>
         <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Reps</label>
+          <label style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Reps</label>
           <input type="number" inputMode="numeric" min="1" max="20" value={reps}
             onChange={e => setReps(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") addSerie(); }}
-            style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box", textAlign: "center" }} />
+            style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box", textAlign: "center" }} />
         </div>
         <div style={{ display: "flex", alignItems: "flex-end" }}>
           <button onClick={addSerie}
-            style={{ background: ACCENT, color: "#1a1a00", border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+            style={{ background: ACCENT, color: "#1a1a00", border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
             +
           </button>
         </div>
@@ -152,11 +152,11 @@ function TestPerEsercizio({ esercizio, corpo, onComplete, onSkip }) {
 
       <div style={{ display: "flex", gap: 8 }}>
         <button onClick={finish} disabled={serie.length === 0}
-          style={{ flex: 1, background: serie.length > 0 ? "#141416" : "#0f0f10", border: `1px solid ${serie.length > 0 ? ACCENT : "#2A2A2E"}`, borderRadius: 10, padding: "11px 0", color: serie.length > 0 ? ACCENT : "#555", fontWeight: 700, fontSize: 13, cursor: serie.length > 0 ? "pointer" : "default", fontFamily: "inherit" }}>
+          style={{ flex: 1, background: serie.length > 0 ? "#141416" : "#0f0f10", border: `1px solid ${serie.length > 0 ? ACCENT : "#2A2A2E"}`, borderRadius: 10, padding: "11px 0", color: serie.length > 0 ? ACCENT : "#8B9199", fontWeight: 700, fontSize: 13, cursor: serie.length > 0 ? "pointer" : "default", fontFamily: "inherit" }}>
           Fine — mostra risultato
         </button>
         <button onClick={() => onSkip(esercizio)}
-          style={{ background: "transparent", border: "1px solid #2A2A2E", borderRadius: 10, padding: "11px 16px", color: "#71717A", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ background: "transparent", border: "1px solid #2A2A2E", borderRadius: 10, padding: "11px 16px", color: "#8B9199", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
           Salta
         </button>
       </div>
@@ -237,25 +237,25 @@ export function TestMaxView() {
 
       {step === "scegli" && (
         <>
-          <div style={{ fontSize: 20, fontWeight: 800, color: ACCENT, marginBottom: 4 }}>Test indiretto dei massimali</div>
-          <div style={{ fontSize: 12.5, color: "#A1A1AA", lineHeight: 1.6, marginBottom: 8 }}>
+          <div style={{ fontSize: 20, fontWeight: 700, color: ACCENT, marginBottom: 4 }}>Test indiretto dei massimali</div>
+          <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.6, marginBottom: 8 }}>
             Stima il tuo 1RM senza eseguire una singola reale.
           </div>
 
           <div style={{ background: "#141416", borderRadius: 12, padding: "14px 16px", marginBottom: 18, border: `1px solid #2A2A2E` }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: ACCENT, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>Come funziona</div>
-            <div style={{ fontSize: 12.5, color: "#bbb", lineHeight: 1.7 }}>
-              Per ogni esercizio, esegui serie da <strong style={{ color: "#fff" }}>3 ripetizioni</strong> con carico crescente (ramping).
+            <div style={{ fontSize: 13, fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>Come funziona</div>
+            <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.7 }}>
+              Per ogni esercizio, esegui serie da <strong style={{ color: "#F2F3F5" }}>3 ripetizioni</strong> con carico crescente (ramping).
               Riscaldati bene, poi aumenta progressivamente. Quando il peso inizia a pesare, allarga le pause a 2-5 minuti.
             </div>
-            <div style={{ fontSize: 12.5, color: "#bbb", lineHeight: 1.7, marginTop: 8 }}>
-              Continua finché <strong style={{ color: "#fff" }}>fallisci la tripletta</strong> (fai solo 1-2 reps)
-              oppure la chiudi ma a <strong style={{ color: "#fff" }}>RIR 0</strong> (non ne avresti fatta un'altra).
+            <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.7, marginTop: 8 }}>
+              Continua finché <strong style={{ color: "#F2F3F5" }}>fallisci la tripletta</strong> (fai solo 1-2 reps)
+              oppure la chiudi ma a <strong style={{ color: "#F2F3F5" }}>RIR 0</strong> (non ne avresti fatta un'altra).
               A quel punto inserisci l'ultima serie e il sistema stima il tuo 1RM.
             </div>
           </div>
 
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 10 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 10 }}>
             Scegli gli esercizi da testare
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
@@ -276,11 +276,11 @@ export function TestMaxView() {
                     border: `2px solid ${sel ? ACCENT : "#3A3A40"}`,
                     background: sel ? ACCENT : "transparent",
                     display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 12, fontWeight: 900, color: "#1a1a00",
+                    fontSize: 13, fontWeight: 700, color: "#1a1a00",
                   }}>
                     {sel ? "✓" : ""}
                   </div>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: sel ? "#fff" : "#aaa" }}>{nomeEn(ex.nome)}{ex.zavorra ? <span style={{ fontWeight: 400, fontSize: 13, color: "#A1A1AA" }}>{mancaPeso ? " · scrivi prima il tuo peso in Nutrizione" : ` · peso ${String(peso).replace(".", ",")} kg`}</span> : null}</span>
+                  <span style={{ fontSize: 15, fontWeight: 700, color: sel ? "#F2F3F5" : "#A3A9B1" }}>{nomeEn(ex.nome)}{ex.zavorra ? <span style={{ fontWeight: 400, fontSize: 13, color: "#A3A9B1" }}>{mancaPeso ? " · scrivi prima il tuo peso in Nutrizione" : ` · peso ${String(peso).replace(".", ",")} kg`}</span> : null}</span>
                 </button>
               );
             })}
@@ -290,8 +290,8 @@ export function TestMaxView() {
             style={{
               width: "100%", padding: "14px", borderRadius: 10,
               background: selected.length > 0 ? ACCENT : "#242428",
-              color: selected.length > 0 ? "#1a1a00" : "#555",
-              border: "none", fontWeight: 800, fontSize: 15,
+              color: selected.length > 0 ? "#1a1a00" : "#8B9199",
+              border: "none", fontWeight: 700, fontSize: 15,
               cursor: selected.length > 0 ? "pointer" : "default",
               fontFamily: "inherit",
             }}>
@@ -299,7 +299,7 @@ export function TestMaxView() {
           </button>
 
           <button onClick={() => setView("feedback")}
-            style={{ display: "block", marginTop: 12, background: "none", border: "none", color: "#71717A", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ display: "block", marginTop: 12, background: "none", border: "none", color: "#8B9199", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
             ← Torna ai protocolli
           </button>
         </>
@@ -307,7 +307,7 @@ export function TestMaxView() {
 
       {step === "test" && currentEx && (
         <>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 14 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 14 }}>
             Esercizio {currentIdx + 1} di {selected.length}
           </div>
           <TestPerEsercizio
@@ -322,8 +322,8 @@ export function TestMaxView() {
 
       {step === "riepilogo" && (
         <>
-          <div style={{ fontSize: 20, fontWeight: 800, color: ACCENT, marginBottom: 4 }}>Risultati del test</div>
-          <div style={{ fontSize: 12.5, color: "#A1A1AA", lineHeight: 1.5, marginBottom: 16 }}>
+          <div style={{ fontSize: 20, fontWeight: 700, color: ACCENT, marginBottom: 4 }}>Risultati del test</div>
+          <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginBottom: 16 }}>
             {Object.keys(results).length > 0
               ? "Ecco i tuoi massimali stimati. Salva per aggiornare il profilo."
               : "Nessun esercizio completato."}
@@ -332,8 +332,8 @@ export function TestMaxView() {
           {Object.values(results).map(r => (
             <div key={r.nome} style={{ background: "#141416", borderRadius: 12, padding: 16, marginBottom: 10, border: `1px solid ${ACCENT}22` }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-                <span style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{nomeEn(r.nome)}</span>
-                <span style={{ fontSize: 22, fontWeight: 900, color: ACCENT, ...tabularNums }}>{r.corpo > 0 ? `+${zavorra(r.oneRM, r.corpo)}` : r.oneRM} kg</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: "#F2F3F5" }}>{nomeEn(r.nome)}</span>
+                <span style={{ fontSize: 20, fontWeight: 700, color: ACCENT, ...tabularNums }}>{r.corpo > 0 ? `+${zavorra(r.oneRM, r.corpo)}` : r.oneRM} kg</span>
               </div>
               <ResultTable oneRM={r.oneRM} corpo={r.corpo} />
             </div>
@@ -342,12 +342,12 @@ export function TestMaxView() {
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
             {Object.values(results).length > 0 && (
               <button onClick={salvaEChiudi}
-                style={{ flex: 1, background: ACCENT, color: "#1a1a00", border: "none", borderRadius: 10, padding: "14px 0", fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ flex: 1, background: ACCENT, color: "#1a1a00", border: "none", borderRadius: 10, padding: "14px 0", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                 Salva massimali
               </button>
             )}
             <button onClick={() => setView("dashboard")}
-              style={{ flex: Object.values(results).length > 0 ? 0 : 1, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, padding: "14px 20px", color: "#aaa", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ flex: Object.values(results).length > 0 ? 0 : 1, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, padding: "14px 20px", color: "#A3A9B1", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
               Chiudi
             </button>
           </div>

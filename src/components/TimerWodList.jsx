@@ -4,7 +4,7 @@
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconTimer, IconTrash } from "./icons.jsx";
-import { sectionColor } from "../lib/tokens.js";
+import { ui } from "../lib/tokens.js";
 
 export function TimerWodList({ dkey }) {
   const { timerWodLog, removeTimerWod } = useAppContext();
@@ -14,25 +14,25 @@ export function TimerWodList({ dkey }) {
   return (
     <div style={{ marginBottom: 12 }}>
       {list.map(w => {
-        const col = w.colore || sectionColor.timer;
+        const col = ui.accent;
         return (
           <div key={w.id} style={{ background: "#141416", borderRadius: 12, padding: "12px 14px", border: "1px solid #2A2A2E", marginBottom: 8, display: "flex", alignItems: "center", gap: 12 }}>
             <IconTimer size={20} color={col} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ color: "#eee", fontSize: 14, fontWeight: 700 }}>{w.sub}</span>
+                <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700 }}>{w.sub}</span>
                 {w.risultato && (
-                  <span style={{ background: col, color: "#0A0A0B", borderRadius: 4, padding: "1px 7px", fontSize: 12, fontWeight: 800 }}>{w.risultato}</span>
+                  <span style={{ background: col, color: "#0A0A0B", borderRadius: 4, padding: "1px 7px", fontSize: 13, fontWeight: 700 }}>{w.risultato}</span>
                 )}
               </div>
               {w.esercizi?.length > 0 && (
-                <div style={{ color: "#A1A1AA", fontSize: 12, marginTop: 2 }}>
+                <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 2 }}>
                   {w.esercizi.map(e => `${e.reps ? `${e.reps} ` : ""}${testoEn(e.nome)}`).join(" · ")}
                 </div>
               )}
             </div>
             <button onClick={() => removeTimerWod(dkey, w.id)} aria-label="Rimuovi workout"
-              style={{ background: "transparent", border: "none", color: "#777", cursor: "pointer", padding: 6 }}>
+              style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 6 }}>
               <IconTrash size={17} />
             </button>
           </div>

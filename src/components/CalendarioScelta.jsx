@@ -31,7 +31,7 @@ export function CalendarioScelta({ dkey, oggiKey, maxKey, registrati = {}, onSce
   };
   const freccia = (etichetta, d) => (
     <button onClick={() => passa(d)} aria-label={etichetta}
-      style={{ width: 34, height: 34, borderRadius: 999, border: "none", background: ui.card2, color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 16, flexShrink: 0 }}>
+      style={{ width: 34, height: 34, borderRadius: 999, border: "none", background: ui.card2, color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 15, flexShrink: 0 }}>
       {d < 0 ? "‹" : "›"}
     </button>
   );
@@ -53,7 +53,7 @@ export function CalendarioScelta({ dkey, oggiKey, maxKey, registrati = {}, onSce
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 6 }}>
             {["lun", "mar", "mer", "gio", "ven", "sab", "dom"].map(g => (
-              <div key={g} style={{ textAlign: "center", fontSize: 12.5, color: ui.t3 }}>{g}</div>
+              <div key={g} style={{ textAlign: "center", fontSize: 13, color: ui.t3 }}>{g}</div>
             ))}
           </div>
 
@@ -70,7 +70,7 @@ export function CalendarioScelta({ dkey, oggiKey, maxKey, registrati = {}, onSce
                   style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "transparent", border: "none", padding: "4px 0 7px", cursor: oltre ? "default" : "pointer", fontFamily: "inherit" }}>
                   <span style={{
                     width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 16, fontWeight: sel || oggi ? 600 : 400, letterSpacing: "-0.02em",
+                    fontSize: 15, fontWeight: sel || oggi ? 600 : 400, letterSpacing: "-0.02em",
                     background: oggi ? ui.accent : sel ? "rgba(255,255,255,0.11)" : "transparent",
                     color: oggi ? "#1a1a00" : oltre ? ui.t4 : ui.t1,
                   }}>{d}</span>
@@ -81,7 +81,7 @@ export function CalendarioScelta({ dkey, oggiKey, maxKey, registrati = {}, onSce
           </div>
 
           <button onClick={onChiudi}
-            style={{ width: "100%", marginTop: 12, background: "transparent", border: "none", color: ui.t2, fontSize: 14, padding: "12px 0", cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ width: "100%", marginTop: 12, background: "transparent", border: "none", color: ui.t2, fontSize: 15, padding: "12px 0", cursor: "pointer", fontFamily: "inherit" }}>
             Chiudi
           </button>
         </div>

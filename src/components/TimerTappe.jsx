@@ -13,7 +13,7 @@ import { tabularNums, ui } from "../lib/tokens.js";
 
 const fmt = s => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
 const vibra = p => { try { navigator.vibrate?.(p); } catch { /* facoltativa */ } };
-const tasto = (sfondo, colore) => ({ flex: 1, minHeight: 52, border: "none", borderRadius: 12, background: sfondo, color: colore, fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
+const tasto = (sfondo, colore) => ({ flex: 1, minHeight: 52, border: "none", borderRadius: 12, background: sfondo, color: colore, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
 
 export function TimerTappe({ session }) {
   const { sessions, salvaCardioEsercizio, setView, setTimerDkey, setSelectedDay } = useAppContext();
@@ -79,13 +79,13 @@ export function TimerTappe({ session }) {
     const r = risultatoTappe(tappe);
     return (
       <div style={scatola}>
-        <h1 style={{ margin: 0, fontSize: 25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Afterburner finito</h1>
-        <p style={{ margin: "10px 0 24px", fontSize: 16, lineHeight: 1.5, color: ui.t2 }}>
+        <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Afterburner finito</h1>
+        <p style={{ margin: "10px 0 24px", fontSize: 15, lineHeight: 1.5, color: ui.t2 }}>
           {nomeMezzo(piano.tipo)}, {r.sec >= 60 ? `${minuti(r.sec)} min` : `${r.sec} s`}{r.sprint ? ` e ${r.sprint.n} sprint da ${r.sprint.sec} s` : ""}.
           {esito === "salvato" && " È già nel diario."}
           {esito === "no" && " Non l'ho potuto registrare: Afterburner non è più in quel giorno."}
         </p>
-        <button onClick={alDiario} style={{ ...tasto("#2DD4BF", "#04211E"), width: "100%", fontWeight: 700 }}>Vai al diario</button>
+        <button onClick={alDiario} style={{ ...tasto("#CFEF32", "#1A1A00"), width: "100%", fontWeight: 700 }}>Vai al diario</button>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export function TimerTappe({ session }) {
   const tappa = tappe[i], poi = tappe[i + 1];
   const nSprint = tappe.filter(x => x.tipo === "sprint").length;
   const titolo = i < 0 ? "Preparati" : tappa.tipo === "zona2" ? "Zona 2" : tappa.tipo === "sprint" ? `Sprint ${tappa.n} di ${nSprint}` : "Riposo";
-  const colore = i >= 0 && tappa.tipo !== "sprint" ? "#2DD4BF" : "#F5A268";
+  const colore = i >= 0 && tappa.tipo !== "sprint" ? "#CFEF32" : "#F5A268";
   const dopo = i < 0 ? `Si parte con la Zona 2, ${nomeMezzo(piano.tipo).toLowerCase()}`
     : !poi ? "È l'ultimo" : poi.tipo === "riposo" ? `Poi ${testoRiposo(poi.sec)} di riposo` : `Poi sprint da ${poi.sec} s`;
   const cifre = fmt(resta);
@@ -101,13 +101,13 @@ export function TimerTappe({ session }) {
   return (
     <div style={scatola}>
       <div style={{ fontSize: 15, color: ui.t2 }}>Afterburner</div>
-      <h1 style={{ margin: "16px 0 0", fontSize: 24, fontWeight: 700, color: colore }}>{titolo}</h1>
+      <h1 style={{ margin: "16px 0 0", fontSize: 26, fontWeight: 700, color: colore }}>{titolo}</h1>
       <div role="timer" style={{ fontSize: cifre.length > 5 ? "min(24vw, 96px)" : "min(29vw, 118px)", lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.05em", color: inPausa ? ui.t2 : ui.t1, ...tabularNums }}>{cifre}</div>
-      <div style={{ marginTop: 4, marginBottom: 32, fontSize: 16, color: ui.t2 }}>{inPausa ? "In pausa" : dopo}</div>
+      <div style={{ marginTop: 4, marginBottom: 32, fontSize: 15, color: ui.t2 }}>{inPausa ? "In pausa" : dopo}</div>
       <ProfiloAfterburner tappe={tappe} attiva={i} altezza={44} />
       <div style={{ display: "flex", gap: 8, marginTop: 26 }}>
         {inPausa
-          ? <button onClick={riprendi} style={{ ...tasto("#2DD4BF", "#04211E"), fontWeight: 700 }}>Riprendi</button>
+          ? <button onClick={riprendi} style={{ ...tasto("#CFEF32", "#1A1A00"), fontWeight: 700 }}>Riprendi</button>
           : <button onClick={pausa} style={tasto("#24262B", ui.t1)}>Pausa</button>}
         {!inPausa && <button onClick={salta} style={tasto("#24262B", ui.t1)}>{tappa?.tipo === "zona2" && poi ? "Passa agli sprint" : "Salta"}</button>}
       </div>

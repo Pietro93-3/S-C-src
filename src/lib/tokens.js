@@ -15,9 +15,9 @@ export const color = {
   borderStrong:"#3A3A40", // bordo marcato
   divider:     "#222226", // separatori interni
   // Testo (contrasto AA su superfici scure)
-  textPrimary:   "#FFFFFF",
-  textSecondary: "#A1A1AA", // ratio ~7:1 su surface1 — era #888 (sotto AA)
-  textTertiary:  "#71717A", // solo per testo grande/non essenziale
+  textPrimary:   "#F2F3F5",
+  textSecondary: "#A3A9B1", // ratio ~7:1 su surface1 — sotto AA non si va
+  textTertiary:  "#8B9199", // solo per testo grande/non essenziale
   // Accento (signature del brand)
   accent:        "#CFEF32", // lime
   accentPressed: "#B8D62C",
@@ -59,19 +59,20 @@ export const sectionColor = {
 };
 
 // ── TIPOGRAFIA ───────────────────────────────────────────────────────────────
-// Scala modulare. Mai sotto i 12px. Peso 400 per il corpo (crea contrasto).
+// Sei grandezze: 13 · 15 · 17 · 20 · 26 · 34. Oltre solo le cifre giganti (cronometro, totale del
+// giorno). Mai sotto i 13. Lo controlla `stile_unico.test.js`.
 export const font = {
   family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
   // Oswald (definito in styles.css): per numeri chiave, titoli e wordmark
   displayFamily: "'Oswald', 'Segoe UI', system-ui, sans-serif",
-  display:    { fontSize: 36, fontWeight: 800, lineHeight: 1.0,  letterSpacing: "-0.02em" },
-  h1:         { fontSize: 28, fontWeight: 700, lineHeight: 1.1,  letterSpacing: "-0.01em" },
+  display:    { fontSize: 34, fontWeight: 700, lineHeight: 1.0,  letterSpacing: "-0.02em" },
+  h1:         { fontSize: 26, fontWeight: 700, lineHeight: 1.1,  letterSpacing: "-0.01em" },
   h2:         { fontSize: 20, fontWeight: 700, lineHeight: 1.2 },
-  h3:         { fontSize: 16, fontWeight: 600, lineHeight: 1.3 },
+  h3:         { fontSize: 15, fontWeight: 600, lineHeight: 1.3 },
   body:       { fontSize: 15, fontWeight: 400, lineHeight: 1.5 },
   bodyStrong: { fontSize: 15, fontWeight: 600, lineHeight: 1.5 },
   caption:    { fontSize: 13, fontWeight: 400, lineHeight: 1.4 },
-  label:      { fontSize: 12, fontWeight: 600, lineHeight: 1.2, letterSpacing: "0.04em", textTransform: "uppercase" },
+  label:      { fontSize: 13, fontWeight: 600, lineHeight: 1.2, letterSpacing: "0.04em", textTransform: "uppercase" },
 };
 
 // Cifre a larghezza fissa: da applicare a QUALSIASI numero che vive in colonna o
@@ -118,12 +119,11 @@ export const ui = {
   inset:    "#0C0D0F",   // tracce incassate, campi
   hairline: "rgba(255,255,255,0.055)",
 
-  // Quattro livelli di testo invece di tre: il quarto è per unità di misura e
-  // metadati, che nella versione precedente rubavano attenzione ai valori.
+  // Testo: il bianco e due grigi, tutti leggibili sulle card (contrasto 5:1 o più)
   t1: "#F2F3F5",
-  t2: "#9AA0A8",
-  t3: "#63686F",
-  t4: "#4E535A",
+  t2: "#A3A9B1",
+  t3: "#8B9199",
+  t4: "#8B9199",   // come t3: il quarto grigio non si leggeva
 
   accent: color.accent,     // resta la firma: cambia la frequenza, non la tinta
   blue:   "#5B8DFF",
@@ -142,15 +142,15 @@ export const spaceUi = { screen: 22, block: 28, card: 22, row: 16, gap: 12 };
 export const typeUi = {
   hero:    { fontSize: 60, fontWeight: 600, letterSpacing: "-0.045em", lineHeight: 0.9, ...tabularNums },
   metric:  { fontSize: 34, fontWeight: 600, letterSpacing: "-0.032em", lineHeight: 1,   ...tabularNums },
-  metricS: { fontSize: 24, fontWeight: 600, letterSpacing: "-0.025em", lineHeight: 1.05, ...tabularNums },
+  metricS: { fontSize: 26, fontWeight: 600, letterSpacing: "-0.025em", lineHeight: 1.05, ...tabularNums },
   title:   { fontSize: 26, fontWeight: 600, letterSpacing: "-0.028em", lineHeight: 1.1 },
   section: { fontSize: 17, fontWeight: 550, letterSpacing: "-0.015em", lineHeight: 1.25 },
-  body:    { fontSize: 14.5, fontWeight: 400, lineHeight: 1.6 },
+  body:    { fontSize: 15, fontWeight: 400, lineHeight: 1.6 },
   label:   { fontSize: 13, fontWeight: 450, lineHeight: 1.5 },
-  meta:    { fontSize: 12.5, fontWeight: 400, lineHeight: 1.5 },
+  meta:    { fontSize: 13, fontWeight: 400, lineHeight: 1.5 },
   // L'unico superstite del maiuscoletto: titoli di sezione, dove serve a
   // separare senza disegnare una riga.
-  kicker:  { fontSize: 11, fontWeight: 600, letterSpacing: "0.13em", textTransform: "uppercase" },
+  kicker:  { fontSize: 13, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" },
 };
 
 // Card senza bordo. La separazione la fa il salto di superficie; il raggio

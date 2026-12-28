@@ -27,11 +27,11 @@ export function DayActions({ dkey }) {
           <IconPlus size={16} /> Esercizio
         </button>
         <button onClick={() => setCardioModal({ dkey })}
-          style={{ flex: "1 1 30%", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#141416", color: "#ccc", border: "1px solid #3A3A40", borderRadius: 10, padding: "12px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ flex: "1 1 30%", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#141416", color: "#F2F3F5", border: "1px solid #3A3A40", borderRadius: 10, padding: "12px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
           Aerobica
         </button>
         <button onClick={() => setCopyFrom({ toKey: dkey })}
-          style={{ flex: "1 1 30%", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#141416", color: "#ccc", border: "1px solid #3A3A40", borderRadius: 10, padding: "12px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ flex: "1 1 30%", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#141416", color: "#F2F3F5", border: "1px solid #3A3A40", borderRadius: 10, padding: "12px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
           <IconCopy size={16} /> Copia giorno
         </button>
       </div>
@@ -79,14 +79,14 @@ function SessioneOperator({ dkey, sess }) {
   const exGroups = isULF
     ? [
         { label: null,                    accent: "#CFEF32", list: mainEx,  startIdx: 0 },
-        { label: "Lavoro supplementare",  accent: "#58A6FF", list: suppEx,  startIdx: mainEx.length },
-        { label: "Corpo libero",          accent: "#71717A", list: freeEx,  startIdx: mainEx.length + suppEx.length },
+        { label: "Lavoro supplementare",  accent: "#A3A9B1", list: suppEx,  startIdx: mainEx.length },
+        { label: "Corpo libero",          accent: "#8B9199", list: freeEx,  startIdx: mainEx.length + suppEx.length },
       ]
     : isPROv
     ? [
         { label: "Primario — 2-3RM",       accent: "#CFEF32", list: mainEx,  startIdx: 0 },
-        { label: "Secondari — dinamici",   accent: "#58A6FF", list: suppEx,  startIdx: mainEx.length },
-        { label: "Accessori",              accent: "#71717A", list: freeEx,  startIdx: mainEx.length + suppEx.length },
+        { label: "Secondari — dinamici",   accent: "#A3A9B1", list: suppEx,  startIdx: mainEx.length },
+        { label: "Accessori",              accent: "#8B9199", list: freeEx,  startIdx: mainEx.length + suppEx.length },
       ]
     : [{ label: null, accent: "#CFEF32", list: sessione, startIdx: 0 }];
 
@@ -104,11 +104,11 @@ function SessioneOperator({ dkey, sess }) {
     <div>
       {/* Header */}
       <div style={{ background: "#141416", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase" }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase" }}>
           Titano 3{isULF ? "/SIT" : variante === "av_step1" ? "/VR-1" : variante === "av_step2" ? "/VR-2" : variante === "vi" ? "/IV" : isPRO ? "/PRO" : ""} · Settimana {settimana}
         </div>
-        <div style={{ fontSize: 16, fontWeight: 800, color: "#fff", marginTop: 4 }}>{progLabel}</div>
-        <div style={{ fontSize: 12, color: "#71717A", marginTop: 4 }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: "#F2F3F5", marginTop: 4 }}>{progLabel}</div>
+        <div style={{ fontSize: 13, color: "#8B9199", marginTop: 4 }}>
           Recupero 2'–5' · {totEseguite}/{totSerie} serie completate
         </div>
       </div>
@@ -118,7 +118,7 @@ function SessioneOperator({ dkey, sess }) {
         list.length === 0 ? null : (
           <div key={label ?? "main"}>
             {label && (
-              <div style={{ fontSize: 11, fontWeight: 700, color: accent, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 8, marginTop: 4, paddingLeft: 4 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: accent, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 8, marginTop: 4, paddingLeft: 4 }}>
                 {label}
               </div>
             )}
@@ -139,15 +139,15 @@ function SessioneOperator({ dkey, sess }) {
                   {/* Nome + serieRange */}
                   <div style={{ padding: "14px 16px 10px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <div style={{ fontSize: 15, fontWeight: 800, color: tutteEseguite ? accent : "#fff", flex: 1 }}>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: tutteEseguite ? accent : "#F2F3F5", flex: 1 }}>
                         {nomeEn(ex.nome)}
                       </div>
                       {ex.serieRange && (
-                        <div style={{ fontSize: 11, color: "#71717A", fontWeight: 600 }}>{ex.serieRange} serie</div>
+                        <div style={{ fontSize: 13, color: "#8B9199", fontWeight: 600 }}>{ex.serieRange} serie</div>
                       )}
                     </div>
                     {ex.commento && (
-                      <div style={{ fontSize: 11.5, color: "#8A8A92", marginTop: 4, fontStyle: "italic", lineHeight: 1.5 }}>{ex.commento}</div>
+                      <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 4, fontStyle: "italic", lineHeight: 1.5 }}>{ex.commento}</div>
                     )}
                   </div>
 
@@ -156,21 +156,21 @@ function SessioneOperator({ dkey, sess }) {
                     <div style={{ borderTop: "1px solid #1e1e22", borderBottom: "1px solid #1e1e22" }}>
                       <button onClick={() => toggleRM(ei)}
                         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "7px 16px", background: "#0d0d0f", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.5, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 5 }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.5, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 5 }}>
                           Carichi di riferimento
-                          <span style={{ fontWeight: 400, color: "#555", fontSize: 10, textTransform: "none", letterSpacing: 0 }}>
+                          <span style={{ fontWeight: 400, color: "#8B9199", fontSize: 13, textTransform: "none", letterSpacing: 0 }}>
                             · TM {isWbw && bw > 0 ? `· zavorra (bw ${bw} kg)` : `${tm} kg`}
                           </span>
                         </span>
-                        <span style={{ color: "#555", fontSize: 10, transform: isRMOpen ? "rotate(180deg)" : "none", display: "inline-block", transition: "transform 0.15s" }}>▼</span>
+                        <span style={{ color: "#8B9199", fontSize: 13, transform: isRMOpen ? "rotate(180deg)" : "none", display: "inline-block", transition: "transform 0.15s" }}>▼</span>
                       </button>
                       {isRMOpen && (
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", background: "#1a1a1e" }}>
                           {rms.map((kg, i) => (
                             <div key={i} style={{ background: "#0d0d0f", padding: "8px 4px 7px", textAlign: "center", borderTop: i >= 4 ? "1px solid #1a1a1e" : undefined, borderRight: (i + 1) % 4 !== 0 ? "1px solid #1a1a1e" : undefined }}>
-                              <div style={{ fontSize: 10, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.3, marginBottom: 3 }}>{i + 1}RM</div>
-                              <div style={{ fontSize: 15, fontWeight: 900, color: "#eee", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{kg}</div>
-                              <div style={{ fontSize: 9, color: "#555", marginTop: 2 }}>{i === 0 ? "100%" : `${Math.round(3000 / (31 + i))}%`}</div>
+                              <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.3, marginBottom: 3 }}>{i + 1}RM</div>
+                              <div style={{ fontSize: 15, fontWeight: 700, color: "#F2F3F5", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{kg}</div>
+                              <div style={{ fontSize: 13, color: "#8B9199", marginTop: 2 }}>{i === 0 ? "100%" : `${Math.round(3000 / (31 + i))}%`}</div>
                             </div>
                           ))}
                         </div>
@@ -191,17 +191,17 @@ function SessioneOperator({ dkey, sess }) {
                             border: `2px solid ${sr.eseguita ? accent : "#3A3A40"}`,
                             background: sr.eseguita ? `${accent}22` : "transparent",
                             cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-                            color: sr.eseguita ? accent : "#666", fontSize: 14, fontWeight: 900,
+                            color: sr.eseguita ? accent : "#8B9199", fontSize: 15, fontWeight: 700,
                           }}>
                           {sr.eseguita ? "✓" : si + 1}
                         </button>
                         <div>
-                          <span style={{ fontSize: 15, fontWeight: 700, color: sr.eseguita ? "#555" : (isRPESr ? accent : "#eee"), fontVariantNumeric: "tabular-nums" }}>
+                          <span style={{ fontSize: 15, fontWeight: 700, color: sr.eseguita ? "#8B9199" : (isRPESr ? accent : "#F2F3F5"), fontVariantNumeric: "tabular-nums" }}>
                             {kgLabel}
                           </span>
-                          <span style={{ fontSize: 13, color: "#555", marginLeft: 8 }}>× {sr.reps}</span>
+                          <span style={{ fontSize: 13, color: "#8B9199", marginLeft: 8 }}>× {sr.reps}</span>
                           {sr.pct != null && (
-                            <span style={{ fontSize: 11, color: sr.eseguita ? "#444" : accent, marginLeft: 8, fontWeight: 700 }}>
+                            <span style={{ fontSize: 13, color: sr.eseguita ? "#8B9199" : accent, marginLeft: 8, fontWeight: 700 }}>
                               {sr.pct}%
                             </span>
                           )}
@@ -300,7 +300,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
   })();
   const inputStyle = {
     background: "#242428", border: "1px solid #3A3A40", borderRadius: 8,
-    color: "#fff", fontSize: 15, padding: "10px 12px",
+    color: "#F2F3F5", fontSize: 15, padding: "10px 12px",
     fontFamily: "inherit", width: "100%", boxSizing: "border-box",
   };
 
@@ -308,24 +308,24 @@ function SessioneOperatorPeak({ dkey, sess }) {
     <div>
       {/* Header */}
       <div style={{ background: "#141416", borderRadius: 12, padding: "14px 16px", marginBottom: 12, border: "1px solid rgba(207,240,50,0.25)" }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase" }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase" }}>
           Titano 3 · Test — Settimana {settimana}
         </div>
-        <div style={{ fontSize: 18, fontWeight: 900, color: "#fff", marginTop: 4 }}>
+        <div style={{ fontSize: 17, fontWeight: 700, color: "#F2F3F5", marginTop: 4 }}>
           {nomeEn(esercizioFocus?.nome) || ""}
         </div>
         {kg85 != null && (
-          <div style={{ fontSize: 13, color: "#A1A1AA", marginTop: 6 }}>
+          <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 6 }}>
             Serie di lavoro @85% = <span style={{ color: "#CFEF32", fontWeight: 700 }}>{kg85} kg</span> · 2-3 serie × 2-3 reps, pausa 5', ultima AMRAP
           </div>
         )}
         {est1RM != null && (
           <div style={{ marginTop: 10, background: "rgba(207,239,50,0.08)", border: "1px solid rgba(207,239,50,0.35)", borderRadius: 8, padding: "8px 12px" }}>
-            <div style={{ fontSize: 13, color: "#ccc" }}>
-              Nuovo 1RM stimato: <strong style={{ color: "#fff" }}>{est1RM} kg</strong>
-              {tmRef ? <span style={{ fontSize: 12, color: est1RM >= tmRef ? "#3FB950" : "#F85149" }}> ({est1RM >= tmRef ? "+" : ""}{Math.round((est1RM - tmRef) * 2) / 2} kg vs {tmRef} kg)</span> : null}
+            <div style={{ fontSize: 13, color: "#F2F3F5" }}>
+              Nuovo 1RM stimato: <strong style={{ color: "#F2F3F5" }}>{est1RM} kg</strong>
+              {tmRef ? <span style={{ fontSize: 13, color: est1RM >= tmRef ? "#3FB950" : "#F85149" }}> ({est1RM >= tmRef ? "+" : ""}{Math.round((est1RM - tmRef) * 2) / 2} kg vs {tmRef} kg)</span> : null}
             </div>
-            <div style={{ fontSize: 11, color: "#71717A", marginTop: 2 }}>
+            <div style={{ fontSize: 13, color: "#8B9199", marginTop: 2 }}>
               Progressione forzata: a fine blocco aggiungi 2,5-5 kg ai massimali. Se non completi tutte le reps entro fine blocco, non forzare — mantieni lo stesso 1RM.
             </div>
           </div>
@@ -333,7 +333,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
       </div>
 
       {/* Tecniche */}
-      <div style={{ fontSize: 12, fontWeight: 700, color: "#CFEF32", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5, paddingLeft: 2 }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5, paddingLeft: 2 }}>
         Scegli la tecnica
       </div>
       {PEAK_TECNICHE.map(t => {
@@ -347,15 +347,15 @@ function SessioneOperatorPeak({ dkey, sess }) {
               borderRadius: 10, padding: "12px 14px", marginBottom: 8,
               cursor: "pointer", fontFamily: "inherit",
             }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: attiva ? "#CFEF32" : "#ddd" }}>{t.titolo}</div>
-            <div style={{ fontSize: 12, color: "#71717A", marginTop: 3, lineHeight: 1.5 }}>{t.desc}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: attiva ? "#CFEF32" : "#F2F3F5" }}>{t.titolo}</div>
+            <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3, lineHeight: 1.5 }}>{t.desc}</div>
           </button>
         );
       })}
 
       {/* Log serie */}
       <div style={{ background: "#141416", borderRadius: 12, padding: "14px 16px", marginTop: 4 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>
           Serie{scelta ? ` — ${scelta.titolo}` : ""}
         </div>
 
@@ -364,15 +364,15 @@ function SessioneOperatorPeak({ dkey, sess }) {
           <div style={{ marginBottom: 12 }}>
             {serieLog.map((sr, i) => (
               <div key={sr._id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                <div style={{ width: 28, height: 28, borderRadius: "50%", border: "2px solid #CFEF32", background: "rgba(207,240,50,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, color: "#CFEF32", flexShrink: 0 }}>
+                <div style={{ width: 28, height: 28, borderRadius: "50%", border: "2px solid #CFEF32", background: "rgba(207,240,50,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, color: "#CFEF32", flexShrink: 0 }}>
                   {i + 1}
                 </div>
-                <div style={{ flex: 1, fontSize: 15, fontWeight: 700, color: "#eee", fontVariantNumeric: "tabular-nums" }}>
+                <div style={{ flex: 1, fontSize: 15, fontWeight: 700, color: "#F2F3F5", fontVariantNumeric: "tabular-nums" }}>
                   {sr.kg ? `${sr.kg} kg` : "—"}
-                  {sr.reps && <span style={{ fontSize: 13, color: "#555", marginLeft: 8 }}>× {sr.reps}</span>}
+                  {sr.reps && <span style={{ fontSize: 13, color: "#8B9199", marginLeft: 8 }}>× {sr.reps}</span>}
                 </div>
                 <button onClick={() => rimuoviSerie(sr._id)}
-                  style={{ background: "none", border: "none", color: "#3A3A40", fontSize: 18, cursor: "pointer", lineHeight: 1, padding: "0 4px" }}>
+                  style={{ background: "none", border: "none", color: "#8B9199", fontSize: 17, cursor: "pointer", lineHeight: 1, padding: "0 4px" }}>
                   ×
                 </button>
               </div>
@@ -386,13 +386,13 @@ function SessioneOperatorPeak({ dkey, sess }) {
             value={inputKg} onChange={e => setInputKg(e.target.value)}
             onKeyDown={e => e.key === "Enter" && aggiungiSerie()}
             style={{ ...inputStyle, width: 90, flexShrink: 0 }} />
-          <span style={{ color: "#555", fontSize: 13 }}>×</span>
+          <span style={{ color: "#8B9199", fontSize: 13 }}>×</span>
           <input type="number" inputMode="numeric" placeholder="reps"
             value={inputReps} onChange={e => setInputReps(e.target.value)}
             onKeyDown={e => e.key === "Enter" && aggiungiSerie()}
             style={{ ...inputStyle, width: 80, flexShrink: 0 }} />
           <button onClick={aggiungiSerie}
-            style={{ flexShrink: 0, background: "#CFEF32", border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 800, fontSize: 14, color: "#1a1a1a", cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flexShrink: 0, background: "#CFEF32", border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 700, fontSize: 15, color: "#1a1a1a", cursor: "pointer", fontFamily: "inherit" }}>
             +
           </button>
         </div>

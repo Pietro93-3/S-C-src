@@ -38,7 +38,7 @@ export const STRENGTH_STANDARDS = {
 };
 
 export const LEVEL_LABELS = ["Principiante", "Intermedio", "Avanzato", "Elite"];
-export const LEVEL_COLORS = ["#A1A1AA", "#58A6FF", "#F0883E", "#CFEF32"];
+export const LEVEL_COLORS = ["#A3A9B1", "#58A6FF", "#F0883E", "#CFEF32"];
 
 // Interpola linearmente tra due fasce peso adiacenti.
 // Esempio: bwKg=62 tra 60 e 65 → t = (62-60)/(65-60) = 0.4 → peso interpolato
@@ -64,10 +64,10 @@ function interpolateThresholds(ageData, bwKg) {
 // Usa interpolazione lineare tra le fasce peso → equo per atleti leggeri (<65 kg).
 export function classifyLift(kg, bwKg, sex, age, liftKey) {
   const tbl = STRENGTH_STANDARDS[liftKey];
-  if (!tbl || !kg || kg <= 0) return { label: "—", idx: 0, pct: 0, color: "#555", ratio: 0, next: null };
+  if (!tbl || !kg || kg <= 0) return { label: "—", idx: 0, pct: 0, color: "#8B9199", ratio: 0, next: null };
   // Guardie su valori biologicamente impossibili: evitiamo classificazioni prive di senso.
-  if (!age || age < 10 || age > 100) return { label: "—", idx: 0, pct: 0, color: "#555", ratio: 0, next: null };
-  if (!bwKg || bwKg < 20 || bwKg > 400) return { label: "—", idx: 0, pct: 0, color: "#555", ratio: 0, next: null };
+  if (!age || age < 10 || age > 100) return { label: "—", idx: 0, pct: 0, color: "#8B9199", ratio: 0, next: null };
+  if (!bwKg || bwKg < 20 || bwKg > 400) return { label: "—", idx: 0, pct: 0, color: "#8B9199", ratio: 0, next: null };
 
   const ageBracket = age <= 40 ? "40" : age <= 50 ? "50" : "60";
   const ageData = tbl[ageBracket];

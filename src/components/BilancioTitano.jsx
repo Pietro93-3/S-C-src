@@ -68,18 +68,18 @@ export function BilancioTitano() {
         <div style={{ ...CARD, border: "1px solid rgba(207,240,50,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <span style={{ fontSize: 17, fontWeight: 650, color: "#CFEF32", letterSpacing: "-0.015em" }}>Bilancio Titano 3</span>
-            <span style={{ fontSize: 12, color: "#5f5e5a" }}>
+            <span style={{ fontSize: 13, color: "#8B9199" }}>
               {bilancio.settimane} sett. · {(() => { const [, mm, dd] = bilancio.lastDate.split("-"); return `${Number(dd)}/${Number(mm)}`; })()}
             </span>
           </div>
-          <div style={{ fontSize: 12, color: "#71717A", margin: "2px 0 10px" }}>TM di partenza → 1RM stimato a fine ciclo</div>
+          <div style={{ fontSize: 13, color: "#8B9199", margin: "2px 0 10px" }}>TM di partenza → 1RM stimato a fine ciclo</div>
           {bilancio.rows.map(r => (
             <div key={r.lift} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: "1px solid #222226" }}>
-              <span style={{ fontSize: 13, color: "#ddd" }}>{r.label}</span>
-              <span style={{ fontSize: 13, color: "#eee", ...tabularNums }}>
-                {r.tm} → <span style={{ fontWeight: 800 }}>{r.est > 0 ? r.est : "—"}</span> kg
+              <span style={{ fontSize: 13, color: "#F2F3F5" }}>{r.label}</span>
+              <span style={{ fontSize: 13, color: "#F2F3F5", ...tabularNums }}>
+                {r.tm} → <span style={{ fontWeight: 700 }}>{r.est > 0 ? r.est : "—"}</span> kg
                 {r.delta != null && (
-                  <span style={{ fontSize: 12.5, fontWeight: 700, marginLeft: 5, color: r.delta > 0 ? "#3FB950" : r.delta < 0 ? "#F0883E" : "#71717A" }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, marginLeft: 5, color: r.delta > 0 ? "#3FB950" : r.delta < 0 ? "#F0883E" : "#8B9199" }}>
                     {r.delta > 0 ? `+${r.delta}` : r.delta < 0 ? r.delta : "="}
                   </span>
                 )}
@@ -87,18 +87,18 @@ export function BilancioTitano() {
             </div>
           ))}
           {bilancio.totale > 0 && (
-            <div style={{ marginTop: 10, background: "rgba(63,185,80,0.08)", border: "1px solid rgba(63,185,80,0.25)", borderRadius: 8, padding: "8px 10px", fontSize: 11.5, lineHeight: 1.5 }}>
+            <div style={{ marginTop: 10, background: "rgba(63,185,80,0.08)", border: "1px solid rgba(63,185,80,0.25)", borderRadius: 8, padding: "8px 10px", fontSize: 13, lineHeight: 1.5 }}>
               <span style={{ color: "#3FB950", fontWeight: 700 }}>+{bilancio.totale} kg totali</span>
-              <span style={{ color: "#71717A" }}> — il ciclo ha funzionato. Aggiorna i TM e riparti.</span>
+              <span style={{ color: "#8B9199" }}> — il ciclo ha funzionato. Aggiorna i TM e riparti.</span>
             </div>
           )}
           <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
             <button onClick={aggiornaTMeRiparti}
-              style={{ flex: 1, background: "#CFEF32", color: "#1a1a00", border: "none", borderRadius: 8, padding: "9px 0", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ flex: 1, background: "#CFEF32", color: "#1a1a00", border: "none", borderRadius: 8, padding: "9px 0", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
               Aggiorna TM e ricomincia
             </button>
             <button onClick={ignoraBilancio}
-              style={{ background: "transparent", color: "#aaa", border: "1px solid #3A3A40", borderRadius: 8, padding: "9px 14px", fontWeight: 600, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ background: "transparent", color: "#A3A9B1", border: "1px solid #3A3A40", borderRadius: 8, padding: "9px 14px", fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
               Ignora
             </button>
           </div>

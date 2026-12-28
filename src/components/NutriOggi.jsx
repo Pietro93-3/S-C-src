@@ -19,7 +19,7 @@ function TestataGiorno({ dkey, oggiKey, maxKey, registrati, onScegli }) {
   const [calendario, setCalendario] = useState(false);
   const freccia = (dir, attiva) => (
     <button onClick={() => onScegli(shiftKey(dkey, dir))} disabled={!attiva} aria-label={dir < 0 ? "Giorno prima" : "Giorno dopo"}
-      style={{ width: TAP_MIN, height: TAP_MIN, border: "none", background: "transparent", color: attiva ? ui.t2 : ui.t4, fontSize: 24, cursor: attiva ? "pointer" : "default", fontFamily: "inherit" }}>{dir < 0 ? "‹" : "›"}</button>
+      style={{ width: TAP_MIN, height: TAP_MIN, border: "none", background: "transparent", color: attiva ? ui.t2 : ui.t4, fontSize: 26, cursor: attiva ? "pointer" : "default", fontFamily: "inherit" }}>{dir < 0 ? "‹" : "›"}</button>
   );
   return (
     <div style={{ marginBottom: 6 }}>
@@ -30,12 +30,12 @@ function TestataGiorno({ dkey, oggiKey, maxKey, registrati, onScegli }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         {freccia(-1, true)}
         <button onClick={() => setCalendario(true)} aria-label={`${giornoLungo(dkey)}, scegli il giorno`}
-          style={{ minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.t1, fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{giornoLungo(dkey)}</button>
+          style={{ minHeight: TAP_MIN, border: "none", background: "transparent", color: ui.t1, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{giornoLungo(dkey)}</button>
         {freccia(1, dkey < maxKey)}
       </div>
       {dkey !== oggiKey && (
         <button onClick={() => onScegli(oggiKey)}
-          style={{ display: "block", margin: "0 auto", minHeight: 36, border: "none", background: "transparent", color: ui.accent, fontSize: 14.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Torna a oggi</button>
+          style={{ display: "block", margin: "0 auto", minHeight: 36, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Torna a oggi</button>
       )}
     </div>
   );
@@ -56,16 +56,16 @@ function Quanto({ tot, kcalTarget, target }) {
             strokeDasharray={`${quota * giro} ${giro}`} transform="rotate(-90 78 78)" style={{ transition: "stroke-dasharray .35s ease-out" }} />}
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4 }}>
-          <span style={{ fontSize: 35, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", color: oltre ? colore : ui.t1, fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ fontSize: 34, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", color: oltre ? colore : ui.t1, fontVariantNumeric: "tabular-nums" }}>
             {kcalTarget > 0 ? Math.abs(restano) : r0(tot.kcal)}
           </span>
-          <span style={{ fontSize: 14, color: ui.t2 }}>{!(kcalTarget > 0) ? "kcal mangiate" : oltre ? "kcal di troppo" : "kcal restano"}</span>
+          <span style={{ fontSize: 15, color: ui.t2 }}>{!(kcalTarget > 0) ? "kcal mangiate" : oltre ? "kcal di troppo" : "kcal restano"}</span>
         </div>
       </div>
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
         {MACRO.map(([k, nome, col]) => (
           <div key={k}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 6, fontSize: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 6, fontSize: 15 }}>
               <span style={{ color: ui.t2 }}>{nome}</span>
               <span style={{ fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(tot[k])}{target[k] > 0 ? `/${r0(target[k])}` : " g"}</span>
             </div>
@@ -86,7 +86,7 @@ function Pasto({ nome, voci, stimate, onAggiungi, onQta, onTogli }) {
       <button onClick={onAggiungi} aria-label={`Aggiungi a ${nome}`}
         style={{ width: "100%", display: "flex", alignItems: "center", minHeight: 64, border: "1px dashed #4A4F57", borderRadius: 16, background: "transparent", padding: "0 18px", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
         <span style={{ flex: 1, fontSize: 17, fontWeight: 500, color: ui.t1 }}>{nome}</span>
-        <span style={{ fontSize: 14, color: ui.t2 }}>{stimate > 0 ? `circa ${stimate} kcal` : "vuoto"}</span>
+        <span style={{ fontSize: 15, color: ui.t2 }}>{stimate > 0 ? `circa ${stimate} kcal` : "vuoto"}</span>
       </button>
     );
   }
@@ -96,7 +96,7 @@ function Pasto({ nome, voci, stimate, onAggiungi, onQta, onTogli }) {
         style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, minHeight: 64, border: "none", background: "transparent", padding: "8px 18px", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>{nome}</span>
-          {!aperto && <span style={{ display: "block", marginTop: 2, fontSize: 14, color: ui.t2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{voci.map(v => v.nome).join(", ")}</span>}
+          {!aperto && <span style={{ display: "block", marginTop: 2, fontSize: 15, color: ui.t2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{voci.map(v => v.nome).join(", ")}</span>}
         </span>
         <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(totaliVoci(voci).kcal)}</span>
       </button>
@@ -109,8 +109,8 @@ function Pasto({ nome, voci, stimate, onAggiungi, onQta, onTogli }) {
                 <button onClick={() => onQta(v)} disabled={!scala} aria-label={scala ? `Cambia quantità di ${v.nome}` : v.nome}
                   style={{ flex: 1, minWidth: 0, minHeight: 56, display: "flex", alignItems: "center", gap: 10, border: "none", background: "transparent", padding: "6px 0", textAlign: "left", cursor: scala ? "pointer" : "default", fontFamily: "inherit" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 15.5, color: ui.t1 }}>{v.nome}</span>
-                    {v.qta && <span style={{ fontSize: 14, color: scala ? ui.accent : ui.t2 }}>{v.qta}</span>}
+                    <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{v.nome}</span>
+                    {v.qta && <span style={{ fontSize: 15, color: scala ? ui.accent : ui.t2 }}>{v.qta}</span>}
                   </span>
                   <span style={{ fontSize: 15, color: ui.t2, fontVariantNumeric: "tabular-nums" }}>{r0(v.kcal)}</span>
                 </button>
@@ -175,7 +175,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
   const pasti = [...PASTI_DEFAULT, ...new Set(veri.map(v => v.pasto).filter(p => !PASTI_DEFAULT.includes(p)))];
   const ieri = shiftKey(dkey, -1);
   const nIeri = (foodLog[ieri] || []).filter(v => !v.riepilogo).length;
-  const secondario = { flex: 1, minHeight: 48, background: ui.card2, border: "none", borderRadius: 14, color: ui.t1, padding: "0 10px", fontSize: 14.5, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" };
+  const secondario = { flex: 1, minHeight: 48, background: ui.card2, border: "none", borderRadius: 14, color: ui.t1, padding: "0 10px", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" };
 
   return (
     <>
@@ -191,7 +191,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
           return (
             <div style={{ textAlign: "center", paddingTop: 40 }}>
               <div style={{ fontSize: 15, color: ui.t2 }}>{k === oggiKey ? "Oggi" : giornoLungo(k)}</div>
-              <div style={{ fontSize: 30, fontWeight: 700, color: ui.t2, marginTop: 8 }}>{r0(totaliVoci(foodLog[k] || []).kcal)} kcal</div>
+              <div style={{ fontSize: 34, fontWeight: 700, color: ui.t2, marginTop: 8 }}>{r0(totaliVoci(foodLog[k] || []).kcal)} kcal</div>
             </div>
           );
         }}>
@@ -199,7 +199,7 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, consigl
 
         {consiglio && dkey === oggiKey && (
           <button onClick={onConsiglio}
-            style={{ width: "100%", minHeight: 50, display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "8px 16px", border: "none", borderRadius: 14, background: "rgba(207,239,50,0.12)", color: ui.t1, fontSize: 14.5, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ width: "100%", minHeight: 50, display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "8px 16px", border: "none", borderRadius: 14, background: "rgba(207,239,50,0.12)", color: ui.t1, fontSize: 15, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
             <span style={{ flex: 1 }}>Ti conviene passare a <b>{consiglio.target} kcal</b></span>
             <span style={{ color: ui.accent, fontWeight: 600 }}>Vedi</span>
           </button>

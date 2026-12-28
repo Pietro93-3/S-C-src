@@ -14,9 +14,9 @@ import { cardioIconMap } from "./icons.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
 
-const TEAL = "#2DD4BF", TEAL_SCURO = "#17736B", ARANCIO = "#F0883E", TESTO = "#B5BDC0";
-const grande = { fontSize: 21, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, ...tabularNums };
-const piccolo = { fontSize: 13.5, color: TESTO, marginTop: 2 };
+const LIME = "#CFEF32", LIME_SCURO = "#66751F", ARANCIO = "#F0883E", TESTO = "#A3A9B1";
+const grande = { fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, ...tabularNums };
+const piccolo = { fontSize: 13, color: TESTO, marginTop: 2 };
 
 // `attiva` è la tappa in corso: quelle prima sono spente ma piene, quelle dopo grigie.
 export function ProfiloAfterburner({ tappe, attiva = null, altezza = 84 }) {
@@ -25,7 +25,7 @@ export function ProfiloAfterburner({ tappe, attiva = null, altezza = 84 }) {
   const colore = (t, i) => {
     if (attiva != null && i > attiva) return "#2A2D32";
     if (t.tipo === "sprint") return attiva != null && i < attiva ? "#8A5128" : ARANCIO;
-    return t.tipo === "zona2" || attiva != null ? TEAL_SCURO : "#1D4A48";
+    return t.tipo === "zona2" || attiva != null ? LIME_SCURO : "#3A4216";
   };
   return (
     <div role="img" aria-label={`Zona 2, poi ${n} sprint`} style={{ display: "flex", alignItems: "flex-end", gap: spazio, height: altezza }}>
@@ -40,12 +40,12 @@ export function ProfiloAfterburner({ tappe, attiva = null, altezza = 84 }) {
   );
 }
 
-const bottone = pieno => ({ flex: 1, minHeight: 48, borderRadius: 10, border: pieno ? "none" : "1px solid #2B8279", background: pieno ? TEAL : "transparent", color: pieno ? "#04211E" : TEAL, fontSize: 15.5, fontWeight: pieno ? 700 : 600, cursor: "pointer", fontFamily: "inherit" });
+const bottone = pieno => ({ flex: 1, minHeight: 48, borderRadius: 10, border: pieno ? "none" : "1px solid #7F9128", background: pieno ? LIME : "transparent", color: pieno ? "#1A1A00" : LIME, fontSize: 15, fontWeight: pieno ? 700 : 600, cursor: "pointer", fontFamily: "inherit" });
 
 export function AfterburnerCard({ ex, dkey, ei }) {
   const { sessions, setCardioModal, setView, setTimerDkey } = useAppContext();
   const cronometro = useSyncExternalStore(subscribeTimerSession, getTimerSession);
-  const riquadro = { border: "1px solid rgba(45,212,191,0.3)", background: "#06181A", borderRadius: 10, padding: 14 };
+  const riquadro = { border: "1px solid rgba(207,239,50,0.3)", background: "#12140C", borderRadius: 10, padding: 14 };
   const ultimo = ultimoAfterburner(sessions, dkey);
   const rd = ex.runData;
 
@@ -58,9 +58,9 @@ export function AfterburnerCard({ ex, dkey, ei }) {
           <span style={{ display: "block", fontSize: 17, fontWeight: 700, ...tabularNums }}>
             {nomeMezzo(tipoCardio(rd))}, {Math.max(1, minuti(rd.sec))} min{rd.km > 0 && ` · ${String(rd.km).replace(".", ",")} km`}
           </span>
-          {rd.sprint?.n > 0 && <span style={{ display: "block", fontSize: 14.5, color: "#C9CDD3", marginTop: 4 }}>e {rd.sprint.n} sprint da {rd.sprint.sec} s</span>}
-          {rd.nota && <span style={{ display: "block", fontSize: 13.5, color: TESTO, marginTop: 4 }}>{rd.nota}</span>}
-          {confronto && <span style={{ display: "block", fontSize: 14, color: TEAL, marginTop: 10 }}>{confronto}</span>}
+          {rd.sprint?.n > 0 && <span style={{ display: "block", fontSize: 15, color: "#F2F3F5", marginTop: 4 }}>e {rd.sprint.n} sprint da {rd.sprint.sec} s</span>}
+          {rd.nota && <span style={{ display: "block", fontSize: 13, color: TESTO, marginTop: 4 }}>{rd.nota}</span>}
+          {confronto && <span style={{ display: "block", fontSize: 15, color: LIME, marginTop: 10 }}>{confronto}</span>}
         </button>
         {tipoCardio(rd) === "corsa" && rd.km > 0 && <RunningAnalysis km={rd.km} totalSec={rd.sec} cbi />}
       </div>
@@ -100,7 +100,7 @@ export function AfterburnerCard({ ex, dkey, ei }) {
           </span>
         </button>
         {ultimo && (
-          <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #14383A", fontSize: 13.5, color: TESTO }}>
+          <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #2A2D1C", fontSize: 13, color: TESTO }}>
             L'ultima volta: {nomeMezzo(ultimo.tipo).toLowerCase()}, {Math.max(1, minuti(ultimo.sec))} min
           </div>
         )}
@@ -117,11 +117,11 @@ export function AfterburnerCard({ ex, dkey, ei }) {
 }
 
 function Passo({ label, valore, testo, passo, min, max, onChange }) {
-  const tasto = { width: 48, height: 48, borderRadius: 12, border: "none", background: "#26282D", color: ui.t1, fontSize: 22, cursor: "pointer", fontFamily: "inherit" };
+  const tasto = { width: 48, height: 48, borderRadius: 12, border: "none", background: "#26282D", color: ui.t1, fontSize: 20, cursor: "pointer", fontFamily: "inherit" };
   const vai = d => onChange(Math.min(max, Math.max(min, valore + d)));
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 60, borderTop: `1px solid ${ui.hairline}` }}>
-      <span style={{ flex: 1, fontSize: 16, color: ui.t1 }}>{label}</span>
+      <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>{label}</span>
       <button onClick={() => vai(-passo)} disabled={valore <= min} aria-label={`${label}: meno`} style={{ ...tasto, opacity: valore <= min ? 0.35 : 1 }}>−</button>
       <span aria-live="polite" style={{ minWidth: 64, textAlign: "center", fontSize: 17, fontWeight: 600, color: ui.t1, ...tabularNums }}>{testo ?? valore}</span>
       <button onClick={() => vai(passo)} disabled={valore >= max} aria-label={`${label}: più`} style={{ ...tasto, opacity: valore >= max ? 0.35 : 1 }}>+</button>
@@ -171,13 +171,13 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
     <div onClick={onChiudi} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
       <div onClick={e => e.stopPropagation()} role="dialog" aria-label="Afterburner"
         style={{ background: "#141416", borderRadius: "20px 20px 0 0", padding: "20px 18px calc(18px + env(safe-area-inset-bottom, 0px))", width: "100%", maxWidth: 480, boxSizing: "border-box", border: "1px solid #3A3A40", maxHeight: "90vh", overflowY: "auto" }}>
-        <h2 style={{ margin: "0 0 14px", fontSize: 19, fontWeight: 700, color: ui.t1 }}>{fatto ? "Com'è andata?" : "Prepara Afterburner"}</h2>
+        <h2 style={{ margin: "0 0 14px", fontSize: 20, fontWeight: 700, color: ui.t1 }}>{fatto ? "Com'è andata?" : "Prepara Afterburner"}</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
           {CARDIO_TYPES.map(t => {
             const on = v.tipo === t.id, Ic = cardioIconMap[t.icon];
             return (
               <button key={t.id} onClick={() => metti({ tipo: t.id })} aria-pressed={on}
-                style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 13px", borderRadius: 22, border: `1px solid ${on ? TEAL : "#3A3A40"}`, background: on ? "rgba(45,212,191,0.16)" : "transparent", color: on ? ui.t1 : ui.t2, fontSize: 14.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 13px", borderRadius: 22, border: `1px solid ${on ? LIME : "#3A3A40"}`, background: on ? "rgba(207,239,50,0.16)" : "transparent", color: on ? ui.t1 : ui.t2, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                 {Ic && <Ic size={16} color="currentColor" />} {t.label}
               </button>
             );
@@ -188,10 +188,10 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
         {v.n > 0 && <Passo label="Durata sprint" valore={v.sec} testo={`${v.sec} s`} passo={5} min={10} max={90} onChange={sec => metti({ sec })} />}
         {!fatto && v.n > 1 && <Passo label="Riposo" valore={v.riposo} testo={testoRiposo(v.riposo)} passo={30} min={30} max={300} onChange={riposo => metti({ riposo })} />}
         {conKm && (
-          <label style={{ display: "flex", alignItems: "center", minHeight: 60, borderTop: `1px solid ${ui.hairline}`, fontSize: 16, color: ui.t1 }}>
+          <label style={{ display: "flex", alignItems: "center", minHeight: 60, borderTop: `1px solid ${ui.hairline}`, fontSize: 15, color: ui.t1 }}>
             <span style={{ flex: 1 }}>Distanza in km</span>
             <CampoNumero placeholder="facoltativa" value={v.km} onChange={e => metti({ km: e.target.value })}
-              style={{ width: 120, height: 44, boxSizing: "border-box", background: "#242428", border: "1px solid #3A3A40", borderRadius: 10, color: ui.t1, fontSize: 16, padding: "0 12px", fontFamily: "inherit", textAlign: "right" }} />
+              style={{ width: 120, height: 44, boxSizing: "border-box", background: "#242428", border: "1px solid #3A3A40", borderRadius: 10, color: ui.t1, fontSize: 15, padding: "0 12px", fontFamily: "inherit", textAlign: "right" }} />
           </label>
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>

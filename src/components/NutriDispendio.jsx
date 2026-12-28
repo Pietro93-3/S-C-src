@@ -54,7 +54,7 @@ export function Periodo({ valore, onChange, opzioni }) {
               border: "none", cursor: "pointer", fontFamily: "inherit",
               background: sel ? ui.card2 : "transparent",
               color: sel ? T1 : T3, fontWeight: sel ? 700 : 500,
-              fontSize: 11.5, padding: "5px 11px", borderRadius: 999,
+              fontSize: 13, padding: "5px 11px", borderRadius: 999,
               boxShadow: sel ? "0 1px 2px rgba(0,0,0,0.4)" : "none",
               transition: "background 160ms ease-out, color 160ms ease-out",
             }}>
@@ -72,12 +72,12 @@ export function Periodo({ valore, onChange, opzioni }) {
 function Dato({ label, valore, unita, colore = T1, nota }) {
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 12, color: T3, marginBottom: 5 }}>{label}</div>
-      <div style={{ ...num, fontSize: 22, color: colore, lineHeight: 1.1 }}>
+      <div style={{ fontSize: 13, color: T3, marginBottom: 5 }}>{label}</div>
+      <div style={{ ...num, fontSize: 20, color: colore, lineHeight: 1.1 }}>
         {valore}
-        {unita && <span style={{ fontSize: 11.5, color: T3, marginLeft: 3, fontFamily: "inherit" }}>{unita}</span>}
+        {unita && <span style={{ fontSize: 13, color: T3, marginLeft: 3, fontFamily: "inherit" }}>{unita}</span>}
       </div>
-      {nota && <div style={{ fontSize: 11, color: T3, marginTop: 4, lineHeight: 1.4 }}>{nota}</div>}
+      {nota && <div style={{ fontSize: 13, color: T3, marginTop: 4, lineHeight: 1.4 }}>{nota}</div>}
     </div>
   );
 }
@@ -111,7 +111,7 @@ function GraficoDispendio({ serie, sd }) {
         <g key={i}>
           <line x1="0" y1={y(v)} x2={W - padR} y2={y(v)} stroke="#232327" strokeWidth="1"
             strokeDasharray={i === 1 ? "3 3" : undefined} />
-          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="10.5" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="12" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
             {r0(v)}
           </text>
         </g>
@@ -133,7 +133,7 @@ function GraficoDispendio({ serie, sd }) {
       {serie.filter((_, i) => i % passo === 0).slice(0, 7).map(p => {
         const i = serie.indexOf(p);
         return (
-          <text key={p.key} x={x(i)} y={H - 4} fontSize="10" fill={T3} textAnchor="middle">
+          <text key={p.key} x={x(i)} y={H - 4} fontSize="12" fill={T3} textAnchor="middle">
             {giornoIt(p.key)}
           </text>
         );
@@ -249,14 +249,14 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
         <div>
           <div style={{ ...typeUi.meta, color: T3 }}>Media</div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-            <span style={{ fontSize: 30, fontWeight: 650, color: T1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{r0(media)}</span>
+            <span style={{ fontSize: 34, fontWeight: 650, color: T1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{r0(media)}</span>
             <span style={{ ...typeUi.meta, color: T3 }}>kcal</span>
           </div>
         </div>
         <div>
           <div style={{ ...typeUi.meta, color: T3 }}>Differenza</div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-            <span style={{ fontSize: 30, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums",
+            <span style={{ fontSize: 34, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums",
               color: differenza === 0 ? T1 : differenza > 0 ? ARANCIO : BLU }}>
               {differenza > 0 ? "+" : ""}{differenza}
             </span>
@@ -291,7 +291,7 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
       </div>
 
       {/* ── Dati e analisi ────────────────────────────────────────────────── */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
         Dati e analisi
       </div>
 
@@ -302,7 +302,7 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
             borderTop: i > 0 ? `1px solid ${ui.hairline}` : "none" }}>
             <span style={{ ...typeUi.meta, color: T3, width: 54, flexShrink: 0 }}>{v.n} giorni</span>
             <span style={{ flex: 1, height: 2, background: v.pronto ? LIME : "rgba(255,255,255,.10)", borderRadius: 999 }} />
-            <span style={{ fontSize: 13.5, fontWeight: 550, color: v.pronto ? T1 : T3,
+            <span style={{ fontSize: 13, fontWeight: 550, color: v.pronto ? T1 : T3,
               fontVariantNumeric: "tabular-nums", width: 66, textAlign: "right" }}>
               {v.pronto ? `${v.delta > 0 ? "+" : ""}${v.delta} kcal` : "—"}
             </span>
@@ -316,21 +316,21 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: spaceUi.gap }}>
         <div style={{ background: ui.card, borderRadius: radiusUi.card, padding: 18 }}>
-          <div style={{ fontSize: 24, fontWeight: 650, color: T1, letterSpacing: "-0.025em", fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ fontSize: 26, fontWeight: 650, color: T1, letterSpacing: "-0.025em", fontVariantNumeric: "tabular-nums" }}>
             {r0(stima.tdee)}
           </div>
           <div style={{ ...typeUi.meta, color: T3, marginTop: 2 }}>kcal</div>
-          <div style={{ ...typeUi.section, color: T1, marginTop: 14, fontSize: 14.5 }}>Dispendio attuale</div>
+          <div style={{ ...typeUi.section, color: T1, marginTop: 14, fontSize: 15 }}>Dispendio attuale</div>
           <div style={{ ...typeUi.meta, color: T3, marginTop: 6, lineHeight: 1.55 }}>
             La stima di oggi, con un margine di ± {stima.sd} kcal. Viene dal peso tendenziale e dalle calorie registrate.
           </div>
         </div>
         <div style={{ background: ui.card, borderRadius: radiusUi.card, padding: 18 }}>
-          <div style={{ fontSize: 18, fontWeight: 650, color: inAttesa ? ARANCIO : VERDE, letterSpacing: "-0.02em" }}>
+          <div style={{ fontSize: 17, fontWeight: 650, color: inAttesa ? ARANCIO : VERDE, letterSpacing: "-0.02em" }}>
             {stato}
           </div>
           <div style={{ ...typeUi.meta, color: T3, marginTop: 2 }}>confidenza {stima.confidenza}%</div>
-          <div style={{ ...typeUi.section, color: T1, marginTop: 14, fontSize: 14.5 }}>Stato della stima</div>
+          <div style={{ ...typeUi.section, color: T1, marginTop: 14, fontSize: 15 }}>Stato della stima</div>
           <div style={{ ...typeUi.meta, color: T3, marginTop: 6, lineHeight: 1.55 }}>{statoTesto}</div>
         </div>
       </div>
@@ -357,7 +357,7 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
       </div>
 
       {/* ── Storico giorno per giorno ─────────────────────────────────────── */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
         Giorno per giorno
       </div>
       <div style={{ background: ui.card, borderRadius: radiusUi.card, overflow: "hidden", marginBottom: spaceUi.gap }}>
@@ -377,7 +377,7 @@ export function DispendioTab({ foodLog, bwLog, profile, todayKeyNow, obiettivoKc
         ))}
       </div>
 
-      <div style={{ fontSize: 11, color: "#55555a", lineHeight: 1.65, padding: "4px 4px 12px" }}>
+      <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.65, padding: "4px 4px 12px" }}>
         La stima si basa su quanto registri. Se il diario è incompleto il numero
         è più basso del dispendio reale — ma resta utile per impostare
         l'obiettivo, perché anche l'obiettivo è nella stessa scala.

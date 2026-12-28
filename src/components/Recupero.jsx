@@ -48,7 +48,7 @@ export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
   const ex = p && sess.sessione[p.ei], s = ex?.serie[p.si];
   const carico = s && [Number(s.kg) > 0 && `${kg(s.kg)} kg`, s.reps && (Number(s.kg) > 0 ? `× ${s.reps}` : `${s.reps} ripetizioni`)].filter(Boolean).join(" ");
   const poi = p && `Poi ${p.ei === recupero.ei ? "" : `${nomeEn(ex.nome)}, `}serie ${p.si + 1}${carico ? `: ${carico}` : ""}`;
-  const tasto = { flex: 1, minHeight: 50, border: "none", borderRadius: 13, background: "#26282D", color: ui.t1, fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
+  const tasto = { flex: 1, minHeight: 50, border: "none", borderRadius: 13, background: "#26282D", color: ui.t1, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
   const corto = recupero.resta <= PASSO;
   return createPortal(
     <>
@@ -63,7 +63,7 @@ export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
             <button onClick={() => cambiaRecupero(PASSO)} aria-label="Più 30 secondi" style={tasto}>+30 s</button>
             <button onClick={() => { fermaRecupero(); onChiudi(); }} style={tasto}>Salta</button>
           </div>
-          <button onClick={onTimer} style={{ width: "100%", minHeight: 46, marginTop: 4, border: "none", background: "transparent", color: ui.t2, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" }}>Apri il cronometro</button>
+          <button onClick={onTimer} style={{ width: "100%", minHeight: 46, marginTop: 4, border: "none", background: "transparent", color: ui.t2, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>Apri il cronometro</button>
         </div>
       </div>
     </>,
@@ -79,7 +79,7 @@ export function InterruttoreRecupero() {
     <button role="switch" aria-checked={on} onClick={cambia}
       style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, marginTop: 20, padding: "8px 0", border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
       <span style={{ flex: 1 }}>
-        <span style={{ display: "block", fontSize: 15.5, fontWeight: 550, color: ui.t1 }}>Recupero fra le serie</span>
+        <span style={{ display: "block", fontSize: 15, fontWeight: 550, color: ui.t1 }}>Recupero fra le serie</span>
         <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>Parte quando spunti una serie</span>
       </span>
       <span aria-hidden="true" style={{ width: 48, height: 28, borderRadius: 14, background: on ? ui.accent : "#3A3A40", padding: 3, boxSizing: "border-box", flexShrink: 0 }}>

@@ -295,7 +295,7 @@ function PowerbuildingApp({ storagePrefix }) {
       // border-box non e" cosmetico: senza, minHeight 100vh NON comprende il
       // padding in alto, il contenitore diventa 100vh + altezza della testata e
       // il documento scorre di 44px sotto la barra delle sezioni.
-      minHeight: "100vh", boxSizing: "border-box", background: "#08090A", color: "#ddd",
+      minHeight: "100vh", boxSizing: "border-box", background: "#08090A", color: "#F2F3F5",
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
       maxWidth: 480, margin: "0 auto",
       // La vista calendario è a tutto schermo (100dvh) con scroll interno: il
@@ -431,21 +431,21 @@ function PowerbuildingApp({ storagePrefix }) {
             style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }}>
             <div onClick={e => e.stopPropagation()} ref={backupScrollRef}
               style={{ background: "#17181C", borderRadius: 24, padding: 22, width: "100%", maxWidth: 380, maxHeight: "85vh", overflowY: "auto", border: "none", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}>
-              <div style={{ color: "#fff", fontSize: 18, fontWeight: 800, marginBottom: 4 }}>Backup e ripristino</div>
-              <div style={{ color: "#A1A1AA", fontSize: 12, lineHeight: 1.5, marginBottom: 16 }}>
+              <div style={{ color: "#F2F3F5", fontSize: 17, fontWeight: 700, marginBottom: 4 }}>Backup e ripristino</div>
+              <div style={{ color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, marginBottom: 16 }}>
                 Tutti i tuoi dati restano sul dispositivo. Crea backup locali ed esportali dove vuoi — Google Drive, email, WhatsApp — per proteggerli o cambiare dispositivo.
               </div>
 
               {/* Ultimo backup */}
-              <div style={{ background: "#101114", borderRadius: 14, padding: "14px 16px", marginBottom: 14, fontSize: 12.5, color: "#9AA0A8", lineHeight: 1.6 }}>
+              <div style={{ background: "#101114", borderRadius: 14, padding: "14px 16px", marginBottom: 14, fontSize: 13, color: "#A3A9B1", lineHeight: 1.6 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: lastBackup ? 4 : 0 }}>
                   <span>Dati attuali</span>
-                  <span style={{ color: "#ccc", fontWeight: 600 }}>{cur.profiles} {cur.profiles === 1 ? "profilo" : "profili"} · {cur.sessions} allenamenti</span>
+                  <span style={{ color: "#F2F3F5", fontWeight: 600 }}>{cur.profiles} {cur.profiles === 1 ? "profilo" : "profili"} · {cur.sessions} allenamenti</span>
                 </div>
                 {lastBackup && (
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
                     <span>Ultimo backup</span>
-                    <span style={{ color: "#ccc", fontWeight: 600 }}>
+                    <span style={{ color: "#F2F3F5", fontWeight: 600 }}>
                       {new Date(lastBackup.createdAt).toLocaleDateString("it-IT", { day: "numeric", month: "long" })} · {new Date(lastBackup.createdAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} · {formatBackupSize(lastBackup.sizeBytes)}
                     </span>
                   </div>
@@ -453,7 +453,7 @@ function PowerbuildingApp({ storagePrefix }) {
               </div>
 
               {backupMsg && (
-                <div style={{ background: backupMsg.type === "ok" ? "rgba(39,174,96,0.15)" : "rgba(231,76,60,0.15)", border: `1px solid ${backupMsg.type === "ok" ? "rgba(39,174,96,0.5)" : "rgba(231,76,60,0.5)"}`, borderRadius: 14, padding: "13px 15px", marginBottom: 16, fontSize: 13.5, color: backupMsg.type === "ok" ? "#3FB950" : "#F85149", fontWeight: 600 }}>
+                <div style={{ background: backupMsg.type === "ok" ? "rgba(39,174,96,0.15)" : "rgba(231,76,60,0.15)", border: `1px solid ${backupMsg.type === "ok" ? "rgba(39,174,96,0.5)" : "rgba(231,76,60,0.5)"}`, borderRadius: 14, padding: "13px 15px", marginBottom: 16, fontSize: 13, color: backupMsg.type === "ok" ? "#3FB950" : "#F85149", fontWeight: 600 }}>
                   {backupMsg.text}
                 </div>
               )}
@@ -461,20 +461,20 @@ function PowerbuildingApp({ storagePrefix }) {
               {safetyBackupPrompt ? (
                 <div style={{ background: "#101114", borderLeft: "2px solid #CFEF32", borderRadius: 14, padding: 18, marginBottom: 16 }}>
                   <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Stai per sostituire tutti i dati presenti.</div>
-                  <div style={{ color: "#bbb", fontSize: 12, lineHeight: 1.5, marginBottom: 12 }}>
+                  <div style={{ color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, marginBottom: 12 }}>
                     Vuoi creare un backup di sicurezza dei dati attuali prima di ripristinare «{safetyBackupPrompt.name}»?
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <button onClick={() => { createInternalBackup("Sicurezza · prima del ripristino"); setBackupListTick(t => t + 1); proceedToRestore(); }}
-                      style={{ background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 12, padding: "13px", fontWeight: 650, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 12, padding: "13px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                       Crea Backup e Continua
                     </button>
                     <button onClick={proceedToRestore}
-                      style={{ background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 12, padding: "13px", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 12, padding: "13px", fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                       Continua senza backup
                     </button>
                     <button onClick={() => setSafetyBackupPrompt(null)}
-                      style={{ background: "transparent", color: "#9AA0A8", border: "none", borderRadius: 12, padding: "11px", fontWeight: 550, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ background: "transparent", color: "#A3A9B1", border: "none", borderRadius: 12, padding: "11px", fontWeight: 550, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
                       Annulla
                     </button>
                   </div>
@@ -482,17 +482,17 @@ function PowerbuildingApp({ storagePrefix }) {
               ) : restoreConfirm ? (
                 <div style={{ background: "#101114", borderLeft: "2px solid #CFEF32", borderRadius: 14, padding: 18, marginBottom: 16 }}>
                   <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Ripristinare questo backup?</div>
-                  <div style={{ color: "#bbb", fontSize: 12, lineHeight: 1.5, marginBottom: 12 }}>
+                  <div style={{ color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, marginBottom: 12 }}>
                     «{restoreConfirm.name}» — {restoreConfirm.s.profiles} {restoreConfirm.s.profiles === 1 ? "profilo" : "profili"}, {restoreConfirm.s.sessions} allenamenti.
                     <br />I dati attuali verranno <b>sostituiti</b>.
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
                     <button onClick={doRestore}
-                      style={{ flex: 1, background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 12, padding: "13px", fontWeight: 650, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ flex: 1, background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 12, padding: "13px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                       Sostituisci e ripristina
                     </button>
                     <button onClick={() => setRestoreConfirm(null)}
-                      style={{ background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 12, padding: "13px 16px", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 12, padding: "13px 16px", fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                       Annulla
                     </button>
                   </div>
@@ -501,20 +501,20 @@ function PowerbuildingApp({ storagePrefix }) {
                 <>
                   <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
                     <button onClick={doCreate}
-                      style={{ flex: 1, background: "#3FB950", color: "#0B0C0D", border: "none", borderRadius: 14, padding: "14px 8px", fontWeight: 650, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ flex: 1, background: "#CFEF32", color: "#0B0C0D", border: "none", borderRadius: 14, padding: "14px 8px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                       Crea Backup
                     </button>
-                    <label style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", background: "#1F2126", color: "#F2F3F5", borderRadius: 14, padding: "14px 8px", fontWeight: 650, fontSize: 14, cursor: "pointer", textAlign: "center", boxSizing: "border-box" }}>
+                    <label style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", background: "#1F2126", color: "#F2F3F5", borderRadius: 14, padding: "14px 8px", fontWeight: 650, fontSize: 15, cursor: "pointer", textAlign: "center", boxSizing: "border-box" }}>
                       Da file
                       <input type="file" accept="application/json,.json" onChange={onFile} style={{ display: "none" }} />
                     </label>
                   </div>
 
-                  <div style={{ fontSize: 12, color: "#A1A1AA", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
-                    Backup disponibili {list.length > 0 && <span style={{ color: "#71717A" }}>({list.length}/{MAX_INTERNAL_BACKUPS})</span>}
+                  <div style={{ fontSize: 13, color: "#A3A9B1", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
+                    Backup disponibili {list.length > 0 && <span style={{ color: "#8B9199" }}>({list.length}/{MAX_INTERNAL_BACKUPS})</span>}
                   </div>
                   {list.length === 0 ? (
-                    <div style={{ color: "#71717A", fontSize: 12, textAlign: "center", padding: "16px 0 20px" }}>
+                    <div style={{ color: "#8B9199", fontSize: 13, textAlign: "center", padding: "16px 0 20px" }}>
                       Nessun backup creato finora.
                     </div>
                   ) : (
@@ -523,27 +523,27 @@ function PowerbuildingApp({ storagePrefix }) {
                         <div key={b.id} style={{ background: "#101114", borderRadius: 14, padding: "14px 15px", marginBottom: 8, border: "none" }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
                             <div>
-                              <div style={{ color: "#ddd", fontSize: 13, fontWeight: 700 }}>
+                              <div style={{ color: "#F2F3F5", fontSize: 13, fontWeight: 700 }}>
                                 {new Date(b.createdAt).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}
                               </div>
-                              <div style={{ color: "#A1A1AA", fontSize: 12, marginTop: 1 }}>
+                              <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 1 }}>
                                 {new Date(b.createdAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} · {formatBackupSize(b.sizeBytes)} · {b.deviceInfo}
                               </div>
-                              {b.label && <div style={{ color: "#CFEF32", fontSize: 12, marginTop: 2 }}>{b.label}</div>}
+                              {b.label && <div style={{ color: "#CFEF32", fontSize: 13, marginTop: 2 }}>{b.label}</div>}
                             </div>
                           </div>
                           <div style={{ display: "flex", gap: 6 }}>
                             <button onClick={() => doShare(b)}
-                              style={{ flex: 1, background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 10, padding: "10px", fontWeight: 600, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+                              style={{ flex: 1, background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 10, padding: "10px", fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
                               Esporta
                             </button>
                             <button onClick={() => restoreFromInternal(b)}
-                              style={{ flex: 1, background: "#1F2126", color: "#CFEF32", border: "none", borderRadius: 10, padding: "10px", fontWeight: 600, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+                              style={{ flex: 1, background: "#1F2126", color: "#CFEF32", border: "none", borderRadius: 10, padding: "10px", fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
                               Ripristina
                             </button>
                             <button onClick={() => doDelete(b.id)}
                               aria-label="Elimina backup"
-                              style={{ background: "#1F2126", color: "#F0625A", border: "none", borderRadius: 10, padding: "9px 12px", fontWeight: 600, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center" }}>
+                              style={{ background: "#1F2126", color: "#F0625A", border: "none", borderRadius: 10, padding: "9px 12px", fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center" }}>
                               <IconTrash size={16} color="#F85149" />
                             </button>
                           </div>
@@ -558,30 +558,30 @@ function PowerbuildingApp({ storagePrefix }) {
                 resetConfirm ? (
                   <div style={{ background: "#101114", borderLeft: "2px solid #F0625A", borderRadius: 14, padding: 18, marginTop: 6 }}>
                     <div style={{ color: "#F85149", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Resettare l'app come profilo nuovo?</div>
-                    <div style={{ color: "#bbb", fontSize: 12, lineHeight: 1.5, marginBottom: 12 }}>
+                    <div style={{ color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, marginBottom: 12 }}>
                       Protocolli, diario, check-in e statistiche verranno azzerati: si parte dal questionario iniziale. I backup salvati qui non vengono toccati.
                     </div>
                     <div style={{ display: "flex", gap: 8 }}>
                       <button onClick={() => { resetAppToFreshProfile(); (window.__pbRemount || (() => window.location.reload()))(); }}
-                        style={{ flex: 1, background: "#F0625A", color: "#0B0C0D", border: "none", borderRadius: 12, padding: "13px", fontWeight: 650, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+                        style={{ flex: 1, background: "#F0625A", color: "#0B0C0D", border: "none", borderRadius: 12, padding: "13px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                         Resetta tutto
                       </button>
                       <button onClick={() => setResetConfirm(false)}
-                        style={{ background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 12, padding: "13px 16px", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+                        style={{ background: "#1F2126", color: "#F2F3F5", border: "none", borderRadius: 12, padding: "13px 16px", fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
                         Annulla
                       </button>
                     </div>
                   </div>
                 ) : (
                   <button onClick={() => setResetConfirm(true)}
-                    style={{ width: "100%", background: "transparent", color: "#F0625A", border: "none", borderRadius: 12, padding: "13px", fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", marginTop: 6 }}>
+                    style={{ width: "100%", background: "transparent", color: "#F0625A", border: "none", borderRadius: 12, padding: "13px", fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit", marginTop: 6 }}>
                     Resetta app come profilo nuovo
                   </button>
                 )
               )}
 
               <button onClick={() => { setShowBackup(false); setSafetyBackupPrompt(null); setRestoreConfirm(null); setBackupMsg(null); setResetConfirm(false); }}
-                style={{ width: "100%", background: "transparent", color: "#9AA0A8", border: "none", borderRadius: 12, padding: "14px", fontWeight: 550, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", marginTop: 6 }}>
+                style={{ width: "100%", background: "transparent", color: "#A3A9B1", border: "none", borderRadius: 12, padding: "14px", fontWeight: 550, fontSize: 13, cursor: "pointer", fontFamily: "inherit", marginTop: 6 }}>
                 Chiudi
               </button>
             </div>

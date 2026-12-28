@@ -5,7 +5,7 @@ import { FAMOUS_WODS } from "./wods.js";
 // Colori per gruppo muscolare — usati in tutto il UI.
 export const GROUP_COLORS = {
   Legs: "#9BCB2E", Chest: "#3FB950", Back: "#58A6FF",
-  Arms: "#F85149", Shoulders: "#F0883E", Core: "#A1A1AA",
+  Arms: "#F85149", Shoulders: "#F0883E", Core: "#A3A9B1",
 };
 
 // Libreria esercizi organizzata per categoria.

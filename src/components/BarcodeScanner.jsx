@@ -11,9 +11,9 @@ import {
 } from "../lib/openFoodFacts.js";
 import { MICRONUTRIENTI } from "../lib/micronutrienti.js";
 
-const LIME = "#CFEF32", C_CARB = "#58A6FF", C_PROT = "#B47FE0", C_GRAS = "#F0883E";
-const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
-const lbl = { fontSize: 10.5, color: "#71717A", marginBottom: 4 };
+const LIME = "#CFEF32", C_CARB = "#2BC4A3", C_PROT = "#5B8DFF", C_GRAS = "#E98B5B";
+const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
+const lbl = { fontSize: 13, color: "#8B9199", marginBottom: 4 };
 
 const FORMATI = ["ean_13", "ean_8", "upc_a", "upc_e"];
 
@@ -99,8 +99,8 @@ export function BarcodeScanner({ onProdotto, onClose }) {
     <div onClick={chiudi} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: 16 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: "#141416", borderRadius: 16, padding: 18, width: "100%", maxWidth: 420, border: "1px solid #3A3A40", boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 14 }}>
-          <span style={{ color: "#fff", fontSize: 16, fontWeight: 800, flex: 1 }}>Scansiona un prodotto</span>
-          <button onClick={chiudi} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#71717A", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
+          <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, flex: 1 }}>Scansiona un prodotto</span>
+          <button onClick={chiudi} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
         </div>
 
         {fase === "camera" && (
@@ -109,11 +109,11 @@ export function BarcodeScanner({ onProdotto, onClose }) {
               <video ref={videoRef} playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               <div style={{ position: "absolute", inset: "24% 12%", border: `2px solid ${LIME}`, borderRadius: 8, pointerEvents: "none" }} />
             </div>
-            <div style={{ fontSize: 11.5, color: "#A1A1AA", textAlign: "center", marginTop: 10 }}>
+            <div style={{ fontSize: 13, color: "#A3A9B1", textAlign: "center", marginTop: 10 }}>
               Inquadra il codice a barre della confezione
             </div>
             <button onClick={() => { stopCamera(); setFase("manuale"); }}
-              style={{ width: "100%", marginTop: 12, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, color: "#A1A1AA", padding: "10px", fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ width: "100%", marginTop: 12, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, color: "#A3A9B1", padding: "10px", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
               Digita il codice a mano
             </button>
           </>
@@ -125,25 +125,25 @@ export function BarcodeScanner({ onProdotto, onClose }) {
             <input value={codice} onChange={e => setCodice(e.target.value.replace(/\D/g, ""))} inputMode="numeric"
               placeholder="8001120000000" autoFocus
               onKeyDown={e => e.key === "Enter" && barcodeValido(codice) && cerca(codice)} style={field} />
-            <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 5 }}>Le 8 o 13 cifre stampate sotto le barre.</div>
+            <div style={{ fontSize: 13, color: "#8B9199", marginTop: 5 }}>Le 8 o 13 cifre stampate sotto le barre.</div>
 
             <button onClick={() => cerca(codice)} disabled={!barcodeValido(codice) || caricando}
-              style={{ width: "100%", marginTop: 12, background: barcodeValido(codice) && !caricando ? LIME : "#222226", color: barcodeValido(codice) && !caricando ? "#1a1a00" : "#555", border: "none", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 13.5, cursor: barcodeValido(codice) && !caricando ? "pointer" : "default", fontFamily: "inherit" }}>
+              style={{ width: "100%", marginTop: 12, background: barcodeValido(codice) && !caricando ? LIME : "#222226", color: barcodeValido(codice) && !caricando ? "#1a1a00" : "#8B9199", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 13, cursor: barcodeValido(codice) && !caricando ? "pointer" : "default", fontFamily: "inherit" }}>
               {caricando ? "Cerco…" : "Cerca prodotto"}
             </button>
 
             {scannerDisponibile() && (
               <button onClick={() => { setErrore(""); setFase("camera"); }}
-                style={{ width: "100%", marginTop: 8, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, color: "#A1A1AA", padding: "10px", fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ width: "100%", marginTop: 8, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, color: "#A3A9B1", padding: "10px", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
                 Usa la fotocamera
               </button>
             )}
           </>
         )}
 
-        {errore && <div style={{ fontSize: 11.5, color: "#F0883E", marginTop: 10, lineHeight: 1.5 }}>{errore}</div>}
+        {errore && <div style={{ fontSize: 13, color: "#F0883E", marginTop: 10, lineHeight: 1.5 }}>{errore}</div>}
 
-        <div style={{ fontSize: 9.5, color: "#5f5e5a", marginTop: 14, borderTop: "1px solid #1f1f22", paddingTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, color: "#8B9199", marginTop: 14, borderTop: "1px solid #1f1f22", paddingTop: 8, lineHeight: 1.5 }}>
           {ATTRIBUZIONE}. Database collaborativo: verifica i valori prima di salvarli.
         </div>
       </div>
@@ -166,31 +166,31 @@ export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
       <div onClick={e => e.stopPropagation()} style={{ background: "#141416", borderRadius: 16, padding: 18, width: "100%", maxWidth: 420, border: "1px solid #3A3A40", boxSizing: "border-box", maxHeight: "88vh", overflowY: "auto" }}>
         <div style={{ display: "flex", alignItems: "flex-start", marginBottom: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, lineHeight: 1.3 }}>{prodotto.nome}</div>
-            <div style={{ fontSize: 11, color: "#71717A", marginTop: 2 }}>
+            <div style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>{prodotto.nome}</div>
+            <div style={{ fontSize: 13, color: "#8B9199", marginTop: 2 }}>
               {[prodotto.marca, prodotto.confezione].filter(Boolean).join(" · ")}
-              {daCache && <span style={{ color: "#2DD4BF" }}> · dalla memoria</span>}
+              {daCache && <span style={{ color: "#A3A9B1" }}> · dalla memoria</span>}
             </div>
           </div>
-          <button onClick={onAnnulla} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#71717A", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
+          <button onClick={onAnnulla} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
         </div>
 
         <div style={lbl}>Quantità (g o ml)</div>
         <CampoNumero value={grammi} onChange={e => setGrammi(e.target.value)} style={field} />
         {prodotto.porzione && (
-          <div style={{ fontSize: 10.5, color: "#5f5e5a", marginTop: 5 }}>Porzione indicata sulla confezione: {prodotto.porzione}</div>
+          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 5 }}>Porzione indicata sulla confezione: {prodotto.porzione}</div>
         )}
 
         <div style={{ background: "#0A0A0B", borderRadius: 12, padding: 12, marginTop: 12, display: "flex", alignItems: "center", gap: 10 }}>
           <div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 30, color: LIME, lineHeight: 1 }}>{val.kcal}</div>
-            <div style={{ fontSize: 9.5, color: "#71717A" }}>kcal</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 34, color: LIME, lineHeight: 1 }}>{val.kcal}</div>
+            <div style={{ fontSize: 13, color: "#8B9199" }}>kcal</div>
           </div>
           <div style={{ display: "flex", gap: 12, marginLeft: "auto", textAlign: "right" }}>
             {[["C", val.carb, C_CARB], ["P", val.prot, C_PROT], ["G", val.gras, C_GRAS]].map(([k, v, c]) => (
               <div key={k}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: c }}>{v}</div>
-                <div style={{ fontSize: 9.5, color: "#71717A" }}>{k}</div>
+                <div style={{ fontSize: 13, color: "#8B9199" }}>{k}</div>
               </div>
             ))}
           </div>
@@ -198,27 +198,27 @@ export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
 
         {microPresenti.length > 0 && (
           <details style={{ marginTop: 12 }}>
-            <summary style={{ fontSize: 11.5, color: "#2DD4BF", cursor: "pointer" }}>
+            <summary style={{ fontSize: 13, color: "#A3A9B1", cursor: "pointer" }}>
               Altri {microPresenti.length} nutrienti presenti nella scheda
             </summary>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "5px 12px", marginTop: 9 }}>
               {microPresenti.map(m => (
-                <div key={m.id} style={{ display: "flex", fontSize: 11, gap: 6 }}>
-                  <span style={{ color: "#A1A1AA", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.label}</span>
-                  <span style={{ color: "#ededed", fontFamily: "var(--font-display)" }}>
-                    {val[m.id]}<span style={{ fontSize: 9, color: "#5f5e5a" }}> {m.unita}</span>
+                <div key={m.id} style={{ display: "flex", fontSize: 13, gap: 6 }}>
+                  <span style={{ color: "#A3A9B1", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.label}</span>
+                  <span style={{ color: "#F2F3F5", fontFamily: "var(--font-display)" }}>
+                    {val[m.id]}<span style={{ fontSize: 13, color: "#8B9199" }}> {m.unita}</span>
                   </span>
                 </div>
               ))}
             </div>
-            <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 7, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 13, color: "#8B9199", marginTop: 7, lineHeight: 1.5 }}>
               Vengono salvati insieme all'alimento e conteggiati nel riepilogo giornaliero.
             </div>
           </details>
         )}
 
         <details style={{ marginTop: 12 }}>
-          <summary style={{ fontSize: 11.5, color: "#71717A", cursor: "pointer" }}>Correggi i valori per 100 g</summary>
+          <summary style={{ fontSize: 13, color: "#8B9199", cursor: "pointer" }}>Correggi i valori per 100 g</summary>
           <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
             {[["Kcal", "kcal"], ["Carb", "carb"], ["Prot", "prot"], ["Gras", "gras"]].map(([label, k]) => (
               <div key={k} style={{ flex: 1 }}>
@@ -227,7 +227,7 @@ export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 10, color: "#5f5e5a", marginTop: 6, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 6, lineHeight: 1.5 }}>
             I dati sono inseriti dagli utenti di Open Food Facts e possono essere incompleti.
           </div>
         </details>
@@ -236,11 +236,11 @@ export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
           nome: prodotto.nome + (prodotto.marca ? ` (${prodotto.marca})` : ""),
           qta: `${grammi} g`, ...val,
         })} disabled={!(Number(grammi) > 0 && val.kcal > 0)}
-          style={{ width: "100%", marginTop: 14, background: Number(grammi) > 0 && val.kcal > 0 ? LIME : "#222226", color: Number(grammi) > 0 && val.kcal > 0 ? "#1a1a00" : "#555", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: Number(grammi) > 0 && val.kcal > 0 ? "pointer" : "default", fontFamily: "inherit" }}>
+          style={{ width: "100%", marginTop: 14, background: Number(grammi) > 0 && val.kcal > 0 ? LIME : "#222226", color: Number(grammi) > 0 && val.kcal > 0 ? "#1a1a00" : "#8B9199", border: "none", borderRadius: 10, padding: "13px", fontWeight: 700, fontSize: 15, cursor: Number(grammi) > 0 && val.kcal > 0 ? "pointer" : "default", fontFamily: "inherit" }}>
           Aggiungi al pasto
         </button>
 
-        <div style={{ fontSize: 9.5, color: "#5f5e5a", marginTop: 10, textAlign: "center" }}>{ATTRIBUZIONE}</div>
+        <div style={{ fontSize: 13, color: "#8B9199", marginTop: 10, textAlign: "center" }}>{ATTRIBUZIONE}</div>
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ function GraficoBilancio({ punti, colore }) {
         <g key={i}>
           <line x1="0" y1={y(v)} x2={W - padR} y2={y(v)} stroke="#232327" strokeWidth="1"
             strokeDasharray={i < 2 ? "3 3" : undefined} />
-          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="10.5" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="12" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
             {r0(v)}
           </text>
         </g>
@@ -61,7 +61,7 @@ function GraficoBilancio({ punti, colore }) {
 
       {punti.filter((_, i) => i % passo === 0).slice(0, 7).map(p => {
         const i = punti.indexOf(p);
-        return <text key={p.key} x={x(i) + larghezza * 0.7} y={H - 4} fontSize="10" fill={T3} textAnchor="middle">
+        return <text key={p.key} x={x(i) + larghezza * 0.7} y={H - 4} fontSize="12" fill={T3} textAnchor="middle">
           {giornoIt(p.key)}
         </text>;
       })}
@@ -138,7 +138,7 @@ export function BilancioTab({ stima, foodLog, target, oggiKey }) {
             <button key={id} onClick={() => setVista(id)}
               style={{
                 flex: 1, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit",
-                padding: "10px 0 12px", fontSize: 14.5, fontWeight: sel ? 650 : 450,
+                padding: "10px 0 12px", fontSize: 15, fontWeight: sel ? 650 : 450,
                 color: sel ? T1 : T3, borderBottom: `2px solid ${sel ? T1 : "transparent"}`,
                 marginBottom: -1, transition: "color 180ms ease-out",
               }}>
@@ -153,7 +153,7 @@ export function BilancioTab({ stima, foodLog, target, oggiKey }) {
         {versoDispendio ? "Scarto medio dal dispendio" : "Scarto medio dall'obiettivo"}
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-        <span style={{ fontSize: 30, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums",
+        <span style={{ fontSize: 34, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums",
           color: scartoMedio == null ? T3 : colore(scartoMedio) }}>
           {scartoMedio == null ? "—" : `${scartoMedio > 0 ? "+" : ""}${scartoMedio}`}
         </span>
@@ -182,7 +182,7 @@ export function BilancioTab({ stima, foodLog, target, oggiKey }) {
       </div>
 
       {/* ── Dati e analisi ────────────────────────────────────────────────── */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
         Dati e analisi
       </div>
 
@@ -194,7 +194,7 @@ export function BilancioTab({ stima, foodLog, target, oggiKey }) {
           <div key={o.n} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0",
             borderTop: i > 0 ? `1px solid ${ui.hairline}` : "none" }}>
             <span style={{ ...typeUi.meta, color: T3, width: 54, flexShrink: 0 }}>{o.n} giorni</span>
-            <span style={{ flex: 1, fontSize: 14, fontWeight: 550, color: o.pronto ? T1 : T3,
+            <span style={{ flex: 1, fontSize: 15, fontWeight: 550, color: o.pronto ? T1 : T3,
               fontVariantNumeric: "tabular-nums" }}>
               {o.pronto ? `${o.scarto > 0 ? "+" : ""}${o.scarto} kcal` : "—"}
             </span>

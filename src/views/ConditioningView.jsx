@@ -7,10 +7,8 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { COND_WORKOUTS, COND_CATEGORIE } from "../data/conditioning.js";
 import { useSwipeOrizzontale, scorriScheda } from "../components/useSwipeOrizzontale.js";
 import { ui, radiusUi, spaceUi, typeUi } from "../lib/tokens.js";
-import { TAB_COLORS, versioni, VersionePicker } from "../components/VersionePicker.jsx";
+import { versioni, VersionePicker } from "../components/VersionePicker.jsx";
 import { WodPanel } from "../components/ConditioningModal.jsx";
-
-const COLORE_WOD = "#D2A8FF";
 
 function VersioneBox({ label, testo, colore }) {
   return (
@@ -52,22 +50,22 @@ function CondCard({ workout, index, accent, onAdd }) {
           {workout.schema && workout.schema.length > 0 && (
             <div style={{ background: ui.inset, borderRadius: radiusUi.chip, padding: "13px 15px", marginBottom: 14 }}>
               {workout.schema.map((r, ri) => (
-                <div key={ri} style={{ fontSize: 13.5, color: ri === 0 ? ui.t1 : ui.t2, lineHeight: 1.7, fontWeight: ri === 0 ? 600 : 400 }}>{testoEn(r)}</div>
+                <div key={ri} style={{ fontSize: 13, color: ri === 0 ? ui.t1 : ui.t2, lineHeight: 1.7, fontWeight: ri === 0 ? 600 : 400 }}>{testoEn(r)}</div>
               ))}
             </div>
           )}
           {workout.corpo.map((p, pi) => (
             <p key={pi} style={{ ...typeUi.body, color: ui.t2, margin: "0 0 11px" }}>{testoEn(p)}</p>
           ))}
-          {workout.base && <VersioneBox label="Versione base" testo={testoEn(workout.base)} colore="#3FB950" />}
-          {workout.avanzata && <VersioneBox label="Versione avanzata" testo={testoEn(workout.avanzata)} colore="#F0883E" />}
-          {workout.alternativa && <VersioneBox label="Versione alternativa" testo={testoEn(workout.alternativa)} colore="#58A6FF" />}
+          {workout.base && <VersioneBox label="Versione base" testo={testoEn(workout.base)} colore={ui.t1} />}
+          {workout.avanzata && <VersioneBox label="Versione avanzata" testo={testoEn(workout.avanzata)} colore={ui.t1} />}
+          {workout.alternativa && <VersioneBox label="Versione alternativa" testo={testoEn(workout.alternativa)} colore={ui.t1} />}
 
           {picking ? (
             <VersionePicker workout={workout} onSelect={(v) => { setPicking(false); onAdd(workout, v); }} onCancel={() => setPicking(false)} />
           ) : (
             <button onClick={handleClickAdd}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, height: 46, background: accent, border: "none", borderRadius: radiusUi.chip, color: "#0B0C0D", fontSize: 14.5, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, height: 46, background: accent, border: "none", borderRadius: radiusUi.chip, color: "#0B0C0D", fontSize: 15, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" }}>
               + Aggiungi al diario
             </button>
           )}
@@ -101,7 +99,7 @@ export function ConditioningView() {
     () => setTab(t => scorriScheda(schede, t, -1)),
     () => setTab(t => scorriScheda(schede, t, +1)),
   );
-  const accent = TAB_COLORS[tab] || COLORE_WOD;
+  const accent = ui.accent;
   const workouts = inWod ? [] : COND_WORKOUTS.filter(w => w.categoria === tab);
 
   return (
@@ -110,13 +108,12 @@ export function ConditioningView() {
       <div style={{ display: "flex", gap: 2, marginBottom: spaceUi.row, overflowX: "auto", background: ui.inset, borderRadius: radiusUi.pill, padding: 3, scrollbarWidth: "none" }}>
         {Object.entries(COND_CATEGORIE).map(([key, meta]) => {
           const active = tab === key;
-          const c = TAB_COLORS[key];
           return (
             <button key={key} onClick={() => setTab(key)}
               style={{
-                padding: "8px 15px", borderRadius: 999, border: "none",
+                padding: "8px 12px", borderRadius: 999, flexGrow: 1, border: "none",
                 background: active ? ui.card2 : "transparent",
-                color: active ? c : ui.t3, fontSize: 12.5, fontWeight: active ? 650 : 500,
+                color: active ? ui.accent : ui.t3, fontSize: 13, fontWeight: active ? 650 : 500,
                 cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0,
                 boxShadow: active ? "0 1px 3px rgba(0,0,0,0.45)" : "none",
                 transition: "background 180ms ease-out, color 180ms ease-out",
@@ -129,9 +126,9 @@ export function ConditioningView() {
             ("che lavoro metabolico faccio oggi?"): sono una scheda come le altre. */}
         <button onClick={() => setTab("wod")}
           style={{
-            padding: "8px 15px", borderRadius: 999, border: "none",
+            padding: "8px 12px", borderRadius: 999, flexGrow: 1, border: "none",
             background: inWod ? ui.card2 : "transparent",
-            color: inWod ? COLORE_WOD : ui.t3, fontSize: 12.5, fontWeight: inWod ? 650 : 500,
+            color: inWod ? ui.accent : ui.t3, fontSize: 13, fontWeight: inWod ? 650 : 500,
             cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0,
             boxShadow: inWod ? "0 1px 3px rgba(0,0,0,0.45)" : "none",
             transition: "background 180ms ease-out, color 180ms ease-out",
@@ -142,7 +139,7 @@ export function ConditioningView() {
 
       {inWod ? <WodPanel /> : (<>
       {/* Category header */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 10 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 10 }}>
         {catMeta.label}
       </div>
       {catMeta.intro && (

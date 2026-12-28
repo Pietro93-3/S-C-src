@@ -30,7 +30,7 @@ export const btnPrimary = {
   borderRadius: 14,
   padding: "16px",
   fontWeight: 700,
-  fontSize: 15.5,
+  fontSize: 15,
   letterSpacing: "-0.01em",
   cursor: "pointer",
   fontFamily: "inherit",
@@ -44,7 +44,7 @@ export const btnGhost = {
   border: "none",
   padding: "13px 0",
   cursor: "pointer",
-  fontSize: 14,
+  fontSize: 15,
   fontWeight: 550,
   fontFamily: "inherit",
 };
@@ -57,7 +57,7 @@ export const inputStyle = {
   borderRadius: 12,
   padding: "12px 13px",
   color: ui.t1,
-  fontSize: 16,
+  fontSize: 15,
   fontFamily: "inherit",
   outline: "none",
 };
@@ -65,7 +65,7 @@ export const inputStyle = {
 // Etichetta sopra un gruppo di controlli. In tondo: il maiuscoletto spaziato a
 // 10 px era il dettaglio che più invecchiava queste schermate.
 export const sectionLabel = {
-  fontSize: 13.5,
+  fontSize: 13,
   color: ui.t2,
   marginBottom: 10,
   fontWeight: 550,
@@ -75,7 +75,7 @@ export const sectionLabel = {
 // Titolo di un passo della procedura ("Cluster esercizi", "Pesi di
 // riferimento"): grande abbastanza da fare da intestazione senza urlare.
 export const titoloPasso = {
-  fontSize: 22,
+  fontSize: 20,
   fontWeight: 700,
   color: ui.t1,
   letterSpacing: "-0.022em",
@@ -84,7 +84,7 @@ export const titoloPasso = {
 
 // Testo esplicativo sotto un titolo di passo.
 export const sottotitoloPasso = {
-  fontSize: 14,
+  fontSize: 15,
   color: ui.t2,
   marginBottom: 20,
   lineHeight: 1.55,

@@ -36,7 +36,7 @@ function BarreDistanza({ iniziale, attuale, colore }) {
         <g key={i}>
           <line x1="0" y1={y(v)} x2={W - padR} y2={y(v)} stroke="#232327" strokeWidth="1"
             strokeDasharray={i === 1 ? "3 3" : undefined} />
-          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="10.5" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x={W - padR + 7} y={y(v) + 3.5} fontSize="12" fill={T3} style={{ fontVariantNumeric: "tabular-nums" }}>
             {r1(v)}
           </text>
         </g>
@@ -44,12 +44,12 @@ function BarreDistanza({ iniziale, attuale, colore }) {
 
       <rect x={(W - padR) * 0.08} y={y(iniziale)} width={larghezza}
         height={Math.max(1, H - padB - y(iniziale))} fill={colore} rx="4" />
-      <text x={(W - padR) * 0.08 + larghezza / 2} y={H - 9} fontSize="11" fill={T3} textAnchor="middle">Giorno 0</text>
+      <text x={(W - padR) * 0.08 + larghezza / 2} y={H - 9} fontSize="12" fill={T3} textAnchor="middle">Giorno 0</text>
 
       <rect x={(W - padR) * 0.55} y={y(attuale)} width={larghezza}
         height={Math.max(1, H - padB - y(attuale))}
         fill={avvicinato ? colore : "rgba(255,255,255,.16)"} opacity={avvicinato ? 0.45 : 1} rx="4" />
-      <text x={(W - padR) * 0.55 + larghezza / 2} y={H - 9} fontSize="11" fill={T3} textAnchor="middle">Adesso</text>
+      <text x={(W - padR) * 0.55 + larghezza / 2} y={H - 9} fontSize="12" fill={T3} textAnchor="middle">Adesso</text>
     </svg>
   );
 }
@@ -64,7 +64,7 @@ function CardDato({ valore, unita, titolo, testo }) {
         <div style={{ ...typeUi.meta, color: T3, marginTop: 3 }}>{unita}</div>
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ ...typeUi.section, color: T1, fontSize: 14.5 }}>{titolo}</div>
+        <div style={{ ...typeUi.section, color: T1, fontSize: 15 }}>{titolo}</div>
         <div style={{ ...typeUi.meta, color: T3, marginTop: 6, lineHeight: 1.55 }}>{testo}</div>
       </div>
     </div>
@@ -88,7 +88,7 @@ export function ObiettivoProgressoTab({ stima, bwLog, pesoObiettivo, dataInizio,
         </div>
         <button onClick={() => onVai("obiettivi")}
           style={{ background: ui.accent, color: "#0B0C0D", border: "none", borderRadius: radiusUi.chip,
-            padding: "12px 20px", fontWeight: 650, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+            padding: "12px 20px", fontWeight: 650, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
           Imposta il peso obiettivo
         </button>
       </div>
@@ -141,7 +141,7 @@ export function ObiettivoProgressoTab({ stima, bwLog, pesoObiettivo, dataInizio,
             <button key={id} onClick={() => setVista(id)}
               style={{
                 flex: 1, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit",
-                padding: "10px 0 12px", fontSize: 14.5, fontWeight: sel ? 650 : 450,
+                padding: "10px 0 12px", fontSize: 15, fontWeight: sel ? 650 : 450,
                 color: sel ? T1 : T3, borderBottom: `2px solid ${sel ? T1 : "transparent"}`,
                 marginBottom: -1, transition: "color 180ms ease-out",
               }}>
@@ -154,7 +154,7 @@ export function ObiettivoProgressoTab({ stima, bwLog, pesoObiettivo, dataInizio,
       {/* ── Distanza ──────────────────────────────────────────────────────── */}
       <div style={{ ...typeUi.meta, color: T3 }}>Distanza</div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-        <span style={{ fontSize: 30, fontWeight: 650, color: T1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: 34, fontWeight: 650, color: T1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>
           {r1(distanzaAttuale)}
         </span>
         <span style={{ ...typeUi.meta, color: T3 }}>kg</span>
@@ -193,7 +193,7 @@ export function ObiettivoProgressoTab({ stima, bwLog, pesoObiettivo, dataInizio,
       </div>
 
       {/* ── Dati ──────────────────────────────────────────────────────────── */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
         Dati e analisi
       </div>
 

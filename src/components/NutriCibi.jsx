@@ -7,15 +7,15 @@ import { useState } from "react";
 import { IconPlus, IconClose } from "./icons.jsx";
 import { totaliVoci, r0, r1 } from "../lib/nutrizione.js";
 
-const LIME = "#CFEF32", C_CARB = "#58A6FF", C_PROT = "#B47FE0", C_GRAS = "#F0883E";
+const LIME = "#CFEF32", C_CARB = "#2BC4A3", C_PROT = "#5B8DFF", C_GRAS = "#E98B5B";
 const card = { background: "#141416", border: "1px solid #2A2A2E", borderRadius: 14 };
-const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 16, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
-const lbl = { fontSize: 12, color: "#71717A", marginBottom: 4 };
-const btnPrim = (attivo) => ({ width: "100%", background: attivo ? LIME : "#222226", color: attivo ? "#1a1a00" : "#555", border: "none", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 13.5, cursor: attivo ? "pointer" : "default", fontFamily: "inherit" });
+const field = { background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "9px 10px", fontFamily: "inherit", boxSizing: "border-box", width: "100%" };
+const lbl = { fontSize: 13, color: "#8B9199", marginBottom: 4 };
+const btnPrim = (attivo) => ({ width: "100%", background: attivo ? LIME : "#222226", color: attivo ? "#1a1a00" : "#8B9199", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 13, cursor: attivo ? "pointer" : "default", fontFamily: "inherit" });
 
 function Macro({ v }) {
   return (
-    <span style={{ fontSize: 11.5, color: "#5f5e5a" }}>
+    <span style={{ fontSize: 13, color: "#8B9199" }}>
       C <span style={{ color: C_CARB }}>{r1(v.carb)}</span> · P <span style={{ color: C_PROT }}>{r1(v.prot)}</span> · G <span style={{ color: C_GRAS }}>{r1(v.gras)}</span>
     </span>
   );
@@ -43,8 +43,8 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "90vh", overflowY: "auto", boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 14 }}>
-          <span style={{ color: "#fff", fontSize: 16, fontWeight: 800, flex: 1 }}>{iniziale ? "Modifica ricetta" : "Nuova ricetta"}</span>
-          <button onClick={onClose} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#71717A", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
+          <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, flex: 1 }}>{iniziale ? "Modifica ricetta" : "Nuova ricetta"}</span>
+          <button onClick={onClose} aria-label="Chiudi" style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 0, display: "flex" }}><IconClose size={20} /></button>
         </div>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
@@ -60,11 +60,11 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
             {ing.map((i, idx) => (
               <div key={idx} style={{ display: "flex", alignItems: "center", padding: "8px 11px", borderBottom: idx < ing.length - 1 ? "1px solid #1a1a1d" : "none" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, color: "#ededed" }}>{i.nome}</div>
-                  <div>{i.qta ? <span style={{ fontSize: 11.5, color: "#5f5e5a" }}>{i.qta} · </span> : null}<Macro v={i} /></div>
+                  <div style={{ fontSize: 13, color: "#F2F3F5" }}>{i.nome}</div>
+                  <div>{i.qta ? <span style={{ fontSize: 13, color: "#8B9199" }}>{i.qta} · </span> : null}<Macro v={i} /></div>
                 </div>
-                <span style={{ fontFamily: "var(--font-display)", fontSize: 14, color: "#e8e8e8", marginRight: 8 }}>{r0(i.kcal)}</span>
-                <button onClick={() => rimuoviIng(idx)} aria-label="Rimuovi" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>×</button>
+                <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: "#F2F3F5", marginRight: 8 }}>{r0(i.kcal)}</span>
+                <button onClick={() => rimuoviIng(idx)} aria-label="Rimuovi" style={{ background: "transparent", border: "none", color: "#F85149", fontSize: 15, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>×</button>
               </div>
             ))}
           </div>
@@ -74,7 +74,7 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
         {myFoods.length > 0 && (
           <>
             <button onClick={() => setMostraLibreria(v => !v)}
-              style={{ width: "100%", marginBottom: 10, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, color: "#A1A1AA", padding: "9px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ width: "100%", marginBottom: 10, background: "transparent", border: "1px solid #3A3A40", borderRadius: 10, color: "#A3A9B1", padding: "9px", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
               {mostraLibreria ? "Nascondi i miei alimenti" : "Aggiungi dai miei alimenti"}
             </button>
             {mostraLibreria && (
@@ -83,10 +83,10 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
                   <button key={mf.id} onClick={() => aggiungiIng({ nome: mf.nome, qta: mf.qta, kcal: mf.kcal, carb: mf.carb, prot: mf.prot, gras: mf.gras })}
                     style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, padding: "8px 11px", background: "transparent", border: "none", borderBottom: "1px solid #1a1a1d", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12.5, color: "#ededed" }}>{mf.nome}</div>
-                      <div style={{ fontSize: 11.5, color: "#5f5e5a" }}>{mf.qta}</div>
+                      <div style={{ fontSize: 13, color: "#F2F3F5" }}>{mf.nome}</div>
+                      <div style={{ fontSize: 13, color: "#8B9199" }}>{mf.qta}</div>
                     </div>
-                    <span style={{ fontFamily: "var(--font-display)", fontSize: 14, color: LIME }}>{r0(mf.kcal)}</span>
+                    <span style={{ fontFamily: "var(--font-display)", fontSize: 15, color: LIME }}>{r0(mf.kcal)}</span>
                     <IconPlus size={14} />
                   </button>
                 ))}
@@ -108,7 +108,7 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
         </div>
         <button onClick={() => ingValido && aggiungiIng({ ...nuovo, kcal: Number(nuovo.kcal) || 0, carb: Number(nuovo.carb) || 0, prot: Number(nuovo.prot) || 0, gras: Number(nuovo.gras) || 0 })}
           disabled={!ingValido}
-          style={{ width: "100%", marginBottom: 14, background: "transparent", border: `1px solid ${ingValido ? LIME : "#2A2A2E"}`, borderRadius: 10, color: ingValido ? LIME : "#555", padding: "9px", fontSize: 12.5, fontWeight: 700, cursor: ingValido ? "pointer" : "default", fontFamily: "inherit" }}>
+          style={{ width: "100%", marginBottom: 14, background: "transparent", border: `1px solid ${ingValido ? LIME : "#2A2A2E"}`, borderRadius: 10, color: ingValido ? LIME : "#8B9199", padding: "9px", fontSize: 13, fontWeight: 700, cursor: ingValido ? "pointer" : "default", fontFamily: "inherit" }}>
           Aggiungi alla ricetta
         </button>
 
@@ -117,11 +117,11 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onClose }) {
           <div style={{ background: "#0A0A0B", borderRadius: 12, padding: 12, marginBottom: 14, display: "flex", alignItems: "center" }}>
             <div>
               <div style={{ fontFamily: "var(--font-display)", fontSize: 26, color: LIME, lineHeight: 1 }}>{perPorzione.kcal}</div>
-              <div style={{ fontSize: 11.5, color: "#71717A" }}>kcal per porzione</div>
+              <div style={{ fontSize: 13, color: "#8B9199" }}>kcal per porzione</div>
             </div>
             <div style={{ marginLeft: "auto", textAlign: "right" }}>
               <Macro v={perPorzione} />
-              <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 3 }}>totale {r0(tot.kcal)} kcal · {nP} porzioni</div>
+              <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>totale {r0(tot.kcal)} kcal · {nP} porzioni</div>
             </div>
           </div>
         )}

@@ -12,7 +12,7 @@ import { useAggiungiCircuito } from "../components/useAggiungiCircuito.js";
 import { cardioIconMap } from "../components/icons.jsx";
 import { versioni, VersionePicker } from "../components/VersionePicker.jsx";
 
-const COLORE_AEROBICA = "#2DD4BF";
+const COLORE_AEROBICA = "#CFEF32";
 
 const GROUP_LABELS = { Legs: "Gambe", Chest: "Petto", Back: "Schiena", Shoulders: "Spalle", Arms: "Braccia", Core: "Addome" };
 const GROUP_OPTIONS = ["Legs", "Chest", "Back", "Shoulders", "Arms", "Core"];
@@ -38,10 +38,10 @@ function ExerciseRow({ name, group, onRemove, selezione, scelto, onTocca }) {
             width: 19, height: 19, borderRadius: selezione === "multi" ? 5 : "50%", flexShrink: 0, marginRight: 10,
             border: `1.5px solid ${scelto ? "#CFEF32" : "#3A3A40"}`, background: scelto ? "#CFEF32" : "transparent",
             display: "flex", alignItems: "center", justifyContent: "center",
-            color: "#1a1a00", fontSize: 13, fontWeight: 900, lineHeight: 1,
+            color: "#1a1a00", fontSize: 13, fontWeight: 700, lineHeight: 1,
           }}>{scelto ? "✓" : ""}</span>
           <DOT group={group} />
-          <span style={{ flex: 1, fontSize: 14, color: scelto ? "#fff" : "#ddd", minWidth: 0 }}>{nomeEn(name)}</span>
+          <span style={{ flex: 1, fontSize: 15, color: scelto ? "#F2F3F5" : "#F2F3F5", minWidth: 0 }}>{nomeEn(name)}</span>
         </button>
         {onRemove && (
           conferm
@@ -58,7 +58,7 @@ function ExerciseRow({ name, group, onRemove, selezione, scelto, onTocca }) {
   return (
     <div style={{ display: "flex", alignItems: "center", padding: "9px 0", borderBottom: "1px solid #1C1C1F" }}>
       <DOT group={group} />
-      <span style={{ flex: 1, fontSize: 13, color: "#ddd" }}>{nomeEn(name)}</span>
+      <span style={{ flex: 1, fontSize: 13, color: "#F2F3F5" }}>{nomeEn(name)}</span>
       {onRemove && (
         conferm
           ? <>
@@ -71,8 +71,8 @@ function ExerciseRow({ name, group, onRemove, selezione, scelto, onTocca }) {
   );
 }
 
-const BTN_RED   = { background: "#F85149", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 700, padding: "4px 10px", cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
-const BTN_GHOST = { background: "transparent", color: "#71717A", border: "1px solid #3A3A40", borderRadius: 6, fontSize: 11, fontWeight: 700, padding: "4px 10px", cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
+const BTN_RED   = { background: "#F85149", color: "#F2F3F5", border: "none", borderRadius: 6, fontSize: 13, fontWeight: 700, padding: "4px 10px", cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
+const BTN_GHOST = { background: "transparent", color: "#8B9199", border: "1px solid #3A3A40", borderRadius: 6, fontSize: 13, fontWeight: 700, padding: "4px 10px", cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
 
 function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
   const [nome, setNome] = useState("");
@@ -89,7 +89,7 @@ function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
 
   return (
     <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 12, padding: "14px 14px", marginBottom: 16 }}>
-      <div style={{ fontSize: 11, fontWeight: 800, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>I tuoi esercizi</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>I tuoi esercizi</div>
 
       {/* Form aggiunta */}
       <div style={{ display: "flex", gap: 6, marginBottom: custom.length ? 12 : 0 }}>
@@ -99,17 +99,17 @@ function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
           onChange={e => setNome(e.target.value)}
           onKeyDown={e => e.key === "Enter" && handleAdd()}
           placeholder="Nome esercizio…"
-          style={{ flex: 1, minWidth: 0, background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 13, padding: "8px 10px", fontFamily: "inherit" }}
+          style={{ flex: 1, minWidth: 0, background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 13, padding: "8px 10px", fontFamily: "inherit" }}
         />
         <select
           value={gruppo}
           onChange={e => setGruppo(e.target.value)}
-          style={{ maxWidth: 96, flexShrink: 0, background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#aaa", fontSize: 12, padding: "8px 8px", fontFamily: "inherit", cursor: "pointer" }}
+          style={{ maxWidth: 96, flexShrink: 0, background: "#0A0A0B", border: "1px solid #3A3A40", borderRadius: 8, color: "#A3A9B1", fontSize: 13, padding: "8px 8px", fontFamily: "inherit", cursor: "pointer" }}
         >
           {GROUP_OPTIONS.map(g => <option key={g} value={g}>{GROUP_LABELS[g]}</option>)}
         </select>
         <button onClick={handleAdd}
-          style={{ background: "#CFEF32", color: "#242428", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 800, padding: "8px 14px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
+          style={{ background: "#CFEF32", color: "#242428", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, padding: "8px 14px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
           +
         </button>
       </div>
@@ -117,7 +117,7 @@ function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
       {custom.length > 0
         ? custom.map(e => <ExerciseRow key={e.name} name={e.name} group={e.group} onRemove={() => onRemove(e.name)}
             selezione={selezione} scelto={scelti?.includes(e.name)} onTocca={onTocca} />)
-        : <div style={{ fontSize: 12, color: "#3A3A40", paddingTop: 4 }}>Nessun esercizio aggiunto. Scrivine uno sopra e premi +.</div>
+        : <div style={{ fontSize: 13, color: "#8B9199", paddingTop: 4 }}>Nessun esercizio aggiunto. Scrivine uno sopra e premi +.</div>
       }
     </div>
   );
@@ -127,7 +127,7 @@ function CategorySection({ cat, items, selezione, scelti, onTocca }) {
   if (!items.length) return null;
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 4, paddingBottom: 4, borderBottom: "1px solid #1C1C1F" }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 4, paddingBottom: 4, borderBottom: "1px solid #1C1C1F" }}>
         {cat}
       </div>
       {items.map(name => (
@@ -166,8 +166,8 @@ function RigaCbi({ cbi, onScegli }) {
         style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "8px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
         {Ic ? <Ic size={18} color={COLORE_AEROBICA} /> : null}
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 15, color: "#eee" }}>{cbi.nome}</span>
-          <span style={{ display: "block", fontSize: 12.5, color: "#9AA0A8", marginTop: 2 }}>{cbi.sotto}</span>
+          <span style={{ display: "block", fontSize: 15, color: "#F2F3F5" }}>{cbi.nome}</span>
+          <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginTop: 2 }}>{cbi.sotto}</span>
         </span>
       </button>
       {sceglie && (
@@ -179,7 +179,7 @@ function RigaCbi({ cbi, onScegli }) {
   );
 }
 
-const titoloLista = { fontSize: 13, fontWeight: 600, color: "#9AA0A8", margin: "6px 0 4px" };
+const titoloLista = { fontSize: 13, fontWeight: 600, color: "#A3A9B1", margin: "6px 0 4px" };
 
 function ListaAerobica({ onScegli, onCbi }) {
   return (
@@ -197,8 +197,8 @@ function ListaAerobica({ onScegli, onCbi }) {
           <button key={t.id} onClick={() => onScegli(t.id)}
             style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 0", background: "transparent", border: "none", borderBottom: "1px solid #1C1C1F", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
             {Ic ? <Ic size={17} color={COLORE_AEROBICA} /> : null}
-            <span style={{ flex: 1, fontSize: 14, color: "#ddd" }}>{t.label}</span>
-            <span style={{ fontSize: 11.5, color: "#5f5e5a" }}>durata{t.hasDist ? " · distanza" : ""}</span>
+            <span style={{ flex: 1, fontSize: 15, color: "#F2F3F5" }}>{t.label}</span>
+            <span style={{ fontSize: 13, color: "#8B9199" }}>durata{t.hasDist ? " · distanza" : ""}</span>
           </button>
         );
       })}
@@ -259,15 +259,15 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   return (
     <div style={{ padding: "16px 0 32px" }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 4 }}>
-        <div style={{ fontFamily: "var(--font-display)", fontSize: 23, fontWeight: 600, letterSpacing: 0.3, color: "#CFEF32", flex: 1 }}>Esercizi</div>
+        <div style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 600, letterSpacing: 0.3, color: "#CFEF32", flex: 1 }}>Esercizi</div>
         {inSelezione && (
           <button onClick={onChiudi} aria-label="Chiudi"
-            style={{ background: "transparent", border: "1px solid #3A3A40", borderRadius: 8, color: "#A1A1AA", fontSize: 12, padding: "5px 11px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
+            style={{ background: "transparent", border: "1px solid #3A3A40", borderRadius: 8, color: "#A3A9B1", fontSize: 13, padding: "5px 11px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
             Annulla
           </button>
         )}
       </div>
-      <div style={{ fontSize: 12.5, color: "#A1A1AA", lineHeight: 1.5, marginBottom: 16 }}>
+      <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginBottom: 16 }}>
         {selezione === "multi"
           ? (soloPesi ? "Tocca gli esercizi della seduta: puoi sceglierne quanti vuoi." : "Tocca gli esercizi da aggiungere al diario: puoi sceglierne quanti vuoi.")
           : selezione === "singola"
@@ -277,16 +277,16 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
 
       {/* Cerca — globale, sopra le tab */}
       <div style={{ position: "relative", marginBottom: 14 }}>
-        <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#71717A", fontSize: 14, pointerEvents: "none" }}>⌕</span>
+        <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#8B9199", fontSize: 15, pointerEvents: "none" }}>⌕</span>
         <input
           value={q}
           onChange={e => setQ(e.target.value)}
           placeholder="Cerca in tutta la libreria…"
-          style={{ width: "100%", background: "#141416", border: "1px solid #2A2A2E", borderRadius: 10, color: "#fff", fontSize: 16, padding: "10px 12px 10px 32px", fontFamily: "inherit", boxSizing: "border-box" }}
+          style={{ width: "100%", background: "#141416", border: "1px solid #2A2A2E", borderRadius: 10, color: "#F2F3F5", fontSize: 15, padding: "10px 12px 10px 32px", fontFamily: "inherit", boxSizing: "border-box" }}
         />
         {q && (
           <button onClick={() => setQ("")}
-            style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "transparent", border: "none", color: "#71717A", fontSize: 16, cursor: "pointer", padding: 0, lineHeight: 1 }}>
+            style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "transparent", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: 0, lineHeight: 1 }}>
             ✕
           </button>
         )}
@@ -299,7 +299,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
             const sel = tabEff === t.id;
             return (
               <button key={t.id} onClick={() => cambiaTab(t.id)}
-                style={{ flex: "1 1 auto", padding: "8px 10px", borderRadius: 20, border: `1.5px solid ${sel ? t.colore : "#2A2A2E"}`, background: sel ? `${t.colore}1F` : "transparent", color: sel ? t.colore : "#71717A", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                style={{ flex: "1 1 auto", padding: "8px 10px", borderRadius: 20, border: `1.5px solid ${sel ? t.colore : "#2A2A2E"}`, background: sel ? `${t.colore}1F` : "transparent", color: sel ? t.colore : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
                 {t.label}
               </button>
             );
@@ -310,7 +310,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
       {/* Ricerca globale: risultati su tutta la libreria */}
       {ql ? (
         <>
-          <div style={{ fontSize: 11.5, color: "#71717A", marginBottom: 10 }}>
+          <div style={{ fontSize: 13, color: "#8B9199", marginBottom: 10 }}>
             {totalVisible} {totalVisible === 1 ? "risultato" : "risultati"}
           </div>
           {cbiTrovati.map(c => <RigaCbi key={c.id} cbi={c} onScegli={scegliCbi} />)}
@@ -341,7 +341,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
           <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, background: "#0A0A0B", borderTop: "1px solid #2A2A2E", padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))" }}>
             <div style={{ maxWidth: 480, margin: "0 auto" }}>
               <button onClick={() => scelti.length && onConferma?.(scelti)} disabled={!scelti.length}
-                style={{ width: "100%", background: scelti.length ? "#CFEF32" : "#222226", color: scelti.length ? "#1a1a00" : "#555", border: "none", borderRadius: 10, padding: "13px", fontWeight: 800, fontSize: 14, cursor: scelti.length ? "pointer" : "default", fontFamily: "inherit" }}>
+                style={{ width: "100%", background: scelti.length ? "#CFEF32" : "#222226", color: scelti.length ? "#1a1a00" : "#8B9199", border: "none", borderRadius: 10, padding: "13px", fontWeight: 700, fontSize: 15, cursor: scelti.length ? "pointer" : "default", fontFamily: "inherit" }}>
                 {scelti.length === 0 ? "Seleziona gli esercizi"
                   : scelti.length === 1 ? "Aggiungi 1 esercizio"
                   : `Aggiungi ${scelti.length} esercizi`}

@@ -15,7 +15,7 @@ const volte = n => `${n} ${n === 1 ? "volta" : "volte"}`;
 
 function Riga({ label, centro, valore, colore }) {
   return (
-    <div style={{ minHeight: 50, display: "flex", alignItems: "center", gap: 10, borderTop: `1px solid ${ui.hairline}`, fontSize: 16 }}>
+    <div style={{ minHeight: 50, display: "flex", alignItems: "center", gap: 10, borderTop: `1px solid ${ui.hairline}`, fontSize: 15 }}>
       <span style={{ flex: 1, color: ui.t1 }}>{label}</span>
       {centro && <span style={{ fontSize: 15, color: ui.t2 }}>{centro}</span>}
       <span style={{ minWidth: 76, textAlign: "right", fontWeight: 600, color: colore || ui.t1, fontVariantNumeric: "tabular-nums" }}>{valore}</span>
@@ -74,7 +74,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
   const attivita = Object.entries(r.perTipo).sort((a, b) => b[1].minuti - a[1].minuti);
   return (
     <>
-      <h1 style={{ margin: 0, fontSize: 25, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
         {!r.sessioni ? "Nessun cardio nelle ultime 4 settimane" : fatti >= minimo ? "Fai abbastanza cardio" : `Ti mancano ${minimo - fatti} minuti a settimana`}
       </h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>
@@ -86,13 +86,13 @@ export function ProgCardio({ sessArr, sessions, cardioLog, oggi }) {
       {sett.some(s => s.minuti > 0) && (
         <>
           <h2 style={{ ...titolo, margin: "28px 0 14px" }}>Minuti per settimana, tutti</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 1fr))", gap: 8, alignItems: "end", textAlign: "center", fontSize: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 1fr))", gap: 8, alignItems: "end", textAlign: "center", fontSize: 15 }}>
             {sett.map((s, i) => {
               const ora = i === sett.length - 1;
               return <div key={s.fine} style={{ color: ora ? ui.t1 : ui.t2, fontWeight: ora ? 700 : 400 }}>{s.minuti}<div style={{ marginTop: 6, height: Math.max(3, s.minuti / max * 104), borderRadius: 6, background: ora ? ui.accent : "#4E5A17" }} /></div>;
             })}
           </div>
-          <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontSize: 14, color: ui.t2 }}><span>8 settimane fa</span><span>questa</span></div>
+          <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}><span>8 settimane fa</span><span>questa</span></div>
         </>
       )}
       {attivita.length > 0 && (

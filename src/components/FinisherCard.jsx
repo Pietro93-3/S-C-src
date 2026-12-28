@@ -8,7 +8,7 @@ import { leggiFinisher, giriMostrati, doseNelGiro, doseVariabile, totaliFinisher
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { testoEn } from "../lib/nomiEsercizi.js";
 
-const TONO = "#2B2412", TENUE = "#B9B09A", SCURO = "#1A1404";
+const TONO = "#23260F", TENUE = "#A3A9B1", SCURO = "#1A1A00";
 
 export function StrisciaFinisher() {
   return (
@@ -28,7 +28,7 @@ function Dose({ e, corretta, onCorreggi }) {
   if (doseVariabile(e)) {
     const d = e.dosi.filter(x => x > 0);
     const testo = e.finale ? conUnita(d[0], e.tipo) : `${d[0]}→${d.at(-1) === d[0] ? Math.max(...d) : d.at(-1)}${e.tipo === "sec" ? '"' : ""}`;
-    return <span style={{ minWidth: 64, textAlign: "center", fontSize: 14, color: TENUE, ...tabularNums }}>{testo}{lato}</span>;
+    return <span style={{ minWidth: 64, textAlign: "center", fontSize: 15, color: TENUE, ...tabularNums }}>{testo}{lato}</span>;
   }
   if (modifica != null) {
     const salva = () => {
@@ -40,14 +40,14 @@ function Dose({ e, corretta, onCorreggi }) {
       <input autoFocus type="number" inputMode="numeric" min={1} aria-label={`Dose di ${nome}`} value={modifica}
         onFocus={ev => ev.target.select()} onChange={ev => setModifica(ev.target.value)} onBlur={salva}
         onKeyDown={ev => { if (ev.key === "Enter") ev.currentTarget.blur(); }}
-        style={{ width: 64, height: 40, boxSizing: "border-box", borderRadius: 10, border: `1.5px solid ${FINISHER_COLORE}`, background: TONO, color: ui.t1, fontSize: 16, fontWeight: 600, textAlign: "center", fontFamily: "inherit" }} />
+        style={{ width: 64, height: 40, boxSizing: "border-box", borderRadius: 10, border: `1.5px solid ${FINISHER_COLORE}`, background: TONO, color: ui.t1, fontSize: 15, fontWeight: 600, textAlign: "center", fontFamily: "inherit" }} />
     );
   }
   const val = corretta ?? e.dosi[0];
   return (
     <button onClick={() => setModifica(String(val ?? ""))} aria-label={`Correggi ${nome}`}
-      style={{ minWidth: 64, height: 40, padding: "0 8px", border: "none", borderRadius: 10, background: TONO, color: corretta != null ? FINISHER_COLORE : ui.t1, fontFamily: font.displayFamily, fontSize: 16, fontWeight: 600, cursor: "pointer", ...tabularNums }}>
-      {conUnita(val, e.tipo)}{lato && <span style={{ fontSize: 12, fontWeight: 500, color: TENUE }}>{lato}</span>}
+      style={{ minWidth: 64, height: 40, padding: "0 8px", border: "none", borderRadius: 10, background: TONO, color: corretta != null ? FINISHER_COLORE : ui.t1, fontFamily: font.displayFamily, fontSize: 15, fontWeight: 600, cursor: "pointer", ...tabularNums }}>
+      {conUnita(val, e.tipo)}{lato && <span style={{ fontSize: 13, fontWeight: 500, color: TENUE }}>{lato}</span>}
     </button>
   );
 }
@@ -79,7 +79,7 @@ export function FinisherCard({ ex, onSalva, onTimer, onSostituisci, children }) 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
         <span style={{ fontSize: 13, color: TENUE }}>{previsti}</span>
         <button onClick={onTimer}
-          style={{ minHeight: TAP_MIN, padding: "0 14px", border: "none", borderRadius: 14, background: TONO, color: FINISHER_COLORE, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
+          style={{ minHeight: TAP_MIN, padding: "0 14px", border: "none", borderRadius: 14, background: TONO, color: FINISHER_COLORE, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>
           Cronometro
         </button>
       </div>
@@ -99,7 +99,7 @@ export function FinisherCard({ ex, onSalva, onTimer, onSostituisci, children }) 
         })}
         {allungabile && (
           <button aria-label="Aggiungi un giro" onClick={() => onSalva({ ...fin, tot: caselle + 1 })}
-            style={{ height: 48, border: "1px dashed #6B5A2A", borderRadius: 14, background: "transparent", color: TENUE, fontSize: 21, cursor: "pointer", padding: 0, fontFamily: "inherit" }}>+</button>
+            style={{ height: 48, border: "1px dashed #59661F", borderRadius: 14, background: "transparent", color: TENUE, fontSize: 20, cursor: "pointer", padding: 0, fontFamily: "inherit" }}>+</button>
         )}
       </div>
 
@@ -107,16 +107,16 @@ export function FinisherCard({ ex, onSalva, onTimer, onSostituisci, children }) 
         const somma = Array.from({ length: fatti }, (_, g) => doseNelGiro(e, g, fin.dosi?.[i]) || 0).reduce((a, b) => a + b, 0);
         return (
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 50, borderTop: `1px solid ${TONO}` }}>
-            <span style={{ flex: 1, minWidth: 0, fontSize: 14.5, color: ui.t1 }}>{testoEn(e.nome)}</span>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: ui.t1 }}>{testoEn(e.nome)}</span>
             <Dose e={e} corretta={fin.dosi?.[i]} onCorreggi={n => correggi(i, n)} />
             <span style={{ width: 58, textAlign: "right", fontSize: 13, color: TENUE, ...tabularNums }}>{somma ? `${conUnita(somma, e.tipo)} tot` : "—"}</span>
           </div>
         );
       })}
 
-      <div style={{ background: "#0F0D07", borderRadius: 14, padding: "11px 14px", marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+      <div style={{ background: "#0C0D0F", borderRadius: 14, padding: "11px 14px", marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
         <span style={{ fontSize: 13, color: TENUE }}>Nei progressi</span>
-        <span style={{ fontSize: 14, fontWeight: 700, color: fatti ? FINISHER_COLORE : TENUE, textAlign: "right", ...tabularNums }}>{fatti ? riepilogo : "segna i giri fatti"}</span>
+        <span style={{ fontSize: 15, fontWeight: 700, color: fatti ? FINISHER_COLORE : TENUE, textAlign: "right", ...tabularNums }}>{fatti ? riepilogo : "segna i giri fatti"}</span>
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>

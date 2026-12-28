@@ -30,10 +30,10 @@ function PesoDaRaggiungere({ target, pesoOra, onCambia }) {
             onFocus={e => e.target.select()} onChange={e => setBozza(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
             onBlur={() => { if (bozza != null) scrivi(Number(bozza)); setBozza(null); }}
-            style={{ width: 110, background: "transparent", border: "none", textAlign: "right", color: ui.t1, fontSize: 42, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", fontFamily: "inherit", padding: 0 }} />
-          <span style={{ fontSize: 19, fontWeight: 500, color: ui.t2, marginLeft: 6, width: 40, textAlign: "left" }}>kg</span>
+            style={{ width: 110, background: "transparent", border: "none", textAlign: "right", color: ui.t1, fontSize: 34, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", fontFamily: "inherit", padding: 0 }} />
+          <span style={{ fontSize: 20, fontWeight: 500, color: ui.t2, marginLeft: 6, width: 40, textAlign: "left" }}>kg</span>
         </div>
-        <div style={{ marginTop: 6, fontSize: 14, color: ui.t2 }}>
+        <div style={{ marginTop: 6, fontSize: 15, color: ui.t2 }}>
           {Math.abs(diff) < 0.5 ? "come adesso" : `${virgola(Math.abs(diff))} kg in ${diff < 0 ? "meno" : "più"} di oggi`}
         </div>
       </div>
@@ -60,7 +60,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
     return interna("Calorie e macro", (
       <>
         <label><span style={lbl}>Calorie al giorno</span>
-          <CampoNumero value={g.kcal || ""} onChange={e => setG({ kcal: Number(e.target.value) || 0 })} style={{ ...field, fontSize: 28, fontWeight: 700 }} /></label>
+          <CampoNumero value={g.kcal || ""} onChange={e => setG({ kcal: Number(e.target.value) || 0 })} style={{ ...field, fontSize: 26, fontWeight: 700 }} /></label>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, marginTop: 16 }}>
           {MACRO.map(([k, nome]) => (
             <label key={k}><span style={lbl}>{nome}</span>
@@ -96,7 +96,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
   if (pagina === "allenamento") return interna("Giorni di allenamento", (
     <>
       <label><span style={lbl}>Calorie in più</span>
-        <CampoNumero value={g.bonusAllenamento || ""} placeholder="0" onChange={e => setG({ bonusAllenamento: Number(e.target.value) || 0 })} style={{ ...field, fontSize: 28, fontWeight: 700 }} /></label>
+        <CampoNumero value={g.bonusAllenamento || ""} placeholder="0" onChange={e => setG({ bonusAllenamento: Number(e.target.value) || 0 })} style={{ ...field, fontSize: 26, fontWeight: 700 }} /></label>
       <p style={{ ...testo, marginTop: 12 }}>Si aggiungono solo nei giorni con un allenamento in diario. Anche i macro salgono in proporzione.</p>
     </>
   ));
@@ -145,11 +145,11 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
         {g.kcal > 0 ? (
           <>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span style={{ fontSize: 32, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{g.kcal} <span style={{ fontSize: 15.5, fontWeight: 500, letterSpacing: 0, color: ui.t2 }}>kcal al giorno</span></span>
+              <span style={{ fontSize: 34, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{g.kcal} <span style={{ fontSize: 15, fontWeight: 500, letterSpacing: 0, color: ui.t2 }}>kcal al giorno</span></span>
               <button onClick={() => setPagina("calorie")} style={{ minWidth: 44, height: 44, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, padding: 0, textAlign: "right", cursor: "pointer", fontFamily: "inherit" }}>Cambia</button>
             </div>
-            <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, fontSize: 14, color: ui.t2 }}>
-              {MACRO.map(([k, nome]) => <div key={k}><span style={{ display: "block", fontSize: 18, fontWeight: 600, color: ui.t1 }}>{Math.round(g[k] || 0)} g</span>{nome}</div>)}
+            <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, fontSize: 15, color: ui.t2 }}>
+              {MACRO.map(([k, nome]) => <div key={k}><span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>{Math.round(g[k] || 0)} g</span>{nome}</div>)}
             </div>
           </>
         ) : <p style={testo}>Completa "I tuoi dati": calcolo io le calorie.</p>}

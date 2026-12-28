@@ -38,14 +38,14 @@ export function NutriAndamento({ stima, direzione, kgSettPiano, consiglio, onApp
   const serie = stima?.pronto ? stima.serie.slice(-30) : [];
   const Numero = ({ v, sotto }) => (
     <div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{v}</div>
-      <div style={{ marginTop: 3, fontSize: 14, color: ui.t2 }}>{sotto}</div>
+      <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{v}</div>
+      <div style={{ marginTop: 3, fontSize: 15, color: ui.t2 }}>{sotto}</div>
     </div>
   );
 
   return (
     <>
-      <h1 style={{ margin: "8px 0 0", fontSize: 25, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+      <h1 style={{ margin: "8px 0 0", fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
         {verdetto ? verdetto.testo : "Servono ancora un po' di dati"}
       </h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 8 }}>

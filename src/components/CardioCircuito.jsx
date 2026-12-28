@@ -10,7 +10,7 @@ import { cardioIconMap, IconTrash } from "./icons.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
 import { TAP_MIN } from "../lib/tokens.js";
 
-const TEAL = "#2DD4BF";
+const LIME = "#CFEF32";
 
 export function CardioCircuito({ ex, dkey, ei }) {
   const { sessions, setCardioDraft, setCardioModal, salvaCardioEsercizio } = useAppContext();
@@ -22,7 +22,7 @@ export function CardioCircuito({ ex, dkey, ei }) {
     if (dkey > oggiChiave()) return null;
     return (
       <button onClick={apri}
-        style={{ marginTop: 12, width: "100%", minHeight: TAP_MIN, background: "rgba(45,212,191,0.14)", border: `1px solid ${TEAL}80`, borderRadius: 10, color: TEAL, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+        style={{ marginTop: 12, width: "100%", minHeight: TAP_MIN, background: "rgba(207,239,50,0.14)", border: `1px solid ${LIME}80`, borderRadius: 10, color: LIME, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
         Registra come cardio
       </button>
     );
@@ -38,19 +38,19 @@ export function CardioCircuito({ ex, dkey, ei }) {
   ].filter(Boolean).join(" · ");
   return (
     <>
-      <div style={{ marginTop: 12, display: "flex", alignItems: "center", background: "rgba(45,212,191,0.10)", borderRadius: 10 }}>
+      <div style={{ marginTop: 12, display: "flex", alignItems: "center", background: "rgba(207,239,50,0.10)", borderRadius: 10 }}>
         <button onClick={apri} aria-label={`Modifica cardio: ${tipo.label}`}
           style={{ flex: 1, minWidth: 0, minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "8px 0 8px 14px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-          {Ic && <Ic size={20} color={TEAL} />}
+          {Ic && <Ic size={20} color={LIME} />}
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: "#eee" }}>
+            <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#F2F3F5" }}>
               {tipo.label}{intensita && <span style={{ color: intensita.color, fontWeight: 600 }}> · {intensita.label}</span>}
             </span>
-            <span style={{ display: "block", fontSize: 13, color: "#A1A1AA", marginTop: 2 }}>{dettagli}</span>
+            <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginTop: 2 }}>{dettagli}</span>
           </span>
         </button>
         <button onClick={() => salvaCardioEsercizio(dkey, ei, null)} aria-label="Rimuovi cardio dal circuito"
-          style={{ width: TAP_MIN, height: TAP_MIN, background: "transparent", border: "none", color: "#A1A1AA", cursor: "pointer", flexShrink: 0 }}>
+          style={{ width: TAP_MIN, height: TAP_MIN, background: "transparent", border: "none", color: "#A3A9B1", cursor: "pointer", flexShrink: 0 }}>
           <IconTrash size={17} />
         </button>
       </div>

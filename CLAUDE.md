@@ -107,6 +107,10 @@ src/
 - **Recupero fra le serie** (`lib/recupero.js`, `Recupero.jsx`): lo avvia `updateSet` quando una serie
   di oggi passa da "da fare" a "fatta", non i componenti. Si vede nella voce Timer della barra e cede
   a un cronometro vero (`timerOccupato`).
+- **Stile unico** (`stile_unico.test.js` lo controlla): testi solo a 13·15·17·20·26·34 (oltre, le cifre
+  giganti); due grigi, `ui.t2` e `ui.t3`. Un colore, un significato: lime = si tocca, è selezionato o è
+  un progresso; verde = fatto; arancione = attenzione; blu nel timer = riposo. Altri colori solo per
+  distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
   descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
   formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.

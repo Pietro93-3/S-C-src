@@ -30,8 +30,8 @@ export function verdettoMuscoli(gruppi) {
 function Riga({ label, sotto, valore, colore }) {
   return (
     <div style={{ minHeight: 52, display: "flex", alignItems: "center", gap: 12, borderTop: `1px solid ${ui.hairline}`, padding: "6px 0" }}>
-      <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, color: ui.t1 }}>{label}</span>{sotto && <span style={{ fontSize: 14, color: ui.t2 }}>{sotto}</span>}</span>
-      <span style={{ fontSize: 16, fontWeight: 600, color: colore || ui.t1, textAlign: "right" }}>{valore}</span>
+      <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{label}</span>{sotto && <span style={{ fontSize: 15, color: ui.t2 }}>{sotto}</span>}</span>
+      <span style={{ fontSize: 15, fontWeight: 600, color: colore || ui.t1, textAlign: "right" }}>{valore}</span>
     </div>
   );
 }
@@ -102,9 +102,9 @@ export function ProgMuscoli({ sessArr, oggi, settimana }) {
   const da = SOGLIE_SERIE.minimo / SCALA * 100, larga = (SOGLIE_SERIE.massimo - SOGLIE_SERIE.minimo) / SCALA * 100;
   return (
     <>
-      <h1 style={{ margin: 0, fontSize: 25, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto || "Nessuna serie nelle ultime 4 settimane"}</h1>
+      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto || "Nessuna serie nelle ultime 4 settimane"}</h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>Per crescere servono da {SOGLIE_SERIE.minimo} a {SOGLIE_SERIE.massimo} serie a settimana.</p>
-      <div style={{ margin: "18px 0 12px", display: "flex", justifyContent: "space-between", fontSize: 14, color: ui.t2 }}>
+      <div style={{ margin: "18px 0 12px", display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}>
         <TermineTecnico termine="Serie allenanti">Serie a settimana</TermineTecnico><span>media di 4 settimane</span>
       </div>
       <div style={{ position: "relative" }}>
@@ -115,7 +115,7 @@ export function ProgMuscoli({ sessArr, oggi, settimana }) {
           const n = g.serieSettimana, bene = n >= SOGLIE_SERIE.minimo && n <= SOGLIE_SERIE.massimo;
           return (
             <button key={id} onClick={() => setPagina(id)} aria-label={`${GRUPPI_LABEL[id]}, ${virgola(n)} serie a settimana`}
-              style={{ position: "relative", width: "100%", height: 54, display: "flex", alignItems: "center", border: "none", background: "transparent", padding: 0, color: ui.t1, fontSize: 16, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ position: "relative", width: "100%", height: 54, display: "flex", alignItems: "center", border: "none", background: "transparent", padding: 0, color: ui.t1, fontSize: 15, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
               <span style={{ width: 88, flexShrink: 0 }}>{GRUPPI_LABEL[id]}</span>
               <span style={{ flex: 1, marginRight: 34, display: "flex", alignItems: "center" }}>
                 <span style={{ width: `${Math.min(100, n / SCALA * 100)}%`, height: 14, borderRadius: 7, background: bene ? ui.accent : ARANCIO, flexShrink: 0 }} />

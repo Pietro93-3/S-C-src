@@ -17,7 +17,7 @@ const MANCA = {
 export function PannelloCarichi({ dati, pesoCorporeo, aperto, onToggle }) {
   if (!dati) return null;
   if (dati.manca) {
-    return <div style={{ padding: "0 16px 12px", fontSize: 12, lineHeight: 1.45, color: ui.t2 }}>{MANCA[dati.manca]}</div>;
+    return <div style={{ padding: "0 16px 12px", fontSize: 13, lineHeight: 1.45, color: ui.t2 }}>{MANCA[dati.manca]}</div>;
   }
   const { fonte, data, zavorra, righe } = dati;
   const dettagli = [
@@ -31,9 +31,9 @@ export function PannelloCarichi({ dati, pesoCorporeo, aperto, onToggle }) {
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, width: "100%", minHeight: TAP_MIN, padding: "4px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
         <span style={{ minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: ui.t1 }}>Carichi di riferimento</span>
-          <span style={{ display: "block", fontSize: 12, color: ui.t2, marginTop: 1 }}>{dettagli}</span>
+          <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>{dettagli}</span>
         </span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0, color: ui.accent, fontSize: 14, fontWeight: 700, ...tabularNums }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0, color: ui.accent, fontSize: 15, fontWeight: 700, ...tabularNums }}>
           {zavorra ? "+" : ""}{kgIt(righe[0].kg)} kg
           <span style={{ display: "inline-flex", color: ui.t2, transform: aperto ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
         </span>
@@ -43,9 +43,9 @@ export function PannelloCarichi({ dati, pesoCorporeo, aperto, onToggle }) {
           {righe.map(({ pct, rm, kg }) => (
             <div key={pct} data-pct={pct}
               style={{ background: ui.card2, borderRadius: 12, padding: "9px 0", boxShadow: pct === 100 ? `inset 0 0 0 1px ${ui.accent}` : "none", ...tabularNums }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: ui.accent }}>{pct}%</div>
-              <div style={{ fontFamily: font.displayFamily, fontSize: 23, fontWeight: 500, lineHeight: 1.25, color: ui.t1 }}>{kgIt(kg)}</div>
-              <div style={{ fontSize: 12, color: ui.t2 }}>{pct === 100 ? "" : "≈ "}{rm}RM</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: ui.accent }}>{pct}%</div>
+              <div style={{ fontFamily: font.displayFamily, fontSize: 20, fontWeight: 500, lineHeight: 1.25, color: ui.t1 }}>{kgIt(kg)}</div>
+              <div style={{ fontSize: 13, color: ui.t2 }}>{pct === 100 ? "" : "≈ "}{rm}RM</div>
             </div>
           ))}
         </div>

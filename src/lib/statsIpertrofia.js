@@ -152,7 +152,7 @@ export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, tod
 // Come leggere il numero di serie settimanali di un gruppo.
 export function statoGruppo(serieSettimana) {
   const v = Number(serieSettimana) || 0;
-  if (v <= 0) return { id: "assente", label: "non allenato", colore: "#5f5e5a" };
+  if (v <= 0) return { id: "assente", label: "non allenato", colore: "#8B9199" };
   if (v < SOGLIE_SERIE.mantenimento) return { id: "scarso", label: "sotto il mantenimento", colore: "#F85149" };
   if (v < SOGLIE_SERIE.minimo) return { id: "mantenimento", label: "mantieni, non cresci", colore: "#F0883E" };
   if (v <= SOGLIE_SERIE.massimo) return { id: "ottimale", label: "zona di crescita", colore: "#3FB950" };

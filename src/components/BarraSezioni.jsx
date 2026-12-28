@@ -72,7 +72,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
     <button onClick={onClick} aria-current={attivo ? "page" : undefined}
       style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "transparent", border: "none", padding: "2px 0", cursor: "pointer", fontFamily: "inherit", minWidth: 0 }}>
       <Icon size={21} color={attivo ? ui.accent : ui.t3} strokeWidth={1.9} />
-      <span style={{ fontSize: 12, fontWeight: attivo ? 600 : 450, color: attivo ? ui.accent : ui.t3, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: attivo ? 600 : 450, color: attivo ? ui.accent : ui.t3, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>{label}</span>
     </button>
   );
 
@@ -90,9 +90,9 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
           <button onClick={apriTimer} aria-label={recupero ? `Recupero, ${recupero.tempo}` : inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={view === "timer" ? "page" : undefined}
             style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "transparent", border: "none", padding: "2px 0", cursor: "pointer", fontFamily: "inherit", minWidth: 0 }}>
             {recupero || (sessione && tempo)
-              ? <span style={{ height: 21, lineHeight: "21px", padding: "0 8px", borderRadius: 11, background: recupero || inCorso ? ui.accent : ui.card2, color: recupero || inCorso ? "#14160A" : ui.t1, fontSize: 13.5, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{recupero ? recupero.tempo : tempo}</span>
+              ? <span style={{ height: 21, lineHeight: "21px", padding: "0 8px", borderRadius: 11, background: recupero || inCorso ? ui.accent : ui.card2, color: recupero || inCorso ? "#14160A" : ui.t1, fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{recupero ? recupero.tempo : tempo}</span>
               : <IconTimer size={21} color={view === "timer" ? ui.accent : ui.t3} strokeWidth={1.9} />}
-            <span style={{ fontSize: 12, fontWeight: view === "timer" ? 600 : 450, color: view === "timer" || inCorso || recupero ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{recupero ? "Recupero" : "Timer"}</span>
+            <span style={{ fontSize: 13, fontWeight: view === "timer" ? 600 : 450, color: view === "timer" || inCorso || recupero ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{recupero ? "Recupero" : "Timer"}</span>
           </button>
 
           <Voce Icon={voci[2].Icon} label={voci[2].label} attivo={view === voci[2].id} onClick={voci[2].vai} />
@@ -114,7 +114,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
                 <button key={a.id} onClick={() => { setMenuAltro(false); a.vai(); }}
                   style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", background: view === a.id ? "rgba(255,255,255,0.05)" : "transparent", border: "none", borderRadius: 15, padding: "14px 14px", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                   <a.Icon size={20} color={view === a.id ? ui.accent : ui.t2} strokeWidth={1.9} />
-                  <span style={{ fontSize: 15.5, fontWeight: 550, color: view === a.id ? ui.accent : ui.t1, letterSpacing: "-0.015em" }}>{a.label}</span>
+                  <span style={{ fontSize: 15, fontWeight: 550, color: view === a.id ? ui.accent : ui.t1, letterSpacing: "-0.015em" }}>{a.label}</span>
                 </button>
               ))}
             </div>

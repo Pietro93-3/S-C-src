@@ -11,7 +11,6 @@ import { FAMOUS_WODS, generateRandomWOD, wodToTimerConfig } from "../data/wods.j
 import { setTimerSession } from "../lib/timerStore.js";
 import { conditioningScalingAdvice } from "../lib/calc.js";
 import { deepClone } from "../lib/storage.js";
-import { sectionColor } from "../lib/tokens.js";
 import { sbloccaAudio, beep } from "../lib/suonoTimer.js";
 
 const isTimeBased = wod => wod.tipo === "For Time" || wod.tipo === "Chipper";
@@ -19,14 +18,8 @@ const formatResult = r => r.risultato.tipo === "time"
   ? `${r.risultato.min}:${String(r.risultato.sec).padStart(2, "0")}`
   : `${r.risultato.rounds} round${r.risultato.reps ? ` +${r.risultato.reps}` : ""}`;
 
-// Colore per tipo di WOD: distinguibile a colpo d'occhio nella griglia.
-const TIPO_COLORI = {
-  "AMRAP": sectionColor.timer,
-  "For Time": sectionColor.hic,
-  "EMOM": sectionColor.endurance,
-  "Chipper": sectionColor.se,
-};
-const tipoColore = tipo => TIPO_COLORI[tipo] || "#CFEF32";
+// Il lime è uno solo in tutta l'app: il tipo di WOD lo dice la scritta, non un colore
+const LIME = "#CFEF32";
 
 // Miglior risultato storico per un WOD: tempo minimo (For Time) o round massimi (AMRAP).
 // Il "valore" ordina: per il tempo meno è meglio, per i round più è meglio.
@@ -108,11 +101,10 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
   const reset = () => { setConditioningModal(p => ({ ...p, timerRunning: false, timerStartTs: null, rounds: [] })); setElapsed(0); beepedRef.current = new Set(); };
   const fmt = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 
-  const colore = tipoColore(wod.tipo);
   const inPrep = startTs !== null && elapsed < 0;
   const scaduto = wod.tipo === "AMRAP" && startTs !== null && elapsed >= totalSec;
 
-  let display, sub, frazione = null, coloreDisplay = running ? colore : "#e8e8e8";
+  let display, sub, frazione = null, coloreDisplay = running ? LIME : "#F2F3F5";
   if (inPrep) {
     display = String(-elapsed);
     sub = "preparati…";
@@ -135,31 +127,31 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
   const showRoundCounter = wod.tipo === "AMRAP" && startTs !== null && !inPrep;
 
   return (
-    <div style={{ marginTop: 12, padding: "18px 14px 14px", background: "#0A0A0B", borderRadius: 12, border: `1px solid ${running ? (inPrep ? "#F0883E66" : colore + "66") : "#2A2A2E"}`, textAlign: "center", transition: "border-color 300ms ease" }}>
-      <div style={{ color: inPrep ? "#F0883E" : "#71717A", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
+    <div style={{ marginTop: 12, padding: "18px 14px 14px", background: "#0A0A0B", borderRadius: 12, border: `1px solid ${running ? (inPrep ? "#F0883E66" : LIME + "66") : "#2A2A2E"}`, textAlign: "center", transition: "border-color 300ms ease" }}>
+      <div style={{ color: inPrep ? "#F0883E" : "#8B9199", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
         {inPrep ? "Preparati" : isCountdown ? "Countdown" : "Cronometro"}
       </div>
-      <div style={{ color: coloreDisplay, fontSize: 52, fontWeight: 900, fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: -1, transition: "color 300ms ease" }}>{display}</div>
-      <div style={{ color: "#71717A", fontSize: 11.5, marginTop: 6 }}>{sub}</div>
+      <div style={{ color: coloreDisplay, fontSize: 52, fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: -1, transition: "color 300ms ease" }}>{display}</div>
+      <div style={{ color: "#8B9199", fontSize: 13, marginTop: 6 }}>{sub}</div>
 
       {/* Barra progresso per prep e countdown */}
       {frazione !== null && (
         <div style={{ height: 4, background: "#1E1E22", borderRadius: 2, marginTop: 12, overflow: "clip" }}>
-          <div style={{ height: "100%", width: `${frazione * 100}%`, background: inPrep ? "#F0883E" : colore, borderRadius: 2, transition: "width 300ms linear" }} />
+          <div style={{ height: "100%", width: `${frazione * 100}%`, background: inPrep ? "#F0883E" : LIME, borderRadius: 2, transition: "width 300ms linear" }} />
         </div>
       )}
 
       {/* Contatore round: pulsantone tap-to-count, impossibile mancarlo */}
       {showRoundCounter && (
         <button onClick={addRound} disabled={!running || scaduto}
-          style={{ width: "100%", marginTop: 12, padding: "14px 10px", background: (!running || scaduto) ? "#141416" : `${colore}14`, border: `1px dashed ${(!running || scaduto) ? "#2A2A2E" : colore + "88"}`, borderRadius: 12, cursor: (!running || scaduto) ? "default" : "pointer", fontFamily: "inherit", transition: "all 150ms ease" }}>
+          style={{ width: "100%", marginTop: 12, padding: "14px 10px", background: (!running || scaduto) ? "#141416" : `${LIME}14`, border: `1px dashed ${(!running || scaduto) ? "#2A2A2E" : LIME + "88"}`, borderRadius: 12, cursor: (!running || scaduto) ? "default" : "pointer", fontFamily: "inherit", transition: "all 150ms ease" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}>
-            <span style={{ fontSize: 34, fontWeight: 900, color: (!running || scaduto) ? "#71717A" : colore, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{marks.length}</span>
+            <span style={{ fontSize: 34, fontWeight: 700, color: (!running || scaduto) ? "#8B9199" : LIME, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{marks.length}</span>
             <span style={{ textAlign: "left" }}>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 800, color: (!running || scaduto) ? "#71717A" : "#ddd", textTransform: "uppercase", letterSpacing: 0.5 }}>
+              <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: (!running || scaduto) ? "#8B9199" : "#F2F3F5", textTransform: "uppercase", letterSpacing: 0.5 }}>
                 {scaduto ? "round completati" : "+ Round"}
               </span>
-              <span style={{ display: "block", fontSize: 10.5, color: "#5f5e5a", marginTop: 1 }}>
+              <span style={{ display: "block", fontSize: 13, color: "#8B9199", marginTop: 1 }}>
                 {scaduto ? "già nel campo risultato" : lastSplit !== null ? `ultimo giro: ${fmt(lastSplit)}` : "tocca a ogni giro completato"}
               </span>
             </span>
@@ -171,11 +163,11 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
         {/* Prima il comando, poi l'audio: se lo sblocco audio fallisce (su iOS
             può succedere) la pausa è già stata applicata. */}
         <button onClick={() => { setConditioningModal(p => { const nowRunning = !p?.timerRunning; return { ...p, timerWodId: wod.id, timerRunning: nowRunning, timerStartTs: nowRunning ? (p?.timerStartTs ? Date.now() - elapsed * 1000 : Date.now() + PREP_SEC * 1000) : p?.timerStartTs }; }); sbloccaAudio(); }}
-          style={{ flex: 2, background: running ? "#2A2A2E" : colore, color: running ? "#aaa" : "#0A0A0B", border: "none", borderRadius: 10, padding: "12px", fontWeight: 900, fontSize: 14, cursor: "pointer", fontFamily: "inherit", transition: "all 200ms ease" }}>
+          style={{ flex: 2, background: running ? "#2A2A2E" : LIME, color: running ? "#A3A9B1" : "#0A0A0B", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit", transition: "all 200ms ease" }}>
           {running ? "⏸ Pausa" : startTs ? "▶ Riprendi" : "▶ Avvia"}
         </button>
         <button onClick={reset}
-          style={{ flex: 1, background: "transparent", color: "#71717A", border: "1px solid #3A3A40", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ flex: 1, background: "transparent", color: "#8B9199", border: "1px solid #3A3A40", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
           ↺ Reset
         </button>
       </div>
@@ -204,31 +196,31 @@ function ResultInput({ wod, onSave, suggestedRounds = 0 }) {
     onSave(wod, scaling, risultato);
     setMin(""); setSec(""); setRounds(""); setReps("");
   };
-  const inputStyle = { width: 64, background: "#1A1A1E", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 15, fontWeight: 700, padding: "9px 8px", fontFamily: "inherit", boxSizing: "border-box", textAlign: "center", fontVariantNumeric: "tabular-nums" };
+  const inputStyle = { width: 64, background: "#1A1A1E", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, fontWeight: 700, padding: "9px 8px", fontFamily: "inherit", boxSizing: "border-box", textAlign: "center", fontVariantNumeric: "tabular-nums" };
   return (
     <div style={{ marginTop: 10, padding: "12px 14px", background: "#0A0A0B", borderRadius: 12, border: "1px solid #2A2A2E" }}>
-      <div style={{ color: "#71717A", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Salva risultato</div>
+      <div style={{ color: "#8B9199", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Salva risultato</div>
       <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-        <button onClick={() => setScaling("rx")} style={{ flex: 1, padding: "7px 4px", borderRadius: 8, border: "1px solid " + (scaling === "rx" ? "#3FB950" : "#2A2A2E"), background: scaling === "rx" ? "rgba(63,185,80,0.15)" : "transparent", color: scaling === "rx" ? "#3FB950" : "#666", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>RX</button>
-        <button onClick={() => setScaling("scaled")} style={{ flex: 1, padding: "7px 4px", borderRadius: 8, border: "1px solid " + (scaling === "scaled" ? "#58A6FF" : "#2A2A2E"), background: scaling === "scaled" ? "rgba(88,166,255,0.15)" : "transparent", color: scaling === "scaled" ? "#58A6FF" : "#666", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Scaled</button>
+        <button onClick={() => setScaling("rx")} style={{ flex: 1, padding: "7px 4px", borderRadius: 8, border: "1px solid " + (scaling === "rx" ? "#CFEF32" : "#2A2A2E"), background: scaling === "rx" ? "rgba(207,239,50,0.14)" : "transparent", color: scaling === "rx" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>RX</button>
+        <button onClick={() => setScaling("scaled")} style={{ flex: 1, padding: "7px 4px", borderRadius: 8, border: "1px solid " + (scaling === "scaled" ? "#CFEF32" : "#2A2A2E"), background: scaling === "scaled" ? "rgba(207,239,50,0.14)" : "transparent", color: scaling === "scaled" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Scaled</button>
       </div>
       {timeBased ? (
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, justifyContent: "center" }}>
           <input type="number" min={0} placeholder="0" value={min} onChange={e => setMin(e.target.value)} style={inputStyle} />
-          <span style={{ color: "#71717A", fontSize: 12 }}>min</span>
+          <span style={{ color: "#8B9199", fontSize: 13 }}>min</span>
           <input type="number" min={0} max={59} placeholder="00" value={sec} onChange={e => setSec(e.target.value)} style={inputStyle} />
-          <span style={{ color: "#71717A", fontSize: 12 }}>sec</span>
+          <span style={{ color: "#8B9199", fontSize: 13 }}>sec</span>
         </div>
       ) : (
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, justifyContent: "center" }}>
           <input type="number" min={0} placeholder="0" value={rounds} onChange={e => setRounds(e.target.value)} style={inputStyle} />
-          <span style={{ color: "#71717A", fontSize: 12 }}>round +</span>
+          <span style={{ color: "#8B9199", fontSize: 13 }}>round +</span>
           <input type="number" min={0} placeholder="0" value={reps} onChange={e => setReps(e.target.value)} style={inputStyle} />
-          <span style={{ color: "#71717A", fontSize: 12 }}>reps</span>
+          <span style={{ color: "#8B9199", fontSize: 13 }}>reps</span>
         </div>
       )}
       <button onClick={doSave} disabled={!canSave}
-        style={{ width: "100%", background: canSave ? "#CFEF32" : "#1A1A1E", color: canSave ? "#1A1A1E" : "#555", border: "none", borderRadius: 8, padding: "10px", fontWeight: 900, fontSize: 13, cursor: canSave ? "pointer" : "default", fontFamily: "inherit", transition: "all 200ms ease" }}>
+        style={{ width: "100%", background: canSave ? "#CFEF32" : "#1A1A1E", color: canSave ? "#1A1A1E" : "#6B7178", border: "none", borderRadius: 8, padding: "10px", fontWeight: 700, fontSize: 13, cursor: canSave ? "pointer" : "default", fontFamily: "inherit", transition: "all 200ms ease" }}>
         Salva
       </button>
     </div>
@@ -309,49 +301,48 @@ export function WodPanel() {
     const pr = bestResult(wodLog, wod.id);
     const chosenScaling = stato.addScaling || (advice.suggested === "scaled" ? "scaled" : "rx");
     const setChosenScaling = s => setConditioningModal(p => ({ ...p, addScaling: s }));
-    const colore = tipoColore(wod.tipo);
     return (
-      <div style={{ background: "#1A1A1E", borderRadius: 14, marginTop: 14, border: `1px solid ${colore}33`, overflow: "clip" }}>
+      <div style={{ background: "#1A1A1E", borderRadius: 14, marginTop: 14, border: `1px solid ${LIME}33`, overflow: "clip" }}>
 
         {/* ── Zona 1: la scheda del WOD ── */}
         <div style={{ padding: "16px 14px 14px", borderBottom: "1px solid #26262B" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <div style={{ fontSize: 22, fontWeight: 900, color: "#fff", letterSpacing: -0.5, flex: 1 }}>{wod.nome}</div>
-            <span style={{ fontSize: 10, fontWeight: 800, color: colore, background: `${colore}18`, border: `1px solid ${colore}55`, borderRadius: 6, padding: "3px 8px", textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap" }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#F2F3F5", letterSpacing: -0.5, flex: 1 }}>{wod.nome}</div>
+            <span style={{ fontSize: 13, fontWeight: 700, color: LIME, background: `${LIME}18`, border: `1px solid ${LIME}55`, borderRadius: 6, padding: "3px 8px", textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap" }}>
               {wod.tipo}{wod.durataMin != null ? ` · ${wod.durataMin}'` : ""}
             </span>
           </div>
 
           {isRandom ? (
-            <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.7 }}>
-              <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: 4 }}>{wod.tipo === "AMRAP" ? `Più giri possibili in ${wod.durataMin} minuti` : `Un giro nel minor tempo possibile, al massimo ${wod.durataMin} minuti`}</div>
+            <div style={{ color: "#F2F3F5", fontSize: 13, lineHeight: 1.7 }}>
+              <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 4 }}>{wod.tipo === "AMRAP" ? `Più giri possibili in ${wod.durataMin} minuti` : `Un giro nel minor tempo possibile, al massimo ${wod.durataMin} minuti`}</div>
               {(chosenScaling === "scaled" ? wod.scaled.split(" — ")[0].split(", ") : wod.movimenti).map((m, i) => <div key={i}>• {testoEn(m)}</div>)}
             </div>
           ) : (
             <div style={{ display: "grid", gap: 6 }}>
               <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
-                <span style={{ fontSize: 10, fontWeight: 900, color: "#3FB950", background: "rgba(63,185,80,0.12)", borderRadius: 4, padding: "2px 6px", flexShrink: 0 }}>RX</span>
-                <span style={{ color: "#ddd", fontSize: 13, lineHeight: 1.55 }}>{testoEn(wod.rx)}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", background: "rgba(255,255,255,0.07)", borderRadius: 4, padding: "2px 6px", flexShrink: 0 }}>RX</span>
+                <span style={{ color: "#F2F3F5", fontSize: 13, lineHeight: 1.55 }}>{testoEn(wod.rx)}</span>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
-                <span style={{ fontSize: 10, fontWeight: 900, color: "#58A6FF", background: "rgba(88,166,255,0.12)", borderRadius: 4, padding: "2px 6px", flexShrink: 0 }}>SC</span>
-                <span style={{ color: "#999", fontSize: 13, lineHeight: 1.55 }}>{testoEn(wod.scaled)}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", background: "rgba(255,255,255,0.07)", borderRadius: 4, padding: "2px 6px", flexShrink: 0 }}>SC</span>
+                <span style={{ color: "#A3A9B1", fontSize: 13, lineHeight: 1.55 }}>{testoEn(wod.scaled)}</span>
               </div>
             </div>
           )}
 
-          <div style={{ color: "#71717A", fontSize: 12, marginTop: 10, lineHeight: 1.5, fontStyle: "italic" }}>{wod.note}</div>
+          <div style={{ color: "#8B9199", fontSize: 13, marginTop: 10, lineHeight: 1.5, fontStyle: "italic" }}>{wod.note}</div>
 
           {/* PR storico + risultato di oggi */}
           {(pr || doneToday.length > 0) && (
             <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
               {pr && (
-                <span style={{ fontSize: 11.5, fontWeight: 800, color: "#E8A838", background: "rgba(232,168,56,0.10)", border: "1px solid rgba(232,168,56,0.35)", borderRadius: 6, padding: "3px 8px" }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", background: "rgba(207,239,50,0.10)", border: "1px solid rgba(207,239,50,0.35)", borderRadius: 6, padding: "3px 8px" }}>
                   ★ PR {formatResult(pr)} · {pr.scaling === "rx" ? "RX" : "Scaled"}
                 </span>
               )}
               {doneToday.map((r, i) => (
-                <span key={i} style={{ fontSize: 11.5, fontWeight: 700, color: "#3FB950", background: "rgba(63,185,80,0.10)", border: "1px solid rgba(63,185,80,0.3)", borderRadius: 6, padding: "3px 8px" }}>
+                <span key={i} style={{ fontSize: 13, fontWeight: 700, color: "#3FB950", background: "rgba(63,185,80,0.10)", border: "1px solid rgba(63,185,80,0.3)", borderRadius: 6, padding: "3px 8px" }}>
                   ✓ Oggi {formatResult(r)}
                 </span>
               ))}
@@ -367,22 +358,22 @@ export function WodPanel() {
         {/* ── Zona 3: azioni ── */}
         <div style={{ padding: "12px 14px 14px" }}>
           <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
-            <button onClick={() => setChosenScaling("rx")} style={{ flex: 1, padding: "8px 4px", borderRadius: 8, border: "1px solid " + (chosenScaling === "rx" ? "#3FB950" : "#2A2A2E"), background: chosenScaling === "rx" ? "rgba(63,185,80,0.15)" : "transparent", color: chosenScaling === "rx" ? "#3FB950" : "#666", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>RX</button>
-            <button onClick={() => setChosenScaling("scaled")} style={{ flex: 1, padding: "8px 4px", borderRadius: 8, border: "1px solid " + (chosenScaling === "scaled" ? "#58A6FF" : "#2A2A2E"), background: chosenScaling === "scaled" ? "rgba(88,166,255,0.15)" : "transparent", color: chosenScaling === "scaled" ? "#58A6FF" : "#666", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Scaled</button>
+            <button onClick={() => setChosenScaling("rx")} style={{ flex: 1, padding: "8px 4px", borderRadius: 8, border: "1px solid " + (chosenScaling === "rx" ? "#CFEF32" : "#2A2A2E"), background: chosenScaling === "rx" ? "rgba(207,239,50,0.14)" : "transparent", color: chosenScaling === "rx" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>RX</button>
+            <button onClick={() => setChosenScaling("scaled")} style={{ flex: 1, padding: "8px 4px", borderRadius: 8, border: "1px solid " + (chosenScaling === "scaled" ? "#CFEF32" : "#2A2A2E"), background: chosenScaling === "scaled" ? "rgba(207,239,50,0.14)" : "transparent", color: chosenScaling === "scaled" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Scaled</button>
           </div>
-          <div style={{ color: "#71717A", fontSize: 11, lineHeight: 1.5, marginBottom: 10 }}>
-            <span style={{ color: advice.suggested === "scaled" ? "#58A6FF" : "#3FB950", fontWeight: 800 }}>
+          <div style={{ color: "#8B9199", fontSize: 13, lineHeight: 1.5, marginBottom: 10 }}>
+            <span style={{ color: "#F2F3F5", fontWeight: 700 }}>
               {advice.suggested === "scaled" ? "Consigliato Scaled" : advice.suggested === "rx-light" ? "RX alla portata" : "Consigliato RX"}
             </span>
             {advice.note ? ` — ${advice.note}` : ""}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button onClick={() => { addWodToDay(selectedDay || todayKey, wod, chosenScaling); setView("calendar"); }}
-              style={{ flex: 1, background: "rgba(207,240,50,0.14)", color: "#CFEF32", border: "1px solid rgba(207,240,50,0.5)", borderRadius: 10, padding: "12px 8px", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ flex: 1, background: "rgba(207,240,50,0.14)", color: "#CFEF32", border: "1px solid rgba(207,240,50,0.5)", borderRadius: 10, padding: "12px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
               + Aggiungi al diario
             </button>
             <button onClick={() => apriNelTimer(wod, chosenScaling)}
-              style={{ flex: 1, background: `${colore}22`, color: colore, border: `1px solid ${colore}`, borderRadius: 10, padding: "12px 8px", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ flex: 1, background: `${LIME}22`, color: LIME, border: `1px solid ${LIME}`, borderRadius: 10, padding: "12px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
               ▶ Avvia col timer
             </button>
           </div>
@@ -392,24 +383,22 @@ export function WodPanel() {
     );
   };
 
-  const COLORE_WOD = "#D2A8FF";
-
   return (
     <div>
         {/* Stessa impaginazione delle altre categorie di condizionamento:
             etichetta, riquadro d'introduzione, poi i contenuti. */}
-        <div style={{ fontSize: 10, fontWeight: 800, color: COLORE_WOD, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 6 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: LIME, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 6 }}>
           WOD / Benchmark
         </div>
-        <div style={{ background: `${COLORE_WOD}0A`, border: `1px solid ${COLORE_WOD}30`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
-          <p style={{ fontSize: 12.5, color: "#bbb", lineHeight: 1.6, margin: 0 }}>
+        <div style={{ background: `${LIME}0A`, border: `1px solid ${LIME}30`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
+          <p style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.6, margin: 0 }}>
             Metti alla prova il motore: un classico, uno generato, o rivedi i tuoi PR.
           </p>
         </div>
 
         <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
           {[["famosi", "Benchmark"], ["random", "Casuale"], ["storico", "Storico"]].map(([id, label]) => (
-            <button key={id} onClick={() => setTab(id)} style={{ flex: 1, padding: "9px 4px", background: tab === id ? "#CFEF32" : "#1E1E22", color: tab === id ? "#1A1A1E" : "#888", border: "1px solid " + (tab === id ? "transparent" : "#2A2A2E"), borderRadius: 8, fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>{label}</button>
+            <button key={id} onClick={() => setTab(id)} style={{ flex: 1, padding: "9px 4px", background: tab === id ? "#CFEF32" : "#1E1E22", color: tab === id ? "#1A1A1E" : "#8B9199", border: "1px solid " + (tab === id ? "transparent" : "#2A2A2E"), borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>{label}</button>
           ))}
         </div>
 
@@ -417,20 +406,19 @@ export function WodPanel() {
           <>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               {FAMOUS_WODS.map(w => {
-                const colore = tipoColore(w.tipo);
                 const attivo = selectedWod?.id === w.id;
                 const pr = bestResult(wodLog, w.id);
                 return (
                   <button key={w.id} onClick={() => selectWod(w)}
-                    style={{ position: "relative", padding: "12px 10px 12px 14px", borderRadius: 12, border: `1px solid ${attivo ? colore : "#26262B"}`, cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-                      background: attivo ? `${colore}12` : "#1A1A1E", overflow: "clip", transition: "all 150ms ease" }}>
-                    <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: colore, opacity: attivo ? 1 : 0.55 }} />
-                    <div style={{ fontWeight: 900, fontSize: 14.5, color: attivo ? colore : "#e8e8e8", letterSpacing: -0.2 }}>{w.nome}</div>
+                    style={{ position: "relative", padding: "12px 10px 12px 14px", borderRadius: 12, border: `1px solid ${attivo ? LIME : "#26262B"}`, cursor: "pointer", fontFamily: "inherit", textAlign: "left",
+                      background: attivo ? `${LIME}12` : "#1A1A1E", overflow: "clip", transition: "all 150ms ease" }}>
+                    <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: attivo ? LIME : "#3A3A40" }} />
+                    <div style={{ fontWeight: 700, fontSize: 15, color: attivo ? LIME : "#F2F3F5", letterSpacing: -0.2 }}>{w.nome}</div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
-                      <span style={{ fontSize: 9.5, fontWeight: 800, color: colore, textTransform: "uppercase", letterSpacing: 0.5 }}>{w.tipo}</span>
-                      <span style={{ fontSize: 10.5, color: "#5f5e5a" }}>· {w.durataMin}'</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: attivo ? LIME : "#A3A9B1", textTransform: "uppercase", letterSpacing: 0.5 }}>{w.tipo}</span>
+                      <span style={{ fontSize: 13, color: "#8B9199" }}>· {w.durataMin}'</span>
                     </div>
-                    <div style={{ fontSize: 10.5, marginTop: 4, minHeight: 14, color: pr ? "#E8A838" : "#44444a", fontWeight: pr ? 800 : 500 }}>
+                    <div style={{ fontSize: 13, marginTop: 4, minHeight: 14, color: pr ? "#CFEF32" : "#8B9199", fontWeight: pr ? 700 : 500 }}>
                       {pr ? `★ ${formatResult(pr)}` : "mai provato"}
                     </div>
                   </button>
@@ -444,7 +432,7 @@ export function WodPanel() {
         {tab === "random" && (
           <>
             <button onClick={reroll}
-              style={{ width: "100%", background: "rgba(207,240,50,0.12)", color: "#CFEF32", border: "1px solid rgba(207,240,50,0.4)", borderRadius: 10, padding: "12px", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ width: "100%", background: "rgba(207,240,50,0.12)", color: "#CFEF32", border: "1px solid rgba(207,240,50,0.4)", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
               {selectedWod?.id?.startsWith("random_") ? "⟳ Genera un altro" : "⚡ Genera un WOD"}
             </button>
             {selectedWod?.id?.startsWith("random_") && renderWodCard(selectedWod, true)}
@@ -454,7 +442,7 @@ export function WodPanel() {
         {tab === "storico" && (() => {
           const allEntries = Object.entries(wodLog).flatMap(([date, entries]) => entries.map(e => ({ ...e, date })));
           if (!allEntries.length) {
-            return <div style={{ color: "#71717A", fontSize: 13, textAlign: "center", padding: "24px 0" }}>Nessun risultato registrato ancora. Salva il primo dopo aver completato un WOD.</div>;
+            return <div style={{ color: "#8B9199", fontSize: 13, textAlign: "center", padding: "24px 0" }}>Nessun risultato registrato ancora. Salva il primo dopo aver completato un WOD.</div>;
           }
           const byWod = {};
           allEntries.forEach(e => { (byWod[e.nome] = byWod[e.nome] || []).push(e); });
@@ -462,28 +450,26 @@ export function WodPanel() {
           const wodNames = Object.keys(byWod).sort((a, b) => Math.max(...byWod[b].map(e => e.ts)) - Math.max(...byWod[a].map(e => e.ts)));
           return wodNames.map(nome => {
             const entries = byWod[nome];
-            const colore = tipoColore(entries[0].tipo);
             // Quelli generati sono lavori diversi con lo stesso nome: niente record in comune
             const prEntry = entries[0].wodId?.startsWith("random_") ? null : bestResult(wodLog, entries[0].wodId);
             return (
               <div key={nome} style={{ background: "#1A1A1E", borderRadius: 12, padding: "12px 14px", marginBottom: 10, border: "1px solid #26262B" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: colore, flexShrink: 0 }} />
-                  <span style={{ color: "#fff", fontSize: 14, fontWeight: 900, flex: 1 }}>{nome}</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: colore, textTransform: "uppercase", letterSpacing: 0.5 }}>{entries[0].tipo}</span>
+                  <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, flex: 1 }}>{nome}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", textTransform: "uppercase", letterSpacing: 0.5 }}>{entries[0].tipo}</span>
                 </div>
                 {entries.map((e, i) => {
                   const isPr = prEntry && e.ts === prEntry.ts;
                   return (
                     <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: i < entries.length - 1 ? "1px solid #222226" : "none" }}>
-                      <span style={{ color: "#71717A", fontSize: 12, width: 80 }}>{e.date}</span>
-                      <span style={{ color: isPr ? "#E8A838" : "#ddd", fontSize: 13, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                      <span style={{ color: "#8B9199", fontSize: 13, width: 80 }}>{e.date}</span>
+                      <span style={{ color: isPr ? "#CFEF32" : "#F2F3F5", fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                         {isPr ? "★ " : ""}{formatResult(e)}
                       </span>
-                      <span style={{ color: e.scaling === "rx" ? "#3FB950" : "#58A6FF", fontSize: 11, fontWeight: 800, textTransform: "uppercase" }}>{e.scaling === "rx" ? "RX" : "Scaled"}</span>
+                      <span style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700, textTransform: "uppercase" }}>{e.scaling === "rx" ? "RX" : "Scaled"}</span>
                       <button onClick={() => removeWod(e.date, e.wodId)}
                         aria-label="Elimina risultato"
-                        style={{ background: "none", border: "none", color: "#F85149", fontSize: 16, cursor: "pointer", padding: "0 4px", lineHeight: 1 }}>🗑</button>
+                        style={{ background: "none", border: "none", color: "#F85149", fontSize: 15, cursor: "pointer", padding: "0 4px", lineHeight: 1 }}>🗑</button>
                     </div>
                   );
                 })}

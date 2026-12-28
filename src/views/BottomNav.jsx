@@ -94,23 +94,23 @@ export function BottomNav() {
             <button onClick={() => { setMovingDay(selectedDay); setLogExpanded(null); chiudiMenu(); }}
               style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", background: "transparent", border: "none", borderRadius: 12, padding: "12px 13px", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <IconMove size={18} color={ui.t2} />
-              <span style={{ fontSize: 14.5, fontWeight: 550, color: ui.t1, letterSpacing: "-0.01em" }}>Sposta allenamento</span>
+              <span style={{ fontSize: 15, fontWeight: 550, color: ui.t1, letterSpacing: "-0.01em" }}>Sposta allenamento</span>
             </button>
 
             {/* La conferma resta dentro il menù: prima sostituiva i tasti della
                 testata con Sì/No e la riga cambiava larghezza sotto il dito. */}
             {confermaElimina ? (
               <div style={{ background: "rgba(240,98,90,0.12)", borderRadius: 12, padding: "12px 13px", marginTop: 2 }}>
-                <div style={{ fontSize: 13.5, color: ui.t1, lineHeight: 1.45, marginBottom: 11 }}>
+                <div style={{ fontSize: 13, color: ui.t1, lineHeight: 1.45, marginBottom: 11 }}>
                   Elimino l'allenamento di questo giorno?
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
                   <button onClick={() => { removeSession(selectedDay); chiudiMenu(); }}
-                    style={{ flex: 1, background: ui.red, color: "#1a0605", border: "none", borderRadius: 11, padding: "10px", fontSize: 13.5, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ flex: 1, background: ui.red, color: "#1a0605", border: "none", borderRadius: 11, padding: "10px", fontSize: 13, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" }}>
                     Elimina
                   </button>
                   <button onClick={() => setConfermaElimina(false)}
-                    style={{ flex: 1, background: "rgba(255,255,255,0.06)", color: ui.t2, border: "none", borderRadius: 11, padding: "10px", fontSize: 13.5, fontWeight: 550, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ flex: 1, background: "rgba(255,255,255,0.06)", color: ui.t2, border: "none", borderRadius: 11, padding: "10px", fontSize: 13, fontWeight: 550, cursor: "pointer", fontFamily: "inherit" }}>
                     Annulla
                   </button>
                 </div>
@@ -119,7 +119,7 @@ export function BottomNav() {
               <button onClick={() => setConfermaElimina(true)}
                 style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", background: "transparent", border: "none", borderRadius: 12, padding: "12px 13px", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <IconTrash size={18} color={ui.red} />
-                <span style={{ fontSize: 14.5, fontWeight: 550, color: ui.red, letterSpacing: "-0.01em" }}>Elimina allenamento</span>
+                <span style={{ fontSize: 15, fontWeight: 550, color: ui.red, letterSpacing: "-0.01em" }}>Elimina allenamento</span>
               </button>
             )}
           </div>

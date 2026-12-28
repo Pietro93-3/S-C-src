@@ -8,7 +8,7 @@ import { r0, r1 } from "../lib/nutrizione.js";
 import { proiezionePeso, densitaEnergetica } from "../lib/tdeeAdattivo.js";
 import { Periodo } from "./NutriDispendio.jsx";
 
-const TREND = "#8B71EE", GREZZO = "#FFFFFF", BLU = "#5B8DFF", ARANCIO = "#D9713C", VERDE = "#3FB950";
+const TREND = "#8B71EE", GREZZO = "#F2F3F5", BLU = "#5B8DFF", ARANCIO = "#D9713C", VERDE = "#3FB950";
 const T1 = ui.t1, T2 = ui.t2, T3 = ui.t3;
 
 const dataIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
@@ -72,13 +72,13 @@ function CardDato({ valore, unita, titolo, testo, colore = T1 }) {
   return (
     <div style={{ display: "flex", gap: 16, background: ui.card, borderRadius: radiusUi.card, padding: 18, marginBottom: 10 }}>
       <div style={{ width: 86, flexShrink: 0 }}>
-        <div style={{ fontSize: 22, fontWeight: 650, color: colore, letterSpacing: "-0.025em", lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>
+        <div style={{ fontSize: 20, fontWeight: 650, color: colore, letterSpacing: "-0.025em", lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>
           {valore}
         </div>
         <div style={{ ...typeUi.meta, color: T3, marginTop: 3 }}>{unita}</div>
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ ...typeUi.section, color: T1, fontSize: 14.5 }}>{titolo}</div>
+        <div style={{ ...typeUi.section, color: T1, fontSize: 15 }}>{titolo}</div>
         <div style={{ ...typeUi.meta, color: T3, marginTop: 6, lineHeight: 1.55 }}>{testo}</div>
       </div>
     </div>
@@ -137,14 +137,14 @@ export function PesoTab({ stima, obiettivoKcal, onVai }) {
         <div>
           <div style={{ ...typeUi.meta, color: T3 }}>Media</div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-            <span style={{ fontSize: 30, fontWeight: 650, color: T1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{r1(media)}</span>
+            <span style={{ fontSize: 34, fontWeight: 650, color: T1, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{r1(media)}</span>
             <span style={{ ...typeUi.meta, color: T3 }}>kg</span>
           </div>
         </div>
         <div>
           <div style={{ ...typeUi.meta, color: T3 }}>Differenza</div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 3 }}>
-            <span style={{ fontSize: 30, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: colDelta(differenza) }}>
+            <span style={{ fontSize: 34, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: colDelta(differenza) }}>
               {differenza > 0 ? "+" : ""}{r1(differenza)}
             </span>
             <span style={{ ...typeUi.meta, color: T3 }}>kg</span>
@@ -172,7 +172,7 @@ export function PesoTab({ stima, obiettivoKcal, onVai }) {
       </div>
 
       {/* ── Dati e analisi ────────────────────────────────────────────────── */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
         Dati e analisi
       </div>
 
@@ -183,7 +183,7 @@ export function PesoTab({ stima, obiettivoKcal, onVai }) {
             borderTop: i > 0 ? `1px solid ${ui.hairline}` : "none" }}>
             <span style={{ ...typeUi.meta, color: T3, width: 54, flexShrink: 0 }}>{v.n} giorni</span>
             <span style={{ flex: 1, height: 2, background: v.pronto ? TREND : "rgba(255,255,255,.10)", borderRadius: 999 }} />
-            <span style={{ fontSize: 13.5, fontWeight: 550, color: v.pronto ? T1 : T3,
+            <span style={{ fontSize: 13, fontWeight: 550, color: v.pronto ? T1 : T3,
               fontVariantNumeric: "tabular-nums", width: 62, textAlign: "right" }}>
               {v.pronto ? `${v.delta > 0 ? "+" : ""}${r1(v.delta)} kg` : "—"}
             </span>
@@ -211,7 +211,7 @@ export function PesoTab({ stima, obiettivoKcal, onVai }) {
       )}
 
       {/* ── Sorgenti ──────────────────────────────────────────────────────── */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: T1, letterSpacing: "-0.02em", margin: `${spaceUi.block}px 0 14px` }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", margin: `${spaceUi.block}px 0 14px` }}>
         Da dove vengono i dati
       </div>
       <button onClick={() => onVai("diario")}
@@ -219,7 +219,7 @@ export function PesoTab({ stima, obiettivoKcal, onVai }) {
           borderRadius: radiusUi.card, border: "none", padding: "16px 18px", cursor: "pointer",
           fontFamily: "inherit", textAlign: "left", marginBottom: spaceUi.gap }}>
         <span style={{ flex: 1 }}>
-          <span style={{ display: "block", fontSize: 14.5, fontWeight: 550, color: T1 }}>Pesate</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 550, color: T1 }}>Pesate</span>
           <span style={{ display: "block", ...typeUi.meta, color: T3, marginTop: 3 }}>
             {stima.pesate} registrate su {stima.giorni} giorni · registrale in Oggi
           </span>
@@ -228,7 +228,7 @@ export function PesoTab({ stima, obiettivoKcal, onVai }) {
       </button>
 
       {/* ── Storico ───────────────────────────────────────────────────────── */}
-      <div style={{ fontSize: 19, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
+      <div style={{ fontSize: 20, fontWeight: 650, color: T1, letterSpacing: "-0.02em", marginBottom: 14 }}>
         Giorno per giorno
       </div>
       <div style={{ background: ui.card, borderRadius: radiusUi.card, overflow: "hidden", marginBottom: spaceUi.gap }}>

@@ -33,19 +33,19 @@ function CondSwapModal({ currentId, onPick, onClose }) {
       style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
       <div onClick={e => e.stopPropagation()}
         style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "85vh", display: "flex", flexDirection: "column", boxSizing: "border-box" }}>
-        <div style={{ color: "#fff", fontSize: 16, fontWeight: 800, marginBottom: 12 }}>Sostituisci workout — solo per questo giorno</div>
+        <div style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Sostituisci workout — solo per questo giorno</div>
         <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Cerca un workout…"
-          style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#fff", fontSize: 14, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 12 }} />
+          style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 12 }} />
         <div style={{ overflowY: "auto", flex: 1 }}>
           {Object.entries(COND_CATEGORIE).map(([cat, meta]) => {
             const items = COND_WORKOUTS.filter(w => w.categoria === cat && (!ql || w.nome.toLowerCase().includes(ql)));
             if (!items.length) return null;
             return (
               <div key={cat} style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 12, color: "#2DD4BF", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>{meta.sigla}</div>
+                <div style={{ fontSize: 13, color: "#CFEF32", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>{meta.sigla}</div>
                 {items.map(w => (
                   <div key={w.id} onClick={() => onPick(w)}
-                    style={{ padding: "10px 8px", borderRadius: 8, cursor: "pointer", color: w.id === currentId ? "#2DD4BF" : "#ddd", fontWeight: w.id === currentId ? 700 : 400, fontSize: 13, borderBottom: "1px solid #1C1C1F" }}>
+                    style={{ padding: "10px 8px", borderRadius: 8, cursor: "pointer", color: w.id === currentId ? "#CFEF32" : "#F2F3F5", fontWeight: w.id === currentId ? 700 : 400, fontSize: 13, borderBottom: "1px solid #1C1C1F" }}>
                     {w.nome}{w.id === currentId ? "  · attuale" : ""}
                   </div>
                 ))}
@@ -54,7 +54,7 @@ function CondSwapModal({ currentId, onPick, onClose }) {
           })}
         </div>
         <button onClick={onClose}
-          style={{ background: "#2A2A2E", color: "#aaa", border: "none", borderRadius: 8, padding: "11px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", marginTop: 8 }}>Chiudi</button>
+          style={{ background: "#2A2A2E", color: "#A3A9B1", border: "none", borderRadius: 8, padding: "11px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", marginTop: 8 }}>Chiudi</button>
       </div>
     </div>,
     document.body
@@ -93,11 +93,11 @@ function StoricoCircuito({ condId }) {
   return (
     <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
       <div style={{ display: "flex", alignItems: "baseline", marginBottom: 6 }}>
-        <span style={{ fontSize: 10, fontWeight: 800, color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6 }}>
           Le volte precedenti
         </span>
         {confronto?.migliorato != null && (
-          <span style={{ marginLeft: "auto", fontSize: 10.5, color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
+          <span style={{ marginLeft: "auto", fontSize: 13, color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
             {confronto.migliorato ? "meglio" : "sotto"} della volta scorsa · {confronto.giorniDaAllora} giorni fa
           </span>
         )}
@@ -106,12 +106,12 @@ function StoricoCircuito({ condId }) {
         const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data;
         return (
           <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
-            <span style={{ fontSize: 11, color: "#5f5e5a", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>
-            <span style={{ fontSize: 12, color: eIlMigliore ? "#E8A838" : "#ddd", fontWeight: eIlMigliore ? 800 : 400, fontVariantNumeric: "tabular-nums" }}>
+            <span style={{ fontSize: 13, color: "#8B9199", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>
+            <span style={{ fontSize: 13, color: eIlMigliore ? "#CFEF32" : "#F2F3F5", fontWeight: eIlMigliore ? 700 : 400, fontVariantNumeric: "tabular-nums" }}>
               {eIlMigliore ? "★ " : ""}{etichetta(r)}
             </span>
             {r.giri?.filter(g => g.completo).length > 1 && (
-              <span style={{ fontSize: 10.5, color: "#5f5e5a", marginLeft: "auto" }}>
+              <span style={{ fontSize: 13, color: "#8B9199", marginLeft: "auto" }}>
                 giro medio {fmtGiro(statisticheGiri(r.giri).media)}
               </span>
             )}
@@ -133,7 +133,7 @@ function SwipeHint() {
   });
   if (!visible) return null;
   return (
-    <div style={{ textAlign: "center", fontSize: 10.5, color: "#3A3A40", marginTop: 10 }}>
+    <div style={{ textAlign: "center", fontSize: 13, color: "#8B9199", marginTop: 10 }}>
       ← scorri per cambiare giorno →
     </div>
   );
@@ -396,22 +396,22 @@ import { oggiChiave } from "../lib/dateKeys.js";
        {dayCardio.length > 0 && <CardioList dkey={dkey} />}
        <div style={{ background: "#141416", borderRadius: 12, padding: "20px 14px", border: `1px ${hasExtra ? "solid #2A2A2E" : "dashed #2A2A2E"}`, textAlign: "center" }}>
          {hasExtra ? (
-           <div style={{ color: "#A1A1AA", fontSize: 12, marginBottom: 14 }}>Aggiungi altro a questa giornata</div>
+           <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 14 }}>Aggiungi altro a questa giornata</div>
          ) : (
            <div style={{ marginBottom: 14 }}>
              <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}><IconMoon size={22} color="#3A3A40" /></div>
-             <div style={{ fontSize: 13, color: "#A1A1AA", fontWeight: 600 }}>Giorno di riposo</div>
-             <div style={{ fontSize: 11.5, color: "#5f5e5a", marginTop: 2 }}>Nessun allenamento in programma</div>
+             <div style={{ fontSize: 13, color: "#A3A9B1", fontWeight: 600 }}>Giorno di riposo</div>
+             <div style={{ fontSize: 13, color: "#8B9199", marginTop: 2 }}>Nessun allenamento in programma</div>
            </div>
          )}
          <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
            <button onClick={() => setExPicker({ mode: "add", dkey })}
-             style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 48, gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "0 16px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+             style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 48, gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "0 16px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
              <IconPlus size={14} /> Aggiungi
            </button>
          </div>
          <button onClick={() => setCopyFrom({ toKey: dkey })}
-           style={{ display: "inline-flex", alignItems: "center", gap: 5, margin: "12px auto 0", background: "transparent", color: "#8b8b93", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+           style={{ display: "inline-flex", alignItems: "center", gap: 5, margin: "12px auto 0", background: "transparent", color: "#A3A9B1", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
            <IconCopy size={14} /> Copia da un altro giorno
          </button>
        </div>
@@ -440,32 +440,32 @@ import { oggiChiave } from "../lib/dateKeys.js";
        // Default: aperta la settimana 1, collassata dopo (l'esecuzione la conosci già)
        const aperta = esecOpen != null ? esecOpen : (sess.settimana ? sess.settimana <= 1 : true);
        return (
-       <div style={{ background: sess.isCircuito ? "rgba(207,240,50,0.08)" : "rgba(88,166,255,0.08)", border: `1px solid ${sess.isCircuito ? "rgba(207,240,50,0.3)" : "rgba(88,166,255,0.3)"}`, borderRadius: 10, padding: "10px 14px", marginBottom: 10 }}>
+       <div style={{ background: sess.isCircuito ? "rgba(207,240,50,0.08)" : "rgba(255,255,255,0.05)", border: `1px solid ${sess.isCircuito ? "rgba(207,240,50,0.3)" : "rgba(255,255,255,0.14)"}`, borderRadius: 10, padding: "10px 14px", marginBottom: 10 }}>
          <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-           <div style={{ flex: 1, fontSize: 12, fontWeight: 800, color: sess.isCircuito ? "#CFEF32" : "#58A6FF", letterSpacing: 0.3 }}>
+           <div style={{ flex: 1, fontSize: 13, fontWeight: 700, color: sess.isCircuito ? "#CFEF32" : "#F2F3F5", letterSpacing: 0.3 }}>
              {sess.titolo}
            </div>
            {sess.esecuzione && (
              <button onClick={() => setEsecOpen(!aperta)} aria-label={aperta ? "Nascondi esecuzione" : "Mostra esecuzione"}
-               style={{ flexShrink: 0, background: "transparent", border: "none", color: "#71717A", fontSize: 11, cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", alignItems: "center", gap: 3 }}>
+               style={{ flexShrink: 0, background: "transparent", border: "none", color: "#8B9199", fontSize: 13, cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", alignItems: "center", gap: 3 }}>
                {aperta ? "meno" : "come si esegue"}
                <span style={{ display: "inline-flex", transform: aperta ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={14} /></span>
              </button>
            )}
          </div>
          {sess.esecuzione && aperta && (
-           <div style={{ fontSize: 11.5, color: "#A1A1AA", marginTop: 6, lineHeight: 1.5 }}>{sess.esecuzione}</div>
+           <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 6, lineHeight: 1.5 }}>{sess.esecuzione}</div>
          )}
        </div>
        );
      })()}
 
      {/* Statistiche di riepilogo: secondarie, da rivedere a fine sessione (non il focus durante l'allenamento) */}
-     <div style={{ display: "flex", gap: 7, color: "#71717A", fontSize: 12, fontWeight: 600, flexWrap: "wrap", marginBottom: 10, padding: "0 4px", justifyContent: "center" }}>
+     <div style={{ display: "flex", gap: 7, color: "#8B9199", fontSize: 13, fontWeight: 600, flexWrap: "wrap", marginBottom: 10, padding: "0 4px", justifyContent: "center" }}>
        <span>{sess.exs} esercizi</span><span>·</span><span>{sess.sets} serie</span><span>·</span><span>{sess.kg} kg</span>
       </div>
      <div style={{ display: "flex", justifyContent: "center", gap: 14, marginBottom: 14 }}>
-       {(sess.groups || []).map(g => <span key={g} style={{ fontSize: 12, fontWeight: 700, color: GROUP_COLORS[g] || "#A1A1AA" }}>{groupLabel(g)}</span>)}
+       {(sess.groups || []).map(g => <span key={g} style={{ fontSize: 13, fontWeight: 700, color: GROUP_COLORS[g] || "#A3A9B1" }}>{groupLabel(g)}</span>)}
      </div>
 
      {/* Esercizi con serie e pallini di sforzo */}
@@ -508,12 +508,12 @@ import { oggiChiave } from "../lib/dateKeys.js";
          }}>
          {eFinisher(ex) && <StrisciaFinisher />}
          <div style={{ padding: "12px 16px 8px" }}>
-           {inSS && <div style={{ fontSize: 11, fontWeight: 700, color: "#8A8A92", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
+           {inSS && <div style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
              {eAfterburner(ex) && ex.runData?.sec > 0 && (
                <svg width="24" height="24" viewBox="0 0 22 22" role="img" aria-label="Fatto" style={{ flexShrink: 0, marginRight: 10 }}><circle cx="11" cy="11" r="10" fill="#3FB950" /><path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke="#08200E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
              )}
-             <span style={{ flex: 1, color: "#fff", fontSize: 19, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
+             <span style={{ flex: 1, color: "#F2F3F5", fontSize: 20, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
                {!eFinisher(ex) && !eAfterburner(ex) && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
@@ -524,7 +524,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                  const r = e.currentTarget.getBoundingClientRect();
                  setExMenu({ dkey, ei, top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) });
                }} aria-label="Opzioni esercizio"
-                 style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#999", cursor: "pointer", borderRadius: 9 }}>
+                 style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#A3A9B1", cursor: "pointer", borderRadius: 9 }}>
                  <IconDots size={18} />
                </button>
                {exMenu && exMenu.dkey === dkey && exMenu.ei === ei && createPortal(
@@ -543,7 +543,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                        { lbl: "Rimuovi", danger: true, fn: () => { removeDayExercise(dkey, ei); setExMenu(null); } },
                      ].map(it => (
                        <div key={it.lbl} onClick={it.fn}
-                         style={{ padding: "12px 13px", borderRadius: 12, cursor: "pointer", color: it.danger ? ui.red : ui.t1, fontSize: 14.5, fontWeight: 550, letterSpacing: "-0.01em" }}>
+                         style={{ padding: "12px 13px", borderRadius: 12, cursor: "pointer", color: it.danger ? ui.red : ui.t1, fontSize: 15, fontWeight: 550, letterSpacing: "-0.01em" }}>
                          {it.lbl}
                        </div>
                      ))}
@@ -568,7 +568,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
              if (hasRir) parts.push("RIR " + ex.rir);
              if (ex.isComplementare && !hasCommento) parts.push("complementare");
              if (!parts.length) return null;
-             return <div style={{ color: "#8A8A92", fontSize: 12, marginTop: 3, letterSpacing: 0.1 }}>{parts.join(" · ")}</div>;
+             return <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 3, letterSpacing: 0.1 }}>{parts.join(" · ")}</div>;
            })()}
            {(() => {
              if (!ex.commento) return null;
@@ -581,7 +581,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                ? ex.commento.split("\n").filter(r => !/^(Allenamento \d+:|6RM (di partenza|stimato):|Recupero:|−?\d)/.test(r.trim())).join("\n")
                : ex.commento;
              if (!testo.trim()) return null;
-             return <div style={{ color: "#9aa", fontSize: 12, marginTop: 3, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
+             return <div style={{ color: "#9aa", fontSize: 13, marginTop: 3, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
            })()}
          </div>
          {/* ── Carichi di riferimento: 100–65% per ogni esercizio con un carico ── */}
@@ -605,33 +605,33 @@ import { oggiChiave } from "../lib/dateKeys.js";
          })()}
          {ex.hicData ? (
            <div style={{ padding: "0 16px 14px" }}>
-             <div style={{ background: "#1A1006", border: "1px solid rgba(240,136,62,0.25)", borderRadius: 8, padding: 12 }}>
+             <div style={{ background: "#12140C", border: "1px solid rgba(240,136,62,0.25)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                 <div style={{ color: "#F0883E", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                 <div style={{ color: "#F0883E", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
                    HIC #{ex.hicData.hicId}
                  </div>
                  {ex.hicData.versione && ex.hicData.versione !== "classica" && (
-                   <div style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
-                     background: ex.hicData.versione === "base" ? "rgba(63,185,80,0.15)" : ex.hicData.versione === "avanzata" ? "rgba(240,136,62,0.15)" : "rgba(88,166,255,0.15)",
-                     color: ex.hicData.versione === "base" ? "#3FB950" : ex.hicData.versione === "avanzata" ? "#F0883E" : "#58A6FF",
-                     border: `1px solid ${ex.hicData.versione === "base" ? "#3FB95033" : ex.hicData.versione === "avanzata" ? "#F0883E33" : "#58A6FF33"}`,
+                   <div style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
+                     background: "rgba(255,255,255,0.07)",
+                     color: "#A3A9B1",
+                     border: `1px solid transparent`,
                    }}>
                      {ex.hicData.versioneLabel || ex.hicData.versione}
                    </div>
                  )}
                </div>
                {(ex.hicData.schema || []).map((r, ri) => (
-                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
+                 <div key={ri} style={{ fontSize: 13, color: ri === 0 ? "#F2F3F5" : "#A3A9B1", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
                ))}
                {ex.hicData.versioneTesto && (
-                 <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                 <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                    {testoEn(ex.hicData.versioneTesto)}
                  </div>
                )}
                {ex.commento ? (
-                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
                ) : (
-                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
+                 <div style={{ color: "#8B9199", fontSize: 13, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
                )}
              </div>
            </div>
@@ -643,9 +643,9 @@ import { oggiChiave } from "../lib/dateKeys.js";
            <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
          ) : ex.condData ? (
            <div style={{ padding: "0 16px 14px" }}>
-             <div style={{ background: "#06181A", border: "1px solid rgba(45,212,191,0.25)", borderRadius: 8, padding: 12 }}>
+             <div style={{ background: "#12140C", border: "1px solid rgba(207,239,50,0.25)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                 <div style={{ color: "#2DD4BF", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
                    {COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
                  </div>
                  <div style={{ display: "flex", gap: 6 }}>
@@ -653,29 +653,29 @@ import { oggiChiave } from "../lib/dateKeys.js";
                      const conf = timerDi(ex);
                      return (
                        <button onClick={() => apriTimerCond(ex)}
-                         style={{ background: "rgba(45,212,191,0.14)", border: "1px solid rgba(45,212,191,0.5)", borderRadius: 6, color: "#2DD4BF", fontSize: 10.5, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                         style={{ background: "rgba(207,239,50,0.14)", border: "1px solid rgba(207,239,50,0.5)", borderRadius: 6, color: "#CFEF32", fontSize: 13, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
                          ▶ {etichettaTimer(conf)}
                        </button>
                      );
                    })()}
                    <button onClick={() => setSwapCond(ei)}
-                     style={{ background: "transparent", border: "1px solid rgba(45,212,191,0.4)", borderRadius: 6, color: "#2DD4BF", fontSize: 10.5, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                     style={{ background: "transparent", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 6, color: "#CFEF32", fontSize: 13, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
                      <IconSwap size={13} /> Sostituisci
                    </button>
                  </div>
                </div>
                {schemaDi(ex.condData).map((r, ri) => (
-                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
+                 <div key={ri} style={{ fontSize: 13, color: ri === 0 ? "#F2F3F5" : "#A3A9B1", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
                ))}
                {ex.condData.versioneTesto && (
-                 <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                 <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                    {testoEn(ex.condData.versioneTesto)}
                  </div>
                )}
                {ex.commento ? (
-                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
                ) : (
-                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere il risultato (tempo, round o reps).</div>
+                 <div style={{ color: "#8B9199", fontSize: 13, marginTop: 8 }}>Premi ⋮ per aggiungere il risultato (tempo, round o reps).</div>
                )}
                {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
                <StoricoCircuito condId={ex.condData.condId} />
@@ -685,72 +685,72 @@ import { oggiChiave } from "../lib/dateKeys.js";
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#0D1A0D", border: "1px solid rgba(207,240,50,0.2)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                 <div style={{ color: "#CFEF32", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
                    Endurance
                  </div>
                  {ex.enduranceData.versione && ex.enduranceData.versione !== "classica" && (
-                   <div style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
-                     background: ex.enduranceData.versione === "base" ? "rgba(63,185,80,0.15)" : ex.enduranceData.versione === "avanzata" ? "rgba(240,136,62,0.15)" : "rgba(88,166,255,0.15)",
-                     color: ex.enduranceData.versione === "base" ? "#3FB950" : ex.enduranceData.versione === "avanzata" ? "#F0883E" : "#58A6FF",
-                     border: `1px solid ${ex.enduranceData.versione === "base" ? "#3FB95033" : ex.enduranceData.versione === "avanzata" ? "#F0883E33" : "#58A6FF33"}`,
+                   <div style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
+                     background: "rgba(255,255,255,0.07)",
+                     color: "#A3A9B1",
+                     border: `1px solid transparent`,
                    }}>
                      {ex.enduranceData.versioneLabel || ex.enduranceData.versione}
                    </div>
                  )}
                </div>
                {(ex.enduranceData.schema || []).map((r, ri) => (
-                 <div key={ri} style={{ fontSize: 12.5, color: ri === 0 ? "#ddd" : "#aaa", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
+                 <div key={ri} style={{ fontSize: 13, color: ri === 0 ? "#F2F3F5" : "#A3A9B1", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
                ))}
                {ex.enduranceData.versioneTesto && (
-                 <div style={{ fontSize: 12, color: "#999", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                 <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                    {testoEn(ex.enduranceData.versioneTesto)}
                  </div>
                )}
                {ex.commento ? (
-                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
                ) : (
-                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
+                 <div style={{ color: "#8B9199", fontSize: 13, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
                )}
                <CardioCircuito ex={ex} dkey={dkey} ei={ei} />
              </div>
            </div>
          ) : ex.seData ? (
            <div style={{ padding: "0 16px 14px" }}>
-             <div style={{ background: "#130F1A", border: `1px solid ${ex.seData.colore || "#C084FC"}33`, borderRadius: 8, padding: 12 }}>
-               <div style={{ color: ex.seData.colore || "#C084FC", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
+             <div style={{ background: "#12140C", border: `1px solid ${"#CFEF32"}33`, borderRadius: 8, padding: 12 }}>
+               <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
                  Forza-Resistenza FR
                </div>
                {(ex.seData.esercizi || []).map((e, ei) => (
-                 <div key={ei} style={{ fontSize: 12, color: "#bbb", lineHeight: 1.7 }}>
-                   <span style={{ color: ex.seData.colore || "#C084FC", fontWeight: 700, marginRight: 5 }}>{ei + 1}.</span>{testoEn(e)}
+                 <div key={ei} style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.7 }}>
+                   <span style={{ color: "#CFEF32", fontWeight: 700, marginRight: 5 }}>{ei + 1}.</span>{testoEn(e)}
                  </div>
                ))}
                {ex.commento ? (
-                 <div style={{ color: "#CFEF32", fontSize: 12, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
                ) : (
-                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
+                 <div style={{ color: "#8B9199", fontSize: 13, marginTop: 8 }}>Premi ⋮ per aggiungere un risultato o note.</div>
                )}
              </div>
            </div>
          ) : ex.wodData ? (
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#242428", borderRadius: 8, padding: 12 }}>
-               <div style={{ color: "#A1A1AA", fontSize: 12, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
-                 {ex.wodData.tipo}{ex.wodData.durataMin != null ? ` · ~${ex.wodData.durataMin} min` : ""} · <span style={{ color: ex.wodData.scaling === "rx" ? "#3FB950" : "#58A6FF" }}>{ex.wodData.scaling === "rx" ? "RX" : "Scaled"}</span>
+               <div style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
+                 {ex.wodData.tipo}{ex.wodData.durataMin != null ? ` · ~${ex.wodData.durataMin} min` : ""} · <span style={{ color: "#A3A9B1" }}>{ex.wodData.scaling === "rx" ? "RX" : "Scaled"}</span>
                </div>
                {ex.wodData.movimenti && ex.wodData.scaling !== "scaled" ? (
-                 <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>
+                 <div style={{ color: "#F2F3F5", fontSize: 13, lineHeight: 1.6 }}>
                    {ex.wodData.movimenti.map((m, i) => <div key={i}>• {testoEn(m)}</div>)}
                  </div>
                ) : (
-                 <div style={{ color: "#ddd", fontSize: 13, lineHeight: 1.6 }}>{testoEn(ex.wodData.scaling === "rx" ? ex.wodData.rx : ex.wodData.scaled)}</div>
+                 <div style={{ color: "#F2F3F5", fontSize: 13, lineHeight: 1.6 }}>{testoEn(ex.wodData.scaling === "rx" ? ex.wodData.rx : ex.wodData.scaled)}</div>
                )}
                {ex.wodData.risultato ? (
-                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 800, marginTop: 8 }}>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>
                    ✓ {ex.wodData.risultato.tipo === "time" ? `${ex.wodData.risultato.min}:${String(ex.wodData.risultato.sec).padStart(2, "0")}` : `${ex.wodData.risultato.rounds} round${ex.wodData.risultato.reps ? ` +${ex.wodData.risultato.reps}` : ""}`}
                  </div>
                ) : (
-                 <div style={{ color: "#71717A", fontSize: 12, marginTop: 8 }}>Risultato non ancora registrato — aprilo da Altro › Condizionamento › WOD per salvarlo.</div>
+                 <div style={{ color: "#8B9199", fontSize: 13, marginTop: 8 }}>Risultato non ancora registrato — aprilo da Altro › Condizionamento › WOD per salvarlo.</div>
                )}
              </div>
            </div>
@@ -777,21 +777,21 @@ import { oggiChiave } from "../lib/dateKeys.js";
                const delta = est != null && ref ? Math.round((est - ref) * 2) / 2 : null;
                cards.unshift(
                  <div key="bannerAmrap" style={{ width: "100%", background: "rgba(207,239,50,0.08)", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: "#CFEF32", marginBottom: 3 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 3 }}>
                      Test AMRAP @85% — più reps possibili
                    </div>
                    {est != null ? (
                      <>
-                       <div style={{ fontSize: 13, color: "#ccc" }}>
-                         Nuovo 1RM stimato: <strong style={{ color: "#fff" }}>{est} kg</strong>
-                         {ref ? <span style={{ fontSize: 12, color: delta >= 0 ? "#3FB950" : "#F85149" }}> ({delta >= 0 ? "+" : ""}{delta} kg vs {ref} kg)</span> : null}
+                       <div style={{ fontSize: 13, color: "#F2F3F5" }}>
+                         Nuovo 1RM stimato: <strong style={{ color: "#F2F3F5" }}>{est} kg</strong>
+                         {ref ? <span style={{ fontSize: 13, color: delta >= 0 ? "#3FB950" : "#F85149" }}> ({delta >= 0 ? "+" : ""}{delta} kg vs {ref} kg)</span> : null}
                        </div>
-                       <div style={{ fontSize: 11.5, color: "#71717A", marginTop: 3 }}>
+                       <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>
                          Usalo come 1RM di riferimento per il prossimo blocco; per il massimale reale, testa un singolo con questo carico.
                        </div>
                      </>
                    ) : (
-                     <div style={{ fontSize: 12, color: "#A1A1AA" }}>Nell'ultima serie fai più reps possibili (AMRAP) con {kgT > 0 ? `${kgT} kg` : "il carico @85%"} e inseriscile: il nuovo 1RM viene stimato automaticamente.</div>
+                     <div style={{ fontSize: 13, color: "#A3A9B1" }}>Nell'ultima serie fai più reps possibili (AMRAP) con {kgT > 0 ? `${kgT} kg` : "il carico @85%"} e inseriscile: il nuovo 1RM viene stimato automaticamente.</div>
                    )}
                  </div>
                );
@@ -807,12 +807,12 @@ import { oggiChiave } from "../lib/dateKeys.js";
                const kgCalc = rm1 ? calcolaCaricoKg(rm1, sd.pct) : null;
                cards.unshift(
                  <div key="p3banner" style={{ width: "100%", background: "rgba(52,152,219,0.1)", border: "1px solid rgba(52,152,219,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: "#58A6FF", marginBottom: 3 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", marginBottom: 3 }}>
                      {sd.serie}×{sd.reps} @ {sd.pct}% 1RM · recupero {sd.rec}
                    </div>
                    {kgCalc
-                     ? <div style={{ fontSize: 13, color: "#ccc" }}>{isWeightedLift(ex.lift) ? "Zavorra suggerita" : "Carico suggerito"}: <strong style={{ color: "#fff" }}>{isWeightedLift(ex.lift) ? zavorraFromTotal(kgCalc, latestBodyweight(bwLog, profile)) : kgCalc} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(riferimento {rm1} kg)</span></div>
-                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Logga qualche serie pesante per calcolare il carico automaticamente.</div>
+                     ? <div style={{ fontSize: 13, color: "#F2F3F5" }}>{isWeightedLift(ex.lift) ? "Zavorra suggerita" : "Carico suggerito"}: <strong style={{ color: "#F2F3F5" }}>{isWeightedLift(ex.lift) ? zavorraFromTotal(kgCalc, latestBodyweight(bwLog, profile)) : kgCalc} kg</strong> <span style={{ fontSize: 13, color: "#8B9199" }}>(riferimento {rm1} kg)</span></div>
+                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Logga qualche serie pesante per calcolare il carico automaticamente.</div>
                    }
                  </div>
                );
@@ -822,15 +822,15 @@ import { oggiChiave } from "../lib/dateKeys.js";
                const tm = protocolState?.trainingMax?.[ex.lift];
                const amrapS = serie.find(s => s.amrap);
                cards.unshift(
-                 <div key="banner531" style={{ width: "100%", background: "rgba(88,166,255,0.1)", border: "1px solid rgba(88,166,255,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: "#58A6FF", marginBottom: 3 }}>
+                 <div key="banner531" style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", marginBottom: 3 }}>
                      5/3/1 · carichi sul Training Max
                    </div>
                    {tm
-                     ? <div style={{ fontSize: 13, color: "#ccc" }}>TM: <strong style={{ color: "#fff" }}>{tm} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(90% del 1RM)</span></div>
-                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Avvia il protocollo per calcolare il Training Max dal 1RM.</div>
+                     ? <div style={{ fontSize: 13, color: "#F2F3F5" }}>TM: <strong style={{ color: "#F2F3F5" }}>{tm} kg</strong> <span style={{ fontSize: 13, color: "#8B9199" }}>(90% del 1RM)</span></div>
+                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Avvia il protocollo per calcolare il Training Max dal 1RM.</div>
                    }
-                   {amrapS && <div style={{ fontSize: 12, color: "#58A6FF", marginTop: 3, fontWeight: 700 }}>⚡ Ultima serie AMRAP: spingi al massimo — aggiorna il TM.</div>}
+                   {amrapS && <div style={{ fontSize: 13, color: "#F2F3F5", marginTop: 3, fontWeight: 700 }}>⚡ Ultima serie AMRAP: spingi al massimo — aggiorna il TM.</div>}
                  </div>
                );
              }
@@ -843,18 +843,18 @@ import { oggiChiave } from "../lib/dateKeys.js";
                const recE = rm > 0 ? recuperoEvat(rm) : (ex.recupero || null);
                cards.unshift(
                  <div key="bannerEvat" style={{ width: "100%", background: "rgba(207,239,50,0.08)", border: "1px solid rgba(207,239,50,0.35)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: "#CFEF32", marginBottom: 3 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 3 }}>
                      EVAt · 6×6 progressivo
                    </div>
                    {base
                      ? <>
-                         <div style={{ fontSize: 13, color: "#ccc" }}>Base 70% del riferimento ({rm} kg): <strong style={{ color: "#fff" }}>{base} kg</strong>. <span style={{ fontSize: 12, color: "#71717A" }}>Se non chiudi le 6×6, scala al 67%.</span></div>
-                         <div style={{ fontSize: 12, color: "#A1A1AA", marginTop: 4 }}>
-                           Recupero <strong style={{ color: "#fff" }}>{recE}</strong> · incremento <strong style={{ color: "#fff" }}>+{incE} kg</strong>
-                           <span style={{ color: "#71717A" }}> (fascia {base} kg)</span>
+                         <div style={{ fontSize: 13, color: "#F2F3F5" }}>Base 70% del riferimento ({rm} kg): <strong style={{ color: "#F2F3F5" }}>{base} kg</strong>. <span style={{ fontSize: 13, color: "#8B9199" }}>Se non chiudi le 6×6, scala al 67%.</span></div>
+                         <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 4 }}>
+                           Recupero <strong style={{ color: "#F2F3F5" }}>{recE}</strong> · incremento <strong style={{ color: "#F2F3F5" }}>+{incE} kg</strong>
+                           <span style={{ color: "#8B9199" }}> (fascia {base} kg)</span>
                          </div>
                        </>
-                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Logga una serie pesante — o inserisci il massimale nel profilo — per calcolare la base al 70%.</div>
+                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Logga una serie pesante — o inserisci il massimale nel profilo — per calcolare la base al 70%.</div>
                    }
                  </div>
                );
@@ -864,13 +864,13 @@ import { oggiChiave } from "../lib/dateKeys.js";
                const minuti = ex.serie.filter(s => s.tipo === "emom").length;
                const repsMin = Number(ex.serie.find(s => s.tipo === "emom")?.reps) || 0;
                cards.unshift(
-                 <div key="bannerEmom" style={{ width: "100%", background: "rgba(45,212,191,0.09)", border: "1px solid rgba(45,212,191,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: "#2DD4BF", marginBottom: 4 }}>
+                 <div key="bannerEmom" style={{ width: "100%", background: "rgba(207,239,50,0.09)", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 4 }}>
                      EMOM {minuti}' · {repsMin} reps ogni minuto
                    </div>
-                   <div style={{ fontSize: 12, color: "#ccc", lineHeight: 1.5 }}>
-                     Allo scoccare di ogni minuto esegui <strong style={{ color: "#fff" }}>{repsMin} ripetizioni</strong>; il tempo che avanza è il recupero.
-                     <span style={{ color: "#71717A" }}> Totale {minuti * repsMin} reps in {minuti} minuti.</span>
+                   <div style={{ fontSize: 13, color: "#F2F3F5", lineHeight: 1.5 }}>
+                     Allo scoccare di ogni minuto esegui <strong style={{ color: "#F2F3F5" }}>{repsMin} ripetizioni</strong>; il tempo che avanza è il recupero.
+                     <span style={{ color: "#8B9199" }}> Totale {minuti * repsMin} reps in {minuti} minuti.</span>
                    </div>
                    <button
                      onClick={() => {
@@ -884,7 +884,7 @@ import { oggiChiave } from "../lib/dateKeys.js";
                        setTimerDkey(dkey);
                        setView("timer");
                      }}
-                     style={{ marginTop: 9, background: "transparent", border: "1px solid #2DD4BF", borderRadius: 9, color: "#2DD4BF", padding: "8px 14px", fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                     style={{ marginTop: 9, background: "transparent", border: "1px solid #CFEF32", borderRadius: 9, color: "#CFEF32", padding: "8px 14px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                      ▶ Avvia col timer
                    </button>
                  </div>
@@ -906,13 +906,13 @@ import { oggiChiave } from "../lib/dateKeys.js";
                      const misurato = Number(six) > 0;
                      return (
                        <>
-                         <span style={{ fontSize: 12, fontWeight: 800, color: "#F0883E" }}>6RM</span>
+                         <span style={{ fontSize: 13, fontWeight: 700, color: "#F0883E" }}>6RM</span>
                          <input
                            type="text" inputMode="decimal" defaultValue={String(misurato ? six : (stimato || "")).replace(".", ",")} placeholder="kg"
                            onBlur={(e) => setSixRM(ex.lift, e.target.value.replace(",", "."))}
-                           style={{ width: 80, background: "#1A1A1D", color: misurato ? "#fff" : "#A1A1AA", border: `1px solid ${misurato ? "#3A3A3E" : "#F0883E66"}`, borderRadius: 8, padding: "6px 10px", fontSize: 14, fontFamily: "inherit" }}
+                           style={{ width: 80, background: "#1A1A1D", color: misurato ? "#F2F3F5" : "#A3A9B1", border: `1px solid ${misurato ? "#3A3A3E" : "#F0883E66"}`, borderRadius: 8, padding: "6px 10px", fontSize: 15, fontFamily: "inherit" }}
                          />
-                         <span style={{ fontSize: 11.5, color: "#71717A", flex: 1, minWidth: 150, lineHeight: 1.45 }}>
+                         <span style={{ fontSize: 13, color: "#8B9199", flex: 1, minWidth: 150, lineHeight: 1.45 }}>
                            {misurato
                              ? "il carico che chiudi per 6 ripetizioni: da qui nascono tutte le serie"
                              : stimato
@@ -933,14 +933,14 @@ import { oggiChiave } from "../lib/dateKeys.js";
                const rmFront = isFront && rmSquatRif > 0 ? Math.round((rmSquatRif * 0.75) * 2) / 2 : null;
                cards.unshift(
                  <div key="bannerPW" style={{ width: "100%", background: isPyr ? "rgba(155,89,182,0.12)" : "rgba(52,152,219,0.12)", border: `1px solid ${isPyr ? "rgba(155,89,182,0.4)" : "rgba(52,152,219,0.4)"}`, borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: isPyr ? "#B47FE0" : "#58A6FF", marginBottom: 3 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: isPyr ? "#F2F3F5" : "#F2F3F5", marginBottom: 3 }}>
                      {isPyr ? "Pyr7 · piramide 7 serie" : "Wave6 · wave loading 7 serie"}
                    </div>
                    {isFront
                      ? (rmFront
-                         ? <div style={{ fontSize: 13, color: "#ccc" }}>Riferimento front squat: <strong style={{ color: "#fff" }}>{rmFront} kg</strong> <span style={{ fontSize: 12, color: "#71717A" }}>(≈75% dello squat)</span></div>
-                         : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Logga una serie pesante di squat — o inserisci il massimale nel profilo — per derivare il front squat.</div>)
-                     : <div style={{ fontSize: 12, color: "#A1A1AA" }}>Carichi sul riferimento degli ultimi 30 giorni. Nello scarico si passa a 2×6-8.</div>
+                         ? <div style={{ fontSize: 13, color: "#F2F3F5" }}>Riferimento front squat: <strong style={{ color: "#F2F3F5" }}>{rmFront} kg</strong> <span style={{ fontSize: 13, color: "#8B9199" }}>(≈75% dello squat)</span></div>
+                         : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Logga una serie pesante di squat — o inserisci il massimale nel profilo — per derivare il front squat.</div>)
+                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Carichi sul riferimento degli ultimi 30 giorni. Nello scarico si passa a 2×6-8.</div>
                    }
                  </div>
                );
@@ -949,10 +949,10 @@ import { oggiChiave } from "../lib/dateKeys.js";
              if (ex.tipo === "russianBear") {
                cards.unshift(
                  <div key="bannerRB" style={{ width: "100%", background: "rgba(240,136,62,0.1)", border: "1px solid rgba(240,136,62,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: "#F0883E", marginBottom: 3 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F0883E", marginBottom: 3 }}>
                      Russian Bear · money set + back-off
                    </div>
-                   <div style={{ fontSize: 12, color: "#A1A1AA" }}>Money set a RIR 2-3. Dopo il back-off −20%, continua con serie da 5 allo stesso carico finché non caleresti a 4 reps — aggiungile con “+”.</div>
+                   <div style={{ fontSize: 13, color: "#A3A9B1" }}>Money set a RIR 2-3. Dopo il back-off −20%, continua con serie da 5 allo stesso carico finché non caleresti a 4 reps — aggiungile con “+”.</div>
                  </div>
                );
              }
@@ -960,11 +960,11 @@ import { oggiChiave } from "../lib/dateKeys.js";
              if (ex.tipo === "tsbo") {
                const rmB = Number(rmsRiferimento.bench) || 0;
                cards.unshift(
-                 <div key="bannerTSBO" style={{ width: "100%", background: "rgba(88,166,255,0.1)", border: "1px solid rgba(88,166,255,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 12, fontWeight: 800, color: "#58A6FF", marginBottom: 3 }}>
+                 <div key="bannerTSBO" style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", marginBottom: 3 }}>
                      TS-BO · top set + 4×5 back-off
                    </div>
-                   <div style={{ fontSize: 12, color: "#A1A1AA" }}>
+                   <div style={{ fontSize: 13, color: "#A3A9B1" }}>
                      {rmB > 0 ? `Una serie pesante, poi quattro più leggere. Percentuali su ${String(rmB).replace(".", ",")} kg di bench press.` : "Inserisci il massimale di bench press per calcolare i carichi."}
                    </div>
                  </div>
@@ -1010,9 +1010,9 @@ import { oggiChiave } from "../lib/dateKeys.js";
                        testo = lo === hi ? lo : `${lo} – ${hi}`;
                      }
                      cards.splice(i + 1, 0,
-                       <div key={`bo-hint-${i}`} style={{ width: "100%", fontSize: 12, color: "#A1A1AA", padding: "2px 6px 0", marginTop: -2 }}>
-                         ↳ Suggerito: <strong style={{ color: "#58A6FF" }}>{testo}</strong>
-                         <span style={{ color: "#71717A" }}> ({s.pct}% di {s.ref}{ex.recupero ? ` · rec ${ex.recupero}` : ""})</span>
+                       <div key={`bo-hint-${i}`} style={{ width: "100%", fontSize: 13, color: "#A3A9B1", padding: "2px 6px 0", marginTop: -2 }}>
+                         ↳ Suggerito: <strong style={{ color: "#F2F3F5" }}>{testo}</strong>
+                         <span style={{ color: "#8B9199" }}> ({s.pct}% di {s.ref}{ex.recupero ? ` · rec ${ex.recupero}` : ""})</span>
                        </div>
                      );
                    }
@@ -1028,16 +1028,16 @@ import { oggiChiave } from "../lib/dateKeys.js";
                    const kgTopA = topA.kg !== "" && topA.kg != null ? Number(topA.kg) : null;
                    cards.splice(topAIdx + 1, 0,
                      <div key="autoreg" style={{ width: "100%", background: colBg, border: `1px solid ${colBorder}`, borderRadius: 10, padding: "10px 14px", marginTop: 4 }}>
-                       <div style={{ fontSize: 12, fontWeight: 800, color: colText, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>
+                       <div style={{ fontSize: 13, fontWeight: 700, color: colText, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>
                          {adj.colore === "green" ? "↑" : adj.colore === "red" ? "↓" : "→"} Autoregolazione
                        </div>
-                       <div style={{ fontSize: 13, color: "#ccc" }}>
+                       <div style={{ fontSize: 13, color: "#F2F3F5" }}>
                          {Number(topA.reps)} reps → <strong style={{ color: colText }}>{adj.label}</strong>
                        </div>
                        {kgTopA && (
-                         <div style={{ fontSize: 12, color: "#A1A1AA", marginTop: 3 }}>
+                         <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 3 }}>
                            Prossima serie suggerita:{" "}
-                           <strong style={{ color: "#fff" }}>
+                           <strong style={{ color: "#F2F3F5" }}>
                              {adj.adj[0] !== adj.adj[1]
                                ? `${(kgTopA + adj.adj[0]).toFixed(1)} – ${(kgTopA + adj.adj[1]).toFixed(1)} kg`
                                : adj.adj[0] === 0 ? `${kgTopA} kg` : `${(kgTopA + adj.adj[0]).toFixed(1)} kg`}
@@ -1069,8 +1069,8 @@ import { oggiChiave } from "../lib/dateKeys.js";
        if (Number(sess.settimana) !== p.settimane - 1) return null;
        return (
          <div style={{ marginTop: 12, background: "rgba(240,136,62,0.07)", border: "1px solid rgba(240,136,62,0.3)", borderRadius: 10, padding: "11px 13px" }}>
-           <div style={{ fontSize: 10, fontWeight: 800, color: "#F0883E", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>Fine protocollo</div>
-           <div style={{ fontSize: 12, color: "#bbb", lineHeight: 1.55 }}>{p.note_fine}</div>
+           <div style={{ fontSize: 13, fontWeight: 700, color: "#F0883E", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>Fine protocollo</div>
+           <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.55 }}>{p.note_fine}</div>
          </div>
        );
      })()}
@@ -1082,12 +1082,12 @@ import { oggiChiave } from "../lib/dateKeys.js";
          l'allenamento, ed è utile che dica da dove copia. */}
      <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
        <button onClick={() => setExPicker({ mode: "add", dkey })}
-         style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "13px 8px", fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+         style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "13px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
          <IconPlus size={16} /> Aggiungi
        </button>
      </div>
      <button onClick={() => setCopyFrom({ toKey: dkey })}
-       style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, background: "transparent", color: "#8b8b93", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+       style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, background: "transparent", color: "#A3A9B1", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
        <IconCopy size={14} /> Copia da un altro giorno
      </button>
 

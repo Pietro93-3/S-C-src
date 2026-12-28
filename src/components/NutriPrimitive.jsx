@@ -31,7 +31,7 @@ export function CardOpzione({ icona, titolo, descrizione, selezionata, onClick, 
         </span>
       )}
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 15.5, fontWeight: 600, color: ui.t1, letterSpacing: "-0.01em" }}>
+        <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1, letterSpacing: "-0.01em" }}>
           {titolo}
         </span>
         {descrizione && (
@@ -95,7 +95,7 @@ export function ImpattoObiettivi({ voce, targetKcal, targetMacro }) {
         <AnelloImpatto etichetta="Calorie" pct={pct(voce.kcal, targetKcal)} colore={ui.accent} />
         <AnelloImpatto etichetta="Proteine" pct={pct(voce.prot, targetMacro.prot)} colore="#5B8DFF" />
         <AnelloImpatto etichetta="Grassi" pct={pct(voce.gras, targetMacro.gras)} colore="#D9713C" />
-        <AnelloImpatto etichetta="Carbo" pct={pct(voce.carb, targetMacro.carb)} colore="#10A183" />
+        <AnelloImpatto etichetta="Carbo" pct={pct(voce.carb, targetMacro.carb)} colore="#2BC4A3" />
       </div>
     </div>
   );

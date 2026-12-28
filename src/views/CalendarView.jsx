@@ -78,10 +78,10 @@ function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, on
           return (
             <button key={key} onClick={() => onSelect(key)} aria-label={`Giorno ${n}`} aria-current={isSel ? "date" : undefined}
               style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
-              <span style={{ fontSize: 12, fontWeight: isSel ? 600 : 450, color: isSel ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{label}</span>
+              <span style={{ fontSize: 13, fontWeight: isSel ? 600 : 450, color: isSel ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{label}</span>
               <span style={{
                 width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 16, fontWeight: isSel || isToday ? 600 : 400, letterSpacing: "-0.02em",
+                fontSize: 15, fontWeight: isSel || isToday ? 600 : 400, letterSpacing: "-0.02em",
                 background: isSel ? ui.accent : "transparent",
                 color: isSel ? "#1a1a00" : isToday ? ui.accent : sess ? ui.t1 : ui.t4,
               }}>{n}</span>
@@ -236,7 +236,7 @@ export function CalendarView() {
     // Oggi = cerchio lime pieno. Selezionato = anello lime (non compete con oggi).
     let circleBg = "transparent";
     let circleBorder = null;
-    let numColor = "#8E8E93";
+    let numColor = "#A3A9B1";
     let numWeight = 400;
 
     if (isMoveSrc) {
@@ -247,17 +247,17 @@ export function CalendarView() {
       numColor = "#1a1a00"; numWeight = 700;
     } else if (isSel) {
       circleBorder = "#CFEF32";
-      numColor = "#fff"; numWeight = 600;
+      numColor = "#F2F3F5"; numWeight = 600;
     } else if (isToday) {
       circleBg = "#CFEF32";
       numColor = "#1a1a00"; numWeight = 700;
     } else if (isCompleted) {
-      numColor = "#ffffff"; numWeight = 400;
+      numColor = "#F2F3F5"; numWeight = 400;
     } else if (isProtocolSess) {
-      numColor = "#ebebf5"; numWeight = 400;
+      numColor = "#F2F3F5"; numWeight = 400;
     } else if (isMoveTarget) {
       circleBg = "rgba(255,255,255,0.07)";
-      numColor = "#aeaeb2";
+      numColor = "#A3A9B1";
     }
 
     // Segni per giorno: verde = pesi fatti; lime smorzato = allenamento in
@@ -293,12 +293,12 @@ export function CalendarView() {
       {!protocolState && Object.keys(sessions).length === 0 && (
         <div style={{ background: "#141416", borderRadius: 14, padding: "24px 18px", marginBottom: 14, border: "1px solid #2A2A2E", textAlign: "center" }}>
           <div style={{ marginBottom: 10, display: "flex", justifyContent: "center" }}><IconActivity size={34} color={color.accent} /></div>
-          <div style={{ fontSize: 17, fontWeight: 800, color: "#fff", marginBottom: 6 }}>Benvenuto</div>
-          <div style={{ fontSize: 13, color: "#aaa", lineHeight: 1.5, marginBottom: 18, maxWidth: 300, margin: "0 auto 18px" }}>
+          <div style={{ fontSize: 17, fontWeight: 700, color: "#F2F3F5", marginBottom: 6 }}>Benvenuto</div>
+          <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginBottom: 18, maxWidth: 300, margin: "0 auto 18px" }}>
             Crea il tuo primo protocollo: scegli esercizi, metodi e giorni, e l'app lo mette in calendario. Oppure aggiungi un esercizio al giorno e inizia subito.
           </div>
           <button onClick={() => setView("feedback")}
-            style={{ background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "13px 24px", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ background: "#CFEF32", color: "#242428", border: "none", borderRadius: 12, padding: "13px 24px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
             Inizia qui
           </button>
         </div>
@@ -326,11 +326,11 @@ export function CalendarView() {
                 <button onClick={() => setView("feedback")}
                   style={{ width: "100%", margin: "0 0 8px", background: "#141416", border: "1px solid #2A2A2E", borderRadius: 10, padding: "9px 12px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontFamily: "inherit" }}>
                   <span style={{ width: 7, height: 7, borderRadius: "50%", background: sospeso ? "#F0883E" : "#CFEF32", flexShrink: 0 }} />
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: "#ccc", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, flex: 1, textAlign: "left" }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, flex: 1, textAlign: "left" }}>
                     {proto?.nome || "Protocollo"} — Sett. {settDisplay}/{totSett}
                     {sospeso && <span style={{ color: "#F0883E", fontWeight: 600 }}> · In pausa</span>}
                   </span>
-                  <span style={{ color: "#5f5e5a", fontSize: 16, lineHeight: 1, flexShrink: 0 }}>›</span>
+                  <span style={{ color: "#8B9199", fontSize: 15, lineHeight: 1, flexShrink: 0 }}>›</span>
                 </button>
               );
             })()}
@@ -342,7 +342,7 @@ export function CalendarView() {
                   <span style={{ color: "#CFEF32", fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>
                     Sposto l'allenamento del <b>{sd}/{sm}</b>: tocca il giorno di destinazione.
                   </span>
-                  <span onClick={() => setMovingDay(null)} style={{ color: "#aaa", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>Annulla</span>
+                  <span onClick={() => setMovingDay(null)} style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>Annulla</span>
                 </div>
               );
             })()}
@@ -351,14 +351,14 @@ export function CalendarView() {
             <div data-cal-grid onTouchStart={onCalTouchStart} onTouchEnd={onCalTouchEnd} style={{ marginBottom: 8 }}>
               {/* Titolo mese con frecce di navigazione */}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingLeft: 8, paddingRight: 8, marginBottom: 8 }}>
-                <button onClick={prevMonth} aria-label="Mese precedente" style={{ color: "#8E8E93", fontSize: 22, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>‹</button>
-                <span style={{ color: "#fff", fontSize: 18, fontWeight: 500, letterSpacing: -0.3 }}>{monthNames[m]} {y}</span>
-                <button onClick={nextMonth} aria-label="Mese successivo" style={{ color: "#8E8E93", fontSize: 22, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>›</button>
+                <button onClick={prevMonth} aria-label="Mese precedente" style={{ color: "#A3A9B1", fontSize: 20, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>‹</button>
+                <span style={{ color: "#F2F3F5", fontSize: 17, fontWeight: 500, letterSpacing: -0.3 }}>{monthNames[m]} {y}</span>
+                <button onClick={nextMonth} aria-label="Mese successivo" style={{ color: "#A3A9B1", fontSize: 20, fontWeight: 300, cursor: "pointer", background: "none", border: "none", padding: "4px 10px", fontFamily: "inherit", lineHeight: 1 }}>›</button>
               </div>
               {/* Intestazione giorni della settimana, attaccata alla griglia */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 4, padding: "0 4px" }}>
                 {["lun","mar","mer","gio","ven","sab","dom"].map(dn => (
-                  <div key={dn} style={{ textAlign: "center", fontSize: 13, color: "#8E8E93", fontWeight: 400, paddingBottom: 2 }}>{dn}</div>
+                  <div key={dn} style={{ textAlign: "center", fontSize: 13, color: "#A3A9B1", fontWeight: 400, paddingBottom: 2 }}>{dn}</div>
                 ))}
               </div>
               {/* Griglia del mese */}
