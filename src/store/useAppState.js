@@ -2,6 +2,8 @@
 // Custom hook che raccoglie tutti gli useState, useRef, useEffect di persistenza
 // e le azioni sui protocolli. Restituisce tutto ciò di cui le view hanno bisogno.
 
+import { eAfterburner } from "../lib/afterburner.js";
+import { bozzaCardio } from "../lib/cardioCircuito.js";
 import { programma, pulisciPiano, stacca } from "../lib/programmaPasti.js";
 import { proteggiDati } from "../lib/salvataggio.js";
 import { copiaDelGiorno } from "../lib/cartella.js";
@@ -1032,7 +1034,7 @@ const cancellaProtocollo = () => {
     for (const e of esercizi) {
       const ss = e.superset ? { superset: true } : {};
       base.sessione.push(e.workout
-        ? { ...daCircuito(e.workout, e.workout.mio ? { id: "classica", label: null, testo: null } : versioni(e.workout).find(v => v.id === e.versione)), ...ss }
+        ? { ...daCircuito(e.workout, e.workout.mio ? { id: "classica", label: null, testo: null } : versioni(e.workout).find(v => v.id === e.versione) || versioni(e.workout)[0]), ...(e.giri ? { giriCircuito: e.giri } : {}), ...ss }
         : { nome: e.nome, lift: liftOf(e.nome) || null, rec: e.rec, rir: e.rir, ...ss, serie: e.serie.map(s => ({ _id: newSerieId(), kg: s.kg, reps: s.reps, ...(s.sec ? { sec: s.sec } : {}), sforzo: null, daFare: true })) });
     }
     return { ...prev, [key]: recalcSession(base) };
@@ -1178,6 +1180,11 @@ const cancellaProtocollo = () => {
     const sec = Math.round(durataSec || 0);
     if (cond.mio?.cardio && sec >= 60 && !ex.runData?.sec) {
       ex.runData = { tipo: cond.mio.timer.cfg.mezzo || "altro", sec, km: km || null, intensita: cond.mio.cardio, nota: "", ts: Date.now(), ...(tratti?.length ? { tratti } : {}) };
+    }
+    // Anche CBI e CAI del catalogo: il mezzo è l'ultimo usato, e si cambia con un tocco
+    if (["cbi", "cai"].includes(ex.condData.categoria) && !eAfterburner(ex) && sec >= 60 && !ex.runData?.sec) {
+      const { tipo, intensita } = bozzaCardio(ex, prev);
+      ex.runData = { tipo, sec, km: km || null, intensita, nota: "", ts: Date.now(), ...(tratti?.length ? { tratti } : {}) };
     }
     return { ...prev, [dateKey]: recalcSession(base) };
   });

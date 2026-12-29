@@ -50,7 +50,7 @@ function leggiEsercizio(riga) {
 }
 
 // Righe che descrivono il protocollo e non un movimento.
-const NON_ESERCIZIO = /^(protocollo|riposo|riposa|per tempo|per ogni|senza pause|preparazione|completa|alterna|minuto|ripetere|obiettivo|scala|regole)/i;
+const NON_ESERCIZIO = /^(protocollo|riposo|riposa|per tempo|per ogni|senza pause|preparazione|chiusura|completa|alterna|minuto|ripetere|obiettivo|scala|regole)/i;
 
 // → { giri, giriMin, aperto, formato, esercizi: [{ nome, base, gruppo, tipo, perLato, dosi }] } o null
 // `dosi` è la dose di ogni giro previsto; oltre, vale l'ultima.

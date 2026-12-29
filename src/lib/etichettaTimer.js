@@ -22,7 +22,7 @@ export function tempoTimer(sessione, ora = Date.now()) {
   if (t < 0) return fmt(Math.ceil(-t));
 
   if (mode === "amrap") return fmt(Math.max(0, cfg.amrapMin * 60 - t));
-  if (mode === "fortime") return fmt(t);
+  if (mode === "fortime") return fmt(Math.min(t, durataTimer(sessione)));
   if (mode === "emom") return fmt(Math.max(0, cfg.emomIntSec - (t % cfg.emomIntSec)));
   if (mode === "tabata") {
     const ciclo = cfg.tabWorkSec + cfg.tabRestSec;

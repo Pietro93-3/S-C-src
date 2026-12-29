@@ -4,6 +4,7 @@
 // i campi conosciuti, controllati uno per uno. I circuiti del catalogo viaggiano
 // come sigla. Pesi, note e risultati di chi manda restano a casa, salvo i pesi se
 // lo sceglie.
+import { GIRI_CIRCUITO_MAX } from "./fasiCatalogo.js";
 import { attraversa } from "./compressione.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { CARDIO_TYPES } from "../data/cardio.js";
@@ -75,7 +76,7 @@ export function pacchettoSeduta(sess, { pesi = false, nome = "" } = {}) {
   const e = (sess?.sessione || []).map(ex => {
     const s = ex.superset ? { s: 1 } : {}, cd = ex.condData;
     if (cd?.mio) return { m: { nome: ex.nome, cardio: cd.mio.cardio, ...cd.mio.timer }, ...s };
-    if (cd?.condId && COND_WORKOUTS.some(w => w.id === cd.condId)) return { c: cd.condId, v: cd.versione || "classica", ...s };
+    if (cd?.condId && COND_WORKOUTS.some(w => w.id === cd.condId)) return { c: cd.condId, v: cd.versione || "classica", ...(ex.giriCircuito > 0 ? { g: ex.giriCircuito } : {}), ...s };
     if (!ex.serie?.length) { saltati.push(ex.nome); return null; }
     return {
       n: ex.nome, ...(ex.rec ? { r: String(ex.rec) } : {}), ...(ex.rir !== "" && ex.rir != null ? { i: String(ex.rir) } : {}), ...s,
@@ -96,7 +97,7 @@ export function apriPacchetto(d) {
     if (!e || typeof e !== "object") return null;
     const superset = !!e.s;
     if (e.m) { const c = pulisciCircuito(e.m); return c && { nome: c.nome, superset, workout: comeWorkout(creaCircuito(c)), circuito: c }; }
-    if (typeof e.c === "string") { const w = COND_WORKOUTS.find(x => x.id === e.c); return w ? { nome: w.nome, superset, workout: w, versione: testo(e.v, 20) } : null; }
+    if (typeof e.c === "string") { const w = COND_WORKOUTS.find(x => x.id === e.c); return w ? { nome: w.nome, superset, workout: w, versione: testo(e.v, 20), ...(numero(e.g, 1, GIRI_CIRCUITO_MAX) ? { giri: Math.round(numero(e.g, 1, GIRI_CIRCUITO_MAX)) } : {}) } : null; }
     const nome = testo(e.n, 80);
     const serie = lista(e.x, 40).map(q => {
       if (!Array.isArray(q)) return null;

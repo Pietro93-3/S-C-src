@@ -2,6 +2,8 @@
 // Tutte le sessioni di condizionamento: CBI, CAI, Work Capacity, Power.
 // Struttura: { id, nome, categoria, schema?, corpo, base?, avanzata?, alternativa? }
 
+import { SCHEMI_VERSIONI } from "./versioniCircuiti.js";
+
 export const COND_CATEGORIE = {
   cbi: {
     label: "Condizionamento a Bassa Intensità (CBI)",
@@ -190,13 +192,14 @@ export const COND_WORKOUTS = [
       "Timer: 30–120 minuti",
       "Corri su e giù a ritmo sostenibile",
       "In cima: 20 piegamenti",
+      "Riposo: solo quando serve",
     ],
     corpo: [
       "Trova una collina o una scalinata di 30-100 metri con una buona pendenza. Imposta un timer da 30 a 120 minuti. Corri su e giù a un ritmo basso, lento e sostenibile. Ogni volta che arrivi in cima, 20 piegamenti.",
       "Riposa solo quando ne hai bisogno durante la sessione, ma l'obiettivo a lungo termine è completare tutto il tempo senza pause.",
     ],
     base: "Timer da 30 minuti, riposo libero.",
-    avanzata: "Timer più lungo e/o completamento senza riposo.",
+    avanzata: "Timer da 60 minuti in su e/o completamento senza riposo.",
   },
   {
     id: "cai-5",
@@ -205,14 +208,16 @@ export const COND_WORKOUTS = [
     schema: [
       "Collina ripida + pesi leggeri (6–16 kg per mano)",
       "Timer: 30–120 minuti",
-      "Porta pesi in cima, scendi e risali a mani vuote",
+      "Porta i pesi in cima, scendi e risali a mani vuote",
+      "Riporta giù i pesi e ricomincia",
+      "Riposo: solo quando serve",
     ],
     corpo: [
-      "Trova una collina ripida e usa pesi leggeri (6-16 kg per mano, poi nel tempo puoi salire oltre i 20 kg). Imposta un timer da 30 a 120 minuti. Inizia dal fondo, porta i pesi in cima camminando a passo svelto, e lasciali lì. Scendi e risali di corsa a mani vuote. Ripeti fino allo scadere del tempo.",
+      "Trova una collina ripida e usa pesi leggeri (6-16 kg per mano, poi nel tempo puoi salire oltre i 20 kg). Imposta un timer da 30 a 120 minuti. Inizia dal fondo, porta i pesi in cima camminando a passo svelto, e lasciali lì. Scendi e risali di corsa a mani vuote, poi riporta i pesi in fondo camminando e ricomincia. Continua fino allo scadere del tempo.",
       "Riposa quando necessario. L'obiettivo a lungo termine è finire la sessione senza pause. Quando hai i pesi in mano, cammina veloce; a mani vuote, corri.",
     ],
     base: "Timer da 30 minuti, peso 6–8 kg.",
-    avanzata: "Carico sopra i 20 kg. Completamento senza riposo.",
+    avanzata: "Carico sopra i 20 kg, timer da 60 minuti in su. Completamento senza riposo.",
   },
   {
     id: "cai-6",
@@ -355,11 +360,11 @@ export const COND_WORKOUTS = [
     nome: "FOBBIT INTERVALS",
     categoria: "cai",
     schema: [
+      "AMRAP 20 min",
       "Tapis/Vogatore/Corda × 2 min",
       "KB Swing × 20",
       "Tapis/Vogatore/Corda × 2 min",
       "KB Snatch × 10 per braccio",
-      "Ripetere per 20 min totali",
     ],
     corpo: [
       "Tapis roulant, vogatore o salto della corda per 2 minuti, poi fai 20 Kettlebell Swing, poi di nuovo tapis roulant, vogatore o corda per 2 minuti, infine 10 Kettlebell Snatch per braccio. Ripeti continuamente fino a completare 20 minuti totali.",
@@ -389,12 +394,12 @@ export const COND_WORKOUTS = [
     categoria: "cai",
     schema: [
       "400m (40s riposo) → 300m (30s) → 200m (20s) → 100m (10s)",
-      "Poi risali: 100m → 200m → 300m → 400m",
+      "Poi risali: 100m (10s) → 200m (20s) → 300m (30s) → 400m",
     ],
     corpo: [
-      "Esegui la seguente scala: 400m di corsa (riposo 40 secondi), 300m (riposo 30 secondi), 200m (riposo 20 secondi), 100m (riposo 10 secondi). Subito dopo, risali la scala al contrario: 100m, 200m, 300m, 400m. Quando finisci l'ultimo gradino (lo sprint da 100m), riposa 10 secondi e ricomincia a salire.",
+      "Esegui la seguente scala: 400m di corsa (riposo 40 secondi), 300m (riposo 30 secondi), 200m (riposo 20 secondi), 100m (riposo 10 secondi). Poi risali la scala al contrario, con gli stessi riposi: 100m, 200m, 300m, 400m.",
     ],
-    base: "Esegui solo la discesa della scala. Una volta arrivato in fondo, riposa 2 minuti completi prima di iniziare la risalita.",
+    base: "Arrivato in fondo alla scala, riposa 2 minuti completi prima di risalire. Se è troppo, fermati alla sola discesa.",
     avanzata: "Sali e scendi la scala continuamente per il maggior numero di volte possibile (una discesa e una risalita completa contano come 1 round). Fai più round totali possibili. Se necessario, inserisci un riposo di 2 minuti alla base della scala.",
   },
   {
@@ -683,7 +688,7 @@ export const COND_WORKOUTS = [
       "Handstand 60 sec — Riposo 2–3 min",
     ],
     corpo: [
-      "Parte A (4 round a tempo): 10 Snatch con Kettlebell o Manubrio, 25 Salti sul box, 25 Hanging Knees to Elbow (ginocchia ai gomiti alla sbarra), 25 Dip, 5 Burpees.",
+      "Parte A (4 round a tempo): 10 Snatch per braccio con Kettlebell o Manubrio, 25 Salti sul box, 25 Hanging Knees to Elbow (ginocchia ai gomiti alla sbarra), 25 Dip, 5 Burpees.",
       "Parte B: Handstand (tenuta statica in verticale al muro) per 60 secondi (riposo 2-3 minuti). Ripeti per 3 round.",
     ],
     base: null,
@@ -764,7 +769,7 @@ export const COND_WORKOUTS = [
     categoria: "wc",
     schema: [
       "10 Piegamenti → Corsa 100m → 10 Squat → Corsa 100m",
-      "Alterna fino a 50 rep totali = 1 round",
+      "Alterna fino a 50 piegamenti totali = 1 round",
       "Riposo: 5 min — Ripetere × 2–5 round",
     ],
     corpo: [
@@ -968,11 +973,11 @@ export const COND_WORKOUTS = [
       "20 Mountain Climber",
       "20 Bicycle Crunch",
       "30\" Hollow Hold",
+      "Chiusura: 8 × 20 secondi, alternando Hollow Hold e Mountain Climber, con 10 di riposo",
     ],
     corpo: [
       "4 round: 20 Russian Twist · 20 Mountain Climber · 20 Bicycle Crunch · 30\" Hollow Hold",
-      "Tabata Core: 20\"/10\"",
-      "8 round alternando: Hollow Hold Mountain Climber",
+      "Poi chiudi con un Tabata: 8 volte 20 secondi di lavoro e 10 di riposo, alternando Hollow Hold e Mountain Climber.",
     ],
     base: null,
     avanzata: null,
@@ -1080,6 +1085,7 @@ export const COND_WORKOUTS = [
       "Hollow Rock ×20",
       "V-Up ×10",
       "Flutter Kick ×30\"",
+      "Riposo: 45\" a fine giro",
     ],
     corpo: [
       "3-5 round · Hollow Hold 30\" · Hollow Rock ×20 · V-Up ×10 · Flutter Kick ×30\"",
@@ -1098,6 +1104,7 @@ export const COND_WORKOUTS = [
       "20 Leg Raise",
       "20 Mountain Climber per lato",
       "30\" Plank",
+      "Riposo: 30\" a fine giro",
     ],
     corpo: [
       "5 round · 20 Sit-up · 20 Leg Raise · 20 Mountain Climber per lato · 30\" Plank",
@@ -1119,8 +1126,7 @@ export const COND_WORKOUTS = [
     ],
     corpo: [
       "10-9-8-7-6-5-4-3-2-1",
-      "Per ogni gradino: Sit-up",
-      "Reverse Crunch: V-Up",
+      "Per ogni gradino: Sit-up · Reverse Crunch · V-Up",
     ],
     base: null,
     avanzata: null,
@@ -1146,7 +1152,7 @@ export const COND_WORKOUTS = [
     nome: "SIX MINUTES OF PAIN",
     categoria: "finisher",
     schema: [
-      "Senza pause.",
+      "Ogni minuto per 6', senza pause",
       "1' Plank",
       "1' Flutter Kick",
       "1' Side Plank SX",
@@ -1209,7 +1215,8 @@ export const COND_WORKOUTS = [
     ],
     corpo: [
       "20\"/10\" · 8 round",
-      "Alterna: Hollow Hold Bicycle Crunch Poi: 2' Plank continuo.",
+      "Alterna: Hollow Hold · Bicycle Crunch",
+      "Poi: 2' di Plank continuo.",
     ],
     base: null,
     avanzata: null,
@@ -1296,13 +1303,13 @@ export const COND_WORKOUTS = [
     nome: "CORE EMOM 12",
     categoria: "finisher",
     schema: [
-      "Ogni minuto per 12'",
+      "Ogni minuto per 12', un esercizio a rotazione",
       "15 Sit-up",
       "20 Mountain Climber per lato",
       "30\" Hollow Hold",
     ],
     corpo: [
-      "Ogni minuto per 12' · 15 Sit-up · 20 Mountain Climber per lato · 30\" Hollow Hold",
+      "Ogni minuto per 12', un esercizio a rotazione · 15 Sit-up · 20 Mountain Climber per lato · 30\" Hollow Hold",
     ],
     base: null,
     avanzata: null,
@@ -1320,11 +1327,12 @@ export const COND_WORKOUTS = [
       "100 Flutter Kick per lato (200 totali)",
       "100 V-Up",
       "100 Bicycle Crunch per lato (200 totali)",
+      "Riposo: solo in plank. Se lo interrompi, 10 Burpees e riprendi",
     ],
     corpo: [
       "Preparazione: Nessuna attrezzatura. Cronometra il tempo totale.",
       "Protocollo Completa nel minor tempo possibile: 100 Sit-up · 100 Mountain Climber per lato (200 totali) · 100 Flutter Kick per lato (200 totali) · 100 V-Up · 100 Bicycle Crunch per lato (200 totali)",
-      "Totale: 500 ripetizioni (considerando gli esercizi unilaterali come indicato).",
+      "Totale: 500 ripetizioni, contando una volta sola gli esercizi per lato (800 contando i due lati).",
       "Regole: Riposa solo quando necessario.",
       "Ogni pausa deve essere in posizione di plank (non puoi sdraiarti o sederti).",
       "Se interrompi il plank, esegui 10 Burpees come penalità e poi riprendi.",
@@ -1344,6 +1352,7 @@ export const COND_WORKOUTS = [
       "10 Reverse Crunch",
       "10 Hollow Rock",
       "30\" Hollow Hold",
+      "Riposo: al massimo 60\" tra i round",
     ],
     corpo: [
       "Protocollo 10 round: 10 V-Up · 10 Sit-up · 10 Reverse Crunch · 10 Hollow Rock · 30\" Hollow Hold",
@@ -1368,12 +1377,12 @@ export const COND_WORKOUTS = [
       "10' defaticamento",
     ],
     corpo: [
-      "Protocollo 1: 10' di riscaldamento, 6× (1' di corsa veloce 80–90% dello sforzo massimo + 2' di corsa lenta 60–70%). 10' di defaticamento.",
-      "Protocollo 2: 8× (1' veloce + 2' lento). Protocollo 3: 6× (2' veloce + 2' lento). Protocollo 4: 5× (3' veloce + 2' lento).",
-      "Protocollo 5 (piramide): 1'+1', 2'+2', 3'+2', 4'+2', 3'+2', 2'+1', 1' veloce. Protocollo 6: 20' di fartlek libero alternando 30-90\" veloce e 1-3' lento.",
+      "10' di riscaldamento, 6× (1' di corsa veloce 80–90% dello sforzo massimo + 2' di corsa lenta 60–70%). 10' di defaticamento.",
+      "Per progredire: 8× (1' veloce + 2' lento), poi 6× (2' veloce + 2' lento), poi 5× (3' veloce + 2' lento).",
     ],
-    base: "Protocollo 1: 6× (1' veloce + 2' lento).",
-    avanzata: "Protocollo 5 (piramide) o Protocollo 6 (fartlek libero 20').",
+    base: null,
+    avanzata: "Piramide: 1' veloce + 1' lento, 2'+2', 3'+2', 4'+2', 3'+2', 2'+1', 1' veloce.",
+    alternativa: "Fartlek libero: 20 minuti alternando 30-90\" veloci e 1-3' lenti, a sensazione.",
   },
   {
     id: "cai-29",
@@ -1502,6 +1511,7 @@ export const COND_WORKOUTS = [
       "Timer 30-120 min",
       "150-200 m corsa lenta (Zona 2)",
       "10-12 affondi camminati + 20 piegamenti",
+      "Riposo: solo quando serve",
     ],
     corpo: [
       "Trova un tratto pianeggiante all'aperto o una pista di atletica. Imposta un timer da 30 a 120 minuti. Corri per 150-200 metri a ritmo basso, lento e sostenibile (Zona 2). Esegui immediatamente 10-12 affondi camminati e, subito dopo, 20 piegamenti.",
@@ -1517,10 +1527,12 @@ export const COND_WORKOUTS = [
     schema: [
       "Timer 30-120 min · rettilineo 50-100 m",
       "Farmer's walk con pesi fino in fondo",
-      "Ritorno di corsa a vuoto → ripeti",
+      "Torna di corsa a vuoto, poi corri di nuovo ai pesi",
+      "Riportali alla partenza e ricomincia",
+      "Riposo: solo quando serve",
     ],
     corpo: [
-      "Trova una pista, un rettilineo o uno spazio pianeggiante di 50-100 metri. Prepara due pesi leggeri (6-16 kg per mano, salendo oltre i 20 kg nel tempo). Imposta un timer da 30 a 120 minuti. Trasporta i pesi (farmer's walk) fino alla fine del rettilineo camminando a passo svelto e appoggiali a terra. Torna indietro di corsa a mani vuote, poi corri di nuovo verso i pesi. Ripeti fino allo scadere del tempo.",
+      "Trova una pista, un rettilineo o uno spazio pianeggiante di 50-100 metri. Prepara due pesi leggeri (6-16 kg per mano, salendo oltre i 20 kg nel tempo). Imposta un timer da 30 a 120 minuti. Trasporta i pesi (farmer's walk) fino alla fine del rettilineo camminando a passo svelto e appoggiali a terra. Torna indietro di corsa a mani vuote, poi corri di nuovo verso i pesi, riportali al punto di partenza e ricomincia. Continua fino allo scadere del tempo.",
       "Riposa quando necessario. Quando hai i pesi in mano cammina veloce con schiena dritta e spalle attive; a mani vuote, corri.",
     ],
     base: "Timer 30 minuti, pesi 6-8 kg.",
@@ -1678,6 +1690,7 @@ export const COND_WORKOUTS = [
       "20 Affondi",
       "20 Push-up",
       "20 Mountain Climber per lato",
+      "Senza recupero",
     ],
     corpo: [
       "5 round: 400 m corsa · 20 Affondi · 20 Push-up · 20 Mountain Climber per lato",
@@ -1714,6 +1727,7 @@ export const COND_WORKOUTS = [
       "10 Pull-up",
       "10 Push-up",
       "100 metri sprint",
+      "Riposo: solo quello necessario",
     ],
     corpo: [
       "10 round · 10 Burpees · 10 Pull-up · 10 Push-up · 100 metri sprint",
@@ -1769,6 +1783,7 @@ export const COND_WORKOUTS = [
       "1 Back Squat",
       "1 Push Press",
       "200 metri corsa",
+      "Recupero: 2 min",
     ],
     corpo: [
       "5 round",
@@ -1839,12 +1854,13 @@ export const COND_WORKOUTS = [
       "Ogni minuto:",
       "5 Burpees",
       "Alla fine di ogni 5 minuti:",
-      "400 metri corsa.",
+      "400 metri corsa",
+      "Se la corsa sfora, riprendi dal primo minuto pieno",
     ],
     corpo: [
       "30 minuti.",
       "Ogni minuto: 5 Burpees",
-      "Alla fine di ogni 5 minuti: 400 metri corsa.",
+      "Alla fine di ogni 5 minuti: 400 metri corsa. Se non basta il minuto, riprendi i burpees dal primo minuto pieno.",
     ],
     base: null,
     avanzata: null,
@@ -1890,15 +1906,14 @@ export const COND_WORKOUTS = [
     nome: "GC#33 — TACTICAL PYRAMID",
     categoria: "wc",
     schema: [
-      "1-10-1",
+      "Piramide: da 1 a 10 e ritorno a 1",
       "Pull-up",
       "Push-up",
       "Burpees",
-      "Salita e discesa.",
     ],
     corpo: [
-      "1-10-1 · Pull-up · Push-up",
-      "Burpees: Salita e discesa.",
+      "Piramide 1-10-1: Pull-up · Push-up · Burpees",
+      "Al primo giro 1 ripetizione di ogni esercizio, poi 2, e così via fino a 10. Da lì si scende fino a tornare a 1.",
     ],
     base: null,
     avanzata: null,
@@ -1950,6 +1965,7 @@ export const COND_WORKOUTS = [
       "5 Front Squat",
       "5 Push Press",
       "5 Reverse Lunge per gamba",
+      "Recupero: 2 min",
     ],
     corpo: [
       "Protocollo: 3-5 round.",
@@ -1969,6 +1985,8 @@ export const COND_WORKOUTS = [
       "5 Clean",
       "5 Push Press",
       "5 Front Squat",
+      "Cambia braccio senza appoggiare il kettlebell",
+      "Recupero: 90–120 sec",
     ],
     corpo: [
       "Protocollo: 5 round.",
@@ -1990,6 +2008,7 @@ export const COND_WORKOUTS = [
       "10 Goblet Squat",
       "10 Push-up",
       "200 m corsa",
+      "Recupero: solo a fine round",
     ],
     corpo: [
       "Protocollo: 4-6 round.",
@@ -2049,6 +2068,7 @@ export const COND_WORKOUTS = [
       "5 Clean",
       "5 Snatch",
       "5 Overhead Squat (oppure Front Squat se la mobilità non lo consente)",
+      "Recupero: 2–3 min",
     ],
     corpo: [
       "5 round.",
@@ -2063,7 +2083,7 @@ export const COND_WORKOUTS = [
     nome: "GC#42 — BEAR BELL",
     categoria: "wc",
     schema: [
-      "Per lato.",
+      "Per lato, 5 giri senza appoggiare il kettlebell:",
       "5 Clean",
       "5 Front Squat",
       "5 Push Press",
@@ -2277,7 +2297,8 @@ export const COND_WORKOUTS = [
 // circuito è ancora in catalogo vale quello, così una correzione arriva anche
 // alle sedute già pianificate.
 export function schemaDi(condData) {
-  return COND_WORKOUTS.find(w => w.id === condData?.condId)?.schema || condData?.schema || [];
+  const suo = COND_WORKOUTS.find(w => w.id === condData?.condId)?.schema;
+  return (suo && SCHEMI_VERSIONI[condData.condId]?.[condData.versione]) || suo || condData?.schema || [];
 }
 
 // Gruppo muscolare prevalente, dove esiste: serve a far comparire la giornata

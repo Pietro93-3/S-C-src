@@ -46,6 +46,23 @@ function leggi(workout) {
     })
     .slice(0, 8);
 
+  // EMOM con i minuti dichiarati: "Minuto dispari: … Minuto pari: …", "Min 1: 15 Swing · Min 2: …"
+  const aMinuti = () => {
+    const out = []; let min = null;
+    for (const r of (workout.schema || []).flatMap(x => String(x).split("·")).map(x => x.trim())) {
+      const m = r.match(/^min(?:uto)?\s+(\d+|dispari|pari)\s*:\s*(.*)$/i);
+      if (m) min = /dispari/i.test(m[1]) ? 1 : /pari/i.test(m[1]) ? 2 : Number(m[1]);
+      const testoEs = m ? m[2] : r, e = min && testoEs.match(/^(\d+)(["'])?\s+(.+)$/);
+      if (e) out.push(e[2] ? { reps: null, nome: testoEs, min } : { reps: Number(e[1]), nome: e[3], min });
+    }
+    if (out.length) return { esercizi: out, minuti: Math.max(...out.map(e => e.min)) };
+    // "Ogni minuto: 5 Burpees. Alla fine di ogni 5 minuti: 400 metri corsa"
+    const ogni = num(testo.match(/fine di ogni (\d+) minuti:/i));
+    if (!ogni || esercizi.length !== 2) return null;
+    return { minuti: ogni, esercizi: [...Array.from({ length: ogni }, (_, i) => ({ ...esercizi[0], min: i + 1 })), { ...esercizi[1], min: ogni }] };
+  };
+  const emomDi = giri => { const a = aMinuti(); return { mode: "emom", cfg: { emomIntSec: 60, emomRounds: giri, ...(a ? { emomMinuti: a.minuti } : {}) }, esercizi: a ? a.esercizi : esercizi }; };
+
   // TABATA — "Tabata 20/10", "20"/10""
   if (/tabata/i.test(testo) || /\b20\s*["']?\s*\/\s*10\b/.test(testo)) {
     // I tempi sono quelli scritti ("Tabata 30s/10s"), altrimenti il 20/10 classico
@@ -55,14 +72,17 @@ function leggi(workout) {
     // "× 2 round" dice quante volte ripeterlo. Il "4 round" di una PARTE A non c'entra.
     const righe = workout.schema || [];
     const i = righe.findIndex(r => /tabata|\d+\s*["'s]?\s*\/\s*\d+/i.test(r));
-    const stazioni = String(righe[i + 1] || "").split(/[·,]/).length;
+    const elenco = String(righe[i + 1] || "").split(/[·,]/).map(x => x.trim()), stazioni = elenco.length;
     const dopo = righe.slice(Math.max(0, i)).join(" ");
     const round = num(dopo.match(/(\d+)\s*round/i));
+    // "Alterna:" e sotto i nomi, fino a "Poi: …"
+    const a = righe.findIndex(r => /^alterna:$/i.test(r)), fine = righe.findIndex((r, k) => k > a && /:/.test(r));
+    const alterna = a < 0 ? [] : righe.slice(a + 1, fine < 0 ? undefined : fine).map(nome => ({ reps: null, nome }));
     if (stazioni >= 3) {
       const pausa = dopo.match(/riposo\s*(\d+)\s*(['"])/i);
-      return { mode: "tabata", cfg: { ...base, tabRounds: stazioni, tabSets: round || 1, tabSetRest: pausa ? num(pausa) * (pausa[2] === "'" ? 60 : 1) : 60 }, esercizi };
+      return { mode: "tabata", cfg: { ...base, tabRounds: stazioni, tabSets: round || 1, tabSetRest: pausa ? num(pausa) * (pausa[2] === "'" ? 60 : 1) : 60 }, esercizi: elenco.map(nome => ({ reps: null, nome })) };
     }
-    return { mode: "tabata", cfg: { ...base, tabRounds: round || num(testo.match(/(\d+)\s*round/i)) || 8, tabSets: 1, tabSetRest: 60 }, esercizi };
+    return { mode: "tabata", cfg: { ...base, tabRounds: round || num(testo.match(/(\d+)\s*round/i)) || 8, tabSets: 1, tabSetRest: 60 }, esercizi: alterna.length ? alterna : esercizi };
   }
 
   // DEATH BY — "Ogni minuto parte un nuovo round", "Death by"
@@ -74,11 +94,10 @@ function leggi(workout) {
   const emom = testo.match(/EMOM\s*(\d+)/i) || testo.match(/ogni minuto per\s*(\d+)/i);
   // "30 minuti. Ogni minuto: 5 Burpees"
   const ogniMinuto = testo.match(/(\d+)\s*minuti\.?\s+ogni minuto:/i);
-  if (ogniMinuto) return { mode: "emom", cfg: { emomIntSec: 60, emomRounds: num(ogniMinuto) }, esercizi };
-  if (emom) return { mode: "emom", cfg: { emomIntSec: 60, emomRounds: Number(emom[1]) }, esercizi };
-  if (/ogni minuto/i.test(testo) && /minuto\s*1/i.test(testo)) {
-    return { mode: "emom", cfg: { emomIntSec: 60, emomRounds: 10 }, esercizi };
-  }
+  if (ogniMinuto) return emomDi(num(ogniMinuto));
+  if (emom) return emomDi(Number(emom[1]));
+  if (/ogni minuto/i.test(testo) && /minuto\s*1/i.test(testo)) return emomDi(10);
+  if (/minuto dispari/i.test(testo)) return emomDi(num(testo.match(/(\d+)\s*minuti/i)) || 10);
 
   // AMRAP — "AMRAP 10'", "45 minuti AMRAP". Il numero deve portare un'unità di
   // tempo: senza, "45 minuti AMRAP 400 metri corsa" leggeva 400 come durata.
@@ -97,7 +116,10 @@ function leggi(workout) {
   // o "Timer: 30–120 minuti". La versione scelta, se dice la sua ("Timer 120 minuti"), comanda.
   const TETTO = /timer:?\s+(?:da\s+)?(\d+)\s*(?:(?:a|[–-])\s*\d+\s*)?min/i;
   const cap = (workout.corpo || []).join(" ").match(TETTO) || testo.match(TETTO);
-  if (cap) return { mode: "fortime", cfg: { capMin: Number(cap[1]) }, esercizi };
+  // Con una forbice ("30–120 minuti") la durata si sceglie prima di partire
+  const forbice = testo.match(/timer:?\s+(?:da\s+)?(\d+)\s*(?:a|[–-])\s*(\d+)\s*min/i);
+  const durate = forbice ? [30, 45, 60, 90, 120].filter(d => d >= Number(forbice[1]) && d <= Number(forbice[2])) : null;
+  if (cap) return { mode: "fortime", cfg: { capMin: Number(cap[1]) }, esercizi, ...(durate?.length > 1 ? { durate } : {}) };
 
   // Cronometro semplice: nessun tetto, si ferma al traguardo.
   return { mode: "fortime", cfg: { capMin: 0 }, esercizi };

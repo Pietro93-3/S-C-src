@@ -26,11 +26,12 @@ function ultimoMezzo(ex, sessions) {
   return famiglia;
 }
 
-export function bozzaCardio(ex, sessions = {}) {
+// `dalTimer`: i secondi del cronometro, quando il circuito è già stato fatto
+export function bozzaCardio(ex, sessions = {}, dalTimer = 0) {
   const cat = ex.condData?.categoria;
   const rd = ex.runData;
   const fasi = ex.condData?.mio?.timer?.mode === "fasi" ? ex.condData.mio.timer.cfg : null;
-  const predefinito = cat === "wc" || cat === "mio" ? "altro" : /CARRY|RUCK/i.test(ex.nome || "") ? "camminata" : "corsa";
+  const predefinito = cat === "wc" || cat === "mio" ? "altro" : /CARRY|RUCK/i.test(ex.nome || "") ? "camminata" : /BIKE/i.test(ex.nome || "") ? "bici" : "corsa";
   const intensita = rd?.intensita || ex.condData?.mio?.cardio || (cat === "cai" || cat === "wc" ? "intensa" : "facile");
   // Un cardio a fasi mio dice già mezzo e minuti
   // (o i chilometri: quello che manca lo scrive chi l'ha fatto)
@@ -38,7 +39,10 @@ export function bozzaCardio(ex, sessions = {}) {
     const sec = soloTempo(fasi) ? totaleFasi(fasi) : 0, km = kmPrevisti(fasi);
     return { ...BOZZA_CARDIO, tipo: fasi.mezzo, intensita, durataMin: sec ? String(Math.floor(sec / 60)) : "", durataSec: sec % 60 ? String(sec % 60) : "", distanzaKm: km ? String(km) : "" };
   }
-  if (!rd) return { ...BOZZA_CARDIO, tipo: ultimoMezzo(ex, sessions) || predefinito, intensita };
+  if (!rd) {
+    const s = Math.round(dalTimer || 0);
+    return { ...BOZZA_CARDIO, tipo: ultimoMezzo(ex, sessions) || predefinito, intensita, ...(s >= 60 ? { durataMin: String(Math.floor(s / 60)), durataSec: s % 60 ? String(s % 60) : "" } : {}) };
+  }
   return {
     tipo: tipoCardio(rd), intensita,
     durataMin: String(Math.floor(rd.sec / 60)), durataSec: rd.sec % 60 ? String(rd.sec % 60) : "",

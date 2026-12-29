@@ -219,8 +219,8 @@ function SchedaCircuito({ cond, colore }) {
           <span style={{ fontSize: 13, color: ui.t1, lineHeight: 1.45 }}>{testoEn(r)}</span>
         </div>
       ))}
-      {!righe.length && cond.testo && (
-        <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{testoEn(cond.testo)}</div>
+      {cond.testo && (
+        <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, ...(righe.length ? { marginTop: 9, paddingTop: 9, borderTop: `1px solid ${ui.hairline}` } : {}) }}>{testoEn(cond.testo)}</div>
       )}
     </div>
   );
@@ -582,6 +582,18 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         <div style={{ fontSize: 15, color: "#A3A9B1", marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
           Tempo totale: <span style={{ color: "#F2F3F5", fontWeight: 700 }}>0:00</span>
         </div>
+        {session.durate && (
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 16 }}>
+            <span style={{ fontSize: 13, color: ui.t3, marginRight: "auto" }}>Minuti</span>
+            {session.durate.map(d => {
+              const sel = cfg.capMin === d;
+              return (
+                <button key={d} type="button" aria-pressed={sel} onClick={() => setTimerSession(st => ({ ...st, cfg: { ...st.cfg, capMin: d } }))}
+                  style={{ minWidth: 46, minHeight: 44, background: sel ? `${def.colore}22` : ui.inset, border: "none", borderRadius: 10, color: sel ? def.colore : ui.t2, fontSize: 15, fontWeight: sel ? 650 : 500, cursor: "pointer", fontFamily: "inherit" }}>{d}</button>
+              );
+            })}
+          </div>
+        )}
         <SchedaCircuito cond={cond} colore={def.colore} />
         {(!cond || cond.mio) && esercizi?.length > 0 && <ListaEsercizi esercizi={esercizi} minuti={minuti} cfg={cfg} />}
         {/* Preparazione e volume anche qui: da un circuito questa è l'unica
@@ -617,7 +629,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
   // Bottone "Fermato!" per death by (non ce la fa a finire il round)
   const showFermato = mode === "deathby" && running && !inPrep && !done;
   // Bottone "Traguardo!" per FOR TIME
-  const showTraguardo = mode === "fortime" && running && !inPrep;
+  const showTraguardo = mode === "fortime" && running && !inPrep && !done;
   // Pulsante pausa/riprendi visibile?
   const showPauseResume = !done && fermato == null;
 
@@ -689,7 +701,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       })()}
 
       {/* Altri modi con esercizi: lista fissa del round sotto il cronometro */}
-      {mode !== "emom" && esercizi?.length > 0 && !inPrep && <ListaEsercizi esercizi={esercizi} />}
+      {mode !== "emom" && (!cond || cond.mio) && esercizi?.length > 0 && !inPrep && <ListaEsercizi esercizi={esercizi} />}
       {mode === "tabata" && esercizi?.length > 1 && !inPrep && !done && (() => {
         const ciclo = cfg.tabWorkSec + cfg.tabRestSec, macro = tabOneSec + tabSetRest;
         const set = tabSets > 1 ? Math.min(tabSets - 1, Math.floor(t / macro)) : 0, dentro = t - set * macro;
@@ -754,7 +766,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
             {mode === "deathby" && fermato != null && "Sessione terminata ✓"}
           </div>
 
-          <ResocontoGiri giri={giriDaIstanti(marks, fermato != null ? fermato : t)} colore={def.colore} />
+          <ResocontoGiri giri={giriDaIstanti(marks, Math.min(fermato != null ? fermato : t, totalSec))} colore={def.colore} />
           {onSave && (
             <button onClick={() => {
               const risultato =
@@ -782,7 +794,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
                 mode, sub, esercizi: esercizi || null, risultato, colore: def.colore,
                 wod: session.wod || null, wodRisultato,
                 cond: session.cond || null,
-                giri: giriDaIstanti(marks, fermato != null ? fermato : t),
+                giri: giriDaIstanti(marks, Math.min(fermato != null ? fermato : t, totalSec)),
                 durataSec: Math.round(Math.min(fermato != null ? fermato : t, totalSec)), // a telefono bloccato t va oltre la fine
               });
             }}

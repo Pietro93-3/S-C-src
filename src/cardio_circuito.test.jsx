@@ -54,7 +54,8 @@ describe('Cardio registrato dentro un circuito', () => {
     fireEvent.click(bottone(/^(?!.*AFTERBURNER).*LOADED CARRY/i));
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
-    expect(document.body.textContent).toMatch(/come cardio/);
+    expect(bottone(/^Salva attività/)).toBeFalsy();   // è ancora da fare
+    fireEvent.click(bottone(/^Registra come cardio/));
     fireEvent.click([...document.body.querySelectorAll('div')].filter(d => d.textContent.trim() === 'Cyclette').at(-1));
     const minuti = () => document.body.querySelector('input[placeholder="es. 45"]');
     fireEvent.change(minuti(), { target: { value: '40' } });
@@ -69,13 +70,26 @@ describe('Cardio registrato dentro un circuito', () => {
     expect(leggi()[OGGI].sessione[0].runData).toBeUndefined();
   });
 
-  it('"Non ora" lascia il circuito in diario senza contarlo', () => {
+  it('finito col timer, CBI e CAI entrano da soli nel cardio col mezzo dell\'ultima volta', () => {
+    const nuovo = (condId, categoria) => ({ nome: 'X', serie: [], condData: { condId, categoria, schema: ['x'], versione: 'classica' } });
+    localStorage.setItem('pb_sessions', JSON.stringify({ [IERI]: giorno({ ...nuovo('cai-6', 'cai'), runData: { ...cyclette, intensita: 'intensa' } }), [OGGI]: giorno(nuovo('cai-6', 'cai'), nuovo('wc-7', 'wc')) }));
+    const { result } = renderHook(() => useAppState());
+    act(() => result.current.logTimerWod(OGGI, { mode: 'fasi', risultato: "40'", giri: [], cond: { id: 'cai-6' }, durataSec: 2400 }));
+    act(() => result.current.logTimerWod(OGGI, { mode: 'fortime', risultato: '30:10', giri: [], cond: { id: 'wc-7' }, durataSec: 1810 }));
+    const [cai, wc] = result.current.sessions[OGGI].sessione;
+    expect(cai).toMatchObject({ fatto: true, runData: { tipo: 'cyclette', sec: 2400, intensita: 'intensa' } });
+    expect(wc.fatto).toBe(true); expect(wc.runData).toBeUndefined();   // i misti si registrano a mano…
+    expect(bozzaCardio(wc, {}, 1810)).toMatchObject({ durataMin: '30', durataSec: '10' }); // …coi minuti già scritti
+  });
+
+  it('"Annulla" lascia il circuito in diario senza contarlo', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
     fireEvent.click(bottone(/LOADED CARRY/i));
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
-    fireEvent.click(bottone(/^Non ora/));
+    fireEvent.click(bottone(/^Registra come cardio/));
+    fireEvent.click(bottone(/^Annulla/));
     expect(leggi()[OGGI].sessione[0].runData).toBeUndefined();
     expect(bottone(/^Registra come cardio/)).toBeTruthy();
   });

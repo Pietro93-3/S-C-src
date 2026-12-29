@@ -20,7 +20,8 @@ export function TimerFasi({ session }) {
   const { sessions, logTimerWod, setView, setTimerDkey, setSelectedDay, setCardioDraft, setCardioModal } = useAppContext();
   const { tappe, dkey, cond, esito, pausedAt } = session;
   const { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri, allunga } = useCronometroTappe(session, { eventi: EVENTI });
-  const cfg = cond.mio.timer.cfg;
+  const { timer, ...suo } = cond;   // il catalogo porta le fasi in `timer`, che nel diario non serve
+  const cfg = (cond.mio?.timer || timer).cfg;
   const fatti = Math.round(tappe.reduce((s, x) => s + (x.sec || 0), 0));
   const tratti = trattiSegnati(tappe);
   const conDistanza = CARDIO_TYPES.find(t => t.id === cfg.mezzo)?.hasDist;
@@ -28,9 +29,9 @@ export function TimerFasi({ session }) {
 
   useEffect(() => {
     if (!finito || esito || getTimerSession()?.esito) return;
-    logTimerWod(dkey, { mode: "fasi", sub: riassuntoFasi(cfg), esercizi: null, risultato: testoDurata(fatti), giri: [], cond, durataSec: fatti, km, tratti: trattiSegnati(tappe) });
+    logTimerWod(dkey, { mode: "fasi", sub: riassuntoFasi(cfg), esercizi: null, risultato: testoDurata(fatti), giri: [], cond: suo, durataSec: fatti, km, tratti: trattiSegnati(tappe) });
     setTimerSession(s => (s ? { ...s, esito: "salvato" } : s));
-  }, [finito, esito, dkey, cond, cfg, fatti, km, tappe, logTimerWod]);
+  }, [finito, esito, dkey, cond, cfg, fatti, km, tappe, logTimerWod]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const alDiario = () => { setTimerSession(null); setTimerDkey(null); setSelectedDay?.(dkey); setView("calendar"); };
   const scatola = { background: ui.card, borderRadius: 24, padding: "24px 20px 20px", textAlign: "center" };

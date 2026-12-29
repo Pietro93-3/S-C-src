@@ -10,12 +10,13 @@ import { COND_WORKOUTS, COND_CATEGORIE, GRUPPO_PER_CATEGORIA, schemaDi } from ".
 import { AfterburnerCard } from "./Afterburner.jsx";
 import { eAfterburner } from "../lib/afterburner.js";
 import { CardioCircuito } from "./CardioCircuito.jsx";
-import { siRegistraComeCardio } from "../lib/cardioCircuito.js";
+import { siRegistraComeCardio, bozzaCardio } from "../lib/cardioCircuito.js";
 import { getProtocollo } from "../data/protocols.js";
 import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
 import { tabellaMetodo } from "../lib/tabelleMetodi.js";
 import { getTimerSession, setTimerSession } from "../lib/timerStore.js";
-import { timerDaCondizionamento, etichettaTimer } from "../lib/timerDaCondizionamento.js";
+import { timerDelCircuito, GIRI_CIRCUITO_MAX } from "../lib/fasiCatalogo.js";
+import { etichettaTimer } from "../lib/timerDaCondizionamento.js";
 import { risultatiDiCircuito, miglioreConfrontabile, confrontoUltimo, valoreRisultato } from "../lib/storicoCondizionamento.js";
 import { RisultatoCircuito } from "../components/RisultatoCircuito.jsx";
 import { confrontabile, stessaProva, testoValore } from "../lib/recordCardio.js";
@@ -87,6 +88,24 @@ function CondSwapModal({ currentId, onPick, onClose }) {
 // Le volte precedenti che questo stesso circuito è stato fatto. Compare solo
 // quando c'è davvero uno storico: al primo tentativo non c'è niente da
 // confrontare, e dirlo comunque sarebbe rumore.
+function GiriCircuito({ giri, onCambia }) {
+  const tasto = (segno, n, nome) => {
+    const spento = n < 1 || n > GIRI_CIRCUITO_MAX;
+    return (
+      <button onClick={() => onCambia(n)} disabled={spento} aria-label={nome}
+        style={{ width: 44, height: 44, borderRadius: 10, border: "none", background: "#24262B", color: spento ? "#6B7178" : "#F2F3F5", fontSize: 20, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{segno}</button>
+    );
+  };
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 10 }}>
+      <span style={{ flex: 1, fontSize: 13, color: "#A3A9B1" }}>Giri sul cronometro</span>
+      {tasto("−", giri - 1, "Un giro in meno")}
+      <span style={{ minWidth: 34, textAlign: "center", fontSize: 17, fontWeight: 700, color: "#F2F3F5", fontVariantNumeric: "tabular-nums" }}>{giri}</span>
+      {tasto("+", giri + 1, "Un giro in più")}
+    </div>
+  );
+}
+
 function StoricoCircuito({ condId, dkey }) {
   const { timerWodLog, removeTimerWod } = useAppContext();
   const tutti = useMemo(() => risultatiDiCircuito(timerWodLog, condId).filter(r => r.data <= dkey), [timerWodLog, condId, dkey]);
@@ -211,10 +230,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
   // Timer già impostato sul formato del circuito: AMRAP, EMOM, Tabata, death by
   // o cronometro vengono dedotti dal testo del lavoro, così partire è un tocco
   // invece di riconfigurare la modalità a mano ogni volta.
-  const timerDi = (ex) => ex.condData?.mio?.timer || timerDaCondizionamento({
-    nome: ex.nome, schema: schemaDi(ex.condData),
-    corpo: ex.condData?.versioneTesto ? [ex.condData.versioneTesto] : [],
-  });
+  const timerDi = (ex) => timerDelCircuito(ex, ex.condData?.categoria === "cai" ? bozzaCardio(ex, sessions).tipo : undefined);
   const apriTimerCond = (ex) => {
     const conf = timerDi(ex);
     // Identità e SCHEDA del circuito. L'identità serve allo storico ('GC#22
@@ -235,7 +251,8 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
       // Se è già in corso si torna lì, invece di ripartire da capo
       const s = getTimerSession();
       if (!(s?.mode === "tappe" && s.cond?.id === cond.id && s.dkey === dkey && !s.esito)) {
-        setTimerSession(sessioneTimer({ id: cond.id, nome: ex.nome, cardio: ex.condData.mio.cardio, ...conf }, { dkey }));
+        const sessione = sessioneTimer({ id: cond.id, nome: ex.nome, cardio: ex.condData.mio?.cardio, ...conf }, { dkey });
+        setTimerSession(ex.condData.mio ? sessione : { ...sessione, cond: { ...cond, timer: { cfg: conf.cfg } } });
       }
       sbloccaAudio();
       setView("timer");
@@ -253,6 +270,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
     setTimerSession({
       mode: conf.mode,
       cfg: { prepSec: 10, ...conf.cfg },
+      ...(conf.durate ? { durate: conf.durate } : {}),
       esercizi: conf.esercizi.length ? conf.esercizi : null,
       cond,
       dkey,
@@ -269,7 +287,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
       if (!sess?.sessione?.[ei]) return prev;
       const old = sess.sessione[ei];
       const nuovo = {
-        ...old, nome: w.nome, commento: "", aft: undefined, fatto: undefined,
+        ...old, nome: w.nome, commento: "", aft: undefined, giriCircuito: undefined, fatto: undefined,
         gruppo: GRUPPO_PER_CATEGORIA[w.categoria] || null,
         // I giri segnati erano del vecchio circuito
         finisher: w.categoria === "finisher" ? { fatti: 0 } : undefined,
@@ -288,6 +306,13 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
     });
     setSwapCond(null);
   };
+
+  // Quanti giri farà il cronometro a fasi di un circuito del catalogo
+  const cambiaGiri = (ei, n) => setSessions(prev => {
+    const sess = prev[dkey];
+    if (!sess?.sessione?.[ei]) return prev;
+    return { ...prev, [dkey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? { ...e, giriCircuito: n } : e)) } };
+  });
 
   // Giri e correzioni di un finisher: recalcSession aggiorna i totali del giorno
   const salvaFinisher = (ei, finisher) => {
@@ -718,6 +743,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                    {testoEn(ex.condData.versioneTesto)}
                  </div>
                )}
+               {timerDi(ex).giri > 0 && !ex.fatto && <GiriCircuito giri={timerDi(ex).giri} onCambia={n => cambiaGiri(ei, n)} />}
                {ex.commento ? (
                  <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
                ) : null}

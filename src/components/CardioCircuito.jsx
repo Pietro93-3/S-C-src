@@ -18,13 +18,13 @@ const LIME = "#CFEF32";
 
 export function CardioCircuito({ ex, dkey, ei }) {
   const { sessions, cardioLog, timerWodLog, removeTimerWod, setCardioDraft, setCardioModal, salvaCardioEsercizio } = useAppContext();
-  const apri = () => { setCardioDraft(bozzaCardio(ex, sessions)); setCardioModal({ dkey, ei }); };
+  const ultimo = (timerWodLog?.[dkey] || []).filter(e => e.cond?.id && e.cond.id === ex.condData?.condId).at(-1);
+  const apri = () => { setCardioDraft(bozzaCardio(ex, sessions, ultimo?.durataSec)); setCardioModal({ dkey, ei }); };
   const rd = ex.runData;
   // Di un cardio a fasi il risultato È questo: togliendolo se ne va anche dallo storico
   const togli = () => {
     salvaCardioEsercizio(dkey, ei, null);
-    const suo = ex.condData?.mio?.timer?.mode === "fasi" && (timerWodLog?.[dkey] || []).filter(e => e.cond?.id === ex.condData.condId).at(-1);
-    if (suo) removeTimerWod(dkey, suo.id);
+    if (ultimo?.mode === "fasi") removeTimerWod(dkey, ultimo.id);
   };
   const record = useMemo(() => (ex.runData?.km > 0 ? recordAttivita(cardioLog, sessions, dkey)[`ex-${ei}`] : null), [ex, cardioLog, sessions, dkey, ei]);
 

@@ -155,7 +155,7 @@ describe('Afterburner: nel diario', () => {
     expect(document.body.textContent).toMatch(/5 × 60 s/);
   });
 
-  it('gli altri CBI stanno in Aerobica: si aggiungono e si registrano subito', async () => {
+  it('gli altri CBI stanno in Aerobica: si aggiungono, e i minuti non si chiedono prima di farli', async () => {
     localStorage.setItem('pb_ex_tab', 'aerobica');
     render(<App />);
     tocca('Aggiungi');
@@ -165,8 +165,7 @@ describe('Afterburner: nel diario', () => {
     fireEvent.click(screen.getAllByText('Bench press').at(-1));
     fireEvent.change(cerca, { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: /^Trail run/ }));   // versione unica: niente scelta
-    expect(document.body.textContent).toMatch(/TRAIL RUN come cardio/i);
-    fireEvent.change(document.querySelector('[role=dialog] input, input[inputmode]') || screen.getAllByRole('textbox')[0], { target: { value: '40' } });
+    expect(document.body.textContent).not.toMatch(/TRAIL RUN come cardio/i);
     await vi.waitFor(() => {
       const s = JSON.parse(localStorage.getItem('pb_sessions'))[OGGI].sessione;
       expect(s.map(e => e.condData?.condId || e.nome)).toEqual(['Panca Piana', 'cbi-2']);
