@@ -125,7 +125,7 @@ function Prova({ nome, corpo, serie, setSerie, adesso, conta, onAvanti, onIndiet
         <label style={{ flex: 3, minWidth: 0 }}><span style={lbl}>{corpo > 0 ? "Zavorra (kg)" : "Peso (kg)"}</span>
           <CampoNumero value={kg} placeholder={corpo > 0 ? "0 = senza" : ""} onChange={e => setKg(e.target.value)} onKeyDown={e => e.key === "Enter" && segna()} style={{ ...field, height: 52, fontSize: 20, fontWeight: 700 }} /></label>
         <label style={{ flex: 2, minWidth: 0 }}><span style={lbl}>Ripetizioni</span>
-          <CampoNumero value={reps} onChange={e => setReps(e.target.value)} onFocus={e => e.target.select()} onKeyDown={e => e.key === "Enter" && segna()} style={{ ...field, height: 52, fontSize: 20, fontWeight: 700 }} /></label>
+          <CampoNumero value={reps} onChange={e => setReps(e.target.value)} onKeyDown={e => e.key === "Enter" && segna()} style={{ ...field, height: 52, fontSize: 20, fontWeight: 700 }} /></label>
         <button onClick={segna} style={{ ...primario, flex: 2, width: "auto", minWidth: 0, fontSize: 15 }}>Segna</button>
       </div>
       {errore && <p role="alert" style={{ ...testo, marginTop: 10, color: ARANCIO }}>{errore}</p>}

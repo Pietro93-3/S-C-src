@@ -5,7 +5,7 @@ import { vaiA } from './testUtils/naviga.js';
 import { oggiChiave } from './lib/dateKeys.js';
 
 const bottone = re => [...document.body.querySelectorAll('button')].find(b => re.test(b.textContent.trim()));
-const campi = () => [...document.body.querySelectorAll('input[type="number"]')];
+const campi = () => [...document.body.querySelectorAll('input[inputmode="numeric"]')];
 const scrivi = (a, b) => { fireEvent.change(campi()[0], { target: { value: a } }); fireEvent.change(campi()[1], { target: { value: b } }); };
 beforeEach(() => { cleanup(); localStorage.clear(); });
 

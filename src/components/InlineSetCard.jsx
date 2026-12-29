@@ -143,16 +143,14 @@ import { useAppContext } from "../store/AppContext.jsx";
      ) : timed ? (
        /* Esercizio a tempo (plank ecc.): un solo campo, i secondi di tenuta */
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3, marginBottom: 6 }}>
-         <input type="number" inputMode="numeric" step="5" min={0} value={secL} placeholder={prev && prev.sec != null && prev.sec !== "" ? String(prev.sec) : "–"}
-           onChange={e => { toccato.current = true; setSecL(e.target.value); }} onBlur={commitSec}
-           onFocus={e => e.target.select()} style={{ ...inputStyle(secL !== ""), width: 44 }} />
+         <CampoNumero intero step="5" min={0} value={secL} placeholder={prev && prev.sec != null && prev.sec !== "" ? String(prev.sec) : "–"}
+           onChange={e => { toccato.current = true; setSecL(e.target.value); }} onBlur={commitSec} style={{ ...inputStyle(secL !== ""), width: 44 }} />
          <span style={{ fontSize: 13, color: "#A3A9B1" }}>sec</span>
        </div>
      ) : (
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3 }}>
          <CampoNumero step="2.5" min={0} value={kgL} placeholder={prevValid ? String(prev.kg) : "–"}
-           onChange={e => { toccato.current = true; setKgL(e.target.value); }} onBlur={commitKg}
-           onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(kgL !== ""),
+           onChange={e => { toccato.current = true; setKgL(e.target.value); }} onBlur={commitKg} className="senza-frecce" style={{ ...inputStyle(kgL !== ""),
              // "100.5" non ci stava: si leggeva 100, cioè un altro carico
              width: kgL.length > 4 ? 60 : kgL.length > 2 ? 52 : 46, fontSize: kgL.length > 4 ? 20 : 20 }} />
          <span style={{ fontSize: 13, color: "#A3A9B1" }}>kg</span>
@@ -160,9 +158,8 @@ import { useAppContext } from "../store/AppContext.jsx";
      )}
      {!isAmrap && !timed && (
        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 3, marginTop: 2 }}>
-         <input type="number" inputMode="numeric" step="1" min={0} value={repsL} placeholder={isRepsRange ? s.reps : (prevValid ? String(prev.reps) : "?")}
-           onChange={e => { toccato.current = true; setRepsL(e.target.value); }} onBlur={commitReps}
-           onFocus={e => e.target.select()} className="senza-frecce" style={{ ...inputStyle(repsL !== ""), width: 40, fontSize: 15, fontWeight: 600, color: repsL !== "" ? "#A3A9B1" : "#8B9199", letterSpacing: 0 }} />
+         <CampoNumero intero step="1" min={0} value={repsL} placeholder={isRepsRange ? s.reps : (prevValid ? String(prev.reps) : "?")}
+           onChange={e => { toccato.current = true; setRepsL(e.target.value); }} onBlur={commitReps} className="senza-frecce" style={{ ...inputStyle(repsL !== ""), width: 40, fontSize: 15, fontWeight: 600, color: repsL !== "" ? "#A3A9B1" : "#8B9199", letterSpacing: 0 }} />
          <span style={{ fontSize: 13, color: "#A3A9B1" }}>rep</span>
        </div>
      )}

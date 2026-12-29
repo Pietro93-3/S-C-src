@@ -54,7 +54,7 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onElimina, onClose })
           <div style={{ flex: 2 }}><div style={lbl}>Nome della ricetta</div>
             <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Pancake proteici" style={field} /></div>
           <div style={{ width: 90 }}><div style={lbl}>Porzioni</div>
-            <input type="number" inputMode="numeric" min="1" value={porzioni} onChange={e => setPorzioni(e.target.value)} style={field} /></div>
+            <CampoNumero intero min="1" value={porzioni} onChange={e => setPorzioni(e.target.value)} style={field} /></div>
         </div>
 
         {/* Ingredienti inseriti */}

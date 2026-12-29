@@ -237,7 +237,7 @@ export function RiepilogoVeloce({ dkey, valore, onSalva }) {
         Se non vuoi ricostruire i pasti di questo giorno, scrivi le calorie e basta.
       </div>
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-        <input type="number" inputMode="numeric" value={kcal} placeholder="2100"
+        <CampoNumero intero value={kcal} placeholder="2100"
           onChange={e => setKcal(e.target.value)}
           style={{ ...field, flex: 1 }} />
         <button onClick={() => { onSalva(Number(kcal) || 0); }} disabled={!cambiato}

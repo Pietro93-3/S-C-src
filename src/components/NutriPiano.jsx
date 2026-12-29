@@ -27,8 +27,7 @@ function PesoDaRaggiungere({ target, pesoOra, onCambia }) {
       <button onClick={() => scrivi(target - 0.5)} aria-label="Mezzo chilo in meno" style={tasto}>−</button>
       <div style={{ textAlign: "center" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center" }}>
-          <CampoNumero value={bozza ?? target} aria-label="Peso da raggiungere in chili"
-            onFocus={e => e.target.select()} onChange={e => setBozza(e.target.value)}
+          <CampoNumero value={bozza ?? target} aria-label="Peso da raggiungere in chili" onChange={e => setBozza(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
             onBlur={() => { if (bozza != null) scrivi(Number(bozza)); setBozza(null); }}
             style={{ width: 110, background: "transparent", border: "none", textAlign: "right", color: ui.t1, fontSize: 34, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", fontFamily: "inherit", padding: 0 }} />

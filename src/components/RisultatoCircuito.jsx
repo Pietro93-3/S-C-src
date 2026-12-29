@@ -2,6 +2,7 @@
 // Per chi non ha usato il timer: tempo, giri o round, scritti nella scheda. Si
 // salva dove li salva il timer, così storico e record sono gli stessi. Compare
 // solo dove c'è una prova da battere (niente Zona 2, ripetute, EMOM, Tabata).
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { recordCircuiti, confrontabile, valoreRisultato, testoValore } from "../lib/recordCardio.js";
@@ -53,7 +54,7 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
         <div style={{ display: "flex", gap: 10 }}>
           {CAMPI[mode].map(([k, etichetta]) => (
             <label key={k} style={{ flex: 1, fontSize: 13, color: ui.t2 }}>{etichetta[0].toUpperCase() + etichetta.slice(1)}
-              <input type="number" className="senza-frecce" inputMode="numeric" min={0} value={bozza[k]} placeholder="0" onChange={e => setBozza(p => ({ ...p, [k]: e.target.value }))}
+              <CampoNumero intero className="senza-frecce" min={0} value={bozza[k]} placeholder="0" onChange={e => setBozza(p => ({ ...p, [k]: e.target.value }))}
                 style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 5, minHeight: TAP_MIN, background: ui.card2, border: "none", borderRadius: 10, color: ui.t1, fontSize: 20, fontWeight: 700, textAlign: "center", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" }} />
             </label>
           ))}

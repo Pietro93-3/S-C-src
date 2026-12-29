@@ -135,7 +135,7 @@ function Passo({ label, valore, testo, passo, min, max, onChange }) {
       <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>{label}</span>
       <button onClick={() => vai(-passo)} disabled={valore <= min} aria-label={`${label}: meno`} style={{ ...tasto, opacity: valore <= min ? 0.35 : 1 }}>−</button>
       {scritto != null ? (
-        <CampoNumero autoFocus value={scritto} aria-label={`${label}: scrivi`} onFocus={e => e.target.select()} onChange={e => setScritto(e.target.value)} onBlur={finito}
+        <CampoNumero autoFocus value={scritto} aria-label={`${label}: scrivi`} onChange={e => setScritto(e.target.value)} onBlur={finito}
           onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
           style={{ width: 88, height: 44, boxSizing: "border-box", background: "#242428", border: `1.5px solid ${LIME}`, borderRadius: 10, color: ui.t1, fontSize: 17, fontWeight: 600, textAlign: "center", fontFamily: "inherit", padding: 0 }} />
       ) : (

@@ -4,6 +4,7 @@
 // domanda delle altre ("che lavoro metabolico faccio oggi?"). Lo stato resta in
 // `conditioningModal` nel contesto: ci vive anche il timer, che deve sopravvivere
 // ai re-render mentre gira.
+import { CampoNumero } from "./CampoNumero.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -206,16 +207,16 @@ function ResultInput({ wod, onSave, suggestedRounds = 0 }) {
       </div>
       {timeBased ? (
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, justifyContent: "center" }}>
-          <input type="number" min={0} placeholder="0" value={min} onChange={e => setMin(e.target.value)} style={inputStyle} />
+          <CampoNumero intero min={0} placeholder="0" value={min} onChange={e => setMin(e.target.value)} style={inputStyle} />
           <span style={{ color: "#8B9199", fontSize: 13 }}>min</span>
-          <input type="number" min={0} max={59} placeholder="00" value={sec} onChange={e => setSec(e.target.value)} style={inputStyle} />
+          <CampoNumero intero min={0} max={59} placeholder="00" value={sec} onChange={e => setSec(e.target.value)} style={inputStyle} />
           <span style={{ color: "#8B9199", fontSize: 13 }}>sec</span>
         </div>
       ) : (
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, justifyContent: "center" }}>
-          <input type="number" min={0} placeholder="0" value={rounds} onChange={e => setRounds(e.target.value)} style={inputStyle} />
+          <CampoNumero intero min={0} placeholder="0" value={rounds} onChange={e => setRounds(e.target.value)} style={inputStyle} />
           <span style={{ color: "#8B9199", fontSize: 13 }}>round +</span>
-          <input type="number" min={0} placeholder="0" value={reps} onChange={e => setReps(e.target.value)} style={inputStyle} />
+          <CampoNumero intero min={0} placeholder="0" value={reps} onChange={e => setReps(e.target.value)} style={inputStyle} />
           <span style={{ color: "#8B9199", fontSize: 13 }}>reps</span>
         </div>
       )}

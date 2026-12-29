@@ -1,6 +1,7 @@
 // ─── ESERCIZI DEL TIMER ───────────────────────────────────────────────────────
 // Lista da comporre prima di partire, e la stessa lista da leggere durante. In un
 // EMOM è divisa per minuti (lib/emom.js).
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { nomeMinuto } from "../lib/emom.js";
@@ -19,7 +20,7 @@ function Aggiungi({ onAdd, dove }) {
   };
   return (
     <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-      <input type="number" inputMode="numeric" placeholder="reps" aria-label={`Ripetizioni${dove}`} value={reps} onChange={e => setReps(e.target.value)} style={{ ...campo, width: 72 }} />
+      <CampoNumero intero placeholder="reps" aria-label={`Ripetizioni${dove}`} value={reps} onChange={e => setReps(e.target.value)} style={{ ...campo, width: 72 }} />
       <input type="text" placeholder="es. Pull-up" aria-label={`Esercizio${dove}`} value={nome} onChange={e => setNome(e.target.value)} onKeyDown={e => { if (e.key === "Enter") add(); }} style={{ ...campo, flex: 1, minWidth: 0 }} />
       <button onClick={add} disabled={!ok} aria-label={`Aggiungi esercizio${dove}`}
         style={{ minWidth: TAP_MIN, minHeight: TAP_MIN, background: ok ? ui.accent : ui.inset, border: "none", borderRadius: 12, color: ok ? "#1A1A00" : ui.t3, fontWeight: 700, fontSize: 17, cursor: ok ? "pointer" : "default", fontFamily: "inherit" }}>+</button>

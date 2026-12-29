@@ -4,6 +4,7 @@
 // La sessione vive in timerStore (localStorage): sopravvive al cambio vista
 // e alla chiusura dell'app — il tempo deriva dall'orologio di sistema.
 // Setup: valori grandi tappabili al centro + picker a lista (ispirato a SmartWOD).
+import { CampoNumero } from "../components/CampoNumero.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -81,13 +82,13 @@ function PickerModal({ title, options, value, onPick, onClose, colore, custom })
           <div style={{ borderTop: `1px solid ${ui.hairline}`, padding: "12px 14px 4px" }}>
             <div style={{ fontSize: 13, fontWeight: 550, color: ui.t2, textAlign: "center", marginBottom: 10 }}>Tempo personalizzato</div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-              <input type="number" inputMode="numeric" min={0} placeholder="min" value={cMin}
+              <CampoNumero intero min={0} placeholder="min" value={cMin}
                 onChange={e => setCMin(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && confermaCustom()} style={inputStyle} />
               {custom === "sec" && (
                 <>
                   <span style={{ color: "#8B9199", fontSize: 15, fontWeight: 700 }}>:</span>
-                  <input type="number" inputMode="numeric" min={0} max={59} placeholder="sec" value={cSec}
+                  <CampoNumero intero min={0} max={59} placeholder="sec" value={cSec}
                     onChange={e => setCSec(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && confermaCustom()} style={inputStyle} />
                 </>

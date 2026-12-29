@@ -141,7 +141,7 @@ src/
 - **Il timer di un circuito si legge dallo `schema`** (`lib/timerDaCondizionamento.js`), mai dalla
   descrizione: quella serve solo per la durata della versione scelta. Aggiungendo un circuito con un
   formato dichiarato, metterlo nella tabella di `timer_condizionamento.test.js`.
-- **Per i decimali usare `<CampoNumero>`, mai `<input type="number">`**: quest'ultimo legge la
+- **Per i numeri usare `<CampoNumero>` (`intero` senza decimali), mai `select()` al tocco** (Android apre il menu "Copia, Taglia") **né `<input type="number">`**: legge la
   virgola secondo la lingua del browser, e "82,5" diventava 825.
 - **`sw.js` deve precaricare anche `assets/index.js` e `.css`**, o la prima apertura offline dopo
   un aggiornamento è una schermata vuota. `public/sw.js` e quello di `S-C-repo` restano uguali.

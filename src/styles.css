@@ -252,3 +252,5 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Le frecce dei campi numerici rubano una ventina di pixel alle cifre. */
 .senza-frecce { appearance: textfield; -moz-appearance: textfield; }
 .senza-frecce::-webkit-inner-spin-button, .senza-frecce::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* Casella appena toccata: il numero di prima, in attesa di essere sostituito */
+.numero-in-attesa::placeholder { color: inherit; opacity: 0.45; }

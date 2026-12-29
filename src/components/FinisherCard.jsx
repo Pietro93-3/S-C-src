@@ -2,6 +2,7 @@
 // A fine allenamento si hanno poche energie e le mani sudate: si tocca un giro
 // quando lo si finisce, e basta. Serie e ripetizioni di ogni esercizio le
 // ricava lib/finisher.js. La dose si corregge solo se è andata diversamente.
+import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
 import { ui, font, tabularNums, TAP_MIN } from "../lib/tokens.js";
 import { leggiFinisher, giriMostrati, doseNelGiro, doseVariabile, totaliFinisher, fmtDurata, FINISHER_COLORE, GIRI_MAX } from "../lib/finisher.js";
@@ -37,8 +38,7 @@ function Dose({ e, corretta, onCorreggi }) {
       setModifica(null);
     };
     return (
-      <input autoFocus type="number" inputMode="numeric" min={1} aria-label={`Dose di ${nome}`} value={modifica}
-        onFocus={ev => ev.target.select()} onChange={ev => setModifica(ev.target.value)} onBlur={salva}
+      <CampoNumero autoFocus intero min={1} aria-label={`Dose di ${nome}`} value={modifica} onChange={ev => setModifica(ev.target.value)} onBlur={salva}
         onKeyDown={ev => { if (ev.key === "Enter") ev.currentTarget.blur(); }}
         style={{ width: 64, height: 40, boxSizing: "border-box", borderRadius: 10, border: `1.5px solid ${FINISHER_COLORE}`, background: TONO, color: ui.t1, fontSize: 15, fontWeight: 600, textAlign: "center", fontFamily: "inherit" }} />
     );

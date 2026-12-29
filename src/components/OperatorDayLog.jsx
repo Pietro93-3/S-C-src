@@ -387,7 +387,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
             onKeyDown={e => e.key === "Enter" && aggiungiSerie()}
             style={{ ...inputStyle, width: 90, flexShrink: 0 }} />
           <span style={{ color: "#8B9199", fontSize: 13 }}>×</span>
-          <input type="number" inputMode="numeric" placeholder="reps"
+          <CampoNumero intero placeholder="reps"
             value={inputReps} onChange={e => setInputReps(e.target.value)}
             onKeyDown={e => e.key === "Enter" && aggiungiSerie()}
             style={{ ...inputStyle, width: 80, flexShrink: 0 }} />

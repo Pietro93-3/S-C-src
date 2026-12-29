@@ -74,12 +74,12 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
        <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
          <div style={{ flex: 1 }}>
            <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Minuti</div>
-           <input type="number" inputMode="numeric" min={0} max={600} placeholder="es. 45"
+           <CampoNumero intero min={0} max={600} placeholder="es. 45"
              value={d.durataMin} onChange={e => setCardioDraft(p => ({ ...p, durataMin: e.target.value }))} style={field} />
          </div>
          <div style={{ flex: 1 }}>
            <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Secondi</div>
-           <input type="number" inputMode="numeric" min={0} max={59} placeholder="es. 12"
+           <CampoNumero intero min={0} max={59} placeholder="es. 12"
              value={d.durataSec} onChange={e => setCardioDraft(p => ({ ...p, durataSec: e.target.value }))} style={field} />
          </div>
          {typeMeta.hasDist && (
