@@ -20,6 +20,17 @@ import { tempoTimer, timerInCorso, timerOccupato } from "../lib/etichettaTimer.j
 import { ui } from "../lib/tokens.js";
 import { IconCalendar, IconAndamento, IconTimer, IconFlame, IconDots, IconPulse, IconScheda, IconIngranaggio } from "./icons.jsx";
 
+// La pillola dietro l'icona: piena = sei qui, una sola alla volta. Tenue = c'è un tempo
+// che corre (o il foglio Altro è aperto) mentre sei in un'altra sezione.
+const pillola = stato => ({
+  display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: 28, minWidth: 52, padding: "0 9px", borderRadius: 999,
+  background: stato === "qui" ? ui.accent : stato === "acceso" ? "rgba(207,239,50,0.16)" : stato === "fermo" ? ui.card2 : "transparent",
+  color: stato === "qui" ? "#14160A" : stato === "acceso" ? ui.accent : stato === "fermo" ? ui.t1 : ui.t3,
+  fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums", transition: "background 180ms ease-out",
+});
+const nomeVoce = attivo => ({ fontSize: 13, fontWeight: attivo ? 650 : 450, color: attivo ? ui.t1 : ui.t3, letterSpacing: "-0.01em", whiteSpace: "nowrap" });
+const tastoVoce = { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", minWidth: 0 };
+
 export function BarraSezioni({ menuAltro, setMenuAltro }) {
   const { view, setView, goToday, selectedDay, setTimerDkey, todayKeyNow, apriImpostazioni } = useAppContext();
   const sessione = useSyncExternalStore(subscribeTimerSession, getTimerSession);
@@ -68,35 +79,34 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
   // direbbe che non sei da nessuna parte.
   const inAltro = altre.some(a => a.id === view);
 
-  const Voce = ({ Icon, label, attivo, onClick }) => (
-    <button onClick={onClick} aria-current={attivo ? "page" : undefined}
-      style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "transparent", border: "none", padding: "2px 0", cursor: "pointer", fontFamily: "inherit", minWidth: 0 }}>
-      <Icon size={21} color={attivo ? ui.accent : ui.t3} strokeWidth={1.9} />
-      <span style={{ fontSize: 13, fontWeight: attivo ? 600 : 450, color: attivo ? ui.accent : ui.t3, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>{label}</span>
+  const Voce = ({ Icon, label, attivo, acceso, onClick }) => (
+    <button onClick={onClick} aria-current={attivo ? "page" : undefined} style={tastoVoce}>
+      <span style={pillola(attivo ? "qui" : acceso ? "acceso" : null)}><Icon size={21} color="currentColor" strokeWidth={1.9} /></span>
+      <span style={nomeVoce(attivo)}>{label}</span>
     </button>
   );
+  const inTimer = view === "timer", corre = !!recupero || inCorso, conTempo = recupero || (sessione && tempo);
 
   return (
     <>
       <nav aria-label="Sezioni"
         style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 300, maxWidth: 480, margin: "0 auto" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", background: ui.card, borderTop: `1px solid ${ui.hairline}`, height: "var(--navbar-h)", boxSizing: "border-box", padding: `10px 4px calc(13px + env(safe-area-inset-bottom, 0px))` }}>
+        <div style={{ display: "flex", alignItems: "flex-end", background: ui.card, borderTop: `1px solid ${ui.hairline}`, height: "var(--navbar-h)", boxSizing: "border-box", padding: `7px 4px calc(8px + env(safe-area-inset-bottom, 0px))` }}>
           {voci.slice(0, 2).map(v => (
             <Voce key={v.id} Icon={v.Icon} label={v.label} attivo={(view === v.id || (view === "blocco" && v.id === "dashboard")) && !inAltro} onClick={v.vai} />
           ))}
 
           {/* Una voce come le altre: si accende solo quando c'è un tempo da guardare,
               e lo mostra da qualunque schermata. */}
-          <button onClick={apriTimer} aria-label={recupero ? `Recupero, ${recupero.tempo}` : inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={view === "timer" ? "page" : undefined}
-            style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "transparent", border: "none", padding: "2px 0", cursor: "pointer", fontFamily: "inherit", minWidth: 0 }}>
-            {recupero || (sessione && tempo)
-              ? <span style={{ height: 21, lineHeight: "21px", padding: "0 8px", borderRadius: 11, background: recupero || inCorso ? ui.accent : ui.card2, color: recupero || inCorso ? "#14160A" : ui.t1, fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{recupero ? recupero.tempo : tempo}</span>
-              : <IconTimer size={21} color={view === "timer" ? ui.accent : ui.t3} strokeWidth={1.9} />}
-            <span style={{ fontSize: 13, fontWeight: view === "timer" ? 600 : 450, color: view === "timer" || inCorso || recupero ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{recupero ? "Recupero" : "Timer"}</span>
+          <button onClick={apriTimer} aria-label={recupero ? `Recupero, ${recupero.tempo}` : inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={inTimer ? "page" : undefined} style={tastoVoce}>
+            <span style={pillola(inTimer ? "qui" : corre ? "acceso" : conTempo ? "fermo" : null)}>
+              {conTempo ? (recupero ? recupero.tempo : tempo) : <IconTimer size={21} color="currentColor" strokeWidth={1.9} />}
+            </span>
+            <span style={nomeVoce(inTimer)}>{recupero ? "Recupero" : "Timer"}</span>
           </button>
 
           <Voce Icon={voci[2].Icon} label={voci[2].label} attivo={view === voci[2].id} onClick={voci[2].vai} />
-          <Voce Icon={IconDots} label="Altro" attivo={inAltro || menuAltro === true} onClick={() => setMenuAltro(v => v !== true)} />
+          <Voce Icon={IconDots} label="Altro" attivo={inAltro} acceso={menuAltro === true} onClick={() => setMenuAltro(v => v !== true)} />
         </div>
       </nav>
 

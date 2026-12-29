@@ -113,6 +113,7 @@ src/
   giganti); due grigi, `ui.t2` e `ui.t3`. Un colore, un significato: lime = si tocca, è selezionato o è
   un progresso; verde = fatto; arancione = attenzione; blu nel timer = riposo. Altri colori solo per
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
+- **Barra in basso** (`BarraSezioni.jsx`): pillola piena = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
 - **Copia fuori dal telefono** (`lib/salvataggio.js`): `sc_copia_fuori` non ha il prefisso `pb_` di
   proposito, così non entra nei backup. Chrome su Android non condivide i `.json`: si mandano come `.txt`.
 - **Copia nella cartella** (`lib/cartella.js`): solo Chrome, una al giorno, in `sc_cartella` + IndexedDB. Su Android la scrittura non è atomica: una copia sola, ma sempre un file
