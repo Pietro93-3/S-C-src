@@ -56,9 +56,10 @@ function Quanto({ tot, kcalTarget, target }) {
   const giro = 2 * Math.PI * 69;
   const colore = oltre ? "#E98B5B" : ui.accent;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 20, margin: "4px 0 22px" }}>
-      <div style={{ position: "relative", width: 150, height: 150, flexShrink: 0 }}>
-        <svg width="150" height="150" viewBox="0 0 156 156" aria-hidden="true">
+    <div style={{ display: "flex", alignItems: "center", gap: 16, margin: "4px 0 22px" }}>
+      {/* Sotto i 390 px l'anello cede spazio: "Carboidrati 120/268" usciva dal bordo */}
+      <div style={{ position: "relative", width: "min(150px, 38vw)", aspectRatio: "1", flexShrink: 0 }}>
+        <svg width="100%" height="100%" viewBox="0 0 156 156" aria-hidden="true">
           <circle cx="78" cy="78" r="69" fill="none" stroke="#1F2126" strokeWidth="13" />
           {quota > 0 && <circle cx="78" cy="78" r="69" fill="none" stroke={colore} strokeWidth="13" strokeLinecap="round"
             strokeDasharray={`${quota * giro} ${giro}`} transform="rotate(-90 78 78)" style={{ transition: "stroke-dasharray .35s ease-out" }} />}
@@ -67,15 +68,15 @@ function Quanto({ tot, kcalTarget, target }) {
           <span style={{ fontSize: 34, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", color: oltre ? colore : ui.t1, fontVariantNumeric: "tabular-nums" }}>
             {kcalTarget > 0 ? Math.abs(restano) : r0(tot.kcal)}
           </span>
-          <span style={{ fontSize: 15, color: ui.t2 }}>{!(kcalTarget > 0) ? "kcal mangiate" : oltre ? "kcal di troppo" : "kcal restano"}</span>
+          <span style={{ fontSize: 13, color: ui.t2 }}>{!(kcalTarget > 0) ? "kcal mangiate" : oltre ? "kcal di troppo" : "kcal restano"}</span>
         </div>
       </div>
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
         {MACRO.map(([k, nome, col]) => (
           <div key={k}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 6, fontSize: 15 }}>
-              <span style={{ color: ui.t2 }}>{nome}</span>
-              <span style={{ fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(tot[k])}{target[k] > 0 ? `/${r0(target[k])}` : " g"}</span>
+              <span style={{ color: ui.t2, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nome}</span>
+              <span style={{ flexShrink: 0, fontWeight: 600, color: ui.t1, fontVariantNumeric: "tabular-nums" }}>{r0(tot[k])}{target[k] > 0 ? `/${r0(target[k])}` : " g"}</span>
             </div>
             <div style={{ marginTop: 7, height: 6, borderRadius: 3, background: "#1F2126", overflow: "hidden" }}>
               <div style={{ width: `${target[k] > 0 ? Math.min(100, tot[k] / target[k] * 100) : 0}%`, height: 6, borderRadius: 3, background: col }} />

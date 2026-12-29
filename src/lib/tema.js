@@ -65,11 +65,15 @@ if (typeof document !== "undefined") {
   window.__scAccento = temaAttivo.accento;  // l'avviso di aggiornamento sta in index.html
 }
 
-// Dopo la ricarica si torna dov'era: nella scelta del colore, col nuovo già addosso
+// Dopo la ricarica si torna dov'era: nella stessa pagina delle impostazioni
 const RITORNO = "sc_torna_a";
 export const tornaA = (() => { try { const v = sessionStorage.getItem(RITORNO); sessionStorage.removeItem(RITORNO); return v; } catch { return null; } })();
 export function scegliTema(id, ricarica = () => window.location.reload()) {
   if (id === temaAttivo.id || !TEMI.some(t => t.id === id)) return;
-  try { localStorage.setItem(CHIAVE, JSON.stringify(id)); sessionStorage.setItem(RITORNO, "colore"); } catch { return; }
+  try { localStorage.setItem(CHIAVE, JSON.stringify(id)); } catch { return; }
+  ricaricaSu("aspetto", ricarica);
+}
+export function ricaricaSu(pagina, ricarica = () => window.location.reload()) {
+  try { sessionStorage.setItem(RITORNO, pagina); } catch { /* si torna al diario */ }
   ricarica();
 }

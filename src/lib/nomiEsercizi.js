@@ -13,6 +13,8 @@
 //   chiaveNome(t)   → il contrario: da "Bench press" alla chiave "Panca Piana".
 //   corrisponde()   → ricerca che trova sia l'inglese sia l'italiano.
 
+import { linguaNomi } from "./preferenze.js";
+
 const NOMI = {
   // Fondamentali
   "squat": "Squat", "back squat": "Back squat",
@@ -172,7 +174,20 @@ function esatto(nome) {
   return base ? `${base} ${suff[0].trim()}` : null;
 }
 
-export function nomeEn(nome) {
+// Quelli che la libreria salva già in inglese, per chi li vuole vedere in italiano. Gli altri
+// (Face pull, Hack squat…) in palestra si chiamano così anche da noi.
+const ITALIANI = {
+  "deadlift": "Stacco da terra", "front squat": "Squat frontale", "australian pull-up": "Trazioni australiane",
+  "scapular pull-up": "Trazioni scapolari", "squat jump": "Squat con salto", "leg raise": "Sollevamento gambe",
+  "wall sit": "Sedia al muro", "handstand": "Verticale", "dead hang": "Sospensione alla sbarra", "human flag": "Bandiera umana",
+};
+const inItaliano = nome => ITALIANI[norm(nome)] || nome;
+
+// Il nome da mostrare: in inglese, o in italiano se si è scelto così nelle impostazioni.
+// Per confrontare o cercare usare inInglese(), che non dipende dalla scelta.
+export const nomeEn = nome => (typeof nome === "string" && linguaNomi === "it" ? inItaliano(nome) : inInglese(nome));
+
+export function inInglese(nome) {
   if (typeof nome !== "string" || !nome) return nome;
   const uno = esatto(nome);
   if (uno) return uno;
@@ -210,6 +225,7 @@ const comeOriginale = (orig, en) => {
 
 export function testoEn(testo) {
   if (typeof testo !== "string" || !testo) return testo;
+  if (linguaNomi === "it") return inItaliano(testo);
   const uno = esatto(testo);
   if (uno) return uno;
   let t = testo;
@@ -225,7 +241,7 @@ let inverso = null;
 export function chiaveNome(testo, libreria = []) {
   if (!inverso) {
     inverso = new Map();
-    for (const n of libreria) { const e = norm(nomeEn(n)); if (!inverso.has(e)) inverso.set(e, n); }
+    for (const n of libreria) { for (const e of [norm(inInglese(n)), norm(inItaliano(n))]) if (!inverso.has(e)) inverso.set(e, n); }
   }
   const n = norm(testo);
   return libreria.find(x => norm(x) === n) || inverso.get(n) || String(testo).trim();
@@ -233,5 +249,5 @@ export function chiaveNome(testo, libreria = []) {
 
 export function corrisponde(nome, ricerca) {
   const q = norm(ricerca);
-  return !q || norm(nome).includes(q) || norm(nomeEn(nome)).includes(q);
+  return !q || norm(nome).includes(q) || norm(inInglese(nome)).includes(q) || norm(inItaliano(nome)).includes(q);
 }

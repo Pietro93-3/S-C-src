@@ -34,6 +34,19 @@ export function nsKey(key) {
   return ACTIVE_PREFIX ? ACTIVE_PREFIX + "__" + key : key;
 }
 
+// Cosa occupa la memoria, in percento con un decimale
+const GRUPPI = [["Allenamenti", /pb_(sessions|cardio_log|timerwod_log|wod_log|miei_|protocol|operator)/], ["Cibo e peso", /pb_(food_log|my_foods|recipes|piano_pasti|bw_log|waist_log|off_cache|nutri)/], ["Copie automatiche", /pb_internal_backups/]];
+export function spazioPerTipo() {
+  const out = [...GRUPPI.map(([nome]) => ({ nome, n: 0 })), { nome: "Altro", n: 0 }];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), g = GRUPPI.findIndex(([, re]) => re.test(k));
+      out[g < 0 ? GRUPPI.length : g].n += k.length + (localStorage.getItem(k) || "").length;
+    }
+  } catch { return []; }
+  return out.map(({ nome, n }) => ({ nome, pct: Math.round(n / (5 * 1024 * 1024) * 1000) / 10 })).filter(x => x.pct > 0);
+}
+
 // Quanto è pieno, in percento. I browser danno circa 5 milioni di caratteri a ogni sito.
 export function spazioUsato() {
   try {

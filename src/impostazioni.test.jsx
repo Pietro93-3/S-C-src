@@ -67,8 +67,8 @@ describe('La schermata', () => {
   it('si apre da Altro, e indietro torna passo per passo', () => {
     const { container } = render(<App />);
     vaiA(container, 'Impostazioni');
-    fireEvent.click(bottone(/^Bilanciere e dischi/)); fireEvent.click(screen.getByRole('radio', { name: '15 kg' }));
-    fireEvent.click(bottone('‹ Impostazioni')); expect(bottone(/^Bilanciere e dischi/).textContent).toContain('15 kg');
+    fireEvent.click(bottone(/^Allenamento/)); fireEvent.click(screen.getByRole('radio', { name: '15 kg' }));
+    fireEvent.click(bottone('‹ Impostazioni')); expect(bottone(/^Allenamento/)).toBeTruthy(); expect(attrezzi().barra).toBe(15);
     fireEvent.click(bottone(/^Timer e suoni/)); screen.getByText('Durata di base');
     fireEvent.popState(window); bottone(/^Timer e suoni/);
     fireEvent.click(bottone(/^Backup/)); screen.getByText('Backup e ripristino');

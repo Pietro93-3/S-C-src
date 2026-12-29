@@ -4,11 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
+      // "Testo grande" (impostazioni): la pagina si disegna più stretta e il telefono la
+      // ingrandisce tutta insieme, così proporzioni e tocchi restano giusti. Prima di disegnare.
+      var ingrandita = 1;
+      try { if (JSON.parse(localStorage.getItem("pb_testo")) === "grande") ingrandita = 1.12; } catch (e) { /* testo normale */ }
+      if (ingrandita > 1) document.querySelector('meta[name="viewport"]').content =
+        "width=" + Math.round(Math.min(screen.width, screen.height) / ingrandita) + ", initial-scale=" + ingrandita + ", viewport-fit=cover";
       // iPhone ingrandisce la pagina entrando in un campo con testo sotto i 16px, e da lì
       // in poi i tocchi cadono fuori posto. Su iOS questo ferma solo lo zoom automatico:
       // quello con due dita resta. Su Android lo bloccherebbe, quindi lì non si mette.
       if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
-        document.querySelector('meta[name="viewport"]').content += ", maximum-scale=1";
+        document.querySelector('meta[name="viewport"]').content += ", maximum-scale=" + ingrandita;
       }
     </script>
     <meta name="theme-color" content="#0d0d0d" />

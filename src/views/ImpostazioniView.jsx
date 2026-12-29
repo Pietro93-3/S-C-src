@@ -8,15 +8,35 @@ import { DatiPersonali } from "../components/DatiPersonali.jsx";
 import { SuonoTimer } from "../components/SuonoTimer.jsx";
 import { InterruttoreRecupero } from "../components/Recupero.jsx";
 import { attrezzi, cambiaAttrezzi, BARRE, TUTTI_I_DISCHI } from "../lib/attrezzi.js";
-import { TEMI, temaAttivo, scegliTema } from "../lib/tema.js";
-import { spazioUsato } from "../lib/storage.js";
+import { serieNuove, scegliSerieNuove, linguaNomi, scegliLinguaNomi, testo as testoScelto, scegliTesto } from "../lib/preferenze.js";
+import { TEMI, temaAttivo, scegliTema, ricaricaSu } from "../lib/tema.js";
+import { spazioUsato, spazioPerTipo } from "../lib/storage.js";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
 const it = n => String(n).replace(".", ",");
 
-function Colore() {
+const tasto = sel => ({ minHeight: 48, padding: "0 6px", borderRadius: 12, border: `1.5px solid ${sel ? ui.accent : "transparent"}`, background: ui.card2, color: sel ? ui.t1 : ui.t2, fontSize: 17, fontWeight: sel ? 600 : 450, cursor: "pointer", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" });
+function Scelta({ nome, sotto, voci, valore, onScegli, sopra = 28 }) {
+  return (
+    <div role="radiogroup" aria-label={nome} style={{ marginTop: sopra }}>
+      <h2 style={{ ...titolo, margin: "0 0 4px" }}>{nome}</h2>
+      <p style={{ ...testo, margin: "0 0 12px" }}>{sotto}</p>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${voci.length > 4 ? 4 : voci.length}, minmax(0, 1fr))`, gap: 8 }}>
+        {voci.map(([v, t], i) => (
+          <button key={v} role="radio" aria-checked={v === valore} onClick={() => v !== valore && onScegli(v)}
+            style={{ ...tasto(v === valore), ...(voci.length > 4 && i === 0 ? { gridColumn: "1 / -1" } : null) }}>{t}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Aspetto() {
   return (
     <>
+      <Scelta nome="Grandezza del testo" sotto="Grande ingrandisce tutta l'app." sopra={0} valore={testoScelto()} voci={[["normale", "Normale"], ["grande", "Grande"]]}
+        onScegli={v => { scegliTesto(v); ricaricaSu("aspetto"); }} />
+      <h2 style={{ ...titolo, margin: "28px 0 4px" }}>Colore dell'app</h2>
       <div role="radiogroup" aria-label="Colore dell'app">
         {TEMI.map(t => {
           const sel = t.id === temaAttivo.id;
@@ -35,54 +55,56 @@ function Colore() {
   );
 }
 
-function Attrezzi() {
-  const [a, setA] = useState(attrezzi);
-  const tasto = sel => ({ minHeight: 48, borderRadius: 12, border: `1.5px solid ${sel ? ui.accent : "transparent"}`, background: ui.card2, color: sel ? ui.t1 : ui.t2, fontSize: 17, fontWeight: sel ? 600 : 450, cursor: "pointer", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" });
+function Allenamento() {
+  const [a, setA] = useState(attrezzi), [quante, setQuante] = useState(serieNuove);
   const disco = d => setA(cambiaAttrezzi({ dischi: a.dischi.includes(d) ? a.dischi.filter(x => x !== d) : [...a.dischi, d] }));
   return (
     <>
-      <h2 style={{ ...titolo, margin: "0 0 12px" }}>Peso del bilanciere</h2>
-      <div role="radiogroup" aria-label="Peso del bilanciere" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-        {BARRE.map(b => <button key={b} role="radio" aria-checked={a.barra === b} onClick={() => setA(cambiaAttrezzi({ barra: b }))} style={tasto(a.barra === b)}>{b} kg</button>)}
-      </div>
+      <Scelta nome="Quando aggiungi un esercizio" sotto="Quante serie trovi già pronte." sopra={0} valore={quante}
+        voci={[["ultima", "Come l'ultima volta"], [1, "1"], [3, "3"], [4, "4"], [5, "5"]]} onScegli={v => { scegliSerieNuove(v); setQuante(v); }} />
+      <Scelta nome="Nomi degli esercizi" sotto="Cambia solo come li leggi: lo storico resta lo stesso." valore={linguaNomi} voci={[["en", "Inglese"], ["it", "Italiano"]]}
+        onScegli={v => { scegliLinguaNomi(v); ricaricaSu("allenamento"); }} />
+      <Scelta nome="Peso del bilanciere" sotto={'Serve a "Riscaldamento e dischi".'} valore={a.barra} voci={BARRE.map(b => [b, `${b} kg`])} onScegli={b => setA(cambiaAttrezzi({ barra: b }))} />
       <h2 style={{ ...titolo, margin: "28px 0 4px" }}>Dischi che hai in palestra</h2>
       <p style={{ ...testo, margin: "0 0 12px" }}>Spegni quelli che non ci sono.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
         {TUTTI_I_DISCHI.map(d => <button key={d} aria-pressed={a.dischi.includes(d)} aria-label={`Dischi da ${it(d)} kg`} onClick={() => disco(d)} style={tasto(a.dischi.includes(d))}>{it(d)}</button>)}
       </div>
-      <p style={{ ...testo, marginTop: 14 }}>L'app li usa in "Riscaldamento e dischi", sotto ogni esercizio col bilanciere.</p>
     </>
   );
 }
 
-const PAGINE = { colore: "Colore dell'app", dati: "I tuoi dati", attrezzi: "Bilanciere e dischi", timer: "Timer e suoni" };
+const PAGINE = { aspetto: "Aspetto", dati: "I tuoi dati", allenamento: "Allenamento", timer: "Timer e suoni" };
 
 export function ImpostazioniView() {
   const { imposta, apriImpostazioni, chiudiImpostazioni, profile, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
   const { pagina, torna } = imposta;
   if (PAGINE[pagina]) return (
     <PaginaInterna indietro={torna === "nutrizione" ? "Nutrizione" : torna === "dashboard" ? "Progressi" : "Impostazioni"} nome={PAGINE[pagina]} onIndietro={chiudiImpostazioni}>
-      {pagina === "colore" && <Colore />}
+      {pagina === "aspetto" && <Aspetto />}
       {pagina === "dati" && <DatiPersonali />}
-      {pagina === "attrezzi" && <Attrezzi />}
+      {pagina === "allenamento" && <Allenamento />}
       {pagina === "timer" && <><SuonoTimer /><InterruttoreRecupero /></>}
     </PaginaInterna>
   );
-  const a = attrezzi(), usato = spazioUsato();
+  const usato = spazioUsato();
   const dati = [profile?.age > 0 && `${profile.age} anni`, profile?.weight > 0 && `${it(profile.weight)} kg`].filter(Boolean).join(", ");
   return (
     <>
       <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, margin: "12px 0 14px" }}>Impostazioni</h1>
-      <RigaPagina label={PAGINE.colore} valore={temaAttivo.nome} onClick={() => apriImpostazioni("colore")} />
+      <RigaPagina label={PAGINE.aspetto} valore="colore, testo" onClick={() => apriImpostazioni("aspetto")} />
       <RigaPagina label={PAGINE.dati} valore={dati || "da completare"} onClick={() => apriImpostazioni("dati")} />
-      <RigaPagina label={PAGINE.attrezzi} valore={`${a.barra} kg`} onClick={() => apriImpostazioni("attrezzi")} />
+      <RigaPagina label={PAGINE.allenamento} valore="serie, nomi, dischi" onClick={() => apriImpostazioni("allenamento")} />
       <RigaPagina label={PAGINE.timer} onClick={() => apriImpostazioni("timer")} />
       <RigaPagina label="Backup" onClick={() => { setShowBackup(true); setBackupMsg(null); setRestoreConfirm(null); }} ultima />
 
       <div style={{ ...card, padding: 16, marginTop: 24, minHeight: TAP_MIN }}>
         <div style={{ display: "flex", alignItems: "baseline", fontSize: 15, color: ui.t1 }}><span style={{ flex: 1 }}>Spazio usato</span><b>{usato < 1 ? "meno dell'1" : usato}%</b></div>
         <div aria-hidden="true" style={{ height: 6, borderRadius: 3, background: "rgba(255,255,255,0.08)", marginTop: 10, overflow: "hidden" }}><div style={{ width: `${Math.max(1, usato)}%`, height: "100%", borderRadius: 3, background: usato >= 80 ? "#F0883E" : ui.accent }} /></div>
-        <p style={{ ...testo, margin: "10px 0 0" }}>{usato >= 80 ? "Sta finendo: salva una copia fuori dal telefono dal Backup." : "È la memoria che il browser dà all'app, copie comprese."}</p>
+        <div style={{ marginTop: 10 }}>{spazioPerTipo().map(x => (
+          <div key={x.nome} style={{ display: "flex", fontSize: 15, lineHeight: 1.7, color: ui.t2, fontVariantNumeric: "tabular-nums" }}><span style={{ flex: 1 }}>{x.nome}</span>{it(x.pct)}%</div>
+        ))}</div>
+        <p style={{ ...testo, margin: "10px 0 0" }}>{usato >= 80 ? "Sta finendo: salva una copia fuori dal telefono dal Backup." : "È la memoria che il browser dà all'app."}</p>
       </div>
       <p style={{ fontSize: 13, color: ui.t3, textAlign: "center", marginTop: 20 }}>S&C {window.__scVersione || ""}</p>
     </>

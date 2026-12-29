@@ -4,7 +4,7 @@
 // serve anche a selezionare, così creare un esercizio e usarlo restano un gesto
 // solo, senza passare da due posti diversi.
 //
-//   mode "add"     → scelta multipla, ogni esercizio entra con una serie
+//   mode "add"     → scelta multipla, le serie le decide addExerciseToDay
 //   mode "replace" → scelta singola, sostituisce quello indicato
 import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";

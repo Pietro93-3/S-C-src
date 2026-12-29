@@ -174,6 +174,8 @@ src/
 - **I totali di una seduta** vengono da `totaliSeduta` / `sessionsToArray`, mai da `sess.kg`: con le serie spuntate di un protocollo resta a zero.
 - **Impostazioni** (`views/ImpostazioniView.jsx`): da un'altra sezione si aprono con `apriImpostazioni(pagina, torna)`. I dati personali si cambiano
   solo lì (`DatiPersonali.jsx`); bilanciere e dischi stanno in `lib/attrezzi.js`: mai scrivere 20 kg a mano.
+- **Preferenze** (`lib/preferenze.js`): serie di un esercizio nuovo, lingua dei nomi, testo grande. `nomeEn()` mostra nella lingua scelta: per cercare
+  o confrontare usare `inInglese()`. Il testo grande è il `viewport` più stretto (`index.html`): ogni schermata deve stare anche in 320 px.
 - **Colore dell'app** (`lib/tema.js`, `strumenti/coloriDelTema.js`): nel codice si scrive sempre il lime `#CFEF32` e i soliti grigi scuri; in
   compilazione ogni testo che li contiene passa da `tinta()`. Si legge all'avvio: cambiare colore ricarica. Un colore che distingue dati e cade
   nel giallo-verde va messo in `DATI`. In `styles.css` e `index.html` il plugin non arriva: lì `var(--accento)` e `window.__scAccento`.

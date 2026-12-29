@@ -25,6 +25,7 @@ import { compilaProtocollo } from "../lib/metodi.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
 import { tornaA } from "../lib/tema.js";
+import { serieNuove } from "../lib/preferenze.js";
 import { serieSvolta, assurdo } from "../lib/serieSvolta.js";
 import { versioni } from "../lib/versioni.js";
 import { liftOf } from "../lib/liftOf.js";
@@ -984,10 +985,14 @@ const cancellaProtocollo = () => {
     if (!name) return;
     setSessions(prev => {
       const base = prev[key] ? deepClone(prev[key]) : { groups: [], sessione: [], exs: 0, sets: 0, kg: 0, min: 0 };
-      // prima serie: prendi i kg dell'ultima volta che hai fatto questo esercizio
+      // Coi kg dell'ultima volta; quante serie lo dicono le impostazioni
       const lt = lastTimeForExercise(prev, name, key);
-      const top = lt && topSetOf(lt.serie);
-      base.sessione.push({ nome: name, lift: null, rec: "", rir: "", serie: [{ _id: newSerieId(), kg: top ? top.kg : "", reps: top ? top.reps : 8, sforzo: null, daFare: true }] });
+      const top = lt && topSetOf(lt.serie), quante = serieNuove();
+      const lavoro = (lt?.serie || []).filter(s => s.sforzo !== "warmup").slice(0, 12);
+      const base1 = { kg: top ? top.kg : "", reps: top ? top.reps : 8 };
+      const nuove = quante !== "ultima" ? Array.from({ length: quante }, () => base1)
+        : lavoro.length ? lavoro.map(s => ({ kg: s.kg ?? "", reps: s.reps ?? 8, ...(Number(s.sec) > 0 ? { sec: s.sec } : {}) })) : [base1];
+      base.sessione.push({ nome: name, lift: null, rec: "", rir: "", serie: nuove.map(s => ({ _id: newSerieId(), ...s, sforzo: null, daFare: true })) });
       return { ...prev, [key]: recalcSession(base) };
     });
   };
