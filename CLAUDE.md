@@ -146,8 +146,9 @@ src/
 - **Togliere dal diario** (esercizio, serie, cardio, risultato, giorno): dai componenti sempre con `conAnnulla(testo, giorno, () => remove…)`, che mostra "Annulla".
 - **Battiti** (`lib/battiti.js`, `Battiti.jsx`): `bpm` in cardioLog e `runData`, sempre facoltativi. Si confrontano solo prove uguali e di durata simile;
   non dire mai "sei migliorato" e basta, la resistenza della spinbike l'app non la conosce.
-- **Escursione** (`montagna: true` in `data/cardio.js`): solo in cardioLog, con `luogo` e `dislivello` (metri in salita); durata in ore a schermo, sempre `durataMin` nei dati.
-  Per i mezzi di un circuito usare `MEZZI_CIRCUITO`, che non la contiene. I battiti si confrontano solo nello stesso posto.
+- **Salita** (`data/cardio.js`): `salita: true` (escursione, trail, bici) = `luogo` e `dislivello` in metri, solo in cardioLog; `montagna: true` (escursione, trail) = durata
+  in ore a schermo, sempre `durataMin` nei dati, e fuori da `MEZZI_CIRCUITO`. Il trail non è "corsa": il passo in salita falserebbe tempi e livello. Con una salita i
+  battiti si confrontano solo nello stesso posto. Il totale dell'anno sta in `raccontaAnno().salita`.
 - **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
 - **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:

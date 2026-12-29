@@ -1,13 +1,14 @@
 // Fonte di verità per i tipi di attività aerobica.
 // id: chiave salvata in cardioLog.tipo · label: testo UI · icon: nome icona (vedi iconForCardio) · hasDist: mostra campo distanza ·
 // kmFacoltativi: il campo c'è, ma non si chiede di riempirlo.
-// montagna: anche luogo e dislivello, la durata in ore; non è un mezzo con cui fare un circuito.
+// salita: anche luogo e dislivello · montagna: la durata in ore, e non è un mezzo con cui fare un circuito.
 // Nessuna emoji: le icone sono componenti SVG coerenti col resto dell'app.
 export const CARDIO_TYPES = [
   { id: "corsa",      label: "Corsa",       icon: "run",      hasDist: true },
   { id: "camminata",  label: "Camminata",   icon: "walk",     hasDist: true },
-  { id: "escursione", label: "Escursione",  icon: "mountain", hasDist: true, kmFacoltativi: true, montagna: true },
-  { id: "bici",       label: "Bici",        icon: "bike",     hasDist: true },
+  { id: "escursione", label: "Escursione",  icon: "mountain", hasDist: true, kmFacoltativi: true, salita: true, montagna: true },
+  { id: "trail",      label: "Trail",       icon: "mountain", hasDist: true, salita: true, montagna: true },
+  { id: "bici",       label: "Bici",        icon: "bike",     hasDist: true, salita: true },
   { id: "nuoto",      label: "Nuoto",       icon: "waves",    hasDist: true },
   { id: "vogatore",   label: "Vogatore",    icon: "rowing",   hasDist: true },
   { id: "ellittica",  label: "Ellittica",   icon: "activity", hasDist: true, kmFacoltativi: true },
@@ -28,4 +29,4 @@ export const CARDIO_INTENSITIES = [
 // Modulo vuoto dell'attività aerobica
 export const BOZZA_CARDIO = { tipo: "corsa", durataMin: "", durataSec: "", intensita: "facile", distanzaKm: "", nota: "", bpm: "", luogo: "", dislivello: "" };
 // Salire conta come sforzo moderato: da "facile" non entrerebbe nei 150 minuti
-export const bozzaDi = tipo => ({ ...BOZZA_CARDIO, tipo, ...(tipo === "escursione" ? { intensita: "moderata" } : {}) });
+export const bozzaDi = tipo => ({ ...BOZZA_CARDIO, tipo, ...(["escursione", "trail"].includes(tipo) ? { intensita: "moderata" } : {}) });

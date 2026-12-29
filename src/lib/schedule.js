@@ -3,6 +3,7 @@
 
 import { groupOf } from "../data/exercises.jsx";
 import { newSerieId } from "./storage.js";
+import { CARDIO_TYPES } from "../data/cardio.js";
 import { bpmValido } from "./misureCorpo.js";
 import { isWeightedLift, zavorraFromTotal, isBodyweightOnly } from "./weightedLifts.js";
 import { carichi605, variante605, stima6RM } from "./metodo605.js";
@@ -485,7 +486,7 @@ export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanz
     ? null
     : Number(String(distanzaKm).replace(",", "."));
   if (dur < 0 || dur > CARDIO_MAX.min || dist > CARDIO_MAX.km || (Number(bpm) && !bpmValido(bpm))) return null;
-  const inMontagna = tipo === "escursione", salita = inMontagna ? Math.round(Number(dislivello) || 0) : 0, dove = inMontagna ? String(luogo || "").trim().slice(0, 60) : "";
+  const conSalita = CARDIO_TYPES.some(t => t.id === tipo && t.salita), salita = conSalita ? Math.round(Number(dislivello) || 0) : 0, dove = conSalita ? String(luogo || "").trim().slice(0, 60) : "";
   if (salita < 0 || salita > CARDIO_MAX.dislivello) return null;
   return {
     tipo,

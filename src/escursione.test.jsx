@@ -6,6 +6,8 @@ import { normalizeCardio } from './lib/schedule.js';
 import { riepilogoCardio, settimanaCardio } from './lib/statsCardio.js';
 import { provePerBattiti } from './lib/battiti.js';
 import { MEZZI_CIRCUITO, bozzaDi } from './data/cardio.js';
+import { collectRuns } from './lib/runningStats.js';
+import { raccontaAnno, paragoneSalita } from './lib/anno.js';
 import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
 
 const OGGI = oggiChiave();
@@ -47,5 +49,27 @@ describe('Escursione', () => {
     const e = (luogo, bpm) => ({ tipo: 'escursione', durataMin: 200, intensita: 'moderata', bpm, ...(luogo ? { luogo } : {}) });
     const g = provePerBattiti({ [giorniPrima(OGGI, 9)]: [e('Monte Grappa', 135)], [giorniPrima(OGGI, 5)]: [e('Pasubio', 140), e('', 120)], [OGGI]: [e('monte grappa', 128)] }, {}, OGGI);
     expect(g.map(x => [x.nome, x.prove.length])).toEqual([['Escursione, Monte Grappa', 2], ['Escursione, Pasubio', 1]]);
+  });
+
+  it('anche bici e trail; il trail non entra nei tempi di corsa', () => {
+    const { result: r } = renderHook(() => useAppState());
+    const fai = x => act(() => { r.current.logCardio({ durataMin: '90', distanzaKm: '14', luogo: 'Colli', dislivello: '600', ...x }, OGGI); });
+    fai({ tipo: 'trail' }); fai({ tipo: 'bici' }); fai({ tipo: 'corsa' });
+    expect(r.current.cardioLog[OGGI].map(e => e.dislivello)).toEqual([600, 600, undefined]);
+    expect(collectRuns(r.current.cardioLog, {})).toHaveLength(1);
+    expect(MEZZI_CIRCUITO.map(t => t.id)).toContain('bici');
+    // la bici senza posto e senza salita si confronta come prima, con la salita no
+    const b = x => ({ tipo: 'bici', durataMin: 60, intensita: 'facile', bpm: 130, ...x });
+    expect(provePerBattiti({ [OGGI]: [b(), b({ dislivello: 500 }), b({ luogo: 'Colli', dislivello: 500 })] }, {}, OGGI).map(g => g.nome).sort()).toEqual(['Bici facile', 'Bici, Colli']);
+  });
+
+  it('"Il tuo anno" somma i metri e trova la salita più lunga', () => {
+    const e = (tipo, dislivello, luogo) => ({ tipo, durataMin: 120, intensita: 'moderata', dislivello, luogo });
+    const cardioLog = { '2026-05-02': [e('escursione', 1250, 'Monte Grappa'), e('bici', 900)], '2026-06-02': [e('trail', 3000, 'Pasubio')], '2025-06-02': [e('bici', 5000)] };
+    const { salita } = raccontaAnno({ anno: 2026, cardioLog, oggi: '2026-12-29' });
+    expect(salita).toMatchObject({ metri: 5150, paragone: 'più dell\'altezza del Monte Bianco', top: { luogo: 'Pasubio', metri: 3000 } });
+    expect(salita.tipi.map(t => t.label)).toEqual(['Trail', 'Escursione', 'Bici']);
+    expect(paragoneSalita(17700)).toBe("2 volte l'altezza dell'Everest");
+    expect(raccontaAnno({ anno: 2026, cardioLog: { '2026-05-02': [e('bici')] }, oggi: '2026-12-29' }).salita).toBeNull();
   });
 });

@@ -22,6 +22,12 @@ export function paragone(kg) {
   return null;
 }
 
+export function paragoneSalita(m) {
+  const n = m / 8849;
+  if (n >= 1.1) return `${String(Math.round(n * 10) / 10).replace(".", ",")} volte l'altezza dell'Everest`;
+  return n >= 1 ? "l'altezza dell'Everest" : m >= 4806 ? "più dell'altezza del Monte Bianco" : null;
+}
+
 // Le settimane di fila con almeno un allenamento
 function settimaneDiFila(giorni) {
   const lun = [...new Set(giorni.map(lunediDi))].sort();
@@ -59,6 +65,12 @@ export function raccontaAnno({ anno, sessArr = [], sessions = {}, cardioLog = {}
     tipi: Object.values(c.perTipo).sort((x, y) => y.minuti - x.minuti).slice(0, 3),
   } : null;
 
+  // Salita: metri di dislivello, attività per attività, e l'uscita con più metri
+  const salite = Object.values(c.perTipo).filter(t => t.dislivello > 0).sort((x, y) => y.dislivello - x.dislivello);
+  const metri = salite.reduce((x, t) => x + t.dislivello, 0);
+  const uscite = Object.entries(cardioLog).filter(([k]) => dentro(k)).flatMap(([data, l]) => (l || []).filter(e => e.dislivello > 0).map(e => ({ data, luogo: e.luogo || null, metri: e.dislivello })));
+  const salita = metri ? { metri, tipi: salite, paragone: paragoneSalita(metri), top: uscite.reduce((m, u) => (u.metri > m.metri ? u : m)) } : null;
+
   // Forza: il meglio dell'anno, e quanto più della prima volta nell'anno. E quante
   // volte un esercizio ha superato tutto quello che c'era prima.
   const storico = storicoEsercizi(sessions, { profile, bwLog, todayKey: a });
@@ -82,7 +94,7 @@ export function raccontaAnno({ anno, sessArr = [], sessions = {}, cardioLog = {}
   const preferito = piuAlto(volte), mese = perMese.indexOf(Math.max(...perMese)), g = piuAlto(perGiorno);
   return {
     anno, giorni: giorni.length, primo: giorni[0], pesi: pesi.length, kg: Math.round(kg), serie, paragone: paragone(kg),
-    cardio, forza, record, perMese, mese: { nome: MESI[mese], n: perMese[mese] },
+    cardio, salita, forza, record, perMese, mese: { nome: MESI[mese], n: perMese[mese] },
     giorno: { nome: GIORNI[g[0]], n: g[1] }, fila: settimaneDiFila(giorni),
     preferito: preferito ? { nome: preferito[0], n: preferito[1] } : null,
     inCorso: a < fine, prossimo: giorniPrima(a, -1),

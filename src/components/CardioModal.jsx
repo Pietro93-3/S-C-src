@@ -35,15 +35,15 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
  // vuole fare e al rientro si aggiungono i chilometri.
  const modifica = !!cardioModal.id;
  const typeMeta = CARDIO_TYPES.find(t => t.id === d.tipo) || CARDIO_TYPES[0];
- const montagna = !!typeMeta.montagna;
+ const montagna = !!typeMeta.montagna, conSalita = !!typeMeta.salita && !circuito;
  // In montagna si ragiona in ore: "4" e "30" sono sempre i 270 minuti di durataMin
  const min = Number(d.durataMin) || 0, ore = Math.floor(min / 60);
  const durata = m => setCardioDraft(p => ({ ...p, durataMin: m > 0 ? String(m) : "" }));
- const luoghi = montagna ? [...new Set(Object.keys(cardioLog || {}).sort().reverse().flatMap(k => cardioLog[k].map(e => e.luogo)).filter(Boolean))].slice(0, 20) : [];
+ const luoghi = conSalita ? [...new Set(Object.keys(cardioLog || {}).sort().reverse().flatMap(k => cardioLog[k].map(e => e.luogo)).filter(Boolean))].slice(0, 20) : [];
  const totalSec = (Number(d.durataMin) || 0) * 60 + (Number(d.durataSec) || 0);
  const kmN = Number(String(d.distanzaKm).replace(",", "."));
  const mostraAnalisi = d.tipo === "corsa" && kmN > 0 && totalSec > 0;
- const troppo = (Number(d.durataMin) || 0) > CARDIO_MAX.min ? "I minuti sono troppi: ricontrolla la durata." : typeMeta.hasDist && kmN > CARDIO_MAX.km ? "I chilometri sono troppi: ricontrolla la distanza." : montagna && Number(d.dislivello) > CARDIO_MAX.dislivello ? "Il dislivello è troppo: ricontrolla i metri." : Number(d.bpm) && !bpmValido(d.bpm) ? AVVISO_BPM : null;
+ const troppo = (Number(d.durataMin) || 0) > CARDIO_MAX.min ? "I minuti sono troppi: ricontrolla la durata." : typeMeta.hasDist && kmN > CARDIO_MAX.km ? "I chilometri sono troppi: ricontrolla la distanza." : conSalita && Number(d.dislivello) > CARDIO_MAX.dislivello ? "Il dislivello è troppo: ricontrolla i metri." : Number(d.bpm) && !bpmValido(d.bpm) ? AVVISO_BPM : null;
  const canSave = d.tipo && totalSec > 0 && !troppo;
  const save = () => {
    const fatto = circuito ? salvaCardioEsercizio(cardioModal.dkey, cardioModal.ei, { ...d, distanzaKm: typeMeta.hasDist ? d.distanzaKm : "" })
@@ -111,13 +111,13 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
          )}
        </div>
 
-       {montagna && (
+       {conSalita && (
          <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
            <label style={{ flex: 2.1, minWidth: 0 }}>
              <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Dove — opzionale</span>
-             <input type="text" list="luoghi-escursioni" maxLength={60} placeholder="es. Monte Grappa" value={d.luogo ?? ""}
+             <input type="text" list="luoghi-cardio" maxLength={60} placeholder="es. Monte Grappa" value={d.luogo ?? ""}
                onChange={e => setCardioDraft(p => ({ ...p, luogo: e.target.value }))} style={field} />
-             <datalist id="luoghi-escursioni">{luoghi.map(l => <option key={l} value={l} />)}</datalist>
+             <datalist id="luoghi-cardio">{luoghi.map(l => <option key={l} value={l} />)}</datalist>
            </label>
            <label style={{ flex: 1.1, minWidth: 0 }}>
              <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Dislivello (m)</span>

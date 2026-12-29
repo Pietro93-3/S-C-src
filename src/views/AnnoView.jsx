@@ -115,6 +115,11 @@ export function AnnoView() {
                 <Righe voci={[["Volte", r.cardio.sessioni], r.cardio.km >= 1 && ["Ore", r.cardio.ore || "meno di una"], ...r.cardio.tipi.map(t => [t.label, volte(t.sessioni)])]} />
               </Pagina>
             )}
+            {r.salita && (
+              <Pagina sopra="In salita hai fatto" grande={r.salita.metri.toLocaleString("it-IT")} sotto={<>metri di dislivello{r.salita.paragone ? `, ${r.salita.paragone}` : ""}</>}>
+                <Righe voci={[...r.salita.tipi.map(t => [t.label, `${volte(t.sessioni)}, ${t.dislivello.toLocaleString("it-IT")} m`]), [r.salita.top.luogo ? `Uscita con più salita: ${r.salita.top.luogo}` : "Uscita con più salita", `${r.salita.top.metri.toLocaleString("it-IT")} m`]]} />
+              </Pagina>
+            )}
             <Pagina sopra="Il mese migliore" grande={r.mese.n} sotto={`${r.mese.n === 1 ? "giorno" : "giorni"} di allenamento a ${r.mese.nome}`}>
               <Righe voci={[r.preferito && ["Esercizio più fatto", nomeEn(r.preferito.nome)], r.preferito && ["Quante volte", r.preferito.n], ["Il tuo giorno", r.giorno.nome], r.fila > 1 && ["Settimane di fila", r.fila]]} />
             </Pagina>
