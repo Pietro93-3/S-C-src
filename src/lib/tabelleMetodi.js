@@ -6,7 +6,7 @@
 
 import { carichiEvat, incrementoEvat, recuperoEvat, baseEvat, EVAT_NUM_SERIE } from "./metodoEvat.js";
 import { carichi605, variante605, stima6RM } from "./metodo605.js";
-import { serie531, SCHEMA_531 } from "./metodo531.js";
+import { serie531, trainingMax, SCHEMA_531 } from "./metodo531.js";
 import { carichiRussianBear, RUSSIAN_BEAR_TABLE, RB_REPS } from "./metodoRussianBear.js";
 import { serieTSBO, TSBO_TABLE } from "./metodoTSBO.js";
 import { seriePyr7, serieWave6, PYR7_TABLE, WAVE6_TABLE, oneRepMaxPerLift } from "./metodoPyrWave.js";
@@ -61,7 +61,7 @@ export function tabellaMetodo({ ex, rms = {}, profile = {}, settimanaIdx = 0, pr
 
     // ── 5/3/1: 4 settimane, percentuali sul Training Max ────────────────────
     case "percentuale_531": {
-      const tm = Number(protocolState?.trainingMax?.[lift]) || (rm > 0 ? Math.round(rm * 0.90 * 2) / 2 : 0);
+      const tm = Number(protocolState?.trainingMax?.[lift]) || trainingMax(rm);
       if (tm <= 0) return null;
       const righe = SCHEMA_531.map((_, i) => {
         const s = serie531(tm, i + 1);

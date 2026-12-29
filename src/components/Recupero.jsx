@@ -4,9 +4,12 @@ import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { fraseSerie } from "../lib/voceGuida.js";
-import { segnala, dici } from "../lib/suonoTimer.js";
-import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, cambiaPrefRecupero, durataRecupero, impostaRecupero, gruppoSuperset, PASSO } from "../lib/recupero.js";
+import { segnala, dici, sbloccaAudio } from "../lib/suonoTimer.js";
+import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, cambiaPrefRecupero, durataRecupero, impostaRecupero, gruppoSuperset, avviaRecuperoAMano, PASSO } from "../lib/recupero.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
+import { getTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
+import { timerOccupato } from "../lib/etichettaTimer.js";
+import { oggiChiave } from "../lib/dateKeys.js";
 import { Foglio } from "./Foglio.jsx";
 import { IconChevron } from "./icons.jsx";
 import { testoDurata } from "../lib/fasi.js";
@@ -99,23 +102,39 @@ const PRONTI = [0, 60, 90, 120, 150, 180, 240, 300];
 const testo = sec => (sec > 0 ? testoDurata(sec) : "nessuno");
 const tondo = { width: 52, height: 52, borderRadius: 14, border: "none", background: "#26282D", color: ui.t1, fontSize: 20, cursor: "pointer", fontFamily: "inherit" };
 
-export function RigaRecupero({ sess, ei }) {
+export function RigaRecupero({ sess, ei, dkey }) {
   const [aperto, setAperto] = useState(false);
-  useSyncExternalStore(subscribeRecupero, getRecupero);   // ±30 s dal pannello cambia anche questo
-  const ex = sess.sessione[ei];
-  if (prefRecupero().off) return null;
+  const r = useSyncExternalStore(subscribeRecupero, getRecupero);   // ±30 s dal pannello cambia anche questo
+  const occupato = timerOccupato(useSyncExternalStore(subscribeTimerSession, getTimerSession));
+  const ex = sess.sessione[ei], oggi = dkey === oggiChiave(), nome = nomeEn(ex.nome);
+  const corre = oggi && !occupato && r?.dkey === dkey && r.ei === ei;
+  if (prefRecupero().off && !oggi) return null;
   return (
-    <div style={{ padding: "0 12px 8px" }}>
-      <button onClick={() => setAperto(true)} aria-label={`Recupero di ${nomeEn(ex.nome)}: ${testo(durataRecupero(ex))}`}
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, width: "100%", minHeight: TAP_MIN, padding: 4, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", fontSize: 13 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 19px 8px 12px" }}>
+      <button onClick={() => setAperto(true)} aria-label={`Recupero di ${nome}: ${testo(durataRecupero(ex))}`}
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flex: 1, minWidth: 0, minHeight: TAP_MIN, padding: 4, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", fontSize: 13 }}>
         <span style={{ fontWeight: 600, color: ui.t1 }}>Recupero</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: ui.t1, fontWeight: 600, ...tabularNums }}>
           {testo(durataRecupero(ex))}<span style={{ display: "inline-flex", color: ui.t2, transform: "rotate(-90deg)" }}><IconChevron size={13} /></span>
         </span>
       </button>
+      {oggi && !occupato && (
+        <button onClick={() => { if (corre) { fermaRecupero(); return; } sbloccaAudio(); avviaRecuperoAMano(ex, dkey, ei); }}
+          aria-label={corre ? `Ferma il recupero di ${nome}` : `Avvia il recupero di ${nome}`}
+          style={{ minWidth: 92, minHeight: TAP_MIN, padding: "0 14px", borderRadius: 12, border: "none", background: "rgba(207,239,50,0.12)", color: ui.accent, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit", ...tabularNums }}>
+          {corre ? <>■ <Resta r={r} /></> : "▶\uFE0E Avvia"}
+        </button>
+      )}
       {aperto && <FoglioRecupero sess={sess} ei={ei} onClose={() => setAperto(false)} />}
     </div>
   );
+}
+
+// Batte da solo, così non si ridisegna tutta la scheda del giorno
+function Resta({ r }) {
+  const [, batti] = useState(0);
+  useEffect(() => { const id = setInterval(() => batti(x => x + 1), 250); return () => clearInterval(id); }, []);
+  return fmt(restaRecupero(r));
 }
 
 function FoglioRecupero({ sess, ei, onClose }) {
@@ -167,22 +186,18 @@ export function InterruttoreRecupero() {
   const up = p => { cambiaPrefRecupero(p); setPref(prefRecupero()); };
   return (
     <div style={{ marginTop: 20 }}>
-      <Interruttore nome="Recupero fra le serie" sotto="Parte quando spunti una serie" on={!pref.off} onClick={() => { accendiRecupero(pref.off); setPref(prefRecupero()); }} />
-      {!pref.off && (
-        <>
-          <div style={{ display: "flex", alignItems: "center", gap: 4, minHeight: 68, borderTop: `1px solid ${ui.hairline}` }}>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 15, fontWeight: 550, color: ui.t1 }}>Durata di base</span>
-              <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>Se l'esercizio non ne ha una sua</span>
-            </span>
-            <button onClick={() => up({ base: pref.base - 15 })} disabled={pref.base <= 15} aria-label="Durata di base: meno" style={{ ...tondo, width: TAP_MIN, height: TAP_MIN, flexShrink: 0 }}>−</button>
-            <span aria-live="polite" style={{ minWidth: 62, textAlign: "center", fontSize: 17, fontWeight: 600, color: ui.t1, ...tabularNums }}>{testoDurata(pref.base)}</span>
-            <button onClick={() => up({ base: pref.base + 15 })} disabled={pref.base >= 900} aria-label="Durata di base: più" style={{ ...tondo, width: TAP_MIN, height: TAP_MIN, flexShrink: 0 }}>+</button>
-          </div>
-          <Interruttore nome="Vibrazione a fine recupero" on={!pref.fermo} onClick={() => { if (pref.fermo) vibra(); up({ fermo: !pref.fermo }); }} />
-          <Interruttore nome="Suono a fine recupero" on={!pref.muto} onClick={() => up({ muto: !pref.muto })} />
-        </>
-      )}
+      <Interruttore nome="Recupero automatico" sotto="Parte quando spunti una serie. A mano si avvia dalla scheda" on={!pref.off} onClick={() => { accendiRecupero(pref.off); setPref(prefRecupero()); }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 4, minHeight: 68, borderTop: `1px solid ${ui.hairline}` }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 550, color: ui.t1 }}>Durata di base</span>
+          <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>Se l'esercizio non ne ha una sua</span>
+        </span>
+        <button onClick={() => up({ base: pref.base - 15 })} disabled={pref.base <= 15} aria-label="Durata di base: meno" style={{ ...tondo, width: TAP_MIN, height: TAP_MIN, flexShrink: 0 }}>−</button>
+        <span aria-live="polite" style={{ minWidth: 62, textAlign: "center", fontSize: 17, fontWeight: 600, color: ui.t1, ...tabularNums }}>{testoDurata(pref.base)}</span>
+        <button onClick={() => up({ base: pref.base + 15 })} disabled={pref.base >= 900} aria-label="Durata di base: più" style={{ ...tondo, width: TAP_MIN, height: TAP_MIN, flexShrink: 0 }}>+</button>
+      </div>
+      <Interruttore nome="Vibrazione a fine recupero" on={!pref.fermo} onClick={() => { if (pref.fermo) vibra(); up({ fermo: !pref.fermo }); }} />
+      <Interruttore nome="Suono a fine recupero" on={!pref.muto} onClick={() => up({ muto: !pref.muto })} />
     </div>
   );
 }

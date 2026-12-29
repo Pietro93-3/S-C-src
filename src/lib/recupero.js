@@ -3,8 +3,9 @@
 // barra. Vive fuori da React come il cronometro: il tempo deriva dall'orologio,
 // quindi cambiare schermata o riaprire l'app non lo ferma.
 //   pb_recupero       il recupero in corso: { dkey, ei, si, serieId, nome, chiave, startTs, sec }
+//                     (avviato a mano dalla scheda: `aMano`, si = -1)
 //   pb_recupero_pref  { off, base, muto, fermo, tempi: { "Panca piana|3 min": 210 } }
-//                     base = se non c'è scritto niente; muto = senza suono; fermo = senza vibrazione
+//                     off = non parte da solo; base = se non c'è scritto niente; muto = senza suono; fermo = senza vibrazione
 // Il tempo scelto (con ± o dalla riga dell'esercizio) vale finché l'esercizio ha lo stesso recupero scritto: se
 // un protocollo ne chiede un altro, torna a comandare lui.
 import { loadLS, saveLS } from "./storage.js";
@@ -122,7 +123,19 @@ export function avviaRecupero(sess, dkey, ei, si, startTs = Date.now()) {
   const sec = durataRecupero(ex);
   // Finita l'ultima serie non c'è niente da aspettare
   if (sec <= 0 || !prossimaSerie(sess, ei) || startTs + sec * 1000 <= Date.now()) { fermaRecupero(); return false; }
-  metti({ dkey, ei, si, serieId: s._id || null, nome: ex.nome, chiave: chiaveDi(ex), startTs, sec });
+  // Avviato a mano appena finita la serie, e spuntata subito dopo: il conto non riparte da capo
+  const r = getRecupero();
+  const inizio = r?.aMano && r.dkey === dkey && r.ei === ei && startTs - r.startTs < A_MANO * 1000 ? r.startTs : startTs;
+  metti({ dkey, ei, si, serieId: s._id || null, nome: ex.nome, chiave: chiaveDi(ex), startTs: inizio, sec });
+  return true;
+}
+
+// Dal tasto "Avvia" della scheda. Lo chiede l'utente: vale anche con l'avvio automatico
+// spento, a metà di un superset, o dove aveva scelto "nessuno" (usa la durata di base).
+const A_MANO = 30;
+export function avviaRecuperoAMano(ex, dkey, ei) {
+  if (timerOccupato(getTimerSession())) return false;
+  metti({ dkey, ei, si: -1, serieId: null, nome: ex.nome, chiave: chiaveDi(ex), startTs: Date.now(), sec: durataRecupero(ex) || prefRecupero().base, aMano: true });
   return true;
 }
 

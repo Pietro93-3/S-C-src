@@ -10,7 +10,6 @@ import { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { FAMOUS_WODS, generateRandomWOD, wodToTimerConfig } from "../data/wods.js";
 import { setTimerSession } from "../lib/timerStore.js";
-import { conditioningScalingAdvice } from "../lib/calc.js";
 import { deepClone } from "../lib/storage.js";
 import { sbloccaAudio, segnala } from "../lib/suonoTimer.js";
 
@@ -270,7 +269,6 @@ export function WodPanel() {
   const selectWod = w => setConditioningModal(p => (p?.wod?.id === w.id ? { ...p, wod: null, addScaling: null } : { ...p, ...timerPulito(p, w.id), wod: w, addScaling: null }));
   const reroll = () => setConditioningModal(p => ({ ...p, wod: generateRandomWOD(Date.now()), addScaling: null, timerRunning: false, timerStartTs: null, timerFermoA: null, timerWodId: null, rounds: [] }));
 
-  const lvlIdx = null;
   const todayKey = todayKeyNow();
   const todayLogs = wodLog[todayKey] || [];
 
@@ -297,10 +295,9 @@ export function WodPanel() {
   };
 
   const renderWodCard = (wod, isRandom) => {
-    const advice = conditioningScalingAdvice(lvlIdx, wod);
     const doneToday = todayLogs.filter(l => l.wodId === wod.id);
     const pr = bestResult(wodLog, wod.id);
-    const chosenScaling = stato.addScaling || (advice.suggested === "scaled" ? "scaled" : "rx");
+    const chosenScaling = stato.addScaling || "rx";
     const setChosenScaling = s => setConditioningModal(p => ({ ...p, addScaling: s }));
     return (
       <div style={{ background: "#1A1A1E", borderRadius: 14, marginTop: 14, border: `1px solid ${LIME}33`, overflow: "clip" }}>
@@ -361,12 +358,6 @@ export function WodPanel() {
           <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
             <button onClick={() => setChosenScaling("rx")} style={{ flex: 1, padding: "8px 4px", borderRadius: 8, border: "1px solid " + (chosenScaling === "rx" ? "#CFEF32" : "#2A2A2E"), background: chosenScaling === "rx" ? "rgba(207,239,50,0.14)" : "transparent", color: chosenScaling === "rx" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>RX</button>
             <button onClick={() => setChosenScaling("scaled")} style={{ flex: 1, padding: "8px 4px", borderRadius: 8, border: "1px solid " + (chosenScaling === "scaled" ? "#CFEF32" : "#2A2A2E"), background: chosenScaling === "scaled" ? "rgba(207,239,50,0.14)" : "transparent", color: chosenScaling === "scaled" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Scaled</button>
-          </div>
-          <div style={{ color: "#8B9199", fontSize: 13, lineHeight: 1.5, marginBottom: 10 }}>
-            <span style={{ color: "#F2F3F5", fontWeight: 700 }}>
-              {advice.suggested === "scaled" ? "Consigliato Scaled" : advice.suggested === "rx-light" ? "RX alla portata" : "Consigliato RX"}
-            </span>
-            {advice.note ? ` — ${advice.note}` : ""}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button onClick={() => { addWodToDay(selectedDay || todayKey, wod, chosenScaling); setView("calendar"); }}

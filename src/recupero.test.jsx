@@ -124,6 +124,36 @@ describe('nell\'app', () => {
     delete navigator.vibrate;
   });
 
+  it('si avvia e si ferma a mano dalla scheda, anche con l\'automatico spento', () => {
+    accendiRecupero(false);
+    apri();
+    fireEvent.click(screen.getAllByLabelText('Avvia il recupero di Bench press')[0]);
+    expect(barra().getAttribute('aria-label')).toBe('Recupero, 2:00');
+    avanti(20);
+    expect(screen.getAllByLabelText('Ferma il recupero di Bench press')[0].textContent).toContain('1:40');
+    fireEvent.click(screen.getAllByLabelText('Ferma il recupero di Bench press')[0]);
+    expect(barra()).toBeNull();
+  });
+
+  it('avviato a mano e serie spuntata subito dopo: il conto continua; più tardi riparte', () => {
+    apri();
+    const avvia = () => fireEvent.click(screen.getAllByLabelText('Avvia il recupero di Bench press')[0]);
+    avvia(); avanti(20);
+    fireEvent.click(screen.getAllByLabelText('Segna fatta la serie 1')[0]);
+    expect(barra().getAttribute('aria-label')).toBe('Recupero, 1:40');
+    avanti(101); avvia(); avanti(60);
+    fireEvent.click(screen.getAllByLabelText('Segna fatta la serie 2')[0]);
+    expect(barra().getAttribute('aria-label')).toBe('Recupero, 2:00');
+  });
+
+  it('a mano non parte sopra un cronometro in corso', () => {
+    vi.useFakeTimers({ now: new Date(`${OGGI}T10:00:00`) });
+    localStorage.setItem('pb_sessions', JSON.stringify({ [OGGI]: seduta({ nome: 'Panca piana', serie: [S('1')] }) }));
+    setTimerSession({ mode: 'amrap', cfg: { amrapMin: 10 }, startTs: Date.now() - 60000, pausedAt: null, fermato: null });
+    render(<App />);
+    expect(screen.queryAllByLabelText('Avvia il recupero di Bench press')).toEqual([]);
+  });
+
   it('durata di base, e nessun recupero per un esercizio', () => {
     cambiaPrefRecupero({ base: 180 });
     expect(durataRecupero({ nome: 'X', rec: '' })).toBe(180);

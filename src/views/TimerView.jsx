@@ -854,7 +854,7 @@ export function TimerView() {
       mode, cfg: { ...cfg, ...pronto },
       label: def.label, colore: def.colore,
       esercizi: pronto.esercizi.length ? pronto.esercizi : null,
-      dkey: timerDkey || (todayKeyNow ? todayKeyNow() : new Date().toISOString().slice(0, 10)),
+      dkey: timerDkey || todayKeyNow(),
       startTs: Date.now() + prep * 1000,
       pausedAt: null, marks: [], fermato: null,
     });
@@ -875,7 +875,7 @@ export function TimerView() {
   // Salva il workout completato nel diario del giorno da cui è partito il timer
   const salvaNelDiario = payload => {
     const s = getTimerSession();
-    const dkey = s?.dkey || (todayKeyNow ? todayKeyNow() : new Date().toISOString().slice(0, 10));
+    const dkey = s?.dkey || todayKeyNow();
     // WOD aperto dal timer: salva come risultato del WOD (mantiene lo storico del benchmark)
     if (payload.wod && payload.wodRisultato && logWodResult) {
       logWodResult(dkey, payload.wod, payload.wodRisultato);

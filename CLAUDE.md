@@ -108,6 +108,7 @@ src/
 - **Recupero fra le serie** (`lib/recupero.js`, `Recupero.jsx`): lo avvia `updateSet` quando una serie
   di oggi passa da "da fare" a "fatta", non i componenti. Si vede nella voce Timer della barra e cede
   a un cronometro vero (`timerOccupato`). La durata: scelta per l'esercizio, poi quella scritta, poi `base`.
+  Il tasto "Avvia" della scheda (`avviaRecuperoAMano`) parte sempre, anche con l'automatico spento; se la serie si spunta entro 30 s il conto non riparte.
 - **Stile unico** (`stile_unico.test.js` lo controlla): testi solo a 13·15·17·20·26·34 (oltre, le cifre
   giganti); due grigi, `ui.t2` e `ui.t3`. Un colore, un significato: lime = si tocca, è selezionato o è
   un progresso; verde = fatto; arancione = attenzione; blu nel timer = riposo. Altri colori solo per

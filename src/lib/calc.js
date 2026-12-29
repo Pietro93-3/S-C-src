@@ -6,8 +6,6 @@ import { serieFinisher } from "./finisher.js";
 import { serieSvolta } from "./serieSvolta.js";
 import { CORREZIONI_APREE } from "./metodiRipetizioni.js";
 
-// conditioningScalingAdvice: stub per scaling RX/Scaled WOD.
-export function conditioningScalingAdvice() { return { suggested: "rx", note: "" }; }
 
 // Carico da percentuale del massimale, arrotondato a 0.5 kg (unità disco).
 export function calcolaCaricoKg(massimaKg, pct) {

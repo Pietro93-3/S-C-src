@@ -20,7 +20,6 @@ import { BloccoView } from "./views/BloccoView.jsx";
 import { AnnoView } from "./views/AnnoView.jsx";
 import { Ricevi } from "./components/Condivisione.jsx";
 import { TestMaxView } from "./views/TestMaxView.jsx";
-import { DebugGestureHUD } from "./components/DebugGestureHUD.jsx";
 import { getTimerSession } from "./lib/timerStore.js";
 import { getRecupero } from "./lib/recupero.js";
 import { useAppState } from "./store/useAppState.js";
@@ -505,7 +504,6 @@ function PowerbuildingApp({ storagePrefix }) {
         );
       })()}
 
-      <DebugGestureHUD />
     </div>
     </AppContext.Provider>
   );

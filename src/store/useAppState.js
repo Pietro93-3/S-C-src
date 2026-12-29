@@ -28,7 +28,7 @@ import { latestBodyweight, isWeightedLift, zavorraFromTotal } from "../lib/weigh
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { compilaProtocollo } from "../lib/metodi.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
-import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
+import { aggiornaTMdopoAmrap, serie531, trainingMax } from "../lib/metodo531.js";
 import { tornaA } from "../lib/tema.js";
 import { serieNuove } from "../lib/preferenze.js";
 import { serieSvolta, assurdo } from "../lib/serieSvolta.js";
@@ -488,7 +488,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
       // Se non ancora inizializzato, deriva dal 1RM (× 0.90). Chiavi "<lift>_tm".
       const tmState = ripresa?.trainingMax || {};
       for (const lift of ['squat', 'bench', 'dead', 'pullupZav', 'dipZav', 'military']) {
-        const tm = Number(tmState[lift]) || (_rms[lift] > 0 ? Math.round(_rms[lift] * 0.90 * 2) / 2 : 0);
+        const tm = Number(tmState[lift]) || trainingMax(_rms[lift]);
         if (tm > 0) _rms[`${lift}_tm`] = tm;
       }
       // 605 (calcolo lazy): il 6RM per lift vive in protocolState.sixRM. Chiavi "<lift>_6rm".
@@ -525,7 +525,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
       if (tm[lift]) continue;
       const zav = isWeightedLift(lift) && Number(profile?.[`${lift}1rm`]) > 0 && bw > 0 ? Number(profile[`${lift}1rm`]) + bw : 0;
       const rm = Number(rif[lift]) || zav;
-      if (rm > 0) tm[lift] = Math.round(rm * 0.90 * 2) / 2;
+      if (rm > 0) tm[lift] = trainingMax(rm);
     }
     stato.trainingMax = tm;
   }

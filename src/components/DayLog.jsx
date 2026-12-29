@@ -660,7 +660,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            <Riscaldamento dati={riscaldamento(ex, sess)} aperto={!!riscOpenMap[ei]}
              onToggle={() => setRiscOpenMap(m => ({ ...m, [ei]: !m[ei] }))} />
          )}
-         {dkey >= oggiChiave() && conSerie(ex) && <RigaRecupero sess={sess} ei={ei} />}
+         {dkey >= oggiChiave() && conSerie(ex) && <RigaRecupero sess={sess} ei={ei} dkey={dkey} />}
          {/* ── Tabella del metodo: progressione completa, riga corrente evidenziata ── */}
          {(() => {
            const dati = tabellaMetodo({
