@@ -130,7 +130,8 @@ describe('nell\'app', () => {
     fireEvent.click(screen.getAllByLabelText('Avvia il recupero di Bench press')[0]);
     expect(barra().getAttribute('aria-label')).toBe('Recupero, 2:00');
     avanti(20);
-    expect(screen.getAllByLabelText('Ferma il recupero di Bench press')[0].textContent).toContain('1:40');
+    expect(barra().getAttribute('aria-label')).toBe('Recupero, 1:40');
+    expect(screen.getAllByLabelText('Ferma il recupero di Bench press')[0].textContent).toBe('');   // il tempo solo in basso
     fireEvent.click(screen.getAllByLabelText('Ferma il recupero di Bench press')[0]);
     expect(barra()).toBeNull();
   });

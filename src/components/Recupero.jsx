@@ -110,7 +110,7 @@ export function RigaRecupero({ sess, ei, dkey }) {
   const corre = oggi && !occupato && r?.dkey === dkey && r.ei === ei;
   if (prefRecupero().off && !oggi) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 19px 8px 12px" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 2, padding: "0 13px 8px 12px" }}>
       <button onClick={() => setAperto(true)} aria-label={`Recupero di ${nome}: ${testo(durataRecupero(ex))}`}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flex: 1, minWidth: 0, minHeight: TAP_MIN, padding: 4, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", fontSize: 13 }}>
         <span style={{ fontWeight: 600, color: ui.t1 }}>Recupero</span>
@@ -121,20 +121,16 @@ export function RigaRecupero({ sess, ei, dkey }) {
       {oggi && !occupato && (
         <button onClick={() => { if (corre) { fermaRecupero(); return; } sbloccaAudio(); avviaRecuperoAMano(ex, dkey, ei); }}
           aria-label={corre ? `Ferma il recupero di ${nome}` : `Avvia il recupero di ${nome}`}
-          style={{ minWidth: 92, minHeight: TAP_MIN, padding: "0 14px", borderRadius: 12, border: "none", background: "rgba(207,239,50,0.12)", color: ui.accent, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit", ...tabularNums }}>
-          {corre ? <>■ <Resta r={r} /></> : "▶\uFE0E Avvia"}
+          style={{ width: TAP_MIN, height: TAP_MIN, flexShrink: 0, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", cursor: "pointer" }}>
+          {/* Il tempo sta già nella barra in basso: qui solo parti e ferma */}
+          <span style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(207,239,50,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill={ui.accent} aria-hidden="true">{corre ? <rect x="1.5" y="1.5" width="9" height="9" rx="1.5" /> : <path d="M2.5 1.2v9.6L10.8 6z" />}</svg>
+          </span>
         </button>
       )}
       {aperto && <FoglioRecupero sess={sess} ei={ei} onClose={() => setAperto(false)} />}
     </div>
   );
-}
-
-// Batte da solo, così non si ridisegna tutta la scheda del giorno
-function Resta({ r }) {
-  const [, batti] = useState(0);
-  useEffect(() => { const id = setInterval(() => batti(x => x + 1), 250); return () => clearInterval(id); }, []);
-  return fmt(restaRecupero(r));
 }
 
 function FoglioRecupero({ sess, ei, onClose }) {
