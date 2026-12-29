@@ -20,6 +20,7 @@ export const IconBarcode   = (p) => <Icon {...p} d={<path d="M3 5v14M7 5v14M11 5
 
 // ── Icone attività aerobica (sostituiscono le emoji) ──────────────────────────
 const IconWalk      = (p) => <Icon {...p} d={<><circle cx="13" cy="4" r="2" /><path d="M13 6v6l3 3M13 9l-3 1-1 5M13 12l-1 6" /></>} />;
+const IconMountain  = (p) => <Icon {...p} d={<path d="M2 20L9 7l4 7 2.5-4L22 20zM7 11l2 1.5L11 11" />} />;
 const IconBike      = (p) => <Icon {...p} d={<><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="18.5" cy="17.5" r="3.5" /><path d="M15 17.5L12 9l-2 0M12 9l3-2 2 3" /></>} />;
 const IconWaves     = (p) => <Icon {...p} d={<path d="M2 6c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2M2 12c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2M2 18c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2" />} />;
 export const IconActivity  = (p) => <Icon {...p} d={<path d="M22 12h-4l-3 9L9 3l-3 9H2" />} />;
@@ -60,5 +61,5 @@ export const IconSwap      = (p) => <Icon {...p} d={<><path d="M7 4L3 8l4 4" /><
 // Mappa nome icona cardio → componente (usata da CardioModal/CardioList).
 export const cardioIconMap = {
   run: IconRun, walk: IconWalk, bike: IconBike, waves: IconWaves,
-  rowing: IconRowing, activity: IconActivity,
+  mountain: IconMountain, rowing: IconRowing, activity: IconActivity,
 };

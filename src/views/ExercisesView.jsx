@@ -6,7 +6,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { useCustomExercises } from "../lib/useCustomExercises.js";
 import { EXERCISE_LIBRARY, EXERCISE_CATEGORIES, GROUP_COLORS, EXERCISE_GROUP } from "../data/exercises.jsx";
-import { CARDIO_TYPES, BOZZA_CARDIO } from "../data/cardio.js";
+import { CARDIO_TYPES, bozzaDi } from "../data/cardio.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { useAggiungiCircuito } from "../components/useAggiungiCircuito.js";
 import { cardioIconMap } from "../components/icons.jsx";
@@ -213,7 +213,7 @@ function ListaAerobica({ onScegli, onCbi }) {
             style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 0", background: "transparent", border: "none", borderBottom: "1px solid #1C1C1F", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
             {Ic ? <Ic size={17} color={COLORE_AEROBICA} /> : null}
             <span style={{ flex: 1, fontSize: 15, color: "#F2F3F5" }}>{t.label}</span>
-            <span style={{ fontSize: 13, color: "#8B9199" }}>durata{t.hasDist && !t.kmFacoltativi ? " · distanza" : ""}</span>
+            <span style={{ fontSize: 13, color: "#8B9199" }}>{t.montagna ? "luogo · " : ""}durata{t.montagna ? " · dislivello" : t.hasDist && !t.kmFacoltativi ? " · distanza" : ""}</span>
           </button>
         );
       })}
@@ -241,7 +241,7 @@ export function ExercisesView({ selezione = null, onConferma, onChiudi, dkey = n
   // chiudere e basta li perdeva.
   const concludi = () => { if (scelti.length) onConferma?.(scelti); else onChiudi?.(); };
   const scegliAerobica = (tipo) => {
-    setCardioDraft({ ...BOZZA_CARDIO, tipo });
+    setCardioDraft(bozzaDi(tipo));
     setCardioModal({ dkey: dkey || selectedDay || todayKeyNow() });
     concludi();
   };

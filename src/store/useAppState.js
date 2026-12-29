@@ -943,7 +943,7 @@ const cancellaProtocollo = () => {
     const voce = (cardioLog[dateKey] || []).find(e => e.id === id);
     const norm = voce && normalizeCardio({ ...voce, ...patch });
     if (!norm) return false;                   // patch che svuota tipo o durata: si ignora
-    setCardioLog(prev => ({ ...prev, [dateKey]: (prev[dateKey] || []).map(e => (e.id === id ? { ...e, bpm: undefined, ...norm } : e)) }));
+    setCardioLog(prev => ({ ...prev, [dateKey]: (prev[dateKey] || []).map(e => (e.id === id ? { ...e, bpm: undefined, luogo: undefined, dislivello: undefined, ...norm } : e)) }));
     return true;
   };
 

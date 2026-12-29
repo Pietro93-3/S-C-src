@@ -140,7 +140,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
       {attivita.length > 0 && (
         <>
           <h2 style={{ ...titolo, margin: "28px 0 6px" }}>Cosa hai fatto, ultime 4 settimane</h2>
-          {attivita.map(([id, t]) => <Riga key={id} label={t.label} centro={[volte(t.sessioni), t.km > 0 && `${virgola(t.km)} km`].filter(Boolean).join(", ")} valore={`${t.minuti} min`} />)}
+          {attivita.map(([id, t]) => <Riga key={id} label={t.label} centro={[volte(t.sessioni), t.km > 0 && `${virgola(t.km)} km`, t.dislivello > 0 && `+${t.dislivello.toLocaleString("it-IT")} m`].filter(Boolean).join(", ")} valore={`${t.minuti} min`} />)}
         </>
       )}
       <Traguardi tipo="corsa" oggi={oggi} />

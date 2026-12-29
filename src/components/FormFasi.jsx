@@ -2,7 +2,7 @@
 // Ogni fase è una riga con − e +. Toccandola si apre e si cambia tutto: ritmo, se va
 // a tempo, a metri o a tocco, il valore scritto a mano, il nome, l'ordine.
 import { useState } from "react";
-import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
+import { MEZZI_CIRCUITO, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { MODELLO, INTENSITA, PREP, RITMI, FASE_NOME_MAX, normale, valida, eCostante, nomeFase, pesoFase, tappeFasi, testoDurata, testoMisura, testoTotale, nomeProposto, passoTempo, passoMetri } from "../lib/fasi.js";
 import { NOME_MAX } from "../lib/mieiCircuiti.js";
 import { CampoNumero } from "./CampoNumero.jsx";
@@ -137,7 +137,7 @@ export function FormFasi({ iniziale, onSalva, onAnnulla }) {
         <Chip on={cfg.tipo === "cai"} onClick={() => tipo("cai")}>CAI · intenso</Chip>
       </Scelta>
       <Scelta titolo="Con cosa">
-        {CARDIO_TYPES.map(t => <Chip key={t.id} on={cfg.mezzo === t.id} onClick={() => up({ mezzo: t.id })}>{t.label}</Chip>)}
+        {MEZZI_CIRCUITO.map(t => <Chip key={t.id} on={cfg.mezzo === t.id} onClick={() => up({ mezzo: t.id })}>{t.label}</Chip>)}
       </Scelta>
       <Scelta titolo="Come" sotto={12}>
         <Chip on={costante} onClick={() => !costante && forma("cbi")}>Ritmo costante</Chip>

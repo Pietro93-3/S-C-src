@@ -36,10 +36,11 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, se
   let sessioni = 0, minuti = 0, km = 0, minutiSenzaIntensita = 0;
 
   const nelPeriodo = (data) => data >= da && (!todayKey || data <= todayKey);
-  const aggiungi = (tipo, m, d) => {
+  const aggiungi = (tipo, m, d, salita = 0) => {
     perTipo[tipo] = perTipo[tipo] || { label: LABEL_TIPO[tipo] || tipo, minuti: 0, km: 0, sessioni: 0 };
     perTipo[tipo].minuti += m;
     perTipo[tipo].km += d;
+    if (salita > 0) perTipo[tipo].dislivello = (perTipo[tipo].dislivello || 0) + salita;
     perTipo[tipo].sessioni++;
   };
 
@@ -54,7 +55,7 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, se
       perIntensita[inten] += m;
       const d = Number(e.distanzaKm) || 0;
       km += d;
-      aggiungi(e.tipo || "altro", m, d);
+      aggiungi(e.tipo || "altro", m, d, Number(e.dislivello) || 0);
     }
   }
 

@@ -7,6 +7,8 @@ import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { cardioIconMap } from "./icons.jsx";
 import { IconTrash } from "../components/icons.jsx";
 
+const oreMin = m => [m >= 60 && `${Math.floor(m / 60)} h`, m % 60 > 0 && `${m % 60} min`].filter(Boolean).join(" ");
+
   export function CardioList({ dkey }) {
   const {
     cardioLog,
@@ -33,6 +35,8 @@ import { IconTrash } from "../components/icons.jsx";
      distanzaKm: c.distanzaKm != null ? String(c.distanzaKm) : "",
      nota: c.nota || "",
      bpm: c.bpm ? String(c.bpm) : "",
+     luogo: c.luogo || "",
+     dislivello: c.dislivello ? String(c.dislivello) : "",
    });
    setCardioModal({ dkey, id: c.id });
  };
@@ -51,8 +55,8 @@ import { IconTrash } from "../components/icons.jsx";
                  <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700 }}>{tm.label}</span>
                  <span style={{ background: im.color, color: "#242428", borderRadius: 4, padding: "1px 7px", fontSize: 13, fontWeight: 700 }}>{im.label}</span>
                </div>
-               <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 2 }}>
-                 {c.durataMin}′{c.distanzaKm ? ` · ${c.distanzaKm} km` : ""}{c.bpm ? ` · ${c.bpm} battiti` : ""}{c.nota ? ` · ${c.nota}` : ""}
+               <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 2, overflowWrap: "anywhere" }}>
+                 {c.luogo ? `${c.luogo} · ` : ""}{tm.montagna ? oreMin(c.durataMin) : `${c.durataMin}′`}{c.distanzaKm ? ` · ${String(c.distanzaKm).replace(".", ",")} km` : ""}{c.dislivello ? ` · ${c.dislivello.toLocaleString("it-IT")} m di salita` : ""}{c.bpm ? ` · ${c.bpm} battiti` : ""}{c.nota ? ` · ${c.nota}` : ""}
                  {/* Senza distanza il dato è a metà: si dice cosa manca, invece di
                      lasciar credere che la corsa sia registrata per intero. */}
                  {!c.distanzaKm && tm.hasDist && !tm.kmFacoltativi && <span style={{ color: "#8B9199" }}> · tocca per aggiungere i km</span>}

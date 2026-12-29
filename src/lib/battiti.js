@@ -18,6 +18,12 @@ export function provePerBattiti(cardioLog = {}, sessions = {}, oggi) {
   const metti = (chiave, nome, p) => { if (p.bpm > 0 && p.sec > 0 && (!oggi || p.data <= oggi)) (gruppi[chiave] ||= { chiave, nome, tutte: [] }).tutte.push(p); };
   for (const [data, lista] of Object.entries(cardioLog)) for (const e of lista || []) {
     const inten = CARDIO_INTENSITIES.find(i => i.id === e.intensita)?.label.toLowerCase();
+    // Due montagne non si confrontano: serve lo stesso posto
+    if (e.tipo === "escursione") {
+      const dove = String(e.luogo || "").trim();
+      if (dove) metti(`escursione|${dove.toLowerCase()}`, `Escursione, ${dove}`, { data, bpm: e.bpm, sec: (Number(e.durataMin) || 0) * 60, km: Number(e.distanzaKm) || 0 });
+      continue;
+    }
     metti(`${e.tipo}|${e.intensita}`, `${mezzo(e.tipo)}${inten ? ` ${inten}` : ""}`, { data, bpm: e.bpm, sec: (Number(e.durataMin) || 0) * 60 + (Number(e.durataSec) || 0), km: Number(e.distanzaKm) || 0 });
   }
   for (const [data, s] of Object.entries(sessions)) for (const ex of s?.sessione || []) {

@@ -3,7 +3,7 @@
 // comandi. A lavoro finito resta una riga con quello che si è fatto.
 import { useState, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
-import { CARDIO_TYPES } from "../data/cardio.js";
+import { CARDIO_TYPES, MEZZI_CIRCUITO } from "../data/cardio.js";
 import { tipoCardio } from "../lib/cardioCircuito.js";
 import { eAfterburner, nomeMezzo, minuti, pianoAfterburner, ultimoAfterburner, tappeAfterburner, confrontoAfterburner, testoRiposo, testoSprint, fraseSprint, testoPause, sprintDi, pauseDi, riassumiSprint } from "../lib/afterburner.js";
 import { getTimerSession, setTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
@@ -198,7 +198,7 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
         style={{ background: "#141416", borderRadius: "20px 20px 0 0", padding: "20px 18px calc(18px + env(safe-area-inset-bottom, 0px))", width: "100%", maxWidth: 480, boxSizing: "border-box", border: "1px solid #3A3A40", maxHeight: "90vh", overflowY: "auto" }}>
         <h2 style={{ margin: "0 0 14px", fontSize: 20, fontWeight: 700, color: ui.t1 }}>{fatto ? "Com'è andata?" : "Prepara Afterburner"}</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
-          {CARDIO_TYPES.map(t => {
+          {MEZZI_CIRCUITO.map(t => {
             const on = v.tipo === t.id, Ic = cardioIconMap[t.icon];
             return (
               <button key={t.id} onClick={() => metti({ tipo: t.id })} aria-pressed={on}

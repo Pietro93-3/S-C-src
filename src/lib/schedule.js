@@ -475,9 +475,9 @@ export function dayKey(y, m, d) {
 
 
 // Uno zero di troppo ("450" per "45" passa, "99999" no): più di un giorno intero non è un'attività.
-export const CARDIO_MAX = { min: 1440, km: 1000 };
+export const CARDIO_MAX = { min: 1440, km: 1000, dislivello: 9000 };
 // Normalizza e valida un record di attività aerobica.
-export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanzaKm, nota, bpm } = {}) {
+export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanzaKm, nota, bpm, luogo, dislivello } = {}) {
   const dur = Math.round(Number(durataMin) || 0);
   const secs = Math.min(59, Math.max(0, Math.round(Number(durataSec) || 0)));
   if (!tipo || (!dur && !secs)) return null;
@@ -485,6 +485,8 @@ export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanz
     ? null
     : Number(String(distanzaKm).replace(",", "."));
   if (dur < 0 || dur > CARDIO_MAX.min || dist > CARDIO_MAX.km || (Number(bpm) && !bpmValido(bpm))) return null;
+  const inMontagna = tipo === "escursione", salita = inMontagna ? Math.round(Number(dislivello) || 0) : 0, dove = inMontagna ? String(luogo || "").trim().slice(0, 60) : "";
+  if (salita < 0 || salita > CARDIO_MAX.dislivello) return null;
   return {
     tipo,
     durataMin: dur,
@@ -493,5 +495,7 @@ export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanz
     distanzaKm: dist != null && !isNaN(dist) && dist > 0 ? dist : null,
     nota: nota || null,
     ...(Number(bpm) ? { bpm: Math.round(Number(bpm)) } : {}), // battiti medi, facoltativi
+    ...(dove ? { luogo: dove } : {}),
+    ...(salita ? { dislivello: salita } : {}),   // metri in salita
   };
 }

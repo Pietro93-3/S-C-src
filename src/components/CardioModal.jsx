@@ -4,7 +4,7 @@ import { CARDIO_MAX } from "../lib/schedule.js";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
-import { CARDIO_TYPES, CARDIO_INTENSITIES, BOZZA_CARDIO } from "../data/cardio.js";
+import { CARDIO_TYPES, CARDIO_INTENSITIES, BOZZA_CARDIO, MEZZI_CIRCUITO, bozzaDi } from "../data/cardio.js";
 import { cardioIconMap } from "./icons.jsx";
 import { AfterburnerFoglio } from "./Afterburner.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
@@ -12,6 +12,7 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
   export function CardioModal() {
   const {
     cardioDraft,
+    cardioLog,
     cardioModal,
     logCardio,
     salvaCardioEsercizio,
@@ -34,10 +35,15 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
  // vuole fare e al rientro si aggiungono i chilometri.
  const modifica = !!cardioModal.id;
  const typeMeta = CARDIO_TYPES.find(t => t.id === d.tipo) || CARDIO_TYPES[0];
+ const montagna = !!typeMeta.montagna;
+ // In montagna si ragiona in ore: "4" e "30" sono sempre i 270 minuti di durataMin
+ const min = Number(d.durataMin) || 0, ore = Math.floor(min / 60);
+ const durata = m => setCardioDraft(p => ({ ...p, durataMin: m > 0 ? String(m) : "" }));
+ const luoghi = montagna ? [...new Set(Object.keys(cardioLog || {}).sort().reverse().flatMap(k => cardioLog[k].map(e => e.luogo)).filter(Boolean))].slice(0, 20) : [];
  const totalSec = (Number(d.durataMin) || 0) * 60 + (Number(d.durataSec) || 0);
  const kmN = Number(String(d.distanzaKm).replace(",", "."));
  const mostraAnalisi = d.tipo === "corsa" && kmN > 0 && totalSec > 0;
- const troppo = (Number(d.durataMin) || 0) > CARDIO_MAX.min ? "I minuti sono troppi: ricontrolla la durata." : typeMeta.hasDist && kmN > CARDIO_MAX.km ? "I chilometri sono troppi: ricontrolla la distanza." : Number(d.bpm) && !bpmValido(d.bpm) ? AVVISO_BPM : null;
+ const troppo = (Number(d.durataMin) || 0) > CARDIO_MAX.min ? "I minuti sono troppi: ricontrolla la durata." : typeMeta.hasDist && kmN > CARDIO_MAX.km ? "I chilometri sono troppi: ricontrolla la distanza." : montagna && Number(d.dislivello) > CARDIO_MAX.dislivello ? "Il dislivello è troppo: ricontrolla i metri." : Number(d.bpm) && !bpmValido(d.bpm) ? AVVISO_BPM : null;
  const canSave = d.tipo && totalSec > 0 && !troppo;
  const save = () => {
    const fatto = circuito ? salvaCardioEsercizio(cardioModal.dkey, cardioModal.ei, { ...d, distanzaKm: typeMeta.hasDist ? d.distanzaKm : "" })
@@ -63,10 +69,10 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
        )}
        <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>{circuito ? "Con cosa" : "Tipo"}</div>
        <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
-         {CARDIO_TYPES.map(t => {
+         {(circuito ? MEZZI_CIRCUITO : CARDIO_TYPES).map(t => {
            const on = d.tipo === t.id;
            return (
-             <div key={t.id} onClick={() => setCardioDraft(p => ({ ...p, tipo: t.id }))}
+             <div key={t.id} onClick={() => setCardioDraft(p => ({ ...p, tipo: t.id, ...(modifica || t.id === p.tipo || p.intensita !== bozzaDi(p.tipo).intensita ? {} : { intensita: bozzaDi(t.id).intensita }), ...(t.montagna ? { durataSec: "" } : {}) }))}
                style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", borderRadius: 20, cursor: "pointer", fontSize: 13, fontWeight: 700, background: on ? "#CFEF32" : "#1C1C1F", color: on ? "#242428" : "#A3A9B1", border: on ? "none" : "1px solid #3A3A40" }}>
                {(() => { const Ic = cardioIconMap[t.icon]; return Ic ? <Ic size={16} color="currentColor" /> : null; })()} {t.label}
              </div>
@@ -75,6 +81,16 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
        </div>
 
        <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+         {montagna ? <>
+           <label style={{ flex: 1, minWidth: 0 }}>
+             <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Ore</span>
+             <CampoNumero intero placeholder="es. 4" value={ore || ""} onChange={e => durata((Number(e.target.value) || 0) * 60 + min % 60)} style={field} />
+           </label>
+           <label style={{ flex: 1, minWidth: 0 }}>
+             <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Minuti</span>
+             <CampoNumero intero placeholder="es. 30" value={min % 60 || ""} onChange={e => durata(ore * 60 + (Number(e.target.value) || 0))} style={field} />
+           </label>
+         </> : <>
          <div style={{ flex: 1 }}>
            <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Minuti</div>
            <CampoNumero intero min={0} max={600} placeholder="es. 45"
@@ -85,6 +101,7 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
            <CampoNumero intero min={0} max={59} placeholder="es. 12"
              value={d.durataSec} onChange={e => setCardioDraft(p => ({ ...p, durataSec: e.target.value }))} style={field} />
          </div>
+         </>}
          {typeMeta.hasDist && (
            <div style={{ flex: 1.1 }}>
              <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Distanza (km)</div>
@@ -93,6 +110,21 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
            </div>
          )}
        </div>
+
+       {montagna && (
+         <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+           <label style={{ flex: 2.1, minWidth: 0 }}>
+             <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Dove — opzionale</span>
+             <input type="text" list="luoghi-escursioni" maxLength={60} placeholder="es. Monte Grappa" value={d.luogo ?? ""}
+               onChange={e => setCardioDraft(p => ({ ...p, luogo: e.target.value }))} style={field} />
+             <datalist id="luoghi-escursioni">{luoghi.map(l => <option key={l} value={l} />)}</datalist>
+           </label>
+           <label style={{ flex: 1.1, minWidth: 0 }}>
+             <span style={{ display: "block", fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Dislivello (m)</span>
+             <CampoNumero intero placeholder="es. 800" value={d.dislivello ?? ""} onChange={e => setCardioDraft(p => ({ ...p, dislivello: e.target.value }))} style={field} />
+           </label>
+         </div>
+       )}
 
        {/* Analisi corsa: passo, velocità, livello, proiezioni */}
        {mostraAnalisi && <div style={{ marginBottom: 14 }}><RunningAnalysis km={kmN} totalSec={totalSec} /></div>}
