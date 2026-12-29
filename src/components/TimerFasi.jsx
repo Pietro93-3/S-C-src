@@ -9,6 +9,7 @@ import { nomeMezzo, nomeFase, riassuntoFasi, testoDurata, testoMetri, testoMisur
 import { bozzaCardio } from "../lib/cardioCircuito.js";
 import { CARDIO_TYPES } from "../data/cardio.js";
 import { useCronometroTappe, tasto, fmtTappa } from "./useCronometroTappe.js";
+import { BattitiAFine } from "./Battiti.jsx";
 import { ProfiloFasi } from "./FormFasi.jsx";
 import { TrattiSegnati } from "./TrattiSegnati.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
@@ -45,6 +46,7 @@ export function TimerFasi({ session }) {
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, overflowWrap: "anywhere" }}>Finito: {cond.nome}</h1>
         <p style={{ margin: "10px 0 24px", fontSize: 15, lineHeight: 1.5, color: ui.t2 }}>{nomeMezzo(cfg.mezzo)}, {km ? `${testoMetri(km * 1000)} in ` : ""}{testoDurata(fatti)}. È già nel diario.</p>
         <TrattiSegnati tratti={tratti} mezzo={cfg.mezzo} sotto={24} />
+        {esito === "salvato" && ei >= 0 && <BattitiAFine dkey={dkey} ei={ei} />}
         <button onClick={alDiario} style={{ ...tasto(ui.accent, "#1A1A00"), width: "100%", fontWeight: 700 }}>Vai al diario</button>
         {conKm && (
           <button onClick={() => { setCardioDraft(bozzaCardio(lista[ei], sessions)); setCardioModal({ dkey, ei }); alDiario(); }}

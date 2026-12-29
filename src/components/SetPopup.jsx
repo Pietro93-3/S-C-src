@@ -7,6 +7,7 @@ import { useAppContext } from "../store/AppContext.jsx";
   const {
     SFORZO,
     removeSet,
+    conAnnulla,
     sessions,
     setPopup,
     setSetPopup,
@@ -88,7 +89,7 @@ import { useAppContext } from "../store/AppContext.jsx";
          style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "8px 10px", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 4 }} />
 
        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10, gap: 12 }}>
-         <span onClick={() => { removeSet(di, ei, si); setSetPopup(null); }}
+         <span onClick={() => { conAnnulla(`Tolta la serie ${si + 1}`, di, () => removeSet(di, ei, si)); setSetPopup(null); }}
            style={{ color: "#C24840", fontSize: 13, fontWeight: 600, cursor: "pointer", padding: "10px 4px", flexShrink: 0 }}>Elimina</span>
          <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, justifyContent: "flex-end" }}>
            <span onClick={() => setSetPopup(null)}

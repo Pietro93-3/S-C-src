@@ -22,4 +22,4 @@ export const CARDIO_INTENSITIES = [
 ];
 
 // Modulo vuoto dell'attività aerobica
-export const BOZZA_CARDIO = { tipo: "corsa", durataMin: "", durataSec: "", intensita: "facile", distanzaKm: "", nota: "" };
+export const BOZZA_CARDIO = { tipo: "corsa", durataMin: "", durataSec: "", intensita: "facile", distanzaKm: "", nota: "", bpm: "" };

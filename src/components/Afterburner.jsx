@@ -11,6 +11,8 @@ import { sbloccaAudio } from "../lib/suonoTimer.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { Interruttore } from "./Recupero.jsx";
 import { CampoNumero } from "./CampoNumero.jsx";
+import { RigaBattiti } from "./Battiti.jsx";
+import { bpmValido } from "../lib/misureCorpo.js";
 import { cardioIconMap } from "./icons.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
@@ -66,6 +68,7 @@ export function AfterburnerCard({ ex, dkey, ei }) {
               {rd.sprint.pause && <span style={{ display: "block" }}>Pause: {rd.sprint.pause.map(testoRiposo).join(" · ")}</span>}
             </span>
           )}
+          {rd.bpm > 0 && <span style={{ display: "block", fontSize: 13, color: TESTO, marginTop: 4 }}>{rd.bpm} battiti in media</span>}
           {rd.nota && <span style={{ display: "block", fontSize: 13, color: TESTO, marginTop: 4 }}>{rd.nota}</span>}
           {confronto && <span style={{ display: "block", fontSize: 15, color: LIME, marginTop: 10 }}>{confronto}</span>}
         </button>
@@ -150,14 +153,14 @@ function Passo({ label, valore, testo, passo, min, max, onChange }) {
 // Lo stesso foglio per preparare il lavoro ("piano") e per dire com'è andata ("fatto").
 // Lo apre CardioModal: così il tasto indietro del telefono lo chiude già.
 export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi }) {
-  const { sessions, setSessions, salvaCardioEsercizio } = useAppContext();
+  const { sessions, setSessions, salvaCardioEsercizio, conAnnulla } = useAppContext();
   const ex = sessions?.[dkey]?.sessione?.[ei];
   const rd = ex?.runData;
   const [v, setV] = useState(() => {
     if (!eAfterburner(ex)) return null;
     const p = pianoAfterburner(ex, sessions, dkey);
-    if (modo !== "fatto" || !rd?.sec) return { ...p, km: "" };
-    return { ...p, tipo: tipoCardio(rd), min: Math.max(1, minuti(rd.sec)), n: rd.sprint?.n || 0, sec: rd.sprint?.sec || p.sec, riposo: rd.sprint?.riposo ?? rd.sprint?.pause?.[0] ?? p.riposo, secs: rd.sprint?.secs, pause: rd.sprint?.pause, km: rd.km || "" };
+    if (modo !== "fatto" || !rd?.sec) return { ...p, km: "", bpm: "" };
+    return { ...p, tipo: tipoCardio(rd), min: Math.max(1, minuti(rd.sec)), n: rd.sprint?.n || 0, sec: rd.sprint?.sec || p.sec, riposo: rd.sprint?.riposo ?? rd.sprint?.pause?.[0] ?? p.riposo, secs: rd.sprint?.secs, pause: rd.sprint?.pause, km: rd.km || "", bpm: rd.bpm ?? "" };
   });
   if (!v) return null;
   const uguali = !v.secs && !v.pause;
@@ -169,7 +172,7 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
   const conKm = fatto && CARDIO_TYPES.find(t => t.id === v.tipo && !t.kmFacoltativi)?.hasDist;
 
   const salva = () => {
-    if (min <= 0) return;
+    if (min <= 0 || (fatto && Number(v.bpm) && !bpmValido(v.bpm))) return;
     if (!fatto) {
       const { n, sec, secs: s2, riposo, pause: p2 } = riassumiSprint(secs, pause);
       const aft = { tipo: v.tipo, min, n, sec, riposo: riposo ?? v.riposo, ...(s2 ? { secs: s2 } : {}), ...(p2 ? { pause: p2 } : {}) };
@@ -183,7 +186,7 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
       const sec = rd?.sec && minuti(rd.sec) === min ? rd.sec : Math.round(min * 60);
       salvaCardioEsercizio(dkey, ei, {
         tipo: v.tipo, durataMin: Math.floor(sec / 60), durataSec: sec % 60, intensita: rd?.intensita || "facile",
-        distanzaKm: conKm ? v.km : "", nota: rd?.nota || "", sprint: riassumiSprint(secs, pause),
+        distanzaKm: conKm ? v.km : "", nota: rd?.nota || "", bpm: v.bpm, sprint: riassumiSprint(secs, pause),
       });
     }
     onChiudi();
@@ -217,7 +220,7 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
             {i < v.n - 1 && <Passo label={`Pausa ${i + 1}`} valore={pause[i]} testo={testoRiposo(pause[i])} passo={15} min={0} max={900} onChange={x => metti({ pause: cambiaIn(pause, i, x) })} />}
           </div>
         ))}
-        <p style={{ margin: "4px 0 0", fontSize: 13, color: ui.t2 }}>Tocca un numero per scriverlo: i tempi degli sprint e delle pause sono in secondi.</p>
+        <p style={{ margin: "4px 0 12px", fontSize: 13, color: ui.t2 }}>Tocca un numero per scriverlo: i tempi degli sprint e delle pause sono in secondi.</p>
         {conKm && (
           <label style={{ display: "flex", alignItems: "center", minHeight: 60, borderTop: `1px solid ${ui.hairline}`, fontSize: 15, color: ui.t1 }}>
             <span style={{ flex: 1 }}>Distanza in km</span>
@@ -225,12 +228,13 @@ export function AfterburnerFoglio({ richiesta: { dkey, ei, aft: modo }, onChiudi
               style={{ width: 120, height: 44, boxSizing: "border-box", background: "#242428", border: "1px solid #3A3A40", borderRadius: 10, color: ui.t1, fontSize: 15, padding: "0 12px", fontFamily: "inherit", textAlign: "right" }} />
           </label>
         )}
+        {fatto && <RigaBattiti nome="Battiti medi in Zona 2" valore={v.bpm} onChange={bpm => metti({ bpm })} />}
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
           <button onClick={onChiudi} style={{ ...bottone(false), border: "none", background: "#26282D", color: ui.t1 }}>Annulla</button>
           <button onClick={salva} style={{ ...bottone(true), flex: 2 }}>Salva</button>
         </div>
         {fatto && rd?.sec > 0 && (
-          <button onClick={() => { salvaCardioEsercizio(dkey, ei, null); onChiudi(); }}
+          <button onClick={() => { conAnnulla("Afterburner di nuovo da fare", dkey, () => salvaCardioEsercizio(dkey, ei, null)); onChiudi(); }}
             style={{ width: "100%", minHeight: 44, marginTop: 8, border: "none", background: "transparent", color: ui.red, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
             Segna come da fare
           </button>

@@ -28,7 +28,7 @@ export function testoRisultato(mode, a, b) {
 const tasto = pieno => ({ flex: pieno ? 2 : 1, minHeight: TAP_MIN, borderRadius: 10, border: "none", background: pieno ? ui.accent : ui.card2, color: pieno ? "#1A1A00" : ui.t1, fontSize: 15, fontWeight: pieno ? 700 : 600, cursor: "pointer", fontFamily: "inherit" });
 
 export function RisultatoCircuito({ ex, dkey, conf }) {
-  const { timerWodLog, logTimerWod, removeTimerWod } = useAppContext();
+  const { timerWodLog, logTimerWod, removeTimerWod, conAnnulla } = useAppContext();
   const [bozza, setBozza] = useState(null);
   const condId = ex.condData?.condId;
   const mode = conf?.mode;
@@ -64,7 +64,7 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
           <button onClick={salva} disabled={!testo} style={{ ...tasto(true), ...(testo ? {} : { background: ui.card2, color: "#6B7178", cursor: "default" }) }}>Salva</button>
         </div>
         {fatto && (
-          <button onClick={() => { removeTimerWod(dkey, fatto.id); setBozza(null); }}
+          <button onClick={() => { conAnnulla("Risultato tolto", dkey, () => removeTimerWod(dkey, fatto.id)); setBozza(null); }}
             style={{ width: "100%", minHeight: TAP_MIN, marginTop: 4, background: "transparent", border: "none", color: ui.red, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
             Cancella il risultato
           </button>

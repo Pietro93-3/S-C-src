@@ -143,6 +143,9 @@ src/
   il tasto "Fatto". I cfg della v100 (`{ volte, forte, lento }`) vivono ancora nei dati: leggerli sempre con `normale()`.
 - **`runData.dalTimer`** = id del risultato che ha scritto quei minuti: `removeTimerWod` li toglie insieme; una correzione a mano perde il segno e resta.
   Limiti contro le cifre sbagliate: `lib/misureCorpo.js` (peso, girovita) e `CARDIO_MAX` (`lib/schedule.js`).
+- **Togliere dal diario** (esercizio, serie, cardio, risultato, giorno): dai componenti sempre con `conAnnulla(testo, giorno, () => remove…)`, che mostra "Annulla".
+- **Battiti** (`lib/battiti.js`, `Battiti.jsx`): `bpm` in cardioLog e `runData`, sempre facoltativi. Si confrontano solo prove uguali e di durata simile;
+  non dire mai "sei migliorato" e basta, la resistenza della spinbike l'app non la conosce.
 - **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
 - **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:

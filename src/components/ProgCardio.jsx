@@ -11,6 +11,8 @@ import { riepilogoCardio, distribuzioneIntensita, minutiPerSettimana, kmPerSetti
 import { runningSummary, fmtPace, fmtClock } from "../lib/runningStats.js";
 import { caricoAcutoCronico, minutiCardioPerGiorno, volumePerGiorno } from "../lib/caricoAcutoCronico.js";
 import { conditioningStats } from "../lib/progressStats.js";
+import { provePerBattiti } from "../lib/battiti.js";
+import { PaginaBattiti } from "./Battiti.jsx";
 import { Traguardi } from "./Traguardi.jsx";
 import { CARDIO_INTENSITIES } from "../data/cardio.js";
 import { giorniPrima, lunediDi } from "../lib/dateKeys.js";
@@ -55,6 +57,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
   const km = useMemo(() => kmPerSettimana(cardioLog, { settimane: 8, todayKey: oggi, sessions }), [cardioLog, sessions, oggi]);
   const ripetute = useMemo(() => corseRipetute(cardioLog, sessions, { a: oggi }), [cardioLog, sessions, oggi]);
   const circuiti = useMemo(() => circuitiRipetuti(timerWodLog, { a: oggi }), [timerWodLog, oggi]);
+  const battiti = useMemo(() => provePerBattiti(cardioLog, sessions, oggi), [cardioLog, sessions, oggi]);
   const [pagina, setPagina] = useState(null);
   // Le stesse ultime quattro colonne del grafico: questa settimana e le tre prima
   const r = useMemo(() => riepilogoCardio(cardioLog, { giorni: 28, dal: giorniPrima(lunediDi(oggi), 21), todayKey: oggi, sessions }), [cardioLog, sessions, oggi]);
@@ -74,6 +77,9 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
       {corsa.projections.map(p => <Riga key={p.label} label={p.label} valore={fmtClock(p.sec)} />)}
       <p style={{ ...testo, marginTop: 10 }}>Stima dalla tua corsa migliore, se la gara la corri al massimo.</p>
     </PaginaInterna>
+  );
+  if (pagina === "battiti" && battiti.length > 0) return (
+    <PaginaInterna indietro="Cardio" nome="Battiti" onIndietro={indietro}><PaginaBattiti gruppi={battiti} /></PaginaInterna>
   );
   if (pagina === "circuiti") return (
     <PaginaInterna indietro="Cardio" nome="Circuiti" onIndietro={indietro}>
@@ -140,6 +146,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
       <Traguardi tipo="corsa" oggi={oggi} />
       <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 24 }}>
         {corsa && <RigaPagina label="Passo e tempi di corsa" valore={`${fmtPace(corsa.bestPace)} al km`} onClick={() => setPagina("corsa")} />}
+        {battiti.length > 0 && <RigaPagina label="Battiti a confronto" valore={battiti[0].prove.at(-1).bpm} onClick={() => setPagina("battiti")} />}
         {circuiti.length > 0 && <RigaPagina label="Circuiti a confronto" valore={circuiti.length} onClick={() => setPagina("circuiti")} />}
         <RigaPagina label="Intensità e carico" onClick={() => setPagina("carico")} ultima />
       </div>

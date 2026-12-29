@@ -7,6 +7,7 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { setTimerSession } from "../lib/timerStore.js";
 import { eAfterburner, finisciQui, risultatoTappe, testoRiposo, fraseSprint, testoPause, nomeMezzo, minuti } from "../lib/afterburner.js";
 import { useCronometroTappe, tasto, fmtTappa } from "./useCronometroTappe.js";
+import { BattitiAFine } from "./Battiti.jsx";
 import { ProfiloAfterburner } from "./Afterburner.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
 
@@ -32,7 +33,8 @@ export function TimerTappe({ session }) {
   const scatola = { background: ui.card, borderRadius: 24, padding: "24px 20px 20px", textAlign: "center" };
 
   if (finito) {
-    const r = risultatoTappe(tappe);
+    const r = risultatoTappe(tappe), lista = sessions?.[dkey]?.sessione || [];
+    const dove = eAfterburner(lista[ei]) ? ei : lista.findIndex(eAfterburner);
     return (
       <div style={scatola}>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Afterburner finito</h1>
@@ -41,6 +43,7 @@ export function TimerTappe({ session }) {
           {esito === "salvato" && " È già nel diario."}
           {esito === "no" && " Non l'ho potuto registrare: Afterburner non è più in quel giorno."}
         </p>
+        {esito === "salvato" && dove >= 0 && <BattitiAFine dkey={dkey} ei={dove} nome="Battiti medi in Zona 2" />}
         <button onClick={alDiario} style={{ ...tasto("#CFEF32", "#1A1A00"), width: "100%", fontWeight: 700 }}>Vai al diario</button>
       </div>
     );

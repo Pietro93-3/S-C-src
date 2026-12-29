@@ -26,12 +26,12 @@ export function Previsto({ nome, voci, futuro, onMangiato, onAltro, onTogli }) {
   );
 }
 
-// "Annulla" per qualche secondo, sopra il tasto "Aggiungi cibo". tolto: { testo, rimetti }
-export function Annulla({ tolto, onFine }) {
+// "Annulla" per qualche secondo; in Nutrizione sta sopra il tasto "Aggiungi cibo". tolto: { testo, rimetti }
+export function Annulla({ tolto, onFine, basso = 170 }) {
   useEffect(() => { if (!tolto) return; const t = setTimeout(onFine, 6000); return () => clearTimeout(t); }, [tolto]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!tolto) return null;
   return createPortal(
-    <div role="status" style={{ position: "fixed", left: 12, right: 12, bottom: "calc(170px + env(safe-area-inset-bottom, 0px))", maxWidth: 456, margin: "0 auto", zIndex: 290, display: "flex", alignItems: "center", gap: 8, background: "#26282D", borderRadius: 16, padding: "6px 8px 6px 18px", boxShadow: "0 12px 40px rgba(0,0,0,.6)" }}>
+    <div role="status" style={{ position: "fixed", left: 12, right: 12, bottom: `calc(${basso}px + env(safe-area-inset-bottom, 0px))`, maxWidth: 456, margin: "0 auto", zIndex: 290, display: "flex", alignItems: "center", gap: 8, background: "#26282D", borderRadius: 16, padding: "6px 8px 6px 18px", boxShadow: "0 12px 40px rgba(0,0,0,.6)" }}>
       <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: ui.t1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tolto.testo}</span>
       <button onClick={() => { tolto.rimetti(); onFine(); }} style={{ ...tasto, flex: "none", padding: "0 14px", background: "transparent", color: ui.accent, fontWeight: 700 }}>Annulla</button>
     </div>, document.body);

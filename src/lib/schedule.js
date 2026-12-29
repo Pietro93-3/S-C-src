@@ -3,6 +3,7 @@
 
 import { groupOf } from "../data/exercises.jsx";
 import { newSerieId } from "./storage.js";
+import { bpmValido } from "./misureCorpo.js";
 import { isWeightedLift, zavorraFromTotal, isBodyweightOnly } from "./weightedLifts.js";
 import { carichi605, variante605, stima6RM } from "./metodo605.js";
 import { serie531 } from "./metodo531.js";
@@ -476,14 +477,14 @@ export function dayKey(y, m, d) {
 // Uno zero di troppo ("450" per "45" passa, "99999" no): più di un giorno intero non è un'attività.
 export const CARDIO_MAX = { min: 1440, km: 1000 };
 // Normalizza e valida un record di attività aerobica.
-export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanzaKm, nota } = {}) {
+export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanzaKm, nota, bpm } = {}) {
   const dur = Math.round(Number(durataMin) || 0);
   const secs = Math.min(59, Math.max(0, Math.round(Number(durataSec) || 0)));
   if (!tipo || (!dur && !secs)) return null;
   const dist = distanzaKm === "" || distanzaKm == null
     ? null
     : Number(String(distanzaKm).replace(",", "."));
-  if (dur < 0 || dur > CARDIO_MAX.min || dist > CARDIO_MAX.km) return null;
+  if (dur < 0 || dur > CARDIO_MAX.min || dist > CARDIO_MAX.km || (Number(bpm) && !bpmValido(bpm))) return null;
   return {
     tipo,
     durataMin: dur,
@@ -491,5 +492,6 @@ export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanz
     intensita: intensita || "facile",
     distanzaKm: dist != null && !isNaN(dist) && dist > 0 ? dist : null,
     nota: nota || null,
+    ...(Number(bpm) ? { bpm: Math.round(Number(bpm)) } : {}), // battiti medi, facoltativi
   };
 }

@@ -10,7 +10,7 @@ import { IconTimer, IconTrash } from "./icons.jsx";
 import { ui } from "../lib/tokens.js";
 
 export function TimerWodList({ dkey }) {
-  const { timerWodLog, removeTimerWod, sessions } = useAppContext();
+  const { timerWodLog, removeTimerWod, conAnnulla, sessions } = useAppContext();
 
   // Il risultato di un circuito in programma si vede già nella sua scheda
   const inScheda = new Set((sessions?.[dkey]?.sessione || []).map(ex => ex.condData?.condId));
@@ -38,7 +38,7 @@ export function TimerWodList({ dkey }) {
                 </div>
               )}
             </div>
-            <button onClick={() => removeTimerWod(dkey, w.id)} aria-label="Rimuovi workout" className="tocco"
+            <button onClick={() => conAnnulla("Risultato tolto", dkey, () => removeTimerWod(dkey, w.id))} aria-label="Rimuovi workout" className="tocco"
               style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: 6 }}>
               <IconTrash size={17} />
             </button>

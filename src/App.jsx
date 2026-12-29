@@ -5,6 +5,7 @@ import { ImpostazioniView } from "./views/ImpostazioniView.jsx";
 import { ProtocolliView } from "./views/ProtocolliView.jsx";
 import { BottomNav } from "./views/BottomNav.jsx";
 import { BarraSezioni } from "./components/BarraSezioni.jsx";
+import { Annulla } from "./components/Previsto.jsx";
 import { StorageWarningBanner } from "./components/StorageWarningBanner.jsx";
 import { IconTrash } from "./components/icons.jsx";
 import { SetPopup } from "./components/SetPopup.jsx";
@@ -82,6 +83,8 @@ function PowerbuildingApp({ storagePrefix }) {
     setLastTimeView,
     ricevuto,
     setRicevuto,
+    tolto,
+    setTolto,
   } = appState;
 
   // Foglio "Altro" della barra in basso. Sta qui e non dentro BarraSezioni
@@ -254,6 +257,7 @@ function PowerbuildingApp({ storagePrefix }) {
 
       <SetPopup />
       <SelettoreEsercizi />
+      <Annulla tolto={tolto} onFine={() => setTolto(null)} basso={92} />
       <CardioModal />
       <LastTimeModal />
       <ExNoteModal />

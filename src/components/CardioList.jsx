@@ -12,6 +12,7 @@ import { IconTrash } from "../components/icons.jsx";
     cardioLog,
     sessions,
     removeCardio,
+    conAnnulla,
     setCardioDraft,
     setCardioModal,
   } = useAppContext();
@@ -31,6 +32,7 @@ import { IconTrash } from "../components/icons.jsx";
      intensita: c.intensita || "facile",
      distanzaKm: c.distanzaKm != null ? String(c.distanzaKm) : "",
      nota: c.nota || "",
+     bpm: c.bpm ? String(c.bpm) : "",
    });
    setCardioModal({ dkey, id: c.id });
  };
@@ -50,7 +52,7 @@ import { IconTrash } from "../components/icons.jsx";
                  <span style={{ background: im.color, color: "#242428", borderRadius: 4, padding: "1px 7px", fontSize: 13, fontWeight: 700 }}>{im.label}</span>
                </div>
                <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 2 }}>
-                 {c.durataMin}′{c.distanzaKm ? ` · ${c.distanzaKm} km` : ""}{c.nota ? ` · ${c.nota}` : ""}
+                 {c.durataMin}′{c.distanzaKm ? ` · ${c.distanzaKm} km` : ""}{c.bpm ? ` · ${c.bpm} battiti` : ""}{c.nota ? ` · ${c.nota}` : ""}
                  {/* Senza distanza il dato è a metà: si dice cosa manca, invece di
                      lasciar credere che la corsa sia registrata per intero. */}
                  {!c.distanzaKm && tm.hasDist && !tm.kmFacoltativi && <span style={{ color: "#8B9199" }}> · tocca per aggiungere i km</span>}
@@ -58,7 +60,7 @@ import { IconTrash } from "../components/icons.jsx";
                <RigaRecord testo={record[c.id]} />
              </div>
            </button>
-           <button onClick={() => removeCardio(dkey, c.id)} aria-label="Rimuovi attività" className="tocco"
+           <button onClick={() => conAnnulla(`Tolto: ${tm.label}`, dkey, () => removeCardio(dkey, c.id))} aria-label="Rimuovi attività" className="tocco"
              style={{ background: "transparent", border: "none", color: "#8B9199", cursor: "pointer", padding: "6px 14px 6px 6px" }}>
              <IconTrash size={17} />
            </button>

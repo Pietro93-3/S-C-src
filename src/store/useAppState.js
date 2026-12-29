@@ -943,7 +943,7 @@ const cancellaProtocollo = () => {
     const voce = (cardioLog[dateKey] || []).find(e => e.id === id);
     const norm = voce && normalizeCardio({ ...voce, ...patch });
     if (!norm) return false;                   // patch che svuota tipo o durata: si ignora
-    setCardioLog(prev => ({ ...prev, [dateKey]: (prev[dateKey] || []).map(e => (e.id === id ? { ...e, ...norm } : e)) }));
+    setCardioLog(prev => ({ ...prev, [dateKey]: (prev[dateKey] || []).map(e => (e.id === id ? { ...e, bpm: undefined, ...norm } : e)) }));
     return true;
   };
 
@@ -958,11 +958,43 @@ const cancellaProtocollo = () => {
       const sess = prev[dateKey];
       if (!sess?.sessione?.[ei]) return prev;
       const { runData, ...ex } = sess.sessione[ei];
-      if (n) ex.runData = { tipo: n.tipo, sec: n.durataMin * 60 + n.durataSec, km: n.distanzaKm, intensita: n.intensita, nota: n.nota, ts: Date.now(), ...(voce.sprint ? { sprint: voce.sprint } : {}), ...(runData?.tratti ? { tratti: runData.tratti } : {}) };
+      if (n) ex.runData = { tipo: n.tipo, sec: n.durataMin * 60 + n.durataSec, km: n.distanzaKm, intensita: n.intensita, nota: n.nota, ts: Date.now(), ...(n.bpm ? { bpm: n.bpm } : {}), ...(voce.sprint ? { sprint: voce.sprint } : {}), ...(runData?.tratti ? { tratti: runData.tratti } : {}) };
       return { ...prev, [dateKey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? ex : e)) } };
     });
     return true;
   };
+
+  // Solo i battiti, senza toccare il resto: li chiede il cronometro a fine lavoro
+  const segnaBattiti = (dateKey, ei, bpm) => setSessions(prev => {
+    const sess = prev[dateKey];
+    if (!sess?.sessione?.[ei]?.runData) return prev;
+    const { bpm: _, ...rd } = sess.sessione[ei].runData; // eslint-disable-line no-unused-vars
+    return { ...prev, [dateKey]: { ...sess, sessione: sess.sessione.map((e, i) => (i === ei ? { ...e, runData: { ...rd, ...(Number(bpm) ? { bpm: Math.round(Number(bpm)) } : {}) } } : e)) } };
+  });
+
+  // === conAnnulla ===
+  // Toglie qualcosa dal diario lasciando "Annulla" per qualche secondo. Si tiene da parte
+  // il giorno com'era; se intanto quel giorno cambia ancora l'offerta sparisce, perché
+  // rimetterlo cancellerebbe quello che si è appena scritto.
+  const [tolto, setTolto] = useState(null);
+  const conAnnulla = (testo, key, togli) => {
+    try { document.activeElement?.blur?.(); } catch { /* niente da confermare */ }
+    const parti = [setSessions, setCardioLog, setTimerWodLog], prima = [];
+    parti.forEach((metti, i) => metti(p => { prima[i] = p[key]; return p; }));
+    togli();
+    setTolto({ testo, key, rimetti: () => parti.forEach((metti, i) => metti(p => {
+      const c = { ...p };
+      if (prima[i] === undefined) delete c[key]; else c[key] = prima[i];
+      return c;
+    })) });
+  };
+  const dopoTolto = useRef(null);
+  useEffect(() => {
+    if (!tolto) { dopoTolto.current = null; return; }
+    const ora = [sessions, cardioLog, timerWodLog].map(x => x[tolto.key]);
+    if (dopoTolto.current?.tolto !== tolto) dopoTolto.current = { tolto, ora };
+    else if (ora.some((x, i) => x !== dopoTolto.current.ora[i])) setTolto(null);
+  }, [tolto, sessions, cardioLog, timerWodLog]);
 
   // === removeCardio ===
   const removeCardio = (dateKey, id) => {
@@ -1249,7 +1281,7 @@ const cancellaProtocollo = () => {
     profile, setProfile,
     // Sessioni e diario
     sessions, setSessions, bwLog,
-    salvaCardioEsercizio, cardioModal, setCardioModal, cardioDraft, setCardioDraft,
+    salvaCardioEsercizio, segnaBattiti, conAnnulla, tolto, setTolto, cardioModal, setCardioModal, cardioDraft, setCardioDraft,
     calMonth, setCalMonth, goToday,
     calOpen, setCalOpen,
     selectedDay, setSelectedDay,

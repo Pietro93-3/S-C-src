@@ -45,7 +45,7 @@ function etichettaData(dkey, oggiKey) {
 export function BottomNav() {
   const {
     view, selectedDay, calOpen, setCalOpen, goToday, todayKeyNow,
-    setMovingDay, removeSession, sessions, setRicevuto,
+    setMovingDay, removeSession, conAnnulla, sessions, setRicevuto,
   } = useAppContext();
   const [menu, setMenu] = useState(false);
   const [invia, setInvia] = useState(false);
@@ -119,7 +119,7 @@ export function BottomNav() {
                   Elimino l'allenamento di questo giorno?
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => { removeSession(selectedDay); chiudiMenu(); }}
+                  <button onClick={() => { conAnnulla("Allenamento eliminato", selectedDay, () => removeSession(selectedDay)); chiudiMenu(); }}
                     style={{ flex: 1, background: ui.red, color: "#1a0605", border: "none", borderRadius: 11, padding: "10px", fontSize: 13, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" }}>
                     Elimina
                   </button>

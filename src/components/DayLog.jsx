@@ -106,7 +106,7 @@ function GiriCircuito({ giri, onCambia }) {
 }
 
 function StoricoCircuito({ condId, dkey }) {
-  const { timerWodLog, removeTimerWod } = useAppContext();
+  const { timerWodLog, removeTimerWod, conAnnulla } = useAppContext();
   const tutti = useMemo(() => risultatiDiCircuito(timerWodLog, condId).filter(r => r.data <= dkey), [timerWodLog, condId, dkey]);
   const record = useMemo(() => recordCircuiti(timerWodLog, dkey), [timerWodLog, dkey]);
   if (!tutti.length) return null;
@@ -142,7 +142,7 @@ function StoricoCircuito({ condId, dkey }) {
           </span>
         )}
         {oggi && (
-          <button onClick={() => removeTimerWod(dkey, r.id)} aria-label="Rimuovi il risultato"
+          <button onClick={() => conAnnulla("Risultato tolto", dkey, () => removeTimerWod(dkey, r.id))} aria-label="Rimuovi il risultato"
             style={{ width: 44, height: 44, flexShrink: 0, marginLeft: giri > 1 ? 0 : "auto", marginRight: -12, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#8B9199", cursor: "pointer" }}><IconTrash size={17} /></button>
         )}
       </div>
@@ -216,6 +216,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
     setLastTimeView,
     toggleSuperset,
     removeDayExercise,
+    conAnnulla,
     reorderDayExercises,
     protocolState,
     setSixRM,
@@ -604,7 +605,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                        { lbl: "Commento", fn: () => { setExNote({ dkey, ei, text: ex.commento || "" }); setExMenu(null); } },
                        ...(ei < sess.sessione.length - 1 ? [{ lbl: ex.superset ? "Togli superset" : "Superset col successivo", fn: () => { toggleSuperset(dkey, ei); setExMenu(null); } }] : []),
                        { lbl: "Sostituisci", fn: () => { eAfterburner(ex) ? setSwapCond(ei) : setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } },
-                       { lbl: "Rimuovi", danger: true, fn: () => { removeDayExercise(dkey, ei); setExMenu(null); } },
+                       { lbl: "Rimuovi", danger: true, fn: () => { conAnnulla(`Tolto: ${nomeEn(ex.nome)}`, dkey, () => removeDayExercise(dkey, ei)); setExMenu(null); } },
                      ].map(it => (
                        <div key={it.lbl} onClick={it.fn}
                          style={{ padding: "12px 13px", borderRadius: 12, cursor: "pointer", color: it.danger ? ui.red : ui.t1, fontSize: 15, fontWeight: 550, letterSpacing: "-0.01em" }}>

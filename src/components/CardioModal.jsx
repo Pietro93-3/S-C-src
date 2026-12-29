@@ -1,4 +1,5 @@
 // ─── CARDIOMODAL ───────────────────────────────────────────────────────────
+import { bpmValido, AVVISO_BPM } from "../lib/misureCorpo.js";
 import { CARDIO_MAX } from "../lib/schedule.js";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -36,7 +37,7 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
  const totalSec = (Number(d.durataMin) || 0) * 60 + (Number(d.durataSec) || 0);
  const kmN = Number(String(d.distanzaKm).replace(",", "."));
  const mostraAnalisi = d.tipo === "corsa" && kmN > 0 && totalSec > 0;
- const troppo = (Number(d.durataMin) || 0) > CARDIO_MAX.min ? "I minuti sono troppi: ricontrolla la durata." : typeMeta.hasDist && kmN > CARDIO_MAX.km ? "I chilometri sono troppi: ricontrolla la distanza." : null;
+ const troppo = (Number(d.durataMin) || 0) > CARDIO_MAX.min ? "I minuti sono troppi: ricontrolla la durata." : typeMeta.hasDist && kmN > CARDIO_MAX.km ? "I chilometri sono troppi: ricontrolla la distanza." : Number(d.bpm) && !bpmValido(d.bpm) ? AVVISO_BPM : null;
  const canSave = d.tipo && totalSec > 0 && !troppo;
  const save = () => {
    const fatto = circuito ? salvaCardioEsercizio(cardioModal.dkey, cardioModal.ei, { ...d, distanzaKm: typeMeta.hasDist ? d.distanzaKm : "" })
@@ -107,6 +108,12 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
              </div>
            );
          })}
+       </div>
+
+       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+         <span style={{ flex: 1, fontSize: 13, color: "#A3A9B1" }}>Battiti medi — opzionali</span>
+         <CampoNumero intero aria-label="Battiti medi" placeholder="es. 138"
+           value={d.bpm ?? ""} onChange={e => setCardioDraft(p => ({ ...p, bpm: e.target.value }))} style={{ ...field, width: 120 }} />
        </div>
 
        <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>Nota — opzionale</div>

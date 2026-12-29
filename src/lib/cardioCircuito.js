@@ -1,7 +1,7 @@
 // ─── CARDIO DI UN CIRCUITO ────────────────────────────────────────────────────
 // Un Afterburner si fa di corsa, sulla cyclette o al vogatore: è lo stesso
 // lavoro. Il circuito resta in diario com'è, e in `runData` ci sta quello che si è
-// fatto davvero: { tipo, sec, km, intensita, nota, ts }. Le voci più vecchie hanno
+// fatto davvero: { tipo, sec, km, intensita, nota, bpm?, ts }. Le voci più vecchie hanno
 // solo { km, sec } ed erano tutte corse.
 import { BOZZA_CARDIO } from "../data/cardio.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
@@ -48,6 +48,6 @@ export function bozzaCardio(ex, sessions = {}, dalTimer = 0) {
   return {
     tipo: tipoCardio(rd), intensita,
     durataMin: String(Math.floor(rd.sec / 60)), durataSec: rd.sec % 60 ? String(rd.sec % 60) : "",
-    distanzaKm: rd.km ? String(rd.km) : "", nota: rd.nota || "",
+    distanzaKm: rd.km ? String(rd.km) : "", nota: rd.nota || "", bpm: rd.bpm ? String(rd.bpm) : "",
   };
 }
