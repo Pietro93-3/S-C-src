@@ -24,6 +24,7 @@ import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { compilaProtocollo } from "../lib/metodi.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { aggiornaTMdopoAmrap, serie531 } from "../lib/metodo531.js";
+import { tornaA } from "../lib/tema.js";
 import { serieSvolta, assurdo } from "../lib/serieSvolta.js";
 import { versioni } from "../lib/versioni.js";
 import { liftOf } from "../lib/liftOf.js";
@@ -36,7 +37,11 @@ export function useAppState(storagePrefix) {
   // Imposta il prefisso profilo prima di qualsiasi lettura/scrittura storage.
   // Usato in useEffect per evitare side-effect durante il render (CRITICO-3 fix).
   useEffect(() => { setActivePrefix(storagePrefix); }, [storagePrefix]);
-const [view, setView] = useState("calendar");
+const [view, setView] = useState(tornaA ? "impostazioni" : "calendar");
+// Impostazioni: la pagina aperta e, se ci si arriva da un'altra sezione, dove tornare
+const [imposta, setImposta] = useState({ pagina: tornaA, torna: null });
+const apriImpostazioni = (pagina = null, torna = null) => { setImposta({ pagina, torna }); setView("impostazioni"); };
+const chiudiImpostazioni = () => { if (imposta.torna) setView(imposta.torna); setImposta({ pagina: null, torna: null }); };
 // Esposto per l'error boundary: "Torna alla Home" riporta al calendario senza ricaricare.
 useEffect(() => {
   window.__pbGoHome = () => setView("calendar");
@@ -1245,7 +1250,7 @@ const cancellaProtocollo = () => {
     todayKeyNow, updateSet, addSetToEx, removeSet, moveSession,
     logCardio, updateCardio, removeCardio, setExerciseComment, toggleSuperset, addExerciseToDay,
     addConditioningToDay, addWodToDay, copyExercisesFromDay, replaceDayExercise, removeDayExercise,
-    removeSession, reorderDayExercises, logBw, pesoAMano, removeWod, setSixRM,
+    removeSession, reorderDayExercises, logBw, pesoAMano, imposta, apriImpostazioni, chiudiImpostazioni, removeWod, setSixRM,
     operatorState, setOperatorState,
     mieiCircuiti, salvaCircuito, eliminaCircuito, traguardi, setTraguardi, ricevuto, setRicevuto, importaSeduta, importaDieta, circuitoBozza, setCircuitoBozza,
     mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,

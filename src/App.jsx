@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { AppErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { LastTimeModal, ExNoteModal } from "./components/Modals.jsx";
+import { ImpostazioniView } from "./views/ImpostazioniView.jsx";
 import { ProtocolliView } from "./views/ProtocolliView.jsx";
 import { BottomNav } from "./views/BottomNav.jsx";
 import { BarraSezioni } from "./components/BarraSezioni.jsx";
@@ -225,12 +226,14 @@ function PowerbuildingApp({ storagePrefix }) {
       defaultBackRef.current = () => { setShowBackup(false); setBackupMsg(null); return true; };
     } else if (view === "anno" || view === "blocco") {
       defaultBackRef.current = () => { setView("dashboard"); return true; };
+    } else if (view === "impostazioni" && appState.imposta.pagina) {
+      defaultBackRef.current = () => { appState.chiudiImpostazioni(); return true; };
     } else if (view !== "calendar") {
       defaultBackRef.current = () => { setView("calendar"); return false; };
     } else {
       defaultBackRef.current = null;
     }
-  }, [view, showBackup,
+  }, [view, appState.imposta, showBackup, // eslint-disable-line react-hooks/exhaustive-deps
       exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro, ricevuto]);
 
   // Le viste scorrono tutte nello stesso documento: senza, la nuova si apre dove si era
@@ -330,7 +333,7 @@ function PowerbuildingApp({ storagePrefix }) {
       // la percezione di qualità. Le altre viste seguiranno.
       padding: view === "calendar"
         ? "var(--topbar-h) 16px 0"
-        : `calc(env(safe-area-inset-top, 0px) + 8px) ${view === "dashboard" || view === "nutrizione" ? 22 : 16}px calc(16px + var(--navbar-h))`,
+        : `calc(env(safe-area-inset-top, 0px) + 8px) ${view === "dashboard" || view === "nutrizione" || view === "impostazioni" ? 22 : 16}px calc(16px + var(--navbar-h))`,
       // Le viste che si comportano come il diario (intestazione ferma, contenuto
       // che scorre dentro) hanno bisogno di un'altezza definita da cui partire:
       // con box-sizing border-box il padding qui sopra è già compreso, così il
@@ -343,6 +346,7 @@ function PowerbuildingApp({ storagePrefix }) {
       {view === "conditioning" && <ConditioningView />}
       {view === "nutrizione" && <NutritionView />}
       {view === "timer" && <TimerView />}
+      {view === "impostazioni" && <ImpostazioniView />}
       {view === "anno" && <AnnoView />}
       {view === "blocco" && <BloccoView />}
       {view === "testmax" && <TestMaxView />}

@@ -75,7 +75,7 @@
             b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;z-index:99999;display:flex;align-items:center;gap:4px;background:#26282D;border-radius:16px;padding:8px 8px 8px 18px;font-family:-apple-system,system-ui,sans-serif;color:#F2F3F5;font-size:15px;box-shadow:0 12px 40px rgba(0,0,0,.6)";
             b.innerHTML = '<span style="flex:1">C\'è una versione nuova</span>'
               + '<button onclick="this.parentNode.remove()" style="min-height:44px;padding:0 10px;border:none;background:transparent;color:#A3A9B1;font:inherit">Dopo</button>'
-              + '<button onclick="location.reload()" style="min-height:44px;padding:0 16px;border:none;border-radius:12px;background:#CFEF32;color:#14160A;font:inherit;font-weight:700">Aggiorna</button>';
+              + '<button onclick="location.reload()" style="min-height:44px;padding:0 16px;border:none;border-radius:12px;background:' + (window.__scAccento || '#CFEF32') + ';color:#14160A;font:inherit;font-weight:700">Aggiorna</button>';
             document.body.appendChild(b);
           }, 300);
         });

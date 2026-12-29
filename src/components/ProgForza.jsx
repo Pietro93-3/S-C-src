@@ -207,13 +207,12 @@ function Altri({ altri, oggi, onApri, onIndietro }) {
 }
 
 function Livello({ alzate, peso, ctx, onIndietro }) {
-  const { profile, setProfile, pesoAMano } = ctx;
+  const { profile } = ctx;
   const bw = peso || 75, eta = Number(profile?.age) || 25, sesso = profile?.sex || "M";
   const v = Object.fromEntries(alzate.map(a => [a.chiave, a.valore]));
   const tre = alzate.filter(a => ["squat", "bench", "dead"].includes(a.chiave) && a.valore > 0);
   const totale = tre.reduce((t, a) => t + a.valore, 0);
   const equilibrio = equilibrioAlzate({ squat: v.squat, bench: v.bench, dead: v.dead });
-  const scrivi = (k, x) => setProfile(p => ({ ...p, [k]: x > 0 ? x : p[k] }));
   return (
     <PaginaInterna indietro="Forza" nome="Livello ed equilibrio" onIndietro={onIndietro}>
       {!tre.length && <p style={testo}>Servono squat, bench press o deadlift: basta una serie da 1 a 6 ripetizioni.</p>}
@@ -243,14 +242,8 @@ function Livello({ alzate, peso, ctx, onIndietro }) {
           ))}
         </>
       )}
-      <h2 style={{ ...titolo, margin: "28px 0 12px" }}>Il tuo profilo</h2>
-      <div style={{ ...card, padding: 16 }}>
-        <label><span style={lbl}>Nome</span><input type="text" maxLength={30} value={profile?.name || ""} placeholder="Il tuo nome" onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} style={field} /></label>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, marginTop: 12 }}>
-          <label><span style={lbl}>Sesso</span><select value={sesso} onChange={e => setProfile(p => ({ ...p, sex: e.target.value }))} style={field}><option value="M">M</option><option value="F">F</option></select></label>
-          <label><span style={lbl}>Età</span><CampoNumero value={profile?.age || ""} onChange={e => scrivi("age", Math.round(Number(e.target.value)))} style={field} /></label>
-          <label><span style={lbl}>Peso (kg)</span><CampoNumero value={profile?.weight || ""} onChange={e => scrivi("weight", Number(e.target.value))} onBlur={() => pesoAMano(profile?.weight)} style={field} /></label>
-        </div>
+      <div style={{ marginTop: 24, borderTop: `1px solid ${ui.hairline}` }}>
+        <RigaPagina label="I tuoi dati" valore={[sesso === "F" ? "donna" : "uomo", `${eta} anni`].join(", ")} onClick={() => ctx.apriImpostazioni("dati", "dashboard")} ultima />
       </div>
     </PaginaInterna>
   );

@@ -50,6 +50,7 @@ export const IconEsporta   = (p) => <Icon {...p} d={<>
   <path d="M8.5 9.5L12 13l3.5-3.5" />
   <path d="M4.5 16v2.7A1.8 1.8 0 0 0 6.3 20.5h11.4a1.8 1.8 0 0 0 1.8-1.8V16" />
 </>} />;
+export const IconIngranaggio = (p) => <Icon {...p} d={<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></>} />;
 export const IconMoon      = (p) => <Icon {...p} d={<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" />} />;
 export const IconChevron   = (p) => <Icon {...p} d={<path d="M6 9l6 6 6-6" />} />;
 export const IconClose     = (p) => <Icon {...p} d={<path d="M18 6L6 18M6 6l12 12" />} />;

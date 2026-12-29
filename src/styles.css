@@ -112,12 +112,12 @@ button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid #CFEF32;
+  outline: 2px solid var(--accento, #CFEF32);
   outline-offset: 2px;
 }
 /* Input: bordo accento al focus */
 input:focus, select:focus {
-  border-color: #CFEF32 !important;
+  border-color: var(--accento, #CFEF32) !important;
 }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 

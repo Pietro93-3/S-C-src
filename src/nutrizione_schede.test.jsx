@@ -137,7 +137,7 @@ describe('Andamento e Piano', () => {
   });
   it('ogni pagina interna si apre, torna indietro e non mostra commenti o valori rotti', () => {
     apri({ ...storia(), pb_profile: { ...profilo, pesoObiettivo: 75 } });
-    const giro = { Piano: [/^I tuoi dati/, /^Massa grassa/, /^Giorni di allenamento/, /^Fase/, /^Cambia$/], Andamento: [/^Peso nel dettaglio/, /^Calorie, macro/, /^Come calcolo/] };
+    const giro = { Piano: [/^Massa grassa/, /^Giorni di allenamento/, /^Fase/, /^Cambia$/], Andamento: [/^Peso nel dettaglio/, /^Calorie, macro/, /^Come calcolo/] };
     for (const [scheda, pagine] of Object.entries(giro)) {
       premi(new RegExp(`^${scheda}$`));
       for (const p of pagine) {

@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import coloriDelTema from "./strumenti/coloriDelTema.js";
 import { readFileSync } from "node:fs";
 
 // La versione che gira, per confrontarla con quella del service worker
@@ -10,7 +11,7 @@ export default defineConfig({
   // sotto /S-C/, quindi i path assoluti "/assets/..." darebbero 404 (schermata bianca).
   base: "./",
   define: { "import.meta.env.VERSIONE": JSON.stringify(versione) },
-  plugins: [react()],
+  plugins: [react({ babel: { plugins: [coloriDelTema] } })],
   test: {
     // I test .jsx renderizzano componenti e richiedono il DOM (localStorage, document);
     // i test .js girano nell'ambiente node di default. Il pragma @vitest-environment

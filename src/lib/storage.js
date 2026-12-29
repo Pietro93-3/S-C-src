@@ -34,6 +34,15 @@ export function nsKey(key) {
   return ACTIVE_PREFIX ? ACTIVE_PREFIX + "__" + key : key;
 }
 
+// Quanto è pieno, in percento. I browser danno circa 5 milioni di caratteri a ogni sito.
+export function spazioUsato() {
+  try {
+    let n = 0;
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; }
+    return Math.min(100, Math.round(n / (5 * 1024 * 1024) * 100));
+  } catch { return 0; }
+}
+
 // ── localStorage con fallback in-memory ───────────────────────────────────────
 // Usato solo se localStorage non è disponibile (es. modalità privata restrittiva).
 export const MEM_FALLBACK = {};

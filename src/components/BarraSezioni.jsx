@@ -9,7 +9,7 @@
 // si accende e mostra il tempo, da qualunque schermata: si nota solo se serve.
 //
 // PERCHÉ SOLO CINQUE. "Condizionamento" da solo vuole circa 85 px di etichetta;
-// su 375 px divisi per sei ne restano 62. Condizionamento, Protocolli e Backup
+// su 375 px divisi per sei ne restano 62. Condizionamento, Protocolli e Impostazioni
 // stanno dietro "Altro": un tocco in più, ma nessuna etichetta troncata.
 import { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -18,10 +18,10 @@ import { getTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
 import { useRecupero, PannelloRecupero } from "./Recupero.jsx";
 import { tempoTimer, timerInCorso, timerOccupato } from "../lib/etichettaTimer.js";
 import { ui } from "../lib/tokens.js";
-import { IconCalendar, IconAndamento, IconTimer, IconFlame, IconDots, IconPulse, IconScheda, IconEsporta } from "./icons.jsx";
+import { IconCalendar, IconAndamento, IconTimer, IconFlame, IconDots, IconPulse, IconScheda, IconIngranaggio } from "./icons.jsx";
 
 export function BarraSezioni({ menuAltro, setMenuAltro }) {
-  const { view, setView, goToday, selectedDay, setTimerDkey, todayKeyNow, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
+  const { view, setView, goToday, selectedDay, setTimerDkey, todayKeyNow, apriImpostazioni } = useAppContext();
   const sessione = useSyncExternalStore(subscribeTimerSession, getTimerSession);
   const inCorso = timerInCorso(sessione);
 
@@ -61,7 +61,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
   const altre = [
     { id: "conditioning", Icon: IconPulse,   label: "Condizionamento", vai: () => setView("conditioning") },
     { id: "feedback",     Icon: IconScheda,  label: "Protocolli",      vai: () => setView("feedback") },
-    { id: "backup",       Icon: IconEsporta, label: "Backup",          vai: () => { setShowBackup(true); setBackupMsg(null); setRestoreConfirm(null); } },
+    { id: "impostazioni", Icon: IconIngranaggio, label: "Impostazioni", vai: () => apriImpostazioni() },
   ];
   // "Altro" resta acceso finché sei dentro una delle sue destinazioni: senza,
   // da Condizionamento nessuna delle cinque voci sarebbe attiva e la barra

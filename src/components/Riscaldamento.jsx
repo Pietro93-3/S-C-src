@@ -8,7 +8,7 @@ const kgIt = n => String(n).replace(".", ",");
 // Colori e proporzioni dei dischi da gara: si riconoscono prima di leggere
 const DISCO = {
   25: ["#D64541", 32], 20: ["#3B6FD4", 32], 15: ["#E2B33C", 28], 10: ["#3FA65A", 23],
-  5: ["#E9EAEC", 17], 2.5: ["#8B9199", 13], 1.25: ["#8B9199", 10],
+  5: ["#E9EAEC", 17], 2.5: ["#8B9199", 13], 1.25: ["#8B9199", 10], 0.5: ["#8B9199", 8],
 };
 const barra = w => <span style={{ width: w, height: 4, background: "#63686F" }} />;
 

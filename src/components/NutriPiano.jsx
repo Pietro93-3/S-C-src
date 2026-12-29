@@ -6,9 +6,8 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { PaginaInterna, RigaPagina, Segmento, MACRO, card, field, lbl, primario, testo, titolo, virgola } from "./NutriBase.jsx";
 import { NutriGrassoCorporeo } from "./NutriGrassoCorporeo.jsx";
 import { FaseNutrizionale } from "./NutriFasi.jsx";
-import { CardOpzione } from "./NutriPrimitive.jsx";
 import { Interruttore } from "./Recupero.jsx";
-import { LIVELLI_ATTIVITA, OBIETTIVI_PESO, PASTI_DEFAULT, pastiSoliti, kcalDaMacro } from "../lib/nutrizione.js";
+import { OBIETTIVI_PESO, PASTI_DEFAULT, pastiSoliti, kcalDaMacro } from "../lib/nutrizione.js";
 import { direzionePeso } from "../lib/verdettoPeso.js";
 import { DIREZIONE_FASE, faseAttiva, getFase } from "../lib/fasiNutrizionali.js";
 import { fasciaDi } from "../lib/ritmoGrasso.js";
@@ -50,7 +49,7 @@ const arrivo = (kg, kgSett) => {
 };
 
 export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, setG, consigliate, onUsaConsigliate, tdee, auto, fase, mantenimento, consiglio, onApplica, oggiKey, ctx }) {
-  const { profile, setProfile, pesoAMano, bwLog, foodLog } = ctx;
+  const { profile, setProfile, apriImpostazioni, bwLog, foodLog } = ctx;
   const [pagina, setPagina] = useState(null);
   const prof = patch => setProfile(p => ({ ...p, ...patch }));
   const interna = (nome, contenuto) => <PaginaInterna indietro="Piano" nome={nome} onIndietro={() => setPagina(null)}>{contenuto}</PaginaInterna>;
@@ -79,19 +78,6 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
       </>
     ));
   }
-  if (pagina === "dati") return interna("I tuoi dati", (
-    <>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
-        <label><span style={lbl}>Altezza (cm)</span><CampoNumero value={profile?.heightCm || ""} placeholder="175" onChange={e => prof({ heightCm: Number(e.target.value) || 0 })} style={field} /></label>
-        <label><span style={lbl}>Peso (kg)</span><CampoNumero value={profile?.weight || ""} placeholder="75" onChange={e => prof({ weight: Number(e.target.value) || 0 })} onBlur={() => pesoAMano(profile?.weight)} style={field} /></label>
-        <label><span style={lbl}>Età</span><CampoNumero value={profile?.age || ""} placeholder="30" onChange={e => prof({ age: Math.round(Number(e.target.value)) || 0 })} style={field} /></label>
-      </div>
-      <h2 style={{ ...titolo, margin: "26px 0 12px" }}>Quanto ti muovi</h2>
-      {LIVELLI_ATTIVITA.map(l => (
-        <CardOpzione key={l.id} titolo={l.label} descrizione={l.desc} selezionata={(profile?.attivita || "moderato") === l.id} onClick={() => prof({ attivita: l.id })} />
-      ))}
-    </>
-  ));
   if (pagina === "grasso") return interna("Massa grassa", <NutriGrassoCorporeo profile={profile} direzione={direzione} andatura={g.andatura || "standard"} onScegli={pct => prof({ bodyFat: pct })} />);
   if (pagina === "allenamento") return interna("Giorni di allenamento", (
     <>
@@ -178,7 +164,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
       </div>
 
       <div style={{ marginTop: 14 }}>
-        <RigaPagina label="I tuoi dati" valore={dati || "da completare"} onClick={() => setPagina("dati")} />
+        <RigaPagina label="I tuoi dati" valore={dati || "da completare"} onClick={() => apriImpostazioni("dati", "nutrizione")} />
         <RigaPagina label="Massa grassa" valore={fascia?.label || "da scegliere"} onClick={() => setPagina("grasso")} />
         <RigaPagina label="Giorni di allenamento" valore={`+${g.bonusAllenamento || 0} kcal`} onClick={() => setPagina("allenamento")} />
         <RigaPagina label="Pasti e digiuni" valore={soliti.length === PASTI_DEFAULT.length ? "tutti" : `${soliti.length} al giorno`} onClick={() => setPagina("pasti")} />

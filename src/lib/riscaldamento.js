@@ -3,11 +3,9 @@
 // niente nel diario: le serie di avvicinamento non sono lavoro da contare.
 import { serieSvolta } from "./serieSvolta.js";
 import { eZavorrato } from "./carichiRiferimento.js";
+import { attrezzi } from "./attrezzi.js";
 import { EXERCISE_CATEGORIES } from "../data/exercises.jsx";
 
-export const BILANCIERE = 20;
-export const DISCHI = [25, 20, 15, 10, 5, 2.5, 1.25]; // coppie, dal più grande in palestra
-const PASSO = 2.5;
 
 // Le varianti dei fondamentali sono col bilanciere anche se il nome non lo dice
 const VARIANTI = new Set(["Varianti di Squat", "Varianti di Panca Piana", "Varianti di Stacco", "Pesistica"]
@@ -21,18 +19,19 @@ export function colBilanciere(nome) {
 }
 
 // I dischi di UN lato. `resto` = kg che con questi dischi non si riescono a caricare.
-export function dischiPerLato(kg) {
-  let lato = (kg - BILANCIERE) / 2;
+export function dischiPerLato(kg, { barra, dischi: disponibili } = attrezzi()) {
+  let lato = (kg - barra) / 2;
   if (!(lato >= 0)) return null;
   const dischi = [];
-  for (const d of DISCHI) while (lato >= d - 1e-9) { dischi.push(d); lato -= d; }
+  for (const d of disponibili) while (lato >= d - 1e-9) { dischi.push(d); lato -= d; }
   return { dischi, resto: Math.round(lato * 200) / 100 };
 }
 
-const arrotonda = kg => Math.round(kg / PASSO + 1e-9) * PASSO;
+// Al peso più vicino che si può caricare: il salto lo fa il disco più piccolo, mai sotto 2,5 kg
+const arrotonda = (kg, base, passo) => base + Math.round((kg - base) / passo + 1e-9) * passo;
 
-export function serieAvvicinamento(kg, reps, { zavorra = false, daTerra = false } = {}) {
-  const base = zavorra ? 0 : BILANCIERE;
+export function serieAvvicinamento(kg, reps, { zavorra = false, daTerra = false, con = attrezzi() } = {}) {
+  const base = zavorra ? 0 : con.barra, passo = zavorra ? 2.5 : Math.max(2.5, 2 * Math.min(...con.dischi));
   const passi = zavorra
     ? [[0, 5], [0.5, 3], [0.8, 1]]
     // Da terra il bilanciere vuoto è troppo basso: si comincia coi dischi
@@ -41,7 +40,7 @@ export function serieAvvicinamento(kg, reps, { zavorra = false, daTerra = false 
   for (const [pct, r] of passi) {
     // Con tante ripetizioni il carico è lontano dal massimo: la singola non serve
     if (r === 1 && reps >= 8) continue;
-    const peso = pct ? Math.max(base, arrotonda(kg * pct)) : base;
+    const peso = pct ? Math.max(base, arrotonda(kg * pct, base, passo)) : base;
     if (peso > kg - 5 || (out.length && peso - out.at(-1).kg < 5)) continue;
     out.push({ kg: peso, reps: r });
   }
@@ -65,7 +64,7 @@ export function riscaldamento(ex, sess) {
     const kg = Number(s.kg);
     if (!poi.some(p => p.kg === kg)) poi.push({ kg, reps: Number(s.reps) || null, lavoro: true });
   }
-  if (!prima.length && (zavorra || obiettivo <= BILANCIERE)) return null;
+  if (!prima.length && (zavorra || obiettivo <= attrezzi().barra)) return null;
   const conDischi = r => ({ ...r, ...(zavorra ? {} : dischiPerLato(r.kg)) });
   return { zavorra, obiettivo, quante: prima.length, righe: [...prima, ...poi].map(conDischi) };
 }

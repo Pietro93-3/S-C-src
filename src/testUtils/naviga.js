@@ -1,6 +1,6 @@
 // Helper di test per la navigazione. Le sezioni si raggiungono dalla barra fissa
 // in basso (BarraSezioni): Diario, Progressi, Timer e Nutrizione stanno nella
-// barra, Condizionamento, Protocolli e Backup dietro il tasto "Altro".
+// barra, Condizionamento, Protocolli e Impostazioni (col Backup) dietro il tasto "Altro".
 //
 // Prima stavano nel piè di pagina della scheda del giorno, e i test cercavano lì.
 // Le etichette del vecchio drawer restano tradotte negli alias, così i test
@@ -13,7 +13,7 @@ const ALIAS = {
 
 // I WOD benchmark non sono una sezione: si aprono da Condizionamento.
 export const SEZIONI_DIARIO = [
-  'Progressi', 'Nutrizione', 'Protocolli', 'Condizionamento', 'Backup',
+  'Progressi', 'Nutrizione', 'Protocolli', 'Condizionamento', 'Impostazioni',
 ];
 
 const trova = (root, label) =>
@@ -45,7 +45,8 @@ export function bottoneSezione(container, etichetta) {
 }
 
 export function vaiA(container, etichetta) {
-  const btn = bottoneSezione(container, etichetta);
+  if (/^Backup/.test(etichetta)) { vaiA(container, 'Impostazioni'); etichetta = 'Backup'; }
+  const btn = etichetta === 'Backup' ? trova(container, 'Backup›') : bottoneSezione(container, etichetta);
   if (!btn) throw new Error(`Pulsante di sezione "${etichetta}" non trovato`);
   fireEvent.click(btn);
   return btn;

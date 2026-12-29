@@ -172,6 +172,11 @@ src/
   (non subito a mezzanotte: c'è chi si allena). L'evento `storage` prende quello che ha salvato l'altra finestra: una nuova chiave `pb_`
   tenuta nello stato va aggiunta a quell'elenco, o l'altra la cancella.
 - **I totali di una seduta** vengono da `totaliSeduta` / `sessionsToArray`, mai da `sess.kg`: con le serie spuntate di un protocollo resta a zero.
+- **Impostazioni** (`views/ImpostazioniView.jsx`): da un'altra sezione si aprono con `apriImpostazioni(pagina, torna)`. I dati personali si cambiano
+  solo lì (`DatiPersonali.jsx`); bilanciere e dischi stanno in `lib/attrezzi.js`: mai scrivere 20 kg a mano.
+- **Colore dell'app** (`lib/tema.js`, `strumenti/coloriDelTema.js`): nel codice si scrive sempre il lime `#CFEF32` e i soliti grigi scuri; in
+  compilazione ogni testo che li contiene passa da `tinta()`. Si legge all'avvio: cambiare colore ricarica. Un colore che distingue dati e cade
+  nel giallo-verde va messo in `DATI`. In `styles.css` e `index.html` il plugin non arriva: lì `var(--accento)` e `window.__scAccento`.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
   (classe `tocco`), non si conta sul fatto che su Android funzioni.
 - **Test dei massimali** (`lib/testMassimale.js`, `TestMaxView`): in corso sta in `pb_test_max`. Finisce nel diario come serie normali;
@@ -195,6 +200,6 @@ Prima di considerare finito un lavoro: `npm test` verde, `npm run build` pulito,
 — se il cambiamento si vede — una prova nel browser con dati seminati in
 `localStorage`, ricordandosi di ripulirli dopo.
 
-I dati dell'utente si esportano dall'app stessa: menù **Altro → Backup → Esporta**,
+I dati dell'utente si esportano dall'app stessa: menù **Altro → Impostazioni → Backup → Esporta**,
 che scarica un `strength-hypertrophy-backup-<data>.json`. Lo stesso pannello lo
 ricarica con **Ripristina**.
