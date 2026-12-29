@@ -145,6 +145,8 @@ src/
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
 - **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:
   `lib/nomiCircuiti.js` riallinea all'avvio diario e risultati. Il nome di un circuito non dice mai che muscolo allena: vale `ex.gruppo`.
+- **Spinbike**: `mezzo: "cyclette"` nel catalogo = il circuito parte da lì; `spin: true` = va bene anche lì. Il filtro in Condizionamento usa tutti e due e tiene il numero della lista intera.
+- **"Murph" è un marchio**: il WOD ha un nome nostro, l'`id` resta `murph`. Mai scrivere CrossFit nell'app.
 - **Livelli di forza** (`data/strengthStandards.js`): curve calcolate da `strumenti/standardForza.py` su OpenPowerlifting. Solo squat, panca e stacco; uomini e donne a parte.
 - **Crediti** (Impostazioni → Crediti e licenze, `public/licenze.txt`): aggiungendo una libreria, un font o dei dati di altri, metterli lì.
 - **Circuiti CAI a intervalli** (`lib/fasiCatalogo.js`): partono col cronometro a fasi; aggiungendone uno, metterlo lì. `timerDelCircuito(ex)` è l'unico

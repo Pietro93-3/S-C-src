@@ -13,6 +13,10 @@ const sec = s => ({ sec: s }), m = x => ({ m: x }), tocco = { libera: true };
 const fai = nome => forte(tocco, nome);
 const fermo = s => ({ tipo: "fermo", sec: s });
 const RIPOSO_MIN = 60;
+const medio = (s, nome) => ({ tipo: "medio", sec: s, nome });
+// `quanti` blocchi uguali, con una pausa facile in mezzo
+const aBlocchi = (quanti, volte, fasi, pausa, senzaFine = true) => Array.from({ length: quanti * 2 - 1 }, (_, i) =>
+  (i % 2 ? { volte: 1, fasi: [lento(sec(pausa), "Recupero")] } : { volte, fasi, ...(senzaFine ? { senzaFine } : {}) }));
 
 // n: giri di [classica, base, avanzata]. fasi(v): il giro della versione v.
 // prima/dopo: riscaldamento e defaticamento in secondi. senzaFine: l'ultimo recupero
@@ -65,6 +69,21 @@ const CIRCUITI = {
   "cai-35": { n: [3, 2, 4], prima: 600, dopo: 600, senzaFine: true, fasi: () => [forte(m(1600)), lento(sec(150))] },
   "cai-36": { n: [10, 8, 12], prima: 600, dopo: 600, fasi: () => [forte(sec(120)), lento(sec(60))] },
   "cai-39": { n: [8, 5, 10], senzaFine: true, fasi: () => [fai("Sprint"), fai("10 Swing"), lento(tocco, "Ritorno"), fermo(RIPOSO_MIN)] },
+  // ── Spinbike ──
+  "cbi-7": { n: [4, 3, 6], prima: 300, dopo: 240, fasi: () => [medio(180, "Agile, 95 rpm"), medio(180, "Normale, 85 rpm"), medio(180, "Piena, 70 rpm")] },
+  "cbi-8": { n: [5, 3, 8], fasi: () => [lento(sec(540), "Seduto, facile"), medio(60, "In piedi, leggero")] },
+  "cbi-9": { n: [4, 3, 5], fasi: () => [lento(sec(240), "Leggerissimo"), medio(60, "Gambe veloci")] },
+  "cai-40": { prima: 600, dopo: 300, blocchi: v => aBlocchi({ base: 2, avanzata: 4 }[v] || 3, 8, [forte(sec(40)), lento(sec(20))], 240) },
+  "cai-41": { n: [5, 3, 6], prima: 480, dopo: 300, senzaFine: true, fasi: () => [forte(sec(120), "Seduto, duro"), forte(sec(60), "In piedi"), forte(sec(60), "Seduto, resisti"), lento(sec(180))] },
+  "cai-42": { n: [10, 6, 14], prima: 600, dopo: 300, senzaFine: true, fasi: () => [forte(sec(15), "Sprint"), lento(sec(105))] },
+  "cai-43": { prima: 480, dopo: 300, blocchi: v => {
+    const cima = { base: 3, avanzata: 5 }[v] || 4, su = Array.from({ length: cima }, (_, i) => i + 1), scala = [...su, ...su.slice(0, -1).reverse()];
+    return [{ volte: 1, fasi: scala.flatMap((min, i) => [forte(sec(min * 60)), ...(i < scala.length - 1 ? [lento(sec(Math.max(60, min * 30)))] : [])]) }];
+  } },
+  "cai-44": { n: [3, 2, 4], prima: 600, dopo: 300, senzaFine: true, fasi: () => [medio(600, "Sostenuto"), lento(sec(120))] },
+  "cai-45": { prima: 600, dopo: 300, blocchi: v => aBlocchi({ base: 2, avanzata: 4 }[v] || 3, 3, [medio(120, "Sostenuto"), forte(sec(60), "Più forte")], 240, false) },
+  "cai-46": { n: [12, 8, 16], prima: 480, dopo: 300, senzaFine: true, fasi: () => [forte(sec(60)), lento(sec(60))] },
+  "cai-47": { n: [4, 3, 5], prima: 480, dopo: 300, senzaFine: true, fasi: () => [medio(90, "Carico medio"), medio(90, "Un gradino in più"), forte(sec(90), "Ancora uno"), forte(sec(60), "Tutto"), lento(sec(180))] },
 };
 export const GIRI_CIRCUITO_MAX = 30;
 
@@ -72,14 +91,16 @@ export const GIRI_CIRCUITO_MAX = 30;
 export function fasiDelCircuito(condData, { giri, mezzo = "corsa" } = {}) {
   const c = CIRCUITI[condData?.condId], v = condData?.versione || "classica";
   if (!c || c.senza?.includes(v)) return null;
+  const capo = (s, tipo) => (s ? { tipo, sec: s } : null);
+  const cfg = { mezzo, tipo: condData.condId.startsWith("cbi") ? "cbi" : "cai", riscaldamento: capo(c.prima, "riscaldamento"), defaticamento: capo(c.dopo, "defaticamento") };
+  if (c.blocchi) return { mode: "fasi", esercizi: [], giri: null, cfg: { ...cfg, blocchi: c.blocchi(v) } };
   const suoi = v === "base" ? c.n[1] : v === "avanzata" ? c.n[2] : c.n[0];
   if (suoi === null) return null;
   const volte = (!c.fissi && giri > 0 && Math.min(GIRI_CIRCUITO_MAX, Math.floor(giri))) || suoi || c.n[0];
-  const capo = (s, tipo) => (s ? { tipo, sec: s } : null);
   return {
     mode: "fasi", esercizi: [], giri: c.fissi ? null : volte,
     cfg: {
-      mezzo, tipo: "cai", riscaldamento: capo(c.prima, "riscaldamento"), defaticamento: capo(c.dopo, "defaticamento"),
+      ...cfg,
       blocchi: [{ volte, fasi: c.fasi(v), ...(c.senzaFine ? { senzaFine: true } : {}) }, ...(c.coda || [])],
     },
   };

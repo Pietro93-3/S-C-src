@@ -104,7 +104,12 @@ export function ConditioningView() {
     () => setTab(t => scorriScheda(schede, t, +1)),
   );
   const accent = ui.accent;
-  const workouts = inWod ? [] : COND_WORKOUTS.filter(w => w.categoria === tab);
+  const [spin, setSpin] = useState(() => { try { return localStorage.getItem("sc_cond_spin") === "1"; } catch { return false; } });
+  const scegliSpin = v => { setSpin(v); try { localStorage.setItem("sc_cond_spin", v ? "1" : "0"); } catch { /* vale solo per ora */ } };
+  // Il numero resta quello della lista intera: è così che li si ritrova
+  const tutti = inWod ? [] : COND_WORKOUTS.filter(w => w.categoria === tab).map((w, i) => ({ w, i }));
+  const perSpin = tutti.filter(({ w }) => w.mezzo === "cyclette" || w.spin);
+  const workouts = spin && perSpin.length ? perSpin : tutti;
 
   if (forma) return (
     <div style={{ padding: "8px 0 24px" }}>
@@ -161,7 +166,15 @@ export function ConditioningView() {
       {(tab === "cbi" || tab === "cai") && <MieiDelTipo tipo={tab} giorno={targetDay} onForma={setForma} />}
 
       {/* Workout cards */}
-      {workouts.map((w, i) => (
+      {perSpin.length > 0 && (
+        <div role="radiogroup" aria-label="Quali circuiti" style={{ display: "flex", gap: 8, margin: `0 0 ${spaceUi.gap}px` }}>
+          {[[false, "Tutti", tutti.length], [true, "Spinbike", perSpin.length]].map(([v, nome, n]) => (
+            <button key={nome} role="radio" aria-checked={spin === v} onClick={() => scegliSpin(v)}
+              style={{ minHeight: 44, padding: "0 16px", borderRadius: 999, border: "none", background: spin === v ? `${accent}22` : ui.card, color: spin === v ? accent : ui.t2, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{nome} {n}</button>
+          ))}
+        </div>
+      )}
+      {workouts.map(({ w, i }) => (
         <CondCard key={w.id} workout={w} index={i} accent={accent} onAdd={handleAdd} />
       ))}
       </>)}

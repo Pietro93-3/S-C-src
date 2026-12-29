@@ -2,7 +2,7 @@
 // Custom hook che raccoglie tutti gli useState, useRef, useEffect di persistenza
 // e le azioni sui protocolli. Restituisce tutto ciò di cui le view hanno bisogno.
 
-import { sessioniConNomi, risultatiConNomi } from "../lib/nomiCircuiti.js";
+import { sessioniConNomi, risultatiConNomi, wodConNomi } from "../lib/nomiCircuiti.js";
 import { eAfterburner } from "../lib/afterburner.js";
 import { bozzaCardio } from "../lib/cardioCircuito.js";
 import { programma, pulisciPiano, stacca } from "../lib/programmaPasti.js";
@@ -105,7 +105,7 @@ const [lastTimeView, setLastTimeView] = useState(null); // "Ultima volta": { nam
 const [exNote, setExNote] = useState(null);       // commento esercizio: { dkey, ei, text }
 const [copyFrom, setCopyFrom] = useState(null);   // copia esercizi da un altro giorno: { toKey }
 const [conditioningModal, setConditioningModal] = useState(null); // modale conditioning: { wod } oppure null se chiuso
-const [wodLog, setWodLog] = useState(() => loadLS("pb_wod_log", {})); // { "YYYY-MM-DD": [{wodId, nome, tipo, scaling, risultato, ts}] }
+const [wodLog, setWodLog] = useState(() => wodConNomi(loadLS("pb_wod_log", {}))); // { "YYYY-MM-DD": [{wodId, nome, tipo, scaling, risultato, ts}] }
 // Log attività aerobiche/cardio datato: { "YYYY-MM-DD": [{ id, tipo, durataMin, intensita, distanzaKm?, nota?, ts }] }.
 // Stessa forma del wodLog (datato, in lista) così eredita storico, somma nel diario e inclusione nei backup.
 // L'intensità è registrata fin da subito (Z1-Z2 di recupero vs intenso = effetti opposti sulla fatica):

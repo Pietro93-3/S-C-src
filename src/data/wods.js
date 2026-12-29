@@ -1,4 +1,5 @@
-// Fonte di verità per i WOD famosi (Cindy, Fran, Annie, Helen, Karen, Murph).
+// Fonte di verità per i WOD famosi (Cindy, Fran, Annie, Helen, Karen). "Murph" è un marchio: quel circuito qui ha un nome
+// suo, ma l'id resta, perché è la chiave dei risultati.
 // Nessuna dipendenza esterna.
 export const FAMOUS_WODS = [
   {
@@ -32,10 +33,10 @@ export const FAMOUS_WODS = [
     note: "Un solo movimento, 150 ripetizioni: pura gestione del fiato e della tecnica sotto fatica.",
   },
   {
-    id: "murph", nome: "Murph", tipo: "For Time", durataMin: 45,
+    id: "murph", nome: "Miglio, 100-200-300, miglio", tipo: "For Time", durataMin: 45,
     rx: "1 Mile Run, 100 Pull-up, 200 Push-up, 300 Air Squat, 1 Mile Run",
     scaled: "1 Mile Run, 100 Ring Row, 200 Push-up (ginocchia), 300 Air Squat, 1 Mile Run — spezza pull-up/push-up/squat in round tipo 5-10-15 se utile",
-    note: "Hero WOD, il più lungo e impegnativo della lista. Va affrontato solo con una base aerobica e di forza già solida.",
+    note: "Il più lungo della lista. Dividi trazioni, piegamenti e squat in giri piccoli, e affrontalo solo con una buona base di corsa e di forza.",
   },
 ];
 

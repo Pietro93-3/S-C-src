@@ -282,6 +282,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-10",
+    spin: true,   // va bene anche sulla spinbike
     nome: "UN MINUTO E MEZZO FORTE",
     categoria: "cai",
     schema: [
@@ -297,6 +298,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-11",
+    spin: true,   // va bene anche sulla spinbike
     nome: "DUE MINUTI FORTE",
     categoria: "cai",
     schema: [
@@ -1391,6 +1393,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-30",
+    spin: true,   // va bene anche sulla spinbike
     nome: "BIKE VO₂",
     categoria: "cai",
     schema: [
@@ -1798,7 +1801,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-28",
-    nome: "MURPH A METÀ",
+    nome: "800, 50-100-150, 800",
     categoria: "wc",
     schema: [
       "Per tempo",
@@ -2274,6 +2277,268 @@ export const COND_WORKOUTS = [
     ],
     base: null,
     avanzata: null,
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════════
+  // SPINBIKE — scritti per S&C, dicembre 2026. `mezzo`: con cosa si fanno
+  // ══════════════════════════════════════════════════════════════════════════════
+  {
+    id: "cbi-7",
+    nome: "SPIN CADENZE",
+    categoria: "cbi",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 5 min",
+      "Agile 3 min @ 95 rpm",
+      "Normale 3 min @ 85 rpm",
+      "Piena 3 min @ 70 rpm, un po' più di resistenza",
+      "Ripetere × 4 giri",
+      "Defaticamento: 4 min",
+    ],
+    corpo: [
+      "Tre modi di pedalare a parità di sforzo: gambe veloci e leggere, ritmo naturale, pedalata lenta e rotonda. Il cuore resta tranquillo, a cambiare sono le gambe.",
+      "Se nella parte agile rimbalzi sulla sella aggiungi un filo di resistenza. Se in quella piena ti manca il fiato, toglila.",
+    ],
+    base: "3 giri, poco più di mezz'ora.",
+    avanzata: "6 giri, circa un'ora.",
+  },
+  {
+    id: "cbi-8",
+    nome: "SPIN LUNGA E FACILE",
+    categoria: "cbi",
+    mezzo: "cyclette",
+    schema: [
+      "Seduto 9 min, ritmo da chiacchierata",
+      "In piedi 1 min, resistenza leggera",
+      "Ripetere × 5 giri",
+    ],
+    corpo: [
+      "Cinquanta minuti comodi, buoni anche davanti a una serie. Ogni dieci minuti ti alzi sui pedali per uno: serve alla schiena e alla sella, non al cuore.",
+      "Se quando ti alzi il battito schizza, rallenta la pedalata.",
+    ],
+    base: "3 giri, mezz'ora.",
+    avanzata: "8 giri, un'ora e venti.",
+  },
+  {
+    id: "cbi-9",
+    nome: "SPIN DI RECUPERO",
+    categoria: "cbi",
+    mezzo: "cyclette",
+    schema: [
+      "Quasi senza resistenza 4 min",
+      "Gambe veloci 1 min @ 100 rpm, sempre leggero",
+      "Ripetere × 4 giri",
+    ],
+    corpo: [
+      "Per il giorno dopo le gambe pesanti. Venti minuti che devono lasciarti meglio di come hai iniziato: se senti fatica stai esagerando.",
+    ],
+    base: "3 giri, un quarto d'ora.",
+    avanzata: "5 giri, venticinque minuti.",
+  },
+  {
+    id: "cai-40",
+    nome: "SPIN 40/20",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 10 min",
+      "8× (40 sec forte + 20 sec facile)",
+      "Recupero: 4 min facili tra i blocchi",
+      "Ripetere × 3 blocchi",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "Venti secondi non bastano a recuperare, e il cuore resta alto per tutto il blocco. Scegli la resistenza del primo 40 pensando all'ottavo.",
+      "Nei 20 secondi facili non fermare le gambe: togli resistenza e continua a girare.",
+    ],
+    base: "2 blocchi.",
+    avanzata: "4 blocchi.",
+  },
+  {
+    id: "cai-41",
+    nome: "SPIN SALITE",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 8 min",
+      "Seduto 2 min @ 65 rpm, resistenza dura",
+      "In piedi 1 min, stessa resistenza",
+      "Seduto 1 min, resisti",
+      "Recupero: 3 min facili",
+      "Ripetere × 5 salite",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "Una salita vera, divisa in tre pezzi. La resistenza la metti all'inizio e non la tocchi più: cambi solo posizione.",
+      "In piedi tieni il bacino sopra i pedali e le mani leggere sul manubrio. L'ultimo minuto seduto è quello che conta.",
+    ],
+    base: "3 salite.",
+    avanzata: "6 salite.",
+  },
+  {
+    id: "cai-42",
+    nome: "SPIN SPRINT",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 10 min",
+      "Sprint 15 sec, tutto quello che hai",
+      "Recupero: 1 min 45 sec facili",
+      "Ripetere × 10 sprint",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "Pochi secondi al massimo e un recupero lungo, per ripartire davvero freschi. Se gli ultimi sprint sono molto più lenti dei primi, fermati lì.",
+      "Metti la resistenza prima di partire: con il volano che gira a vuoto non si spinge e si rischiano le ginocchia. Resta seduto, almeno per i primi secondi.",
+    ],
+    base: "6 sprint.",
+    avanzata: "14 sprint.",
+  },
+  {
+    id: "cai-43",
+    nome: "SPIN PIRAMIDE",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 8 min",
+      "Forte 1', 2', 3', 4', 3', 2', 1'",
+      "Recupero: metà del tempo appena fatto, almeno 1 min",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "I tratti si allungano fino a quattro minuti e poi si accorciano. In salita tieni un ritmo un po' sotto a quello che vorresti, in discesa accelera a ogni gradino.",
+    ],
+    base: "Si sale solo fino a 3 minuti.",
+    avanzata: "Si sale fino a 5 minuti.",
+  },
+  {
+    id: "cai-44",
+    nome: "SPIN SOGLIA",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 10 min",
+      "Sostenuto 10 min @ 85–90 rpm",
+      "Recupero: 2 min facili",
+      "Ripetere × 3 blocchi",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "Il ritmo più duro che riesci a tenere senza scoppiare: respiro profondo e regolare, poche parole alla volta. È il lavoro che alza di più il passo delle uscite lunghe.",
+      "Parti prudente: i primi tre minuti devono sembrarti quasi facili.",
+    ],
+    base: "2 blocchi.",
+    avanzata: "4 blocchi.",
+  },
+  {
+    id: "cai-45",
+    nome: "SPIN SOPRA E SOTTO",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 10 min",
+      "3× (2 min sostenuti + 1 min più forte)",
+      "Recupero: 4 min facili tra i blocchi",
+      "Ripetere × 3 blocchi",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "Nove minuti senza mai riposare: due appena sotto al limite, uno appena sopra, tre volte di fila. Impari a smaltire la fatica mentre continui a pedalare.",
+      "Per il minuto forte alza la cadenza o un pelo la resistenza, non tutte e due.",
+    ],
+    base: "2 blocchi.",
+    avanzata: "4 blocchi.",
+  },
+  {
+    id: "cai-46",
+    nome: "SPIN MINUTO E MINUTO",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 8 min",
+      "Forte 1 min",
+      "Recupero: 1 min facile",
+      "Ripetere × 12 giri",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "Il più semplice da ricordare: un minuto sì e uno no. Va bene quando hai poco tempo o poca voglia di pensare. Cerca di chiudere il dodicesimo come il secondo.",
+    ],
+    base: "8 giri.",
+    avanzata: "16 giri.",
+  },
+  {
+    id: "cai-47",
+    nome: "SPIN A GRADINI",
+    categoria: "cai",
+    mezzo: "cyclette",
+    schema: [
+      "Riscaldamento: 8 min",
+      "Carico medio 90 sec",
+      "Un gradino in più 90 sec",
+      "Ancora uno 90 sec",
+      "Tutto quello che resta 60 sec",
+      "Recupero: 3 min facili",
+      "Ripetere × 4 giri",
+      "Defaticamento: 5 min",
+    ],
+    corpo: [
+      "La cadenza resta la stessa, a salire è la resistenza: un gradino ogni novanta secondi e un ultimo minuto senza risparmiarsi. Segnati i gradini usati: la volta dopo si parte da lì.",
+    ],
+    base: "3 giri.",
+    avanzata: "5 giri.",
+  },
+  {
+    id: "wc-49",
+    nome: "SPIN E CORPO LIBERO",
+    categoria: "wc",
+    mezzo: "cyclette",
+    schema: [
+      "AMRAP 24 min",
+      "3 min spinbike, ritmo sostenuto",
+      "15 piegamenti",
+      "20 squat",
+      "10 burpees",
+    ],
+    corpo: [
+      "Scendi e risali dalla bici per ventiquattro minuti. Il pezzo in sella non è una pausa, ma ti lascia respirare quanto basta per fare bene il resto. Conta i giri completi.",
+    ],
+    base: "18 minuti, con 10 piegamenti, 15 squat e 5 burpees.",
+    avanzata: "30 minuti.",
+  },
+  {
+    id: "wc-50",
+    nome: "SPIN E KETTLEBELL",
+    categoria: "wc",
+    mezzo: "cyclette",
+    schema: [
+      "EMOM 24 minuti",
+      "Min 1: 15 KB Swing · Min 2: 40\" spinbike forte · Min 3: 10 Goblet Squat · Min 4: 40\" spinbike forte",
+      "Ripetere la sequenza × 6",
+    ],
+    corpo: [
+      "Un minuto per uno, con la bici in mezzo ai kettlebell. Tieni il peso accanto alla spinbike: i venti secondi che avanzano servono a salire e scendere.",
+    ],
+    base: "16 minuti, 4 sequenze.",
+    avanzata: "32 minuti, 8 sequenze.",
+  },
+  {
+    id: "wc-51",
+    nome: "SPIN E CORE",
+    categoria: "wc",
+    mezzo: "cyclette",
+    schema: [
+      "AMRAP 20 min",
+      "4 min spinbike, facile",
+      "15 V-up",
+      "30\" plank",
+      "20 mountain climber per lato",
+    ],
+    corpo: [
+      "La bici tiene il battito medio e il core fa il lavoro vero. Va bene a fine settimana o quando le gambe hanno già dato: pedala facile e cura le posizioni.",
+    ],
+    base: "15 minuti.",
+    avanzata: "30 minuti.",
   },
 ];
 

@@ -166,31 +166,20 @@ function ValueRow({ label, display, onTap, colore, piccolo }) {
   );
 }
 
-// ── Quadrante circolare: corona di tacche + arco di avanzamento ───────────────
-// L'arco parte da ore 12 e cresce in senso orario. Le tacche restano fisse:
-// danno la lettura "a colpo d'occhio" di quanto manca senza leggere i numeri.
-const DIAL_TICKS = 60;
+// ── Quadrante circolare ───────────────────────────────────────────────────────
+// Un anello pieno, scuro, che si colora da ore 12 in senso orario.
 // Largo quanto la scheda: col telefono a terra deve leggersi da due metri.
 const LATO = "min(100vw - 68px, 340px)";
 const cifre = testo => `calc(${LATO} * ${testo.length <= 2 ? 0.42 : testo.length <= 4 ? 0.38 : testo.length === 5 ? 0.325 : 0.26})`;
 function Dial({ frac, colore, children }) {
-  const R_ARC = 95, R_IN = 82, R_OUT = 87;
+  const R_ARC = 92;
   const C = 2 * Math.PI * R_ARC;
   const f = Math.max(0, Math.min(1, frac ?? 0));
   return (
     <div style={{ position: "relative", width: LATO, height: LATO, margin: "0 auto" }}>
       <svg viewBox="0 0 200 200" style={{ width: "100%", height: "100%", display: "block" }}>
-        {Array.from({ length: DIAL_TICKS }, (_, i) => {
-          const rad = ((i * (360 / DIAL_TICKS)) - 90) * Math.PI / 180;
-          const c = Math.cos(rad), s = Math.sin(rad);
-          return (
-            <line key={i}
-              x1={100 + c * R_IN} y1={100 + s * R_IN}
-              x2={100 + c * R_OUT} y2={100 + s * R_OUT}
-              stroke="#3A3A40" strokeWidth="1.6" strokeLinecap="round" />
-          );
-        })}
-        <circle cx="100" cy="100" r={R_ARC} fill="none" stroke={colore} strokeWidth="7"
+        <circle cx="100" cy="100" r={R_ARC} fill="none" stroke="#1D1F24" strokeWidth="14" />
+        <circle cx="100" cy="100" r={R_ARC} fill="none" stroke={colore} strokeWidth="14"
           strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - f)}
           transform="rotate(-90 100 100)"
           style={{ transition: "stroke-dashoffset 200ms linear" }} />
@@ -898,21 +887,19 @@ export function TimerView() {
     setView("calendar");
   };
 
-  // Frase descrittiva
+  // In una riga, cosa sta per succedere
+  const perSet = (n, riposo) => (n > 1 ? `, ${n} volte con ${fmtParla(riposo)} di pausa` : "");
+  const ogni = s => (s === 60 ? "ogni minuto" : `ogni ${fmtParla(s)}`);
   const frase =
     mode === "amrap"    ? ((cfg.amrapExtra || []).length > 0
-      ? `Il maggior numero possibile di round in ${fmtParla(cfg.amrapMin * 60)}, poi ${(cfg.amrapExtra || []).map(b => `${fmtParla(b.rest)} di riposo e ${fmtParla(b.min * 60)}`).join(", ")}`
-      : `Più round possibili in ${fmtParla(cfg.amrapMin * 60)}`) :
+      ? `${fmtParla(cfg.amrapMin * 60)}, ${(cfg.amrapExtra || []).map(b => `pausa di ${fmtParla(b.rest)}, altri ${fmtParla(b.min * 60)}`).join(", ")}`
+      : `${fmtParla(cfg.amrapMin * 60)}: quanti giri fai?`) :
     mode === "fortime"  ? (cfg.capMin > 0
-      ? `Il più veloce possibile — time cap ${fmtParla(cfg.capMin * 60)}${cfg.ftSets > 1 ? `, ${cfg.ftSets} set con ${fmtParla(cfg.ftSetRest)} di riposo` : ""}`
-      : "Il più veloce possibile, senza time cap") :
-    mode === "emom"     ? (cfg.emomSets > 1
-      ? `Ogni ${fmtParla(cfg.emomIntSec)} per ${fmtParla(cfg.emomRounds * cfg.emomIntSec)}, ${cfg.emomSets} set con ${fmtParla(cfg.emomSetRest)} di riposo`
-      : `Ogni ${fmtParla(cfg.emomIntSec)} per ${fmtParla(cfg.emomRounds * cfg.emomIntSec)}`) :
-    mode === "tabata"   ? (cfg.tabSets > 1
-      ? `${cfg.tabRounds} round × ${cfg.tabWorkSec}"/${cfg.tabRestSec}", ${cfg.tabSets} set con ${fmtParla(cfg.tabSetRest)} di riposo`
-      : `${cfg.tabWorkSec}" lavoro, ${cfg.tabRestSec}" riposo, per ${cfg.tabRounds} round`) :
-    /* deathby */         `Inizia con ${cfg.dbStartRep} rep${cfg.dbStartRep !== 1 ? "s" : ""}, +1 ogni ${fmtParla(cfg.dbIntSec)} — finché ce la fai`;
+      ? `Hai ${fmtParla(cfg.capMin * 60)} per finire${perSet(cfg.ftSets, cfg.ftSetRest)}`
+      : "Parti, finisci, segna il tempo") :
+    mode === "emom"     ? `${cfg.emomRounds} partenze, una ${ogni(cfg.emomIntSec)}${perSet(cfg.emomSets, cfg.emomSetRest)}` :
+    mode === "tabata"   ? `${cfg.tabWorkSec}" di lavoro e ${cfg.tabRestSec}" di pausa, ${cfg.tabRounds} volte${cfg.tabSets > 1 ? `. Tutto per ${cfg.tabSets}, con ${fmtParla(cfg.tabSetRest)} in mezzo` : ""}` :
+    /* deathby */         `Una ripetizione in più ${ogni(cfg.dbIntSec)}, finché ce la fai`;
 
   // Definizione dei picker per il campo attivo
   const pickers = {
@@ -1001,7 +988,7 @@ export function TimerView() {
                 ))}
                 <button onClick={() => up({ amrapExtra: [...(cfg.amrapExtra || []), { rest: 120, min: cfg.amrapMin }] })}
                   style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-                  <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi un altro AMRAP
+                  <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Una pausa e un altro blocco
                 </button>
                 {(cfg.amrapExtra || []).length > 0 && (
                   <div style={{ textAlign: "center", fontSize: 13, color: ui.t3, marginTop: 8 }}>
@@ -1026,7 +1013,7 @@ export function TimerView() {
                 ) : (
                   <button onClick={() => up({ ftSets: 2 })}
                     style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi set (opzionale)
+                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Ripeti tutto più volte
                   </button>
                 ))}
                 {/* Segnale a intervalli: un bip ogni N per scandire il ritmo */}
@@ -1034,14 +1021,14 @@ export function TimerView() {
                   <div style={{ marginTop: 10 }}>
                     <button onClick={() => up({ ftSignal: false })}
                       style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", padding: "8px", background: "transparent", border: "none", color: def.colore, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-                      <span style={{ fontSize: 15, lineHeight: 1 }}>✓</span> Segnale a intervalli (opzionale)
+                      <span style={{ fontSize: 15, lineHeight: 1 }}>✓</span> Un segnale ogni tot
                     </button>
                     <ValueRow label="Ogni" display={fmtParla(cfg.ftSignalSec)} onTap={() => setPicker("ftSignal")} colore={def.colore} piccolo />
                   </div>
                 ) : (
                   <button onClick={() => up({ ftSignal: true })}
                     style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Segnale a intervalli (opzionale)
+                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Un segnale ogni tot
                   </button>
                 )}
                 {cfg.capMin > 0 && cfg.ftSets > 1 && (
@@ -1069,7 +1056,7 @@ export function TimerView() {
                 ) : (
                   <button onClick={() => up({ emomSets: 2 })}
                     style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi set (opzionale)
+                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Ripeti tutto più volte
                   </button>
                 )}
                 {cfg.emomSets > 1 && (
@@ -1097,7 +1084,7 @@ export function TimerView() {
                 ) : (
                   <button onClick={() => up({ tabSets: 2 })}
                     style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, padding: "10px", background: "transparent", border: "1px dashed rgba(255,255,255,0.15)", borderRadius: 14, color: ui.t2, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Aggiungi set (opzionale)
+                    <span style={{ fontSize: 17, lineHeight: 1 }}>+</span> Ripeti tutto più volte
                   </button>
                 )}
                 <div style={{ textAlign: "center", fontSize: 13, color: ui.t3, marginTop: 8 }}>
@@ -1111,7 +1098,7 @@ export function TimerView() {
               <>
                 <ValueRow label="Ogni" display={fmtSec(cfg.dbIntSec)} onTap={() => setPicker("dbInt")} colore={def.colore} />
                 <ValueRow label="Inizia da" display={`${cfg.dbStartRep} rep`} onTap={() => setPicker("dbStart")} colore={def.colore} />
-                <div style={{ textAlign: "center", fontSize: 13, color: ui.t3, marginTop: 2 }}>+1 rep ogni intervallo · vai finché ce la fai</div>
+                <div style={{ textAlign: "center", fontSize: 13, color: ui.t3, marginTop: 2 }}>Si comincia piano: il difficile arriva dopo</div>
               </>
             )}
           </div>
@@ -1119,7 +1106,7 @@ export function TimerView() {
           {/* Esercizi del round — opzionali, entrano nel diario col risultato */}
           <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 12 }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em", marginBottom: 10 }}>
-              Esercizi {mode === "emom" ? "" : "del round "}— opzionale
+              {mode === "emom" ? "Cosa fai, se vuoi scriverlo" : "Cosa fai in ogni giro, se vuoi scriverlo"}
             </div>
             {mode === "emom"
               ? <EditorMinuti minuti={minutiEdit} cfg={cfg} onChange={m => up(daMinuti(m))} />

@@ -230,7 +230,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
   // Timer già impostato sul formato del circuito: AMRAP, EMOM, Tabata, death by
   // o cronometro vengono dedotti dal testo del lavoro, così partire è un tocco
   // invece di riconfigurare la modalità a mano ogni volta.
-  const timerDi = (ex) => timerDelCircuito(ex, ex.condData?.categoria === "cai" ? bozzaCardio(ex, sessions).tipo : undefined);
+  const timerDi = (ex) => timerDelCircuito(ex, ex.condData && !ex.condData.mio ? bozzaCardio(ex, sessions).tipo : undefined);
   const apriTimerCond = (ex) => {
     const conf = timerDi(ex);
     // Identità e SCHEDA del circuito. L'identità serve allo storico ('oggi

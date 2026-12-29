@@ -4,6 +4,7 @@
 // fatto davvero: { tipo, sec, km, intensita, nota, ts }. Le voci più vecchie hanno
 // solo { km, sec } ed erano tutte corse.
 import { BOZZA_CARDIO } from "../data/cardio.js";
+import { COND_WORKOUTS } from "../data/conditioning.js";
 import { totaleFasi, soloTempo, kmPrevisti } from "./fasi.js";
 
 // Finisher e Power restano fuori: sono addominali e potenza, non lavoro aerobico.
@@ -15,7 +16,8 @@ export const tipoCardio = rd => rd?.tipo || "corsa";
 // Col mezzo già giusto: quello dell'ultima volta con lo stesso circuito,
 // altrimenti l'ultimo usato in un circuito qualsiasi della stessa famiglia.
 function ultimoMezzo(ex, sessions) {
-  let famiglia = null;
+  // Un circuito scritto per la spinbike parte da lì, anche se il resto si fa di corsa
+  let famiglia = COND_WORKOUTS.find(w => w.id === ex.condData?.condId)?.mezzo || null;
   for (const data of Object.keys(sessions).sort().reverse()) {
     for (const e of sessions[data]?.sessione || []) {
       if (!e.runData?.sec) continue;

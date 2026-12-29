@@ -163,6 +163,9 @@ const CBI = [
   { id: "cbi-2", nome: "Trail run", sotto: "corsa su colline e sterrato", tipo: "corsa" },
   { id: "cbi-5", nome: "Loaded carry", sotto: "camminata con kettlebell o manubri", tipo: "camminata" },
   { id: "cbi-6", nome: "Ruck", sotto: "camminata con zaino o giubbotto zavorrato", tipo: "camminata", cerca: "weight vest hike" },
+  { id: "cbi-7", nome: "Spin cadenze", sotto: "spinbike, tre ritmi di pedalata, 45 min", tipo: "cyclette", cerca: "bike cyclette" },
+  { id: "cbi-8", nome: "Spin lunga e facile", sotto: "spinbike in Zona 2, 50 min", tipo: "cyclette", cerca: "bike cyclette" },
+  { id: "cbi-9", nome: "Spin di recupero", sotto: "spinbike leggerissima, 20 min", tipo: "cyclette", cerca: "bike cyclette" },
 ].map(c => ({ ...c, workout: COND_WORKOUTS.find(w => w.id === c.id) }));
 
 function RigaCbi({ cbi, onScegli }) {
