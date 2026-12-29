@@ -4,12 +4,12 @@
 // conta davvero, quella mandata altrove, e quando è il caso di ricordarla.
 import { buildBackup, copiaFallita } from "./storage.js";
 import { giorniTra, oggiChiave, giorniPrima, chiaveData } from "./dateKeys.js";
+import { promemoria } from "./preferenze.js";
 import { sedutaFatta } from "./progressoProtocollo.js";
 
 // Senza il prefisso pb_: riguarda questo telefono, non deve finire nei backup né
 // essere riportata indietro (o cancellata) da un ripristino.
 const CHIAVE = "sc_copia_fuori";
-export const OGNI_GIORNI = 14;
 const RIMANDA_GIORNI = 7;
 const PRIMA_VOLTA = 5; // sedute svolte prima di dire qualcosa a chi ha appena iniziato
 
@@ -31,7 +31,7 @@ export function copiaDaFare(sessions = {}, oggi = oggiChiave(), { data, rimandat
   if (rimandata && oggi < rimandata) return null;
   if (data) {
     const giorni = giorniTra(data, oggi);
-    return giorni >= (fallita ? RIMANDA_GIORNI : OGNI_GIORNI) ? giorni : null;
+    return giorni >= (fallita ? RIMANDA_GIORNI : promemoria()) ? giorni : null;
   }
   let fatte = 0;
   for (const k of Object.keys(sessions)) if (k <= oggi && sedutaFatta(sessions[k]) && ++fatte >= PRIMA_VOLTA) return Infinity;

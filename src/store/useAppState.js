@@ -4,6 +4,7 @@
 
 import { programma, pulisciPiano, stacca } from "../lib/programmaPasti.js";
 import { proteggiDati } from "../lib/salvataggio.js";
+import { copiaDelGiorno } from "../lib/cartella.js";
 import { useState, useEffect, useRef } from "react";
 import {
   loadLS, saveLS, setActivePrefix, rawGet, rawSet, nsKey,
@@ -145,6 +146,12 @@ useEffect(() => {
 }, [showBackup, safetyBackupPrompt, restoreConfirm]);
 
 useEffect(() => { proteggiDati(); }, []);
+
+// La copia nella cartella del telefono, se se n'è scelta una. Dopo quella interna.
+useEffect(() => {
+  const t = setTimeout(() => { copiaDelGiorno(); }, 4000);
+  return () => clearTimeout(t);
+}, [giornoAperto]);
 
 // Backup automatico giornaliero: una volta al giorno, poco dopo la prima apertura.
 useEffect(() => {

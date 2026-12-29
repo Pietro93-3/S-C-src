@@ -6,9 +6,10 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { PaginaInterna, RigaPagina, card, testo, titolo } from "../components/NutriBase.jsx";
 import { DatiPersonali } from "../components/DatiPersonali.jsx";
 import { SuonoTimer } from "../components/SuonoTimer.jsx";
+import { CartellaCopie } from "../components/CartellaCopie.jsx";
 import { InterruttoreRecupero } from "../components/Recupero.jsx";
 import { attrezzi, cambiaAttrezzi, BARRE, TUTTI_I_DISCHI } from "../lib/attrezzi.js";
-import { serieNuove, scegliSerieNuove, linguaNomi, scegliLinguaNomi, testo as testoScelto, scegliTesto } from "../lib/preferenze.js";
+import { serieNuove, scegliSerieNuove, linguaNomi, scegliLinguaNomi, promemoria, scegliPromemoria, testo as testoScelto, scegliTesto } from "../lib/preferenze.js";
 import { TEMI, temaAttivo, scegliTema, ricaricaSu } from "../lib/tema.js";
 import { spazioUsato, spazioPerTipo } from "../lib/storage.js";
 import { ui, TAP_MIN } from "../lib/tokens.js";
@@ -74,7 +75,19 @@ function Allenamento() {
   );
 }
 
-const PAGINE = { aspetto: "Aspetto", dati: "I tuoi dati", allenamento: "Allenamento", timer: "Timer e suoni" };
+function Copie({ onTutti }) {
+  const [ogni, setOgni] = useState(promemoria);
+  return (
+    <>
+      <div style={{ borderBottom: `1px solid ${ui.hairline}` }}><RigaPagina label="Backup e ripristino" onClick={onTutti} ultima /></div>
+      <Scelta nome="Promemoria" sotto="Ogni quanto ricordarti di mandare una copia fuori dal telefono." valore={ogni} voci={[[7, "7 giorni"], [14, "14 giorni"]]} onScegli={v => { scegliPromemoria(v); setOgni(v); }} />
+      <CartellaCopie />
+      <p style={{ ...testo, marginTop: 14 }}>La cartella ti salva se cancelli i dati di Chrome, non se perdi il telefono. Per quello serve la copia fuori: Drive, email o WhatsApp.</p>
+    </>
+  );
+}
+
+const PAGINE = { aspetto: "Aspetto", dati: "I tuoi dati", allenamento: "Allenamento", timer: "Timer e suoni", copie: "Backup" };
 
 export function ImpostazioniView() {
   const { imposta, apriImpostazioni, chiudiImpostazioni, profile, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
@@ -84,6 +97,7 @@ export function ImpostazioniView() {
       {pagina === "aspetto" && <Aspetto />}
       {pagina === "dati" && <DatiPersonali />}
       {pagina === "allenamento" && <Allenamento />}
+      {pagina === "copie" && <Copie onTutti={() => { setShowBackup(true); setBackupMsg(null); setRestoreConfirm(null); }} />}
       {pagina === "timer" && <><SuonoTimer /><InterruttoreRecupero /></>}
     </PaginaInterna>
   );
@@ -96,7 +110,7 @@ export function ImpostazioniView() {
       <RigaPagina label={PAGINE.dati} valore={dati || "da completare"} onClick={() => apriImpostazioni("dati")} />
       <RigaPagina label={PAGINE.allenamento} valore="serie, nomi, dischi" onClick={() => apriImpostazioni("allenamento")} />
       <RigaPagina label={PAGINE.timer} onClick={() => apriImpostazioni("timer")} />
-      <RigaPagina label="Backup" onClick={() => { setShowBackup(true); setBackupMsg(null); setRestoreConfirm(null); }} ultima />
+      <RigaPagina label={PAGINE.copie} valore={`ogni ${promemoria()} giorni`} onClick={() => apriImpostazioni("copie")} ultima />
 
       <div style={{ ...card, padding: 16, marginTop: 24, minHeight: TAP_MIN }}>
         <div style={{ display: "flex", alignItems: "baseline", fontSize: 15, color: ui.t1 }}><span style={{ flex: 1 }}>Spazio usato</span><b>{usato < 1 ? "meno dell'1" : usato}%</b></div>

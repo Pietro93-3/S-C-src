@@ -45,8 +45,11 @@ export function bottoneSezione(container, etichetta) {
 }
 
 export function vaiA(container, etichetta) {
-  if (/^Backup/.test(etichetta)) { vaiA(container, 'Impostazioni'); etichetta = 'Backup'; }
-  const btn = etichetta === 'Backup' ? trova(container, 'Backup›') : bottoneSezione(container, etichetta);
+  if (/^Backup/.test(etichetta)) {
+    vaiA(container, 'Impostazioni'); etichetta = 'Backup';
+    fireEvent.click([...container.querySelectorAll('button')].find(b => /^Backup/.test(b.textContent)));
+  }
+  const btn = etichetta === 'Backup' ? trova(container, 'Backup e ripristino›') : bottoneSezione(container, etichetta);
   if (!btn) throw new Error(`Pulsante di sezione "${etichetta}" non trovato`);
   fireEvent.click(btn);
   return btn;

@@ -5,6 +5,7 @@ import coloriDelTema from '../strumenti/coloriDelTema.js';
 import App from './App.jsx';
 import { vaiA } from './testUtils/naviga.js';
 import { TEMI, traduci, haColoriDelTema, scegliTema } from './lib/tema.js';
+import { promemoria } from './lib/preferenze.js';
 import { attrezzi, cambiaAttrezzi } from './lib/attrezzi.js';
 import { dischiPerLato, serieAvvicinamento } from './lib/riscaldamento.js';
 
@@ -71,7 +72,9 @@ describe('La schermata', () => {
     fireEvent.click(bottone('‹ Impostazioni')); expect(bottone(/^Allenamento/)).toBeTruthy(); expect(attrezzi().barra).toBe(15);
     fireEvent.click(bottone(/^Timer e suoni/)); screen.getByText('Durata di base');
     fireEvent.popState(window); bottone(/^Timer e suoni/);
-    fireEvent.click(bottone(/^Backup/)); screen.getByText('Backup e ripristino');
+    fireEvent.click(bottone(/^Backup/)); fireEvent.click(screen.getByRole('radio', { name: '14 giorni' })); expect(promemoria()).toBe(14);
+    screen.getByText(/Con questo browser non si può/);
+    fireEvent.click(bottone(/^Backup e ripristino/)); screen.getByText('Salva fuori dal telefono');
   });
   it('i dati si aprono da Nutrizione e si torna lì', () => {
     localStorage.setItem('pb_nutri_tab', 'piano');

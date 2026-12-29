@@ -44,6 +44,7 @@ describe('Copie compresse', () => {
     expect(JSON.parse(await leggiCopia(e)).app).toBe('powerbuilding-ai');
   });
   it('se non ci sta lo dice, e lo ricorda prima; quando riesce smette', async () => {
+    localStorage.setItem('pb_promemoria', '14');
     const vero = Storage.prototype.setItem;
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) { if (k === 'pb_internal_backups') throw new Error('pieno'); return vero.call(this, k, v); });
     expect((await createInternalBackup()).saveFailed).toBe(true);

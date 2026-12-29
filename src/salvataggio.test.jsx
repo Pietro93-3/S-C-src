@@ -15,7 +15,12 @@ describe('Quando ricordare la copia', () => {
     expect(copiaDaFare(sedute(4), OGGI, {})).toBeNull();
     expect(copiaDaFare(sedute(5), OGGI, {})).toBe(Infinity);
   });
+  it('dopo una settimana, o due se scelto nelle impostazioni', () => {
+    expect(copiaDaFare({}, OGGI, { data: giorniPrima(OGGI, 6) })).toBeNull();
+    expect(copiaDaFare({}, OGGI, { data: giorniPrima(OGGI, 7) })).toBe(7);
+  });
   it('dopo due settimane, e tace una settimana se rimandato', () => {
+    localStorage.setItem('pb_promemoria', '14');
     expect(copiaDaFare({}, OGGI, { data: giorniPrima(OGGI, 13) })).toBeNull();
     expect(copiaDaFare({}, OGGI, { data: giorniPrima(OGGI, 14) })).toBe(14);
     segnaCopia(giorniPrima(OGGI, 20)); rimandaCopia(OGGI);
