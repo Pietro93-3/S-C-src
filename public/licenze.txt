@@ -170,3 +170,8 @@ SOFTWARE.
 
 Open Food Facts, https://world.openfoodfacts.org
 Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+
+==== Livelli di forza ====
+
+This page uses data from the OpenPowerlifting project, https://www.openpowerlifting.org.
+You may download a copy of the data at https://data.openpowerlifting.org.

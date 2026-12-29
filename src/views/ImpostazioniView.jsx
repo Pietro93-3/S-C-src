@@ -89,6 +89,7 @@ function Copie({ onTutti }) {
 
 const CREDITI = [
   ["Open Food Facts", "I dati dei prodotti quando leggi un codice a barre. Li inseriscono i volontari e sono aperti a tutti, con licenza ODbL.", "https://world.openfoodfacts.org", "openfoodfacts.org"],
+  ["OpenPowerlifting", "I risultati di gara da cui calcoliamo i livelli di forza. Sono di pubblico dominio.", "https://www.openpowerlifting.org", "openpowerlifting.org"],
   ["Oswald", "Il carattere dei numeri grandi. Licenza SIL Open Font.", "https://github.com/googlefonts/OswaldFont", "Il progetto"],
   ["Feather e Lucide", "Lo stile e parte dei disegni delle icone. Licenze MIT e ISC.", "https://lucide.dev", "lucide.dev"],
   ["React", "Quello che fa funzionare le schermate. Licenza MIT.", "https://react.dev", "react.dev"],

@@ -230,6 +230,7 @@ function Livello({ alzate, peso, ctx, onIndietro }) {
           </div>
         );
       })}
+      {tre.length > 0 && <p style={{ ...testo, marginBottom: 16 }}>Il confronto è con chi fa gare di powerlifting, col tuo peso, sesso ed età. Intermedio è più forte di 1 atleta su 20, Avanzato di 1 su 4, Elite di 4 su 5.</p>}
       {tre.length === 3 && <p style={{ ...testo, fontSize: 15, color: ui.t1 }}>Totale: <b>{virgola(totale)} kg</b>, {virgola(totale / bw, 2)} volte il tuo peso.</p>}
       {equilibrio.length > 0 && (
         <>
