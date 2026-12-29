@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { scriviCopia, daTogliere, GIORNI_TENUTI, statoCartella, copiaDelGiorno } from './lib/cartella.js';
+import { scriviCopia, statoCartella, copiaDelGiorno } from './lib/cartella.js';
 import { AvvisoCopia } from './components/AvvisoCopia.jsx';
 import { AppContext } from './store/AppContext.jsx';
 import { buildBackup } from './lib/storage.js';
@@ -16,23 +16,21 @@ beforeEach(() => localStorage.clear()); afterEach(cleanup);
 const il = (g, h = 9) => new Date(2026, 11, g, h, 5);
 
 describe('Copia nella cartella', () => {
-  it('tiene l\'ultima di ogni giorno per sette giorni e non tocca i file degli altri', async () => {
-    const d = cartellaFinta({ 'foto.jpg': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'S-C appunti.json': '{}' });
-    for (let g = 1; g <= 12; g++) { await scriviCopia(d, `{"n":${g + 10}}`, il(g)); await scriviCopia(d, `{"n":${g + 10}}`, il(g, 20)); }
-    const mie = [...d.f.keys()].filter(n => n.startsWith('S-C copia'));
-    expect(mie.filter(n => n.endsWith(' 2005.json'))).toHaveLength(GIORNI_TENUTI);
-    expect(mie).toContain('S-C copia 2026-12-12 2005.json'); expect(mie).not.toContain('S-C copia 2026-12-05 2005.json');
-    expect(d.f.has('foto.jpg') && d.f.has('S-C appunti.json')).toBe(true);
+  it('la nuova sostituisce la vecchia, e i file degli altri non si toccano', async () => {
+    const d = cartellaFinta({ 'foto.jpg': 'x'.repeat(50), 'Cassaforte di ghisa appunti.json': '{}', 'S-C copia 2026-12-28 0939.json': '{"n":1}' });
+    for (let g = 1; g <= 4; g++) await scriviCopia(d, `{"n":${g}}`, il(g));
+    expect([...d.f.keys()]).toEqual(['foto.jpg', 'Cassaforte di ghisa appunti.json', 'Cassaforte di ghisa 04-12-2026 ore 09.05.json']);
   });
-  it('la copia più pesante non si butta mai, anche se è vecchia', () => {
-    const c = Array.from({ length: 9 }, (_, i) => ({ nome: `c${9 - i}`, giorno: `g${9 - i}`, peso: i === 8 ? 5000 : 10 }));
-    expect(daTogliere(c)).toEqual(['c2']);
+  it('se l\'app riparte quasi vuota, la copia grande resta', async () => {
+    const buona = 'Cassaforte di ghisa 01-12-2026 ore 09.05.json', d = cartellaFinta({ [buona]: 'x'.repeat(5000) });
+    await scriviCopia(d, '{"n":1}', il(2)); await scriviCopia(d, '{"n":2}', il(3));
+    expect([...d.f.keys()]).toEqual([buona, 'Cassaforte di ghisa 03-12-2026 ore 09.05.json']);
+    await scriviCopia(d, 'y'.repeat(4000), il(4)); expect([...d.f.keys()]).toEqual(['Cassaforte di ghisa 04-12-2026 ore 09.05.json']);
   });
-  it('se la scrittura si interrompe lo dice, e le copie di prima restano', async () => {
-    const buone = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`S-C copia 2026-12-0${i + 1} 0900.json`, '{"ok":1}']));
-    const d = cartellaFinta(buone, { tronca: true });
+  it('se la scrittura si interrompe lo dice, e quella di prima resta', async () => {
+    const prima = 'Cassaforte di ghisa 01-12-2026 ore 09.05.json', d = cartellaFinta({ [prima]: '{"ok":1}' }, { tronca: true });
     await expect(scriviCopia(d, '{"tanti":"dati"}', il(20))).rejects.toThrow();
-    for (const n in buone) expect(d.f.get(n)).toBe('{"ok":1}');
+    expect(d.f.get(prima)).toBe('{"ok":1}');
   });
   it('lo stato non entra nei backup, e senza cartella non succede niente', async () => {
     localStorage.setItem('sc_cartella', '{"nome":"S-C"}'); expect(JSON.stringify(buildBackup())).not.toContain('sc_cartella');

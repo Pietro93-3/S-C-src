@@ -1,6 +1,6 @@
 // ─── COPIA AUTOMATICA: SCELTA DELLA CARTELLA ──────────────────────────────────
 import { useEffect, useState } from "react";
-import { cartellaPossibile, statoCartella, scegliCartella, salvaInCartella, togliCartella } from "../lib/cartella.js";
+import { NOME, cartellaPossibile, statoCartella, scegliCartella, salvaInCartella, togliCartella } from "../lib/cartella.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { testo, titolo } from "./NutriBase.jsx";
 import { ui, TAP_MIN } from "../lib/tokens.js";
@@ -41,7 +41,7 @@ export function CartellaCopie() {
           <p role="status" style={{ ...testo, margin: "0 0 12px", color: guaio ? "#F0883E" : ui.t2 }}>
             {guaio ? guaio + "."
               : stato.esito === "vuota" ? "L'app è ancora vuota: la prima copia arriva quando segni qualcosa."
-              : <>Cartella <b style={{ color: ui.t1 }}>{stato.nome}</b>{stato.data && <>, ultima copia <b style={{ color: ui.t1 }}>{quando(stato.data)}</b></>}. Tiene gli ultimi 7 giorni.</>}
+              : <>Cartella <b style={{ color: ui.t1 }}>{stato.nome}</b>{stato.data && <>, ultima copia <b style={{ color: ui.t1 }}>{quando(stato.data)}</b></>}. Il file si chiama "{NOME}" e ogni volta sostituisce il precedente.</>}
           </p>
           {prima > 0 && <p style={{ ...testo, margin: "0 0 12px" }}>{prima === 1 ? "Qui c'era già una copia" : `Qui c'erano già ${prima} copie`}: per riprenderne una apri "Backup e ripristino" e tocca "Da file".</p>}
           <button disabled={lavora} onClick={() => fai(() => (stato.esito === "sparita" ? scegliCartella() : salvaInCartella({ chiedi: true })))} style={tasto(!!guaio)}>

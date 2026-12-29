@@ -115,7 +115,7 @@ src/
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
 - **Copia fuori dal telefono** (`lib/salvataggio.js`): `sc_copia_fuori` non ha il prefisso `pb_` di
   proposito, così non entra nei backup. Chrome su Android non condivide i `.json`: si mandano come `.txt`.
-- **Copia nella cartella** (`lib/cartella.js`): solo Chrome, una al giorno, in `sc_cartella` + IndexedDB. Su Android la scrittura non è atomica: sempre un file
+- **Copia nella cartella** (`lib/cartella.js`): solo Chrome, una al giorno, in `sc_cartella` + IndexedDB. Su Android la scrittura non è atomica: una copia sola, ma sempre un file
   nuovo, riletto, e solo dopo si tolgono i vecchi. Il permesso può decadere: si richiede solo da un tocco. Non spegne il promemoria, che è per il telefono perso.
 - **Copie nell'app** (`lib/storage.js`, `lib/compressione.js`): compresse nel campo `z`; quelle vecchie hanno `json`. Si leggono solo con
   `leggiCopia()`, asincrona come `createInternalBackup()`. Se una non ci sta, `copiaFallita()` lo fa dire all'app.

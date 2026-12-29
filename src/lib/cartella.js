@@ -4,14 +4,16 @@
 // il telefono, quindi non spegne il promemoria della copia fuori (lib/salvataggio.js).
 // Solo Chrome (Android dalla 132, computer): Safari non lascia scegliere una cartella.
 //
-// Su Android una scrittura interrotta lascia un file a metà: per questo ogni copia è un
-// file nuovo, si rilegge, e solo dopo si toglie quello che avanza.
+// Nella cartella c'è una copia sola, quella nuova prende il posto della vecchia. Ma su Android
+// una scrittura interrotta lascia un file a metà: quindi non si riscrive lo stesso file, se ne
+// fa uno nuovo, si rilegge, e solo dopo si toglie il vecchio.
 import { buildBackup } from "./storage.js";
 import { chiaveData, oggiChiave } from "./dateKeys.js";
 
 const STATO = "sc_cartella"; // senza pb_: riguarda questo telefono, non va nei backup
-export const GIORNI_TENUTI = 7;
-const NOSTRO = /^S-C copia (\d{4}-\d{2}-\d{2}) (\d{4})\.json$/; // mai toccare altri file
+export const NOME = "Cassaforte di ghisa";
+// Mai toccare altri file. "S-C copia …" è il nome che avevano nella v122.
+const NOSTRO = /^(Cassaforte di ghisa \d{2}-\d{2}-\d{4} ore \d{2}\.\d{2}|S-C copia \d{4}-\d{2}-\d{2} \d{4})\.json$/;
 
 export const cartellaPossibile = () => typeof window !== "undefined" && typeof window.showDirectoryPicker === "function" && !!window.indexedDB;
 // { nome, data, esito } · esito: "ok" | "permesso" | "sparita" | "errore" | "vuota"
@@ -37,31 +39,26 @@ function deposito(modo, fai) {
 
 async function copiePresenti(dir) {
   const out = [];
-  for await (const [nome, h] of dir.entries()) {
-    const m = h.kind === "file" && nome.match(NOSTRO);
-    if (m) out.push({ nome, giorno: m[1], peso: (await h.getFile()).size });
-  }
-  return out.sort((a, b) => b.nome.localeCompare(a.nome));
+  for await (const [nome, h] of dir.entries()) if (h.kind === "file" && NOSTRO.test(nome)) out.push({ nome, peso: (await h.getFile()).size });
+  return out;
 }
-// L'ultima di ogni giorno per sette giorni, più la più pesante: se l'app riparte vuota,
-// le copie nuove e leggere non devono mandare via quella buona.
-export function daTogliere(copie) {
-  const giorni = new Set(), tieni = new Set();
-  for (const c of copie) if (!giorni.has(c.giorno) && giorni.size < GIORNI_TENUTI) { giorni.add(c.giorno); tieni.add(c.nome); }
+// Tutte tranne la nuova. Se però la nuova è meno di metà di una vecchia, l'app è ripartita
+// quasi vuota: quella grande si tiene, è probabilmente l'unica con i dati veri.
+export function daTogliere(copie, nuova) {
+  const peso = copie.find(c => c.nome === nuova)?.peso || 0;
   const grande = copie.reduce((a, c) => (!a || c.peso > a.peso ? c : a), null);
-  if (grande) tieni.add(grande.nome);
-  return copie.filter(c => !tieni.has(c.nome)).map(c => c.nome);
+  return copie.map(c => c.nome).filter(n => n !== nuova && !(n === grande.nome && grande.peso > 2 * peso));
 }
 
 export async function scriviCopia(dir, json, ora = new Date()) {
-  const p = n => String(n).padStart(2, "0");
-  const nome = `S-C copia ${chiaveData(ora)} ${p(ora.getHours())}${p(ora.getMinutes())}.json`;
+  const [a, m, g] = chiaveData(ora).split("-"), p = n => String(n).padStart(2, "0");
+  const nome = `${NOME} ${g}-${m}-${a} ore ${p(ora.getHours())}.${p(ora.getMinutes())}.json`;
   const file = await dir.getFileHandle(nome, { create: true });
   const w = await file.createWritable();
   await w.write(json); await w.close();
   if (await (await file.getFile()).text() !== json) throw new Error("copia incompleta");
-  // Far posto è un di più: se non riesce, la copia di oggi è comunque al sicuro
-  try { for (const n of daTogliere(await copiePresenti(dir))) await dir.removeEntry(n); } catch { /* resta un file in più */ }
+  // Togliere la vecchia è l'ultimo passo: se non riesce, la copia di oggi è comunque al sicuro
+  try { for (const n of daTogliere(await copiePresenti(dir), nome)) await dir.removeEntry(n); } catch { /* resta un file in più */ }
   return nome;
 }
 
