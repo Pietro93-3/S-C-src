@@ -28,5 +28,5 @@ export const CARDIO_INTENSITIES = [
 
 // Modulo vuoto dell'attività aerobica
 export const BOZZA_CARDIO = { tipo: "corsa", durataMin: "", durataSec: "", intensita: "facile", distanzaKm: "", nota: "", bpm: "", luogo: "", dislivello: "" };
-// Salire conta come sforzo moderato: da "facile" non entrerebbe nei 150 minuti
+// Salire è di solito uno sforzo moderato, non facile
 export const bozzaDi = tipo => ({ ...BOZZA_CARDIO, tipo, ...(["escursione", "trail"].includes(tipo) ? { intensita: "moderata" } : {}) });

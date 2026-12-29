@@ -2,9 +2,9 @@
 // Riferimento: le linee guida OMS 2020 chiedono 150–300 minuti a settimana di
 // attività aerobica moderata, oppure 75–150 di attività intensa, o una
 // combinazione equivalente — dove un minuto intenso vale due minuti moderati.
-// Quello che nell'app è registrato come "facile" è lavoro di base (conversazione
-// possibile): conta per il volume ma non per la soglia, così il conteggio non si
-// gonfia da solo con le camminate.
+// "Facile" qui è il ritmo facile di chi si allena (Zona 2, si parla ma non si canta):
+// per l'OMS è già attività moderata, quindi vale un minuto per un minuto. Resta fuori
+// solo la camminata facile, che per l'OMS è attività leggera.
 //
 // La seconda lettura è la distribuzione: nei praticanti di endurance il modello
 // che regge nel tempo è polarizzato — la gran parte del tempo a bassa intensità
@@ -17,6 +17,8 @@ export const LINEE_GUIDA = { moderatiMin: 150, moderatiMax: 300 };
 
 const LABEL_TIPO = Object.fromEntries(CARDIO_TYPES.map(t => [t.id, t.label]));
 
+const leggera = (tipo, intensita) => tipo === "camminata" && intensita === "facile";
+
 const minutiDi = (e) => (Number(e.durataMin) || 0) + (Number(e.durataSec) || 0) / 60;
 
 // RIEPILOGO su una finestra di giorni (o da `dal` a todayKey): minuti per intensità, sessioni, km per tipo.
@@ -27,13 +29,12 @@ const minutiDi = (e) => (Number(e.durataMin) || 0) + (Number(e.durataSec) || 0) 
 //   2. il cardio registrato dentro un circuito   → sessione.runData
 //   3. una seduta di endurance dei protocolli   → sessione.logE
 // Dove manca l'intensità (sedute dei protocolli, corse delle versioni vecchie) contano nel volume totale e, non
-// potendo sapere quanto fossero dure, restano fuori dal conteggio della soglia
-// esattamente come il lavoro facile.
+// potendo sapere quanto fossero dure, restano fuori dal conteggio della soglia.
 export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, sessions = {} } = {}) {
   const da = dal || giorniPrima(todayKey, giorni - 1);
   const perIntensita = { facile: 0, moderata: 0, intensa: 0 };
   const perTipo = {};
-  let sessioni = 0, minuti = 0, km = 0, minutiSenzaIntensita = 0;
+  let sessioni = 0, minuti = 0, km = 0, minutiSenzaIntensita = 0, leggeri = 0;
 
   const nelPeriodo = (data) => data >= da && (!todayKey || data <= todayKey);
   const aggiungi = (tipo, m, d, salita = 0) => {
@@ -53,6 +54,7 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, se
       minuti += m;
       const inten = perIntensita[e.intensita] != null ? e.intensita : "moderata";
       perIntensita[inten] += m;
+      if (leggera(e.tipo, inten)) leggeri += m;
       const d = Number(e.distanzaKm) || 0;
       km += d;
       aggiungi(e.tipo || "altro", m, d, Number(e.dislivello) || 0);
@@ -69,6 +71,7 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, se
       sessioni++; minuti += m;
       if (perIntensita[rd.intensita] != null) perIntensita[rd.intensita] += m;
       else minutiSenzaIntensita += m;
+      if (leggera(rd.tipo, rd.intensita)) leggeri += m;
       const d = Number(rd.km) || 0;
       km += d;
       aggiungi(rd.tipo || "corsa", m, d);
@@ -93,8 +96,8 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, se
   }
 
   // Minuti "equivalenti moderati": un minuto intenso conta doppio, come nelle
-  // linee guida. Il facile resta fuori dal conteggio della soglia.
-  const equivalentiSettimana = Math.round((perIntensita.moderata + perIntensita.intensa * 2) / settimane);
+  // linee guida. Le camminate facili restano fuori.
+  const equivalentiSettimana = Math.round((perIntensita.facile - leggeri + perIntensita.moderata + perIntensita.intensa * 2) / settimane);
 
   return {
     giorni,

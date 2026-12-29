@@ -123,10 +123,10 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
         {niente ? "Nessun cardio nelle ultime 4 settimane" : fatti >= minimo ? "Il cardio di questa settimana è fatto" : `Ti mancano ${minimo - fatti} minuti questa settimana`}
       </h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>
-        {niente ? `L'obiettivo è ${minimo} minuti a settimana.` : `Da lunedì ne hai fatti ${fatti} su ${minimo}.`} Il cardio intenso vale doppio, quello facile non conta.
+        {niente ? `L'obiettivo è ${minimo} minuti a settimana.` : `Da lunedì ne hai fatti ${fatti} su ${minimo}.`} Il cardio intenso vale doppio, le camminate facili non contano.
       </p>
       <div role="img" aria-label={`${fatti} minuti su ${minimo}`} style={{ marginTop: 16, height: 12, borderRadius: 6, background: "#1F2126", overflow: "hidden" }}><div style={{ width: `${Math.min(100, fatti / minimo * 100)}%`, height: 12, borderRadius: 6, background: ui.accent }} /></div>
-      {ora.minuti > 0 && fatti === 0 && <p style={{ ...testo, marginTop: 10 }}>Hai fatto {ora.minuti} minuti, ma facili o senza intensità segnata.</p>}
+      {ora.minuti > 0 && fatti === 0 && <p style={{ ...testo, marginTop: 10 }}>Hai fatto {ora.minuti} minuti, ma di camminata facile o senza intensità segnata.</p>}
       {!niente && <p style={{ ...testo, marginTop: 10 }}>Nelle 4 settimane prima: {ora.media} minuti in media.</p>}
 
       {sett.some(s => s.minuti > 0) && (

@@ -254,10 +254,17 @@ describe('Cardio — riepilogo', () => {
     expect(r.perIntensita).toEqual({ facile: 46, moderata: 30, intensa: 20 });
   });
 
-  it('conta doppio il tempo intenso, come nelle linee guida, ed esclude il facile', () => {
+  it('come nelle linee guida: intenso doppio, facile (Zona 2) per intero', () => {
     const r = riepilogoCardio(log, { giorni: 28, todayKey: OGGI });
-    // (30 moderati + 20×2 intensi) / 4 settimane = 17.5 → 18
-    expect(r.equivalentiSettimana).toBe(18);
+    // (45,5 facili + 30 moderati + 20×2 intensi) / 4 settimane = 28,9
+    expect(r.equivalentiSettimana).toBe(29);
+  });
+
+  it('la camminata facile resta fuori, l\'Afterburner entra', () => {
+    const w = (tipo, intensita) => ({ [OGGI]: [{ tipo, durataMin: 40, intensita }] });
+    const eq = (l, s) => riepilogoCardio(l, { giorni: 7, todayKey: OGGI, sessions: s }).equivalentiSettimana;
+    expect([eq(w('camminata', 'facile')), eq(w('camminata', 'moderata')), eq(w('cyclette', 'facile'))]).toEqual([0, 40, 40]);
+    expect(eq({}, { [OGGI]: { sessione: [{ nome: 'AFTERBURNER (AFT)', runData: { tipo: 'cyclette', sec: 2400, intensita: 'facile' } }] } })).toBe(40);
   });
 
   it('raggruppa per tipo di attività', () => {

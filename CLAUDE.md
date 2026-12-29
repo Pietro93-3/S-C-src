@@ -149,6 +149,7 @@ src/
 - **Salita** (`data/cardio.js`): `salita: true` (escursione, trail, bici) = `luogo` e `dislivello` in metri, solo in cardioLog; `montagna: true` (escursione, trail) = durata
   in ore a schermo, sempre `durataMin` nei dati, e fuori da `MEZZI_CIRCUITO`. Il trail non è "corsa": il passo in salita falserebbe tempi e livello. Con una salita i
   battiti si confrontano solo nello stesso posto. Il totale dell'anno sta in `raccontaAnno().salita`.
+- **I 150 minuti dell'OMS** (`lib/statsCardio.js`): facile e moderato 1 a 1, intenso doppio; fuori solo la camminata facile e ciò che non ha intensità. "Facile" nell'app è la Zona 2, non l'attività leggera dell'OMS.
 - **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
 - **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:
