@@ -114,6 +114,8 @@ src/
   un progresso; verde = fatto; arancione = attenzione; blu nel timer = riposo. Altri colori solo per
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
 - **Barra in basso** (`BarraSezioni.jsx`): pillola piena = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
+- **Schermata Timer**: "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
+  Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.
 - **Copia fuori dal telefono** (`lib/salvataggio.js`): `sc_copia_fuori` non ha il prefisso `pb_` di
   proposito, così non entra nei backup. Chrome su Android non condivide i `.json`: si mandano come `.txt`.
 - **Copia nella cartella** (`lib/cartella.js`): solo Chrome, una al giorno, in `sc_cartella` + IndexedDB. Su Android la scrittura non è atomica: una copia sola, ma sempre un file

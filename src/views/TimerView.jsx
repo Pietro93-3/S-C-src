@@ -18,7 +18,8 @@ import { SalvaCircuito, ScegliCircuito } from "../components/MieiCircuiti.jsx";
 import { riassunto, comeWorkout, condDelMio, sessioneTimer, soloDelModo } from "../lib/mieiCircuiti.js";
 import { nomeAmrap, nomeDeathby } from "../lib/timerDaCondizionamento.js";
 import { TimerFasi } from "../components/TimerFasi.jsx";
-import { SuonoTimer } from "../components/SuonoTimer.jsx";
+import { OpzioniTimer } from "../components/OpzioniTimer.jsx";
+import { Foglio } from "../components/Foglio.jsx";
 import { EditorEsercizi, EditorMinuti, ListaEsercizi } from "../components/EserciziTimer.jsx";
 import { minutiEmom, daMinuti, insieme } from "../lib/emom.js";
 import { fraseEsercizi, esercizioTabata } from "../lib/voceGuida.js";
@@ -169,12 +170,15 @@ function ValueRow({ label, display, onTap, colore, piccolo }) {
 // L'arco parte da ore 12 e cresce in senso orario. Le tacche restano fisse:
 // danno la lettura "a colpo d'occhio" di quanto manca senza leggere i numeri.
 const DIAL_TICKS = 60;
-function Dial({ frac, colore, size = 250, children }) {
-  const R_ARC = 92, R_IN = 72, R_OUT = 82;
+// Largo quanto la scheda: col telefono a terra deve leggersi da due metri.
+const LATO = "min(100vw - 68px, 340px)";
+const cifre = testo => `calc(${LATO} * ${testo.length <= 2 ? 0.42 : testo.length <= 4 ? 0.38 : testo.length === 5 ? 0.325 : 0.26})`;
+function Dial({ frac, colore, children }) {
+  const R_ARC = 95, R_IN = 82, R_OUT = 87;
   const C = 2 * Math.PI * R_ARC;
   const f = Math.max(0, Math.min(1, frac ?? 0));
   return (
-    <div style={{ position: "relative", width: size, height: size, margin: "0 auto" }}>
+    <div style={{ position: "relative", width: LATO, height: LATO, margin: "0 auto" }}>
       <svg viewBox="0 0 200 200" style={{ width: "100%", height: "100%", display: "block" }}>
         {Array.from({ length: DIAL_TICKS }, (_, i) => {
           const rad = ((i * (360 / DIAL_TICKS)) - 90) * Math.PI / 180;
@@ -191,7 +195,7 @@ function Dial({ frac, colore, size = 250, children }) {
           transform="rotate(-90 100 100)"
           style={{ transition: "stroke-dashoffset 200ms linear" }} />
       </svg>
-      <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 18%" }}>
+      <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 6%" }}>
         {children}
       </div>
     </div>
@@ -232,6 +236,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
   const def = modoDef(mode);
   const minuti = mode === "emom" ? minutiEmom(esercizi, cfg.emomMinuti) : [];
   const [, setTick] = useState(0);
+  const [conferma, setConferma] = useState(null); // "esci" | "ricomincia"
   const beeped = useRef(new Set());
 
   const armed = startTs == null;
@@ -323,8 +328,8 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       label = "Tempo rimanente";
       sub = multi ? `AMRAP ${ph.idx + 1} di ${amBlocks.length} · ${amBlocks[ph.idx].min}'` : `AMRAP ${cfg.amrapMin}'`;
       dial = {
-        top: multi ? `${ph.idx + 1} di ${amBlocks.length}` : null,
-        topSub: `${amBlocks[ph.idx].min} minuti`,
+        top: multi ? `${ph.idx + 1} di ${amBlocks.length}` : `${amBlocks[ph.idx].min} minuti`,
+        topSub: multi ? `${amBlocks[ph.idx].min} minuti` : null,
         frac: ph.inFase / ph.dur, riposo: false,
       };
     }
@@ -553,7 +558,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
 
   const pausa = () => setTimerSession(s => ({ ...s, pausedAt: (Date.now() - s.startTs) / 1000 }));
   const riprendi = () => setTimerSession(s => ({ ...s, startTs: Date.now() - s.pausedAt * 1000, pausedAt: null }));
-  // Ricomincia = torna alla schermata armata col ▶, come dopo "Avvia il timer"
+  // Ricomincia = torna alla schermata armata col ▶
   const restart = () => { setTimerSession(s => ({ ...s, startTs: null, pausedAt: null, fermato: null, marks: [] })); beeped.current = new Set(); };
 
   // ── Schermata "armato": ▶ al centro, si parte quando vuoi ──
@@ -569,19 +574,16 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
           <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: def.colore, letterSpacing: 0 }}>{cond?.mio && <span style={{ display: "block", color: ui.t1, fontSize: 15 }}>{cond.nome}</span>}{cond?.mio ? riassunto(session) : def.label}</span>
           <button onClick={onExit} aria-label="Chiudi timer"
-            style={{ background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: "2px 4px" }}>✕</button>
+            style={{ width: 44, height: 44, margin: "-10px -12px -10px 0", flexShrink: 0, background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: 0 }}>✕</button>
         </div>
-        <div style={{ minHeight: 44, margin: "10px 0 2px" }} />
+        <div style={{ height: 14 }} />
         <Dial frac={0} colore={def.colore}>
           <button onClick={via} aria-label="Avvia"
             style={{ background: "none", border: "none", cursor: "pointer", padding: 8, fontFamily: "inherit" }}>
-            <div style={{ lineHeight: 0, color: def.colore }}><IconPlay size={104} /></div>
+            <div style={{ lineHeight: 0, color: def.colore }}><IconPlay size={120} /></div>
             <div style={{ fontSize: 13, color: "#F2F3F5", marginTop: 8 }}>tocca per iniziare</div>
           </button>
         </Dial>
-        <div style={{ fontSize: 15, color: "#A3A9B1", marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
-          Tempo totale: <span style={{ color: "#F2F3F5", fontWeight: 700 }}>0:00</span>
-        </div>
         {session.durate && (
           <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 16 }}>
             <span style={{ fontSize: 13, color: ui.t3, marginRight: "auto" }}>Minuti</span>
@@ -596,33 +598,17 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         )}
         <SchedaCircuito cond={cond} colore={def.colore} />
         {(!cond || cond.mio) && esercizi?.length > 0 && <ListaEsercizi esercizi={esercizi} minuti={minuti} cfg={cfg} />}
-        {/* Preparazione e volume anche qui: da un circuito questa è l'unica
-            schermata che si vede prima di partire. */}
-        <div style={{ marginTop: 16, borderTop: `1px solid ${ui.hairline}`, paddingTop: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "2px 0 8px" }}>
-            <span style={{ fontSize: 13, color: ui.t3, flexShrink: 0 }}>Preparazione</span>
-            <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
-              {[0, 3, 5, 10].map(sec => {
-                const sel = prepSec === sec;
-                return (
-                  <button key={sec} type="button"
-                    onClick={() => setTimerSession(st => ({ ...st, cfg: { ...st.cfg, prepSec: sec } }))}
-                    style={{ background: sel ? `${def.colore}22` : ui.inset, border: "none", borderRadius: 10,
-                      color: sel ? def.colore : ui.t2, fontSize: 13, fontWeight: sel ? 650 : 500,
-                      padding: "7px 11px", cursor: "pointer", fontFamily: "inherit" }}>
-                    {sec === 0 ? "subito" : `${sec}"`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <SuonoTimer />
-        </div>
+        <OpzioniTimer prep={prepSec} onPrep={sec => setTimerSession(st => ({ ...st, cfg: { ...st.cfg, prepSec: sec } }))} />
       </div>
     );
   }
 
   const inPrep = t < 0;
+  // Il totale serve dove il numero grande è un altro: quello dell'intervallo in corso
+  const conTotale = mode === "emom" || mode === "tabata" || (mode === "amrap" && amBlocks.length > 1);
+  // ✕ e ↺ buttano via il lavoro: a cronometro partito si chiede
+  const chiedi = (cosa, fai) => (t < 1 ? fai() : setConferma(cosa));
+  const perso = [fmt(Math.min(fermato != null ? fermato : t, totalSec)), marks.length && `${marks.length} round`].filter(Boolean).join(" e ");
   const lastSplit = marks.length ? marks[marks.length - 1] - (marks.length > 1 ? marks[marks.length - 2] : 0) : null;
   const conRound = (mode === "amrap" || mode === "fortime") && !inPrep && !done && fermato == null;
 
@@ -637,8 +623,8 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
     <div style={{ background: ui.card, border: "none", borderRadius: 24, padding: "22px 18px", textAlign: "center", boxShadow: running ? `0 0 0 1px ${colore}33, 0 10px 40px ${colore}14` : "none", transition: "box-shadow 300ms ease" }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
         <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: colore, letterSpacing: 0, minWidth: 0, overflowWrap: "anywhere" }}>{cond?.mio && <span style={{ display: "block", color: ui.t1, fontSize: 15 }}>{cond.nome}</span>}{sub}</span>
-        <button onClick={onExit} aria-label="Chiudi timer"
-          style={{ background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: "2px 4px" }}>✕</button>
+        <button onClick={() => chiedi("esci", onExit)} aria-label="Chiudi timer"
+          style={{ width: 44, height: 44, margin: "-10px -12px -10px 0", flexShrink: 0, background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: 0 }}>✕</button>
       </div>
 
       {dial ? (
@@ -646,13 +632,15 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         // il contatore sopra e il tempo totale sotto.
         <>
           <div style={{ fontSize: (done && dial.topDone) || dial.topPiccolo ? 26 : 34, fontWeight: 700, color: inPrep ? "#F0883E" : done ? "#3FB950" : dial.riposo ? "#58A6FF" : "#F2F3F5", letterSpacing: -1, lineHeight: 1.1, margin: "10px 0 2px", fontVariantNumeric: "tabular-nums", minHeight: 44 }}>
-            {inPrep ? "Preparati" : done ? (dial.topDone || "Finito") : dial.top}
+            {inPrep ? "Preparati" : done ? (dial.topDone || "Finito") : dial.top || dial.topSub}
           </div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#A3A9B1", marginBottom: 8, minHeight: 19 }}>
-            {!inPrep && dial.topSub ? dial.topSub : ""}
-          </div>
+          {(mode === "amrap" ? amBlocks.length > 1 : mode !== "fortime" || ftSets > 1) && (
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#A3A9B1", marginBottom: 8, minHeight: 19 }}>
+              {!inPrep && dial.top ? dial.topSub : ""}
+            </div>
+          )}
           <Dial frac={inPrep ? frac : dial.frac} colore={inPrep ? "#F0883E" : done ? "#3FB950" : colore}>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: inPrep ? 70 : 58, fontWeight: 600, color: done ? "#3FB950" : running ? colore : "#F2F3F5", fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: cifre(display), whiteSpace: "nowrap", fontWeight: 600, color: done ? "#3FB950" : running ? colore : "#F2F3F5", fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
               {display}
             </div>
             {dial.centerSub && (
@@ -662,14 +650,16 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
               <div style={{ fontSize: 13, color: "#8B9199", marginTop: 6 }}>in pausa</div>
             )}
           </Dial>
-          <div style={{ fontSize: 15, color: "#A3A9B1", marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
-            Tempo totale: <span style={{ color: "#F2F3F5", fontWeight: 700 }}>{fmt(Math.max(0, Math.min(t, totalSec)))}</span>
-          </div>
+          {conTotale && (
+            <div style={{ fontSize: 15, color: "#A3A9B1", marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
+              Tempo totale: <span style={{ color: "#F2F3F5", fontWeight: 700 }}>{fmt(Math.max(0, Math.min(t, totalSec)))}</span>
+            </div>
+          )}
         </>
       ) : (
         <>
           <div style={{ fontSize: 15, fontWeight: 650, color: inPrep ? "#F0883E" : done ? "#3FB950" : ui.t2, letterSpacing: "-0.01em", margin: "14px 0 6px" }}>{label}</div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 92, fontWeight: 600, color: done ? "#3FB950" : running ? colore : "#F2F3F5", fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
+          <div style={{ fontFamily: "var(--font-display)", whiteSpace: "nowrap", fontSize: `calc(${LATO} * ${display.length > 5 ? 0.32 : 0.4})`, fontWeight: 600, color: done ? "#3FB950" : running ? colore : "#F2F3F5", fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
             {display}
           </div>
 
@@ -751,7 +741,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
             {running ? "⏸ Pausa" : "▶ Riprendi"}
           </button>
         )}
-        <button onClick={restart}
+        <button onClick={() => chiedi("ricomincia", restart)} aria-label="Ricomincia"
           style={{ flex: 1, background: ui.card2, color: ui.t2, border: "none", borderRadius: 14, padding: "16px", fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
           ↺
         </button>
@@ -811,10 +801,13 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         </>
       )}
 
-      {running && (
-        <div style={{ marginTop: 12, fontSize: 13, color: ui.t3 }}>
-          Il timer continua anche se cambi schermata o esci dall'app
-        </div>
+      {conferma && (
+        <Foglio titolo={conferma === "esci" ? "Chiudere il timer?" : "Ricominciare da capo?"} sotto={`${done || fermato != null ? "Non è ancora salvato: perdi" : "Perdi"} ${perso}.`} onClose={() => setConferma(null)}>
+          <button onClick={() => { const c = conferma; setConferma(null); (c === "esci" ? onExit : restart)(); }}
+            style={{ width: "100%", minHeight: 52, marginTop: 16, borderRadius: 14, border: "none", background: ui.card, color: ui.red, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{conferma === "esci" ? "Chiudi senza salvare" : "Ricomincia"}</button>
+          <button onClick={() => setConferma(null)}
+            style={{ width: "100%", minHeight: 52, marginTop: 8, borderRadius: 14, border: "none", background: ui.accent, color: "#1A1A00", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Torna al timer</button>
+        </Foglio>
       )}
     </div>
   );
@@ -826,7 +819,6 @@ const OPT_INTERVALLO = [15, 20, 30, 40, 45, 60, 75, 90, 105, 120, 150, 180, 240,
 // 1"–60" a passo 1, poi 1'10"–3' a passo 10" (oltre c'è il tempo personalizzato)
 const OPT_SEC_180    = [...Array.from({ length: 60 }, (_, i) => i + 1), 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180];
 const OPT_ROUND      = Array.from({ length: 30 }, (_, i) => i + 1);
-const OPT_PREP       = [0, 3, 5, 10]; // max 10": oltre non serve
 // Etichetta compatta per secondi: 45" · 1' · 1'10'' · 3'
 const fmtSecLbl = s => s % 60 === 0 && s >= 60 ? `${s / 60}'` : s > 60 ? `${Math.floor(s / 60)}'${s % 60}''` : `${s}"`;
 const OPT_DB_INT     = [30, 45, 60, 90, 120];
@@ -868,13 +860,13 @@ export function TimerView() {
 
   const avvia = () => {
     sbloccaAudio();
-    // Non parte subito: arma il timer (startTs null) e si va col ▶ "tocca per iniziare"
+    // Parte subito, con la preparazione. La pagina col ▶ resta per i circuiti: lì prima si legge
     setTimerSession({
       mode, cfg: { ...cfg, ...pronto },
       label: def.label, colore: def.colore,
       esercizi: pronto.esercizi.length ? pronto.esercizi : null,
       dkey: timerDkey || (todayKeyNow ? todayKeyNow() : new Date().toISOString().slice(0, 10)),
-      startTs: null,
+      startTs: Date.now() + prep * 1000,
       pausedAt: null, marks: [], fermato: null,
     });
   };
@@ -940,7 +932,6 @@ export function TimerView() {
     tabSetRst: { title: "Riposo tra set",  custom: "sec", options: OPT_SET_REST.map(s => ({ v: s, label: fmtParla(s) })),                                            value: cfg.tabSetRest,   set: v => up({ tabSetRest: v }) },
     dbInt:     { title: "Ogni quanto",     custom: "sec", options: OPT_DB_INT.map(s => ({ v: s, label: s === 60 ? "1 minuto" : s === 120 ? "2 minuti" : `${s}"` })), value: cfg.dbIntSec,     set: v => up({ dbIntSec: v }) },
     dbStart:   { title: "Reps iniziali",   options: OPT_DB_START.map(n => ({ v: n, label: `${n} rep${n !== 1 ? "s" : ""}` })),                        value: cfg.dbStartRep,   set: v => up({ dbStartRep: v }) },
-    prep:      { title: "Preparazione",    options: OPT_PREP.map(s => ({ v: s, label: s === 0 ? "Parte subito" : `${s}"` })),                         value: prep,             set: v => up({ prepSec: v }) },
   };
   // Picker dei blocchi AMRAP aggiuntivi: sono variabili di numero, quindi generati qui
   (cfg.amrapExtra || []).forEach((b, i) => {
@@ -1135,11 +1126,9 @@ export function TimerView() {
               : <EditorEsercizi esercizi={esercizi} onChange={lista => up({ esercizi: lista })} />}
           </div>
 
-          {/* Preparazione — riga piccola */}
-          <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 8 }}>
-            <ValueRow label="Preparazione" display={prep === 0 ? "—" : `${prep}"`} onTap={() => setPicker("prep")} colore="#3A3A40" piccolo />
-            <SuonoTimer />
-          </div>
+          <OpzioniTimer prep={prep} onPrep={v => up({ prepSec: v })} titolo={bozza ? undefined : "Suoni, preparazione e recupero"}>
+            {!bozza && <InterruttoreRecupero />}
+          </OpzioniTimer>
 
           {bozza ? (
             <>
@@ -1154,18 +1143,17 @@ export function TimerView() {
             </>
           ) : (
             <>
-          <button onClick={avvia}
-            style={{ width: "100%", marginTop: 20, background: def.colore, color: "#0A0A0B", border: "none", borderRadius: 16, padding: "17px", fontWeight: 700, fontSize: 15, letterSpacing: "-0.01em", cursor: "pointer", fontFamily: "inherit" }}>
-            Avvia il timer
-          </button>
-          <button onClick={() => setFoglio("salva")}
-            style={{ width: "100%", minHeight: 48, marginTop: 8, background: ui.card2, color: ui.t1, border: "none", borderRadius: 16, fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
-            Salva come circuito
-          </button>
-          <div style={{ fontSize: 13, color: ui.t3, textAlign: "center", marginTop: 8 }}>
-            Dopo l'avvio: ▶ tocca per iniziare{prep > 0 ? ` · poi ${prep}" di preparazione` : ""} · conto sugli ultimi 3 secondi
-          </div>
-          <InterruttoreRecupero />
+              <button onClick={() => setFoglio("salva")}
+                style={{ width: "100%", minHeight: 48, marginTop: 8, background: ui.card2, color: ui.t1, border: "none", borderRadius: 16, fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+                Salva come circuito
+              </button>
+              {/* Sempre a portata di pollice, senza scorrere */}
+              <div style={{ position: "sticky", bottom: "var(--navbar-h)", zIndex: 5, margin: "8px -4px 0", padding: "8px 4px 10px", background: ui.bg }}>
+                <button onClick={avvia}
+                  style={{ width: "100%", minHeight: 54, background: def.colore, color: "#0A0A0B", border: "none", borderRadius: 16, fontWeight: 700, fontSize: 17, letterSpacing: "-0.01em", cursor: "pointer", fontFamily: "inherit" }}>
+                  Avvia il timer
+                </button>
+              </div>
             </>
           )}
         </>

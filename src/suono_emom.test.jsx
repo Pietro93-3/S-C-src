@@ -88,9 +88,27 @@ describe('Nel Timer', () => {
   it('la scelta del suono resta', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     fireEvent.click(bottoneSezione(container, 'Timer'));
+    fireEvent.click(getByText('Suoni, preparazione e recupero'));
     fireEvent.click(getByText('Suono'));
     fireEvent.click(getByText('Campana'));
     fireEvent.click(getByText('Fatto'));
     expect(JSON.parse(localStorage.getItem('pb_timer_suono'))).toBe('campana');
+  });
+  it('un tocco solo per partire, e a lavoro iniziato chiudere o ricominciare chiede', () => {
+    const { container, getByText, getByLabelText, queryByRole } = render(<PowerbuildingAppRoot />);
+    fireEvent.click(bottoneSezione(container, 'Timer'));
+    fireEvent.click(getByText('Avvia il timer'));
+    expect(getTimerSession().startTs).toBeGreaterThan(Date.now());   // sta già contando la preparazione
+    fireEvent.click(getByLabelText('Chiudi timer'));
+    expect(getTimerSession()).toBeNull();                            // non è ancora partito: niente da perdere
+    fireEvent.click(getByText('Avvia il timer'));
+    act(() => setTimerSession(s => ({ ...s, startTs: Date.now() - 90500, marks: [40, 80] })));
+    fireEvent.click(getByLabelText('Chiudi timer'));
+    expect(queryByRole('dialog').textContent).toMatch(/Perdi 1:30 e 2 round/);
+    fireEvent.click(getByText('Torna al timer'));
+    expect(getTimerSession().marks).toHaveLength(2);
+    fireEvent.click(getByLabelText('Ricomincia'));
+    fireEvent.click(getByText('Ricomincia'));
+    expect(getTimerSession()).toMatchObject({ startTs: null, marks: [] });
   });
 });
