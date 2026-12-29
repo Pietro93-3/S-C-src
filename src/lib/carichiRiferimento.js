@@ -229,7 +229,7 @@ export function indiceEsercizi(sessions = {}, { profile = {}, bwLog = null, gior
 export function pannelloCarichi(ex, { riferimenti = {}, indice = {}, pesoCorporeo = 0 } = {}) {
   const nome = ex?.nome;
   if (!nome || isTimedExercise(nome)) return null;
-  if (ex.hicData || ex.condData || ex.enduranceData || ex.seData || ex.wodData) return null;
+  if (ex.hicData || ex.condData || ex.enduranceData || ex.seData || ex.wodData || ex.previsto) return null;
   if (groupOf(nome) === "Conditioning") return null;
 
   const zavorra = eZavorrato(nome);

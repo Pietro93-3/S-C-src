@@ -16,18 +16,21 @@ const media = l => Math.round(l.reduce((a, p) => a + p.bpm, 0) / l.length);
 export function provePerBattiti(cardioLog = {}, sessions = {}, oggi) {
   const gruppi = {};
   const metti = (chiave, nome, p) => { if (p.bpm > 0 && p.sec > 0 && (!oggi || p.data <= oggi)) (gruppi[chiave] ||= { chiave, nome, tutte: [] }).tutte.push(p); };
-  for (const [data, lista] of Object.entries(cardioLog)) for (const e of lista || []) {
+  const libera = (data, e) => {
     const inten = CARDIO_INTENSITIES.find(i => i.id === e.intensita)?.label.toLowerCase();
     const tipo = CARDIO_TYPES.find(t => t.id === e.tipo), sec = (Number(e.durataMin) || 0) * 60 + (Number(e.durataSec) || 0), km = Number(e.distanzaKm) || 0;
     // Due salite non si confrontano: serve lo stesso posto
     const dove = String(e.luogo || "").trim();
-    if (dove) { metti(`${e.tipo}|${dove.toLowerCase()}`, `${mezzo(e.tipo)}, ${dove}`, { data, bpm: e.bpm, sec, km }); continue; }
-    if (tipo?.montagna || e.dislivello > 0) continue;
+    if (dove) { metti(`${e.tipo}|${dove.toLowerCase()}`, `${mezzo(e.tipo)}, ${dove}`, { data, bpm: e.bpm, sec, km }); return; }
+    if (tipo?.montagna || e.dislivello > 0) return;
     metti(`${e.tipo}|${e.intensita}`, `${mezzo(e.tipo)}${inten ? ` ${inten}` : ""}`, { data, bpm: e.bpm, sec, km });
-  }
+  };
+  for (const [data, lista] of Object.entries(cardioLog)) for (const e of lista || []) libera(data, e);
   for (const [data, s] of Object.entries(sessions)) for (const ex of s?.sessione || []) {
     const rd = ex.runData;
     if (!rd?.bpm) continue;
+    // Un cardio programmato si confronta con quelli scritti a mano
+    if (ex.previsto) { libera(data, { ...rd, durataSec: rd.sec, distanzaKm: rd.km }); continue; }
     const t = tipoCardio(rd), cd = ex.condData;
     const prova = eAfterburner(ex) ? "aft" : cd ? `${cd.condId}|${cd.versione || ""}` : ex.nome;
     metti(`${prova}|${t}`, `${eAfterburner(ex) ? "Afterburner" : testoEn(ex.nome)}, ${mezzo(t).toLowerCase()}`, { data, bpm: rd.bpm, sec: rd.sec, km: Number(rd.km) || 0 });

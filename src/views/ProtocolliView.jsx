@@ -6,64 +6,38 @@
 //   modifica → sedute ed esercizi (si salva da solo a ogni tocco)
 //   avvio   → giorni, data, massimali
 //   metodo  → la tabella delle percentuali
-import { CampoNumero } from "../components/CampoNumero.jsx";
 import { useState, useEffect, useMemo } from "react";
-import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
 import { ui, radiusUi, tabularNums, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
 import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "../lib/metodi.js";
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario } from "../lib/schedule.js";
-import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { nomeEn } from "../lib/nomiEsercizi.js";
-import { ExercisesView } from "./ExercisesView.jsx";
+import { CreaSettimane, ModificaSettimane, AvvioSettimane, LibreriaEsercizi } from "./ProtocolloSettimane.jsx";
+import { aSettimane, contaAllenamenti } from "../lib/settimane.js";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 import { IconTrash, IconPlus } from "../components/icons.jsx";
+import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Conferma, Indietro, Passo, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 
-const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
-const LIFT_NOME = { squat: "Squat", bench: "Bench press", dead: "Deadlift", military: "Military press", pullupZav: "Weighted pull-up", dipZav: "Weighted dip" };
-const CAMPO = { squat: "squat1rm", bench: "bench1rm", dead: "dead1rm", military: "military1rm" };
-const it = n => String(n).replace(".", ",");
-const dataIt = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-const uid = () => `mio_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-const generata = s => !!(s?.fromProtocol || s?.fromHybrid || s?.tipoHybrid);
-
-const secondario = { minHeight: TAP_MIN, background: ui.card2, color: ui.t1, border: "none", borderRadius: 12, padding: "0 14px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
-const icona = { width: TAP_MIN, height: TAP_MIN, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 17, flexShrink: 0 };
-
-// Un'azione che non si annulla chiede un secondo tocco, nello stesso posto.
-function Conferma({ children, conferma, onConferma, stile }) {
-  const [chiede, setChiede] = useState(false);
-  return (
-    <button onClick={() => { if (chiede) { setChiede(false); onConferma(); } else setChiede(true); }} onBlur={() => setChiede(false)}
-      style={{ ...secondario, color: ui.red, ...(chiede ? { background: "rgba(240,98,90,0.14)" } : {}), ...stile }}>
-      {chiede ? conferma : children}
-    </button>
-  );
-}
-
-function Indietro({ onClick, children = "Protocolli" }) {
-  return <button onClick={onClick} style={{ ...btnGhost, minHeight: TAP_MIN, padding: 0 }}>‹ {children}</button>;
-}
 
 export function ProtocolliView({ backHandlerRef }) {
   const { mieiProtocolli, salvaProtocollo } = useAppContext();
   const [pagina, setPagina] = useState({ id: "elenco" });
-  const [libreria, setLibreria] = useState(null); // indice della seduta che aspetta esercizi
+  const [libreria, setLibreria] = useState(null); // { sostituisci?, onConferma }: chi aspetta esercizi
 
   const indietro = () => {
-    if (libreria != null) { setLibreria(null); return true; }
+    if (libreria) { setLibreria(null); return true; }
     if (pagina.id === "elenco") return null;
     setPagina(pagina.da || { id: "elenco" });
     return true;
   };
   // Il tasto indietro del telefono fa un passo, non esce dalla sezione.
   useEffect(() => {
-    if (pagina.id === "elenco" && libreria == null) { backHandlerRef.current = null; return; }
+    if (pagina.id === "elenco" && !libreria) { backHandlerRef.current = null; return; }
     backHandlerRef.current = indietro;
     return () => { backHandlerRef.current = null; };
   });
@@ -79,20 +53,16 @@ export function ProtocolliView({ backHandlerRef }) {
   return (
     <div style={{ padding: "12px 0 28px" }}>
       {pagina.id === "elenco" && <Elenco crea={crea} vai={setPagina} />}
-      {pagina.id === "modifica" && p && <Modifica p={p} vai={setPagina} indietro={indietro} apriLibreria={setLibreria} />}
-      {pagina.id === "avvio" && p && <Avvio p={p} vai={setPagina} indietro={indietro} />}
+      {pagina.id === "settimane" && <CreaSettimane vai={setPagina} indietro={indietro} />}
+      {pagina.id === "modifica" && p && (aSettimane(p)
+        ? <ModificaSettimane p={p} dove={pagina.dove} vai={setPagina} indietro={indietro} apriLibreria={setLibreria} />
+        : <Modifica p={p} vai={setPagina} indietro={indietro} apriLibreria={i => setLibreria({
+          onConferma: nomi => salvaProtocollo({ ...p, sedute: p.sedute.map((s, k) => (k !== i ? s : { ...s, esercizi: [...s.esercizi, ...nomi.map(nome => ({ nome, ...ESERCIZIO_VUOTO }))] })) }),
+        })} />)}
+      {pagina.id === "avvio" && p && (aSettimane(p) ? <AvvioSettimane p={p} indietro={indietro} /> : <Avvio p={p} vai={setPagina} indietro={indietro} />)}
       {pagina.id === "metodo" && <SchedaMetodo id={pagina.metodo} indietro={indietro} />}
 
-      {libreria != null && p && createPortal(
-        <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: ui.bg, overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
-          <div style={{ maxWidth: 480, margin: "0 auto", padding: "0 16px" }}>
-            <ExercisesView selezione="multi" soloPesi onChiudi={() => setLibreria(null)}
-              onConferma={nomi => {
-                salvaProtocollo({ ...p, sedute: p.sedute.map((s, i) => (i !== libreria ? s : { ...s, esercizi: [...s.esercizi, ...nomi.map(nome => ({ nome, ...ESERCIZIO_VUOTO }))] })) });
-                setLibreria(null);
-              }} />
-          </div>
-        </div>, document.body)}
+      {libreria && p && <LibreriaEsercizi richiesta={libreria} onChiudi={() => setLibreria(null)} />}
     </div>
   );
 }
@@ -113,12 +83,13 @@ function Elenco({ crea, vai }) {
 
       {mieiProtocolli.length > 0 && <div style={{ ...sectionLabel, marginTop: 22 }}>I miei protocolli</div>}
       {mieiProtocolli.map(p => {
-        const esercizi = p.sedute.reduce((t, s) => t + s.esercizi.length, 0);
+        const lungo = aSettimane(p), n = lungo ? p.piano.length : p.settimane;
+        const esercizi = lungo ? p.piano.reduce((t, s) => t + contaAllenamenti(s), 0) : p.sedute.reduce((t, s) => t + s.esercizi.length, 0);
         return (
           <div key={p.id} style={{ ...card, marginBottom: 10 }}>
             <div style={{ fontSize: 17, fontWeight: 650, color: ui.t1 }}>{p.nome || "Protocollo"}</div>
             <div style={{ fontSize: 13, color: ui.t2, margin: "3px 0 13px" }}>
-              {p.settimane} settimane · {p.sedute.length} {p.sedute.length === 1 ? "seduta" : "sedute"} · {esercizi} {esercizi === 1 ? "esercizio" : "esercizi"}
+              {n} {n === 1 ? "settimana" : "settimane"} · {lungo ? `${esercizi} ${esercizi === 1 ? "allenamento" : "allenamenti"}` : <>{p.sedute.length} {p.sedute.length === 1 ? "seduta" : "sedute"} · {esercizi} {esercizi === 1 ? "esercizio" : "esercizi"}</>}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <button onClick={() => vai({ id: "modifica", pid: p.id })} style={{ ...secondario, flex: 1 }}>Modifica</button>
@@ -135,6 +106,7 @@ function Elenco({ crea, vai }) {
         </div>
       )}
       <button onClick={crea} style={btnPrimary}>Crea protocollo</button>
+      <button onClick={() => vai({ id: "settimane" })} style={{ ...secondario, width: "100%", minHeight: 50, marginTop: 8 }}>Crea dalle settimane fatte</button>
 
       {vecchie.length > 0 && (
         <div style={{ ...card, marginTop: 22 }}>
@@ -167,8 +139,9 @@ function Elenco({ crea, vai }) {
 function InCorso() {
   const { protocolState: st, sessions, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo, setView } = useAppContext();
   const p = getProtocollo(st.protocolloId);
+  const settimane = p.settimane * (st.giri || 1);
   const dal = st.inizio || st.startDate || "";
-  const av = progressoProtocollo(sessions, { appartiene: (s, k) => s?.protocolloId === st.protocolloId && k >= dal, startDate: st.startDate, tot: p.settimane });
+  const av = progressoProtocollo(sessions, { appartiene: (s, k) => s?.protocolloId === st.protocolloId && k >= dal, startDate: st.startDate, tot: settimane });
   const stato = statoProtocollo({ sospeso: st.sospeso, ultima: av.ultima, pct: av.pct });
   return (
     <div style={card}>
@@ -177,7 +150,7 @@ function InCorso() {
         <span style={{ fontSize: 13, fontWeight: 600, color: stato.id === "fermo" ? ui.t2 : stato.colore }}>{stato.label}</span>
       </div>
       <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, margin: "4px 0 2px", letterSpacing: "-0.02em" }}>{p.nome}</div>
-      <div style={{ fontSize: 13, color: ui.t2 }}>Settimana {Math.min(settimanaCorrente(sessions, st), p.settimane)} di {p.settimane}</div>
+      <div style={{ fontSize: 13, color: ui.t2 }}>Settimana {Math.min(settimanaCorrente(sessions, st), settimane)} di {settimane}</div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 0 5px" }}>
         <div style={{ flex: 1, height: 6, background: ui.inset, borderRadius: 3, overflow: "hidden" }}><div style={{ width: `${av.pct}%`, height: "100%", background: stato.colore }} /></div>
         <span style={{ fontSize: 13, fontWeight: 700, color: ui.t1, ...tabularNums }}>{av.pct}%</span>
@@ -231,18 +204,6 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
       <Conferma conferma={attivo ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ width: "100%", marginTop: 12, background: "transparent" }}
         onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina protocollo</Conferma>
     </>
-  );
-}
-
-function Passo({ v, min, max, passo = 1, onCambia, testo, nome }) {
-  const b = { width: 44, height: 44, borderRadius: 12, border: "none", background: ui.card2, color: ui.t1, fontSize: 20, cursor: "pointer", fontFamily: "inherit" };
-  const va = d => onCambia(Math.min(max, Math.max(min, Math.round((Number(v) + d) * 10) / 10)));
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-      <button aria-label={`Meno ${nome}`} onClick={() => va(-passo)} style={b}>−</button>
-      <span style={{ minWidth: 62, textAlign: "center", fontSize: 15, fontWeight: 650, color: ui.t1, ...tabularNums }}>{testo}</span>
-      <button aria-label={`Più ${nome}`} onClick={() => va(passo)} style={b}>+</button>
-    </span>
   );
 }
 
@@ -329,7 +290,7 @@ function Parametri({ e, settimane, set, vediMetodo }) {
 // ── Avvio ────────────────────────────────────────────────────────────────────
 
 function Avvio({ p, vai, indietro }) {
-  const { sessions, profile, bwLog, setProfile, pianificaProtocollo, protocolState, cancellaProtocollo, setView, setSelectedDay } = useAppContext();
+  const { sessions, pianificaProtocollo, protocolState, cancellaProtocollo, setView, setSelectedDay } = useAppContext();
   const compilato = useMemo(() => compilaProtocollo(p), [p]);
   const oggi = oggiChiave();
   const [giorni, setGiorni] = useState(GIORNI_PROPOSTI[compilato.giorni.length] || ["Lun"]);
@@ -338,13 +299,11 @@ function Avvio({ p, vai, indietro }) {
   const [sostituisci, setSostituisci] = useState(true);
 
   const slot = useMemo(() => generaSlotCalendario({ protocollo: compilato, giorni, dataDal: dal }), [compilato, giorni, dal]);
-  const occupati = slot.filter(s => sessions[s.date]?.sessione?.length && sessions[s.date].protocolloId !== p.id);
-  const sostituibili = occupati.filter(s => generata(sessions[s.date]) && !sedutaToccata(sessions[s.date]) && !(sessions[s.date].fromProtocol && sessions[s.date].sessione.some(e => !e.fromProtocol)));
+  const { occupati, sostituibili } = giorniOccupati(slot, sessions, p.id);
   const fissi = occupati.length - sostituibili.length;
   const nuove = slot.length - fissi - (sostituisci ? 0 : sostituibili.length);
 
   // Le alzate su cui il protocollo calcola percentuali, col carico che userà.
-  const rif = useMemo(() => riferimentiTutti(sessions, profile, { bwLog }), [sessions, profile, bwLog]);
   const alzate = [...new Map(compilato.giorni.flatMap(g => g.esercizi).filter(e => e.tipo !== "standard" && e.lift)
     .map(e => (e.lift === "frontSquat" && e.metodo !== "pct" ? ["squat", "Squat"] : [e.lift, LIFT_NOME[e.lift] || nomeEn(e.nome)]))).entries()];
 
@@ -380,39 +339,8 @@ function Avvio({ p, vai, indietro }) {
       <button onClick={() => setCalendario(true)} style={{ ...secondario, width: "100%", textAlign: "left", marginBottom: 20 }}>{dal === oggi ? "Oggi" : dataIt(dal)}</button>
       {calendario && <CalendarioScelta dkey={dal} oggiKey={oggi} registrati={{}} onChiudi={() => setCalendario(false)} onScegli={k => { setDal(k < oggi ? oggi : k); setCalendario(false); }} />}
 
-      {alzate.length > 0 && <>
-        <div style={sectionLabel}>Massimali da cui partono i carichi</div>
-        <div style={{ ...card, padding: "4px 18px" }}>
-          {alzate.map(([lift, nome], i) => {
-            const campo = CAMPO[lift], noto = rif[lift] > 0;
-            return (
-              <div key={lift} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 56, borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
-                <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>{nome}{lift === "pullupZav" || lift === "dipZav" ? <span style={{ fontSize: 13, color: ui.t2 }}> · corpo + zavorra</span> : null}</span>
-                {campo && (!noto || Number(profile?.[campo]) === rif[lift])
-                  ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: ui.t2, fontSize: 15 }}>
-                      <CampoNumero min={0} value={profile?.[campo] || ""} placeholder="—" aria-label={`Massimale ${nome}`}
-                        onChange={e => setProfile(x => ({ ...x, [campo]: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        style={{ ...inputStyle, width: 84, boxSizing: "border-box", textAlign: "center" }} />kg</span>
-                  : <span style={{ fontSize: 15, fontWeight: 600, color: noto ? ui.t1 : ui.t2, ...tabularNums }}>{noto ? `${it(rif[lift])} kg` : "da scoprire"}</span>}
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, margin: "0 0 20px" }}>Vengono dalle serie che hai svolto; se non ce ne sono, dal profilo. Dove manca il numero, i kg li scrivi tu nel diario.</div>
-      </>}
-
-      {occupati.length > 0 && (
-        <div style={card}>
-          <div style={{ fontSize: 15, fontWeight: 600, color: ui.t1, marginBottom: 4 }}>{occupati.length === 1 ? "Un giorno è già occupato" : `${occupati.length} giorni sono già occupati`}</div>
-          {fissi > 0 && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{fissi === 1 ? "In uno c'è" : `In ${fissi} ci sono`} allenamenti svolti o scritti da te: restano, e quel giorno la seduta nuova salta.</div>}
-          {sostituibili.length > 0 && (
-            <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: TAP_MIN, marginTop: 6, fontSize: 15, color: ui.t1, lineHeight: 1.4, cursor: "pointer" }}>
-              <input type="checkbox" checked={sostituisci} onChange={e => setSostituisci(e.target.checked)} style={{ width: 22, height: 22, accentColor: ui.accent, flexShrink: 0 }} />
-              Sostituisci {sostituibili.length === 1 ? "la seduta di un altro protocollo mai svolta" : `le ${sostituibili.length} sedute di altri protocolli mai svolte`}
-            </label>
-          )}
-        </div>
-      )}
+      <Massimali alzate={alzate} />
+      <GiorniOccupati occupati={occupati.length} sostituibili={sostituibili.length} sostituisci={sostituisci} onCambia={setSostituisci} />
       {altro && !protocolState.sospeso && <div style={{ fontSize: 13, color: ui.orange, lineHeight: 1.5, marginBottom: 10 }}>«{altro.nome}» è in corso: avviando questo si chiude, e le sue sedute future escono dal calendario.</div>}
 
       <button disabled={!giorni.length} onClick={avvia} style={{ ...btnPrimary, ...(giorni.length ? {} : { background: ui.card2, color: ui.t2 }) }}>

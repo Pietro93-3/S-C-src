@@ -74,7 +74,7 @@ export function riepilogoCardio(cardioLog = {}, { giorni = 28, dal, todayKey, se
       if (leggera(rd.tipo, rd.intensita)) leggeri += m;
       const d = Number(rd.km) || 0;
       km += d;
-      aggiungi(rd.tipo || "corsa", m, d);
+      aggiungi(rd.tipo || "corsa", m, d, Number(rd.dislivello) || 0);
     }
     // Sedute di endurance dei protocolli ibridi
     if (s?.fromHybrid && s.tipoHybrid === "e" && s.logE) {

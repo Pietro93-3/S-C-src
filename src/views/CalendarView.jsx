@@ -313,7 +313,7 @@ export function CalendarView() {
               const proto = getProtocollo(protocolState.protocolloId);
               const sospeso = protocolState.sospeso;
               const settDisplay = settimanaCorrente(sessions, protocolState);
-              const totSett = proto?.settimane || "?";
+              const totSett = proto ? proto.settimane * (protocolState.giri || 1) : "?";
               return (
                 <button onClick={() => setView("feedback")}
                   style={{ width: "100%", margin: "0 0 8px", background: "#141416", border: "1px solid #2A2A2E", borderRadius: 10, padding: "9px 12px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontFamily: "inherit" }}>

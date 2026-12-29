@@ -59,7 +59,7 @@ export function recalcSession(sess) {
     // Conta il gruppo muscolare SOLO se l'esercizio ha almeno una serie loggata.
     // Evita gonfiamento da esercizi pianificati ma non eseguiti.
     if (exLogged) {
-      const g = ex.condData ? null : groupOf(ex.nome); if (g) groups.add(g);
+      const g = ex.condData || ex.previsto ? null : groupOf(ex.nome); if (g) groups.add(g);
     }
     // I lavori di condizionamento non hanno serie da spuntare — un finisher di
     // addominali si esegue e basta — quindi la regola "solo se loggato" li

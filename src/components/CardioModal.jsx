@@ -34,8 +34,10 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
  // aggiungendone una nuova: succede sempre quando si segna prima il tempo che si
  // vuole fare e al rientro si aggiungono i chilometri.
  const modifica = !!cardioModal.id;
+ // Un cardio programmato è un'attività come le altre, non un circuito
+ const previsto = !!circuito?.previsto;
  const typeMeta = CARDIO_TYPES.find(t => t.id === d.tipo) || CARDIO_TYPES[0];
- const montagna = !!typeMeta.montagna, conSalita = !!typeMeta.salita && !circuito;
+ const montagna = !!typeMeta.montagna, conSalita = !!typeMeta.salita && (!circuito || previsto);
  // In montagna si ragiona in ore: "4" e "30" sono sempre i 270 minuti di durataMin
  const min = Number(d.durataMin) || 0, ore = Math.floor(min / 60);
  const durata = m => setCardioDraft(p => ({ ...p, durataMin: m > 0 ? String(m) : "" }));
@@ -59,17 +61,17 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
      <div onClick={e => e.stopPropagation()}
        style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "88vh", overflowY: "auto" }}>
        <div style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, marginBottom: circuito ? 4 : 14 }}>
-         {circuito ? `${testoEn(circuito.nome)} come cardio` : modifica ? "Modifica attività aerobica" : "Aggiungi attività aerobica"}
+         {previsto ? "Com'è andata?" : circuito ? `${testoEn(circuito.nome)} come cardio` : modifica ? "Modifica attività aerobica" : "Aggiungi attività aerobica"}
        </div>
 
-       {circuito && (
+       {circuito && !previsto && (
          <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginBottom: 14 }}>
            Scegli con cosa l'hai fatto e quanti minuti. Finisce nel cardio dei Progressi.
          </div>
        )}
-       <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>{circuito ? "Con cosa" : "Tipo"}</div>
+       <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 6 }}>{circuito && !previsto ? "Con cosa" : "Tipo"}</div>
        <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
-         {(circuito ? MEZZI_CIRCUITO : CARDIO_TYPES).map(t => {
+         {(circuito && !previsto ? MEZZI_CIRCUITO : CARDIO_TYPES).map(t => {
            const on = d.tipo === t.id;
            return (
              <div key={t.id} onClick={() => setCardioDraft(p => ({ ...p, tipo: t.id, ...(modifica || t.id === p.tipo || p.intensita !== bozzaDi(p.tipo).intensita ? {} : { intensita: bozzaDi(t.id).intensita }), ...(t.montagna ? { durataSec: "" } : {}) }))}

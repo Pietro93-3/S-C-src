@@ -9,7 +9,7 @@ import { totaleFasi, soloTempo, kmPrevisti } from "./fasi.js";
 
 // Finisher e Power restano fuori: sono addominali e potenza, non lavoro aerobico.
 const CATEGORIE = new Set(["cbi", "cai", "wc"]);
-export const siRegistraComeCardio = ex => !!ex?.enduranceData || !!ex?.condData?.mio?.cardio || CATEGORIE.has(ex?.condData?.categoria);
+export const siRegistraComeCardio = ex => !!ex?.enduranceData || !!ex?.previsto || !!ex?.condData?.mio?.cardio || CATEGORIE.has(ex?.condData?.categoria);
 
 export const tipoCardio = rd => rd?.tipo || "corsa";
 
@@ -32,6 +32,8 @@ function ultimoMezzo(ex, sessions) {
 export function bozzaCardio(ex, sessions = {}, dalTimer = 0) {
   const cat = ex.condData?.categoria;
   const rd = ex.runData;
+  // Un cardio in programma (protocollo a settimane): si parte da quello che c'era scritto
+  if (!rd && ex.previsto) return { ...BOZZA_CARDIO, ...Object.fromEntries(Object.entries(ex.previsto).map(([k, v]) => [k, String(v ?? "")])) };
   const fasi = ex.condData?.mio?.timer?.mode === "fasi" ? ex.condData.mio.timer.cfg : null;
   const predefinito = cat === "wc" || cat === "mio" ? "altro" : /CARRY|RUCK/i.test(ex.nome || "") ? "camminata" : /BIKE/i.test(ex.nome || "") ? "bici" : "corsa";
   const intensita = rd?.intensita || ex.condData?.mio?.cardio || (cat === "cai" || cat === "wc" ? "intensa" : "facile");
@@ -49,5 +51,6 @@ export function bozzaCardio(ex, sessions = {}, dalTimer = 0) {
     tipo: tipoCardio(rd), intensita,
     durataMin: String(Math.floor(rd.sec / 60)), durataSec: rd.sec % 60 ? String(rd.sec % 60) : "",
     distanzaKm: rd.km ? String(rd.km) : "", nota: rd.nota || "", bpm: rd.bpm ? String(rd.bpm) : "",
+    luogo: rd.luogo || "", dislivello: rd.dislivello ? String(rd.dislivello) : "",
   };
 }

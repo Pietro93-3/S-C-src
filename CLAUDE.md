@@ -95,6 +95,9 @@ src/
 - **I protocolli li crea l'utente** (`pb_miei_protocolli`), componendo i metodi di
   `lib/metodi.js`; le tabelle sono solo numeri. I programmi pronti di una volta sono stati tolti (v130): in
   `data/protocols.js` ne restano nome e durata, perché le sedute in diario ne citano l'id. Non rimetterli.
+- **Protocolli a settimane** (`lib/settimane.js`, `views/ProtocolloSettimane.jsx`): hanno `piano` al posto di `sedute`, copiato dal diario o fatto a mano;
+  distinguerli con `aSettimane(p)`. In diario le sedute nascono senza `daFare` né risultati. `ex.settMetodo` = settimana del metodo di quell'esercizio e vince su
+  quella del protocollo. `ex.previsto` = cardio programmato: fatto, scrive `runData` e conta come un'attività libera (luogo e dislivello compresi).
 - **I nomi degli esercizi si salvano in italiano e si mostrano in inglese**: il nome è
   la chiave dello storico. A schermo passare sempre da `nomeEn()` / `testoEn()`.
 - **`* { touch-action: pan-y }`** in `styles.css` impedisce a iOS di consegnare i

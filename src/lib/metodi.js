@@ -121,7 +121,7 @@ const intero = (v, min, max, def) => { const n = Math.round(Number(v)); return N
 // % della settimana w (da 0) per "Percentuale a scelta", mai oltre il 100.
 export const pctSettimana = (e, w) => Math.min(100, Math.round(((Number(e.pct) || 0) + (Number(e.passo) || 0) * w) * 10) / 10);
 
-function compilaEsercizio(e, settimane) {
+export function compilaEsercizio(e, settimane) {
   const disponibili = metodiPer(e.nome).map(m => m.id);
   const m = metodoDi(disponibili.includes(e.metodo) ? e.metodo : "libero");
   const lift = liftDaNome(e.nome);

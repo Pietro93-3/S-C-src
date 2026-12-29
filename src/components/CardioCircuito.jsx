@@ -34,7 +34,7 @@ export function CardioCircuito({ ex, dkey, ei }) {
     return (
       <button onClick={apri}
         style={{ marginTop: 12, width: "100%", minHeight: TAP_MIN, background: "rgba(207,239,50,0.14)", border: `1px solid ${LIME}80`, borderRadius: 10, color: LIME, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-        Registra come cardio
+        {ex.previsto ? "Com'è andata?" : "Registra come cardio"}
       </button>
     );
   }
@@ -45,6 +45,8 @@ export function CardioCircuito({ ex, dkey, ei }) {
   const dettagli = [
     rd.sec % 60 ? fmtClock(rd.sec) : `${rd.sec / 60} min`,
     rd.km > 0 && `${String(rd.km).replace(".", ",")} km`,
+    rd.dislivello > 0 && `${rd.dislivello} m di dislivello`,
+    rd.luogo,
     rd.bpm > 0 && `${rd.bpm} battiti`,
     rd.nota,
   ].filter(Boolean).join(" · ");
@@ -62,7 +64,7 @@ export function CardioCircuito({ ex, dkey, ei }) {
             <RigaRecord testo={record} />
           </span>
         </button>
-        <button onClick={togli} aria-label="Rimuovi cardio dal circuito"
+        <button onClick={togli} aria-label={ex.previsto ? "Segna come da fare" : "Rimuovi cardio dal circuito"}
           style={{ width: TAP_MIN, height: TAP_MIN, background: "transparent", border: "none", color: "#A3A9B1", cursor: "pointer", flexShrink: 0 }}>
           <IconTrash size={17} />
         </button>

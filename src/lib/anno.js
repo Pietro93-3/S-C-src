@@ -37,6 +37,13 @@ function settimaneDiFila(giorni) {
 }
 const piuAlto = v => Object.entries(v).sort((a, b) => b[1] - a[1])[0] || null;
 
+// Le attività scritte a mano e quelle programmate e poi fatte
+const insieme = (cardioLog, sessions) => {
+  const out = Object.fromEntries(Object.entries(cardioLog).map(([k, l]) => [k, l || []]));
+  for (const [k, s] of Object.entries(sessions)) for (const ex of s?.sessione || []) if (ex.runData?.dislivello > 0) out[k] = [...(out[k] || []), ex.runData];
+  return out;
+};
+
 export function raccontaAnno({ anno, sessArr = [], sessions = {}, cardioLog = {}, bwLog = null, profile = {}, oggi }) {
   const da = `${anno}-01-01`, fine = `${anno}-12-31`, a = oggi && oggi < fine ? oggi : fine;
   const dentro = k => k >= da && k <= a;
@@ -68,7 +75,7 @@ export function raccontaAnno({ anno, sessArr = [], sessions = {}, cardioLog = {}
   // Salita: metri di dislivello, attività per attività, e l'uscita con più metri
   const salite = Object.values(c.perTipo).filter(t => t.dislivello > 0).sort((x, y) => y.dislivello - x.dislivello);
   const metri = salite.reduce((x, t) => x + t.dislivello, 0);
-  const uscite = Object.entries(cardioLog).filter(([k]) => dentro(k)).flatMap(([data, l]) => (l || []).filter(e => e.dislivello > 0).map(e => ({ data, luogo: e.luogo || null, metri: e.dislivello })));
+  const uscite = Object.entries(insieme(cardioLog, sessions)).filter(([k]) => dentro(k)).flatMap(([data, l]) => l.filter(e => e.dislivello > 0).map(e => ({ data, luogo: e.luogo || null, metri: e.dislivello })));
   const salita = metri ? { metri, tipi: salite, paragone: paragoneSalita(metri), top: uscite.reduce((m, u) => (u.metri > m.metri ? u : m)) } : null;
 
   // Forza: il meglio dell'anno, e quanto più della prima volta nell'anno. E quante

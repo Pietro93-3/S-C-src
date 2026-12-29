@@ -6,7 +6,7 @@ import { isWeightedLift, zavorraSuggerita, zavorraFromTotal, latestBodyweight } 
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
-import { COND_WORKOUTS, COND_CATEGORIE, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
+import { COND_CATEGORIE, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
 import { AfterburnerCard } from "./Afterburner.jsx";
 import { eAfterburner } from "../lib/afterburner.js";
 import { CardioCircuito } from "./CardioCircuito.jsx";
@@ -30,48 +30,10 @@ import { RigaRecupero } from "./Recupero.jsx";
 import { conSerie } from "../lib/recupero.js";
 import { recordDelGiorno } from "../lib/recordSerie.js";
 import { sbloccaAudio } from "../lib/suonoTimer.js";
-import { comeWorkout, condDelMio, sessioneTimer } from "../lib/mieiCircuiti.js";
+import { condDelMio, sessioneTimer } from "../lib/mieiCircuiti.js";
 import { riscaldamento } from "../lib/riscaldamento.js";
-
-// ── Modal di sostituzione workout di condizionamento (per il singolo giorno) ──
-function CondSwapModal({ currentId, onPick, onClose }) {
-  const { mieiCircuiti } = useAppContext();
-  const miei = mieiCircuiti.map(comeWorkout);
-  const [q, setQ] = useState("");
-  const ql = q.trim().toLowerCase();
-  return createPortal(
-    <div onClick={onClose}
-      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}>
-      <div onClick={e => e.stopPropagation()}
-        style={{ background: "#141416", borderRadius: "16px 16px 0 0", padding: 18, width: "100%", maxWidth: 480, border: "1px solid #3A3A40", maxHeight: "85vh", display: "flex", flexDirection: "column", boxSizing: "border-box" }}>
-        <div style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Sostituisci workout — solo per questo giorno</div>
-        <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Cerca un workout…"
-          style={{ width: "100%", background: "#242428", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, padding: "10px 12px", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 12 }} />
-        <div style={{ overflowY: "auto", flex: 1 }}>
-          {[["mio", { sigla: "Miei" }], ...Object.entries(COND_CATEGORIE)].map(([cat, meta]) => {
-            const items = [...miei, ...COND_WORKOUTS].filter(w => w.categoria === cat && (!ql || w.nome.toLowerCase().includes(ql)));
-            if (!items.length) return null;
-            return (
-              <div key={cat} style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 13, color: "#CFEF32", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>{meta.sigla}</div>
-                {items.map(w => (
-                  <div key={w.id} onClick={() => onPick(w)}
-                    style={{ padding: "10px 8px", borderRadius: 8, cursor: "pointer", color: w.id === currentId ? "#CFEF32" : "#F2F3F5", fontWeight: w.id === currentId ? 700 : 400, fontSize: 13, borderBottom: "1px solid #1C1C1F" }}>
-                    {w.nome}{w.id === currentId ? "  · attuale" : ""}
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
-        <button onClick={onClose}
-          style={{ background: "#2A2A2E", color: "#A3A9B1", border: "none", borderRadius: 8, padding: "11px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", marginTop: 8 }}>Chiudi</button>
-      </div>
-    </div>,
-    document.body
-  );
-}
-
+import { riassuntoVoce } from "../lib/settimane.js";
+import { CondSwapModal } from "./CondSwapModal.jsx";
 
 // Suggerimento swipe: lo scorrimento orizzontale tra i giorni non si scopre da solo,
 // quindi lo mostriamo sotto lo stato vuoto solo per le prime aperture dell'app.
@@ -575,12 +537,12 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          <div style={{ padding: "12px 16px 8px" }}>
            {inSS && <div style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-             {eAfterburner(ex) && ex.runData?.sec > 0 && (
+             {(eAfterburner(ex) || ex.previsto) && ex.runData?.sec > 0 && (
                <svg width="24" height="24" viewBox="0 0 22 22" role="img" aria-label="Fatto" style={{ flexShrink: 0, marginRight: 10 }}><circle cx="11" cy="11" r="10" fill="#3FB950" /><path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke="#08200E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
              )}
              <span style={{ flex: 1, color: "#F2F3F5", fontSize: 20, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
-               {!eFinisher(ex) && !eAfterburner(ex) && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
+               {!eFinisher(ex) && !eAfterburner(ex) && !ex.previsto && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
                  <IconPlus size={20} />
                </button>}
@@ -601,10 +563,10 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                    <div onClick={() => setExMenu(null)} style={{ position: "fixed", inset: 0, zIndex: 350 }} />
                    <div style={{ position: "fixed", top: exMenu.top, right: exMenu.right, background: ui.card2, border: "none", borderRadius: 18, padding: 7, zIndex: 351, minWidth: 210, boxShadow: "0 16px 44px rgba(0,0,0,0.6)" }}>
                      {[
-                       ...(eAfterburner(ex) ? [] : [{ lbl: "Ultima volta", fn: () => { setLastTimeView({ name: ex.nome, beforeKey: dkey }); setExMenu(null); } }]),
+                       ...(eAfterburner(ex) || ex.previsto ? [] : [{ lbl: "Ultima volta", fn: () => { setLastTimeView({ name: ex.nome, beforeKey: dkey }); setExMenu(null); } }]),
                        { lbl: "Commento", fn: () => { setExNote({ dkey, ei, text: ex.commento || "" }); setExMenu(null); } },
                        ...(ei < sess.sessione.length - 1 ? [{ lbl: ex.superset ? "Togli superset" : "Superset col successivo", fn: () => { toggleSuperset(dkey, ei); setExMenu(null); } }] : []),
-                       { lbl: "Sostituisci", fn: () => { eAfterburner(ex) ? setSwapCond(ei) : setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } },
+                       ...(ex.previsto ? [] : [{ lbl: "Sostituisci", fn: () => { eAfterburner(ex) ? setSwapCond(ei) : setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } }]),
                        { lbl: "Rimuovi", danger: true, fn: () => { conAnnulla(`Tolto: ${nomeEn(ex.nome)}`, dkey, () => removeDayExercise(dkey, ei)); setExMenu(null); } },
                      ].map(it => (
                        <div key={it.lbl} onClick={it.fn}
@@ -668,7 +630,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              ex,
              rms: rmsRiferimento,
              profile,
-             settimanaIdx: ex.ciclo ? (Number(sess?.settimana) || 0) % ex.ciclo : Number(sess?.settimana) || 0,
+             settimanaIdx: ex.settMetodo ?? (ex.ciclo ? (Number(sess?.settimana) || 0) % ex.ciclo : Number(sess?.settimana) || 0),
              protocolState,
            });
            if (!dati) return null;
@@ -710,6 +672,11 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)} onTimer={() => apriTimerCond(ex)} onSostituisci={() => setSwapCond(ei)}>
              <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
            </FinisherCard>
+         ) : ex.previsto ? (
+           <div style={{ padding: "0 16px 14px" }}>
+             {!ex.runData?.sec && <div style={{ fontSize: 15, color: "#A3A9B1" }}>{riassuntoVoce({ t: "cardio", ...ex.previsto }) || "Da fare"}{ex.previsto.luogo ? ` · ${ex.previsto.luogo}` : ""}</div>}
+             <CardioCircuito ex={ex} dkey={dkey} ei={ei} />
+           </div>
          ) : eAfterburner(ex) ? (
            <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
          ) : ex.condData ? (
