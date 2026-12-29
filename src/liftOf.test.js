@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { liftOf, nomiPerAlzata } from './lib/liftOf.js';
+import { liftOf } from './lib/liftOf.js';
 import { tutteLeAlzate } from './lib/statsAlzate.js';
 
 const massimale = (sessions, chiave, oggi) => tutteLeAlzate(sessions, {}, { todayKey: oggi }).principali.find(a => a.chiave === chiave).valore;
@@ -65,14 +65,6 @@ describe('Riconoscimento delle alzate — solo i tre fondamentali', () => {
     expect(liftOf('')).toBeNull();
     expect(liftOf(null)).toBeNull();
     expect(liftOf('Leg press')).toBeNull();
-  });
-
-  it('ogni alzata ha le sue scritture e nessun accessorio', () => {
-    expect(nomiPerAlzata('bench')).toContain('panca piana');
-    expect(nomiPerAlzata('dead')).toContain('stacco da terra');
-    expect(nomiPerAlzata('squat')).toContain('squat');
-    const tutti = [...nomiPerAlzata('squat'), ...nomiPerAlzata('bench'), ...nomiPerAlzata('dead')];
-    expect(tutti.some(n => n.includes('curl') || n.includes('croci') || n.includes('manubri'))).toBe(false);
   });
 });
 

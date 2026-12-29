@@ -44,7 +44,7 @@ async function copiePresenti(dir) {
 }
 // Tutte tranne la nuova. Se però la nuova è meno di metà di una vecchia, l'app è ripartita
 // quasi vuota: quella grande si tiene, è probabilmente l'unica con i dati veri.
-export function daTogliere(copie, nuova) {
+function daTogliere(copie, nuova) {
   const peso = copie.find(c => c.nome === nuova)?.peso || 0;
   const grande = copie.reduce((a, c) => (!a || c.peso > a.peso ? c : a), null);
   return copie.map(c => c.nome).filter(n => n !== nuova && !(n === grande.nome && grande.peso > 2 * peso));

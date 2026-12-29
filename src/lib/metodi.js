@@ -5,9 +5,9 @@
 //
 // Le regole di ogni metodo vivono nei file metodo*.js e qui non si riscrivono: si
 // leggono. Un protocollo personale viene tradotto (compilaProtocollo) nel formato
-// di PROTOCOLLI, così calendario, carichi e tabelle del diario lavorano con lo
+// che legge lib/schedule.js, così calendario, carichi e tabelle del diario lavorano con lo
 // stesso motore di prima.
-import { PROTOCOLLI } from "../data/protocols.js";
+import { APREE, RIRR } from "./metodiRipetizioni.js";
 import { SCHEMA_531 } from "./metodo531.js";
 import { PYR7_TABLE, WAVE6_TABLE, PYR7_RECUPERO, WAVE6_RECUPERO } from "./metodoPyrWave.js";
 import { RUSSIAN_BEAR_TABLE, RB_REPS } from "./metodoRussianBear.js";
@@ -15,11 +15,6 @@ import { TSBO_TABLE, TSBO_TOP_REPS, TSBO_BACKOFF_SETS, TSBO_BACKOFF_REPS } from 
 import { VARIANTI_605, RECUPERO_605 } from "./metodo605.js";
 import { EVAT_NUM_SERIE, EVAT_REPS } from "./metodoEvat.js";
 import { liftDaNome, chiaveCarico } from "./carichiRiferimento.js";
-
-// Le tabelle dell'autore stanno nei protocolli 2 (A.P.R.E.E.) e 3 (RIRR).
-const squatDi = id => PROTOCOLLI[id].giorni.flatMap(g => g.esercizi).find(e => e.lift === "squat");
-const APREE = squatDi("2").settimane;
-const RIRR = squatDi("3").settimane;
 
 const FONDAMENTALI = ["squat", "bench", "dead", "military", "pullupZav", "dipZav"];
 const FASCE_605 = VARIANTI_605.map((v, i) => (v.maxRM === Infinity ? `da ${VARIANTI_605[i - 1].maxRM} kg` : `sotto ${v.maxRM} kg`));
@@ -112,7 +107,7 @@ export const METODI = [
 export const metodoDi = id => METODI.find(m => m.id === id) || METODI[0];
 
 // I metodi che valgono per un esercizio: quelli tabellati solo sulle alzate per
-// cui l'autore li ha scritti, gli altri due su tutto.
+// cui sono pensati, gli altri due su tutto.
 export function metodiPer(nome) {
   const lift = liftDaNome(nome);
   return METODI.filter(m => !m.lifts || m.lifts.includes(lift));
@@ -146,7 +141,7 @@ function compilaEsercizio(e, settimane) {
 export function compilaProtocollo(p) {
   const settimane = intero(p.settimane, 1, SETTIMANE_MAX, 6);
   return {
-    id: p.id, nome: p.nome?.trim() || "Protocollo", settimane, rotazione4: false, mio: true,
+    id: p.id, nome: p.nome?.trim() || "Protocollo", settimane, mio: true,
     giorni: (p.sedute || []).filter(s => s.esercizi?.length).map(s => ({ nome: s.nome, esercizi: s.esercizi.map(e => compilaEsercizio(e, settimane)) })),
   };
 }

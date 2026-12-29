@@ -12,7 +12,7 @@
 // a corpo libero (eventualmente con assistenza dell'elastico).
 
 // I lift che seguono questa logica. Gli altri usano il carico diretto del bilanciere.
-export const WEIGHTED_LIFTS = new Set(['pullupZav', 'dipZav']);
+const WEIGHTED_LIFTS = new Set(['pullupZav', 'dipZav']);
 
 export function isWeightedLift(lift) {
   return WEIGHTED_LIFTS.has(lift);

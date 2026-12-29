@@ -1,5 +1,5 @@
 // ─── METODO RUSSIAN BEAR (per squat e stacco) ─────────────────────────────────
-// Regole BLINDATE (confermate esplicitamente):
+// Regole:
 //   - percentuali sul 1RM REALE (RB-A)
 //   - tabella diretta = +2.5% sul money set per allenamento (RB-B)
 //   - due back-off: 90% e 80% del carico del MONEY SET (RB-C), valori tabellati

@@ -7,7 +7,7 @@ import { riassuntoFasi, righeFasi, tappeFasi, eCostante, nomeMezzo, testoTotale,
 import { minutiEmom, nomeMinuto, testoEsercizio } from "./emom.js";
 import { nomeAmrap } from "./timerDaCondizionamento.js";
 
-export const CATEGORIA_MIO = "mio";
+const CATEGORIA_MIO = "mio";
 export const eMio = id => String(id || "").startsWith("mio-");
 export const NOME_MAX = 40;
 

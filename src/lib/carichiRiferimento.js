@@ -26,7 +26,7 @@ export const GIORNI_RIFERIMENTO = 30;
 export const REPS_MAX_STIMA = 6;
 
 // Nome dell'esercizio nel diario → chiave del lift usata dai metodi.
-export const LIFT_DA_NOME = {
+const LIFT_DA_NOME = {
   "squat": "squat", "back squat": "squat",
   "panca piana": "bench", "panca": "bench", "bench press": "bench",
   "stacco da terra": "dead", "stacco": "dead",
@@ -40,7 +40,7 @@ export const LIFT_DA_NOME = {
 };
 
 // Lift in cui i kg segnati sono la zavorra e non il carico totale.
-export const LIFT_ZAVORRATI = new Set(["pullupZav", "dipZav"]);
+const LIFT_ZAVORRATI = new Set(["pullupZav", "dipZav"]);
 
 // Campo del profilo che tiene il massimale dichiarato, per i soli lift dove il
 // valore è non ambiguo: sugli zavorrati il profilo tiene la zavorra e il
@@ -142,7 +142,7 @@ export function etichettaFonte(fonte) {
 // Sopra ci sono i soli lift da cui nascono i carichi dei metodi. Qui la stessa
 // domanda — "quanto valgo oggi su questo esercizio?" — per qualsiasi nome del
 // diario, a uso del solo pannello informativo: i metodi non leggono da qui.
-export const PERCENTUALI = [100, 95, 90, 85, 80, 75, 70, 65];
+const PERCENTUALI = [100, 95, 90, 85, 80, 75, 70, 65];
 
 // Su curl, alzate e macchine le serie da 6 non si fanno quasi mai. Fino a 12
 // ripetizioni la stima si accetta, ma va dichiarata come indicativa.

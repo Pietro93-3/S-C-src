@@ -7,7 +7,7 @@
 const leggi = (k, valide) => { try { const v = JSON.parse(localStorage.getItem(k)); return valide.includes(v) ? v : valide[0]; } catch { return valide[0]; } };
 const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* spazio pieno: resta com'era */ } };
 
-export const SERIE_NUOVE = ["ultima", 1, 3, 4, 5];
+const SERIE_NUOVE = ["ultima", 1, 3, 4, 5];
 export const serieNuove = () => leggi("pb_serie_nuove", SERIE_NUOVE);
 export const scegliSerieNuove = v => scrivi("pb_serie_nuove", v);
 

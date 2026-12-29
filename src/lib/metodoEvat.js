@@ -1,5 +1,5 @@
 // ─── METODO EVAt (per squat e stacco) ─────────────────────────────────────────
-// Regole BLINDATE (confermate esplicitamente):
+// Regole:
 //   - base = 70% del 1RM (già noto: si arriva a EVAt da protocolli precedenti).
 //     6 serie da 6 ripetizioni (6×6) a quel carico. L'app propone il 70%;
 //     l'eventuale scalo manuale al 67% è a discrezione dell'utente (non generato).
@@ -7,10 +7,8 @@
 //       50-90 kg  → +2,5 kg · rec 2'30''-3'
 //       90-140 kg → +5 kg   · rec 3'
 //       >140 kg   → +10 kg  · rec 3'-4'
-//     L'intestazione della tabella dice "Kg 1RM", ma l'esempio del documento la
-//     smentisce: con un massimale di 150 kg (fascia >140 → +10) gli incrementi
-//     mostrati sono di +5, coerenti con il carico di lavoro di 105 kg
-//     (fascia 90-140). La fascia si legge quindi sul carico effettivo.
+//     La fascia si legge sul carico effettivo: con un massimale di 150 kg si lavora
+//     a 105, quindi +5.
 //   - progressione: ogni settimana una serie in più (dalla prima) riceve un
 //     incremento cumulativo. La serie n alla settimana w (1-based) sale di:
 //       carico(n, w) = base + inc × max(0, w − n)

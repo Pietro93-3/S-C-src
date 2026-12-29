@@ -32,7 +32,7 @@ export function serieAllenanti(ex) {
 // Serie portate vicino al cedimento: sono quelle che guidano davvero la crescita.
 // Due strade per riconoscerle, entrambe già compilabili nel diario — il RIR
 // numerico (≤ 2 reps in riserva) o il pallino dello sforzo su "Difficile".
-export const RIR_VICINO_CEDIMENTO = 2;
+const RIR_VICINO_CEDIMENTO = 2;
 
 export function eDura(serie) {
   const rir = serie.rir;

@@ -1,5 +1,5 @@
 // ─── METODO 605 (piramidale discendente autoregolato) ─────────────────────────
-// Regole matematiche BLINDATE (fornite esplicitamente, non dedotte dagli esempi):
+// Regole:
 //   - dentro la stessa seduta ogni serie scala del decremento di fascia
 //   - ad ogni nuovo allenamento tutte le serie salgono dell'incremento di fascia
 //   - il carico della 1ª serie del 1º allenamento è esattamente il 6RM inserito
@@ -9,7 +9,7 @@
 // Le ripetizioni non sono prescritte: si va a cedimento tecnico. Il loro crollo
 // fisiologico settimana dopo settimana è il segnale della progressione.
 //
-// Varianti per fascia di 6RM (tabella del documento):
+// Varianti per fascia di 6RM :
 //   605 → 50-90 kg   · +2,5 / −5
 //   610 → 90-140 kg  · +5   / −10
 //   615 → 140-180 kg · +7,5 / −15

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { seriePyr7, serieWave6, oneRepMaxPerLift, PYR7_TABLE, WAVE6_TABLE, recuperoPyr7, recuperoWave6 } from './lib/metodoPyrWave.js';
 
-describe('Pyr7 — tabella verbatim', () => {
+describe('Pyr7 — tabella', () => {
   it('ha 6 allenamenti × 7 serie', () => {
     expect(PYR7_TABLE.length).toBe(6);
     expect(PYR7_TABLE.every(r => r.length === 7)).toBe(true);
@@ -21,8 +21,8 @@ describe('Pyr7 — tabella verbatim', () => {
   });
 });
 
-// Wave6 sono 6 serie: due onde identiche da 3, come nella tabella del documento.
-describe('Wave6 — tabella verbatim', () => {
+// Wave6 sono 6 serie: due onde identiche da 3, come nella tabella.
+describe('Wave6 — tabella', () => {
   it('ha 6 allenamenti × 6 serie', () => {
     expect(WAVE6_TABLE.length).toBe(6);
     expect(WAVE6_TABLE.every(r => r.length === 6)).toBe(true);
@@ -80,9 +80,9 @@ describe('senza 1RM → nessuna serie', () => {
   });
 });
 
-// I recuperi sono tabellati per allenamento nel documento dei protocolli
+// I recuperi sono tabellati per allenamento nella tabella
 // classici: nel Pyr7 crescono con le percentuali, nel Wave6 restano costanti.
-describe('recuperi dichiarati nel documento', () => {
+describe('recuperi della tabella', () => {
   it('Pyr7: 1\'30-2\' nei primi due allenamenti, poi 2\', 2\'30\'\' nell\'ultimo', () => {
     expect(recuperoPyr7(0)).toBe("1'30-2'");
     expect(recuperoPyr7(1)).toBe("1'30-2'");

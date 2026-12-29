@@ -187,7 +187,7 @@ const inItaliano = nome => ITALIANI[norm(nome)] || nome;
 // Per confrontare o cercare usare inInglese(), che non dipende dalla scelta.
 export const nomeEn = nome => (typeof nome === "string" && linguaNomi === "it" ? inItaliano(nome) : inInglese(nome));
 
-export function inInglese(nome) {
+function inInglese(nome) {
   if (typeof nome !== "string" || !nome) return nome;
   const uno = esatto(nome);
   if (uno) return uno;

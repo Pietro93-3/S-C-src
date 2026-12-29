@@ -129,16 +129,6 @@ describe('REGOLA 2 — esercizi con percentuale (P3)', () => {
     expect(sess.sessione[0].commento).not.toContain('RM:');
   });
 
-  it('deload: pct null → nessun kg calcolato, nota deload', () => {
-    const rms = { squat: 180 };
-    const sess = buildSessioneProtocollo(pctP3Proto, 0, 1, rms);
-    // settimana 1 = deload (pct null)
-    sess.sessione[0].serie.forEach(s => {
-      expect(s.kg).toBe('');
-      expect(s.note).toBe('deload');
-    });
-  });
-
   it('arrotonda kg a 0.5', () => {
     // 80% di 183 = 146.4 → 146.5
     const rms = { squat: 183 };

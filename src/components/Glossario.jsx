@@ -6,7 +6,7 @@ import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState } from "react";
 
 // Definizioni dei termini tecnici usati nell'app.
-export const GLOSSARIO = {
+const GLOSSARIO = {
   "1RM": "Il massimale: il peso più alto che riesci a sollevare per una singola ripetizione.",
   RIR: "Ripetizioni in Riserva. Quante reps potresti ancora fare a fine serie prima del cedimento. RIR 2 = ti fermi con 2 reps ancora in canna.",
   AMRAP: "As Many Reps As Possible. Esegui più ripetizioni possibili con il carico indicato, fermandoti vicino al cedimento.",

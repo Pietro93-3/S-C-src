@@ -59,7 +59,7 @@ export function ScegliCircuito({ circuiti, onScegli, onClose }) {
   );
 }
 
-export function SchedaMia({ c, giorno, onModifica }) {
+function SchedaMia({ c, giorno, onModifica }) {
   const { timerWodLog, eliminaCircuito, setCircuitoBozza, setTimerDkey, setView } = useAppContext();
   const aggiungi = useAggiungiCircuito();
   const [aperta, setAperta] = useState(false);

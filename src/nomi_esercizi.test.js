@@ -5,11 +5,11 @@ import { gruppiSecondari } from './lib/gruppiSecondari.js';
 import { colBilanciere } from './lib/riscaldamento.js';
 import { liftOf } from './lib/liftOf.js';
 import { eZavorrato } from './lib/carichiRiferimento.js';
-import { PROTOCOLLI } from './data/protocols.js';
 import { COND_WORKOUTS } from './data/conditioning.js';
 
 const ITALIANO = /panca|stacc[oh]|trazion|piegament|rematore|affond|croci|alzat|polpacc|spint[ae]|manubri|bilancier|\bcavi\b|iperest|zavorr|tirata|braccio|gamba|inclinat|presa |fermo|anelli|barchetta|\bcon\b|\balla?\b/i;
-const nomiProtocolli = Object.values(PROTOCOLLI).flatMap(p => p.giorni.flatMap(g => g.esercizi.map(e => e.nome)));
+// Nomi che possono stare in un diario vecchio
+const nomiProtocolli = ["Affondi", "Affondi con manubri", "Alzate laterali", "Alzate posteriori su panca inclinata", "Croci con manubri", "Croci manubri", "Croci manubri su panca piana", "Curl bilanciere", "Curl con bilanciere", "Curl con manubri", "Curl manubri", "Dip alle parallele", "Dip zavorrate", "French bilanciere", "French con bilanciere", "French press manubri", "Front squat", "Hammer curl", "Hip thrust", "Military press", "Panca inclinata con bilanciere", "Panca inclinata con manubri", "Panca inclinata manubri", "Panca piana", "Panca piana con manubri", "Piegamenti", "Rematore T-bar", "Rematore bilanciere", "Rematore con T-Bar", "Rematore con T-bar", "Rematore con bilanciere", "Rematore con manubri", "Rematore manubri", "Spider curl", "Spinte in alto manubri", "Spinte sopra la testa con manubri", "Squat", "Squat bulgaro", "Stacco a gambe tese con manubri", "Stacco a gambe tese manubri", "Stacco da terra", "Superset: Affondi + Stacco a gambe tese con manubri", "Superset: Alzate posteriori + Alzate laterali", "Superset: Curl con bilanciere + Piegamenti", "Superset: Curl con manubri + French con manubri", "Superset: Dip + Trazioni prone", "Superset: French bilanciere + Curl bilanciere", "Superset: Hammer curl + French con manubri", "Superset: Squat bulgaro + Stacco a gambe tese con manubri", "Trazione prone", "Trazioni prone", "Trazioni supine", "Trazioni zavorrate"];
 
 describe('Nomi degli esercizi in inglese', () => {
   it('nessun nome italiano resta in libreria, protocolli e Titano', () => {

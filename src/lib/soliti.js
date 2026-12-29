@@ -6,7 +6,7 @@ import { EXERCISE_LIBRARY, groupOf } from "../data/exercises.jsx";
 import { chiaveEsercizio, serieSvolta } from "./carichiRiferimento.js";
 import { giorniPrima } from "./dateKeys.js";
 
-export const SOLITI_GIORNI = 90;
+const SOLITI_GIORNI = 90;
 export const SOLITI_MAX = 6;
 const METODO = /\s*\((TUT|Plus Set|Rest pause|Drop set|Cluster|Iso hold)\)$/i;
 

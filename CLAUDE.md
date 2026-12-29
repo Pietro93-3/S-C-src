@@ -93,9 +93,8 @@ src/
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
 - **I protocolli li crea l'utente** (`pb_miei_protocolli`), componendo i metodi di
-  `lib/metodi.js`. `PROTOCOLLI` in `data/protocols.js` è solo un archivio: serve alle
-  sedute già in diario e alle tabelle di A.P.R.E.E. e RIRR. Non riproporlo in interfaccia
-  e non cancellarlo.
+  `lib/metodi.js`; le tabelle sono solo numeri. I programmi pronti di una volta sono stati tolti (v130): in
+  `data/protocols.js` ne restano nome e durata, perché le sedute in diario ne citano l'id. Non rimetterli.
 - **I nomi degli esercizi si salvano in italiano e si mostrano in inglese**: il nome è
   la chiave dello storico. A schermo passare sempre da `nomeEn()` / `testoEn()`.
 - **`* { touch-action: pan-y }`** in `styles.css` impedisce a iOS di consegnare i
@@ -141,6 +140,8 @@ src/
   `mode: "fasi"`. In corso la sessione è `mode: "tappe"` con `cond`; senza `cond` è l'Afterburner.
   Una fase ha una misura sola: `sec`, `m` o `libera`; le ultime due nel cronometro sono tappe con `sec: null` che chiude
   il tasto "Fatto". I cfg della v100 (`{ volte, forte, lento }`) vivono ancora nei dati: leggerli sempre con `normale()`.
+- **`runData.dalTimer`** = id del risultato che ha scritto quei minuti: `removeTimerWod` li toglie insieme; una correzione a mano perde il segno e resta.
+  Limiti contro le cifre sbagliate: `lib/misureCorpo.js` (peso, girovita) e `CARDIO_MAX` (`lib/schedule.js`).
 - **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
 - **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:

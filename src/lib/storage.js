@@ -6,7 +6,7 @@ import { comprimi, decomprimi } from "./compressione.js";
 
 // ── Prefisso profilo (globale mutabile) ───────────────────────────────────────
 // ⚠️ Chiamare setActivePrefix() dentro un useEffect([storagePrefix]), non nel corpo del componente.
-export let ACTIVE_PREFIX = "";
+let ACTIVE_PREFIX = "";
 export function setActivePrefix(p) { ACTIVE_PREFIX = p; }
 
 // ── Deep clone ────────────────────────────────────────────────────────────────
@@ -58,7 +58,7 @@ export function spazioUsato() {
 
 // ── localStorage con fallback in-memory ───────────────────────────────────────
 // Usato solo se localStorage non è disponibile (es. modalità privata restrittiva).
-export const MEM_FALLBACK = {};
+const MEM_FALLBACK = {};
 
 export function loadLS(key, fallback) {
   const k = nsKey(key);
@@ -108,7 +108,7 @@ export function saveLS(key, value) {
 }
 
 // ── Accesso grezzo (backup: tutte le chiavi, tutti i profili) ─────────────────
-export function rawKeys() {
+function rawKeys() {
   try {
     const keys = [];
     for (let i = 0; i < window.localStorage.length; i++) keys.push(window.localStorage.key(i));
@@ -124,7 +124,7 @@ export function rawGet(k) {
 export function rawSet(k, v) {
   try { window.localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
 }
-export function rawRemove(k) {
+function rawRemove(k) {
   try { window.localStorage.removeItem(k); } catch {}
 }
 
@@ -135,13 +135,13 @@ export function isAppBackupKey(k) {
 }
 
 // ── Backup: costanti e migrazioni schema ──────────────────────────────────────
-export const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.0.0";
 export const BACKUP_SCHEMA_VERSION = 1;
 export const INTERNAL_BACKUPS_KEY = "pb_internal_backups";
 export const MAX_INTERNAL_BACKUPS = 7;
 
-export const MIGRATIONS = {};
-export function migrateBackupData(obj) {
+const MIGRATIONS = {};
+function migrateBackupData(obj) {
   let data = obj.data;
   let v = obj.backupVersion || 1;
   while (v < BACKUP_SCHEMA_VERSION) {

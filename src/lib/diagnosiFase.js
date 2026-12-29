@@ -21,9 +21,9 @@ import { kcalGiorno } from "./nutrizione.js";
 
 export const SETT_STALLO = 3;            // settimane di peso fermo perché sia uno stallo
 export const SETT_DEFICIT_LUNGO = 8;     // oltre, la pausa va considerata
-export const SETT_DEFICIT_MOLTO_LUNGO = 12;
-export const SCARTO_ADERENZA = 0.08;     // 8% di scostamento medio dal bersaglio
-export const MIN_GIORNI_REGISTRATI = 8;  // sotto, non si giudica l'aderenza
+const SETT_DEFICIT_MOLTO_LUNGO = 12;
+const SCARTO_ADERENZA = 0.08;     // 8% di scostamento medio dal bersaglio
+const MIN_GIORNI_REGISTRATI = 8;  // sotto, non si giudica l'aderenza
 
 // Media delle calorie registrate negli ultimi N giorni, con quanti giorni
 // risultano davvero compilati: senza quel secondo numero una media su tre giorni

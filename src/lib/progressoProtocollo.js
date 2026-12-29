@@ -97,7 +97,7 @@ export function quandoUltima(data, todayKey) {
 
 // Un protocollo senza sedute da più di due settimane è fermo, qualunque cosa
 // dica la barra: dirlo è più utile che lasciare la percentuale a spiegarlo.
-export const GIORNI_ABBANDONO = 14;
+const GIORNI_ABBANDONO = 14;
 
 export function statoProtocollo({ sospeso, ultima, pct, todayKey }) {
   if (sospeso) return { id: "sospeso", label: "In pausa", colore: "#F0883E" };

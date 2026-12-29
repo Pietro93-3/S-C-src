@@ -6,7 +6,7 @@ import { memo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { lastTimeForExercise } from "../lib/calc.js";
 
-export const LastTimeModalCmp = memo(function LastTimeModalCmp({ lastTimeView, setLastTimeView, sessions }) {
+const LastTimeModalCmp = memo(function LastTimeModalCmp({ lastTimeView, setLastTimeView, sessions }) {
   if (!lastTimeView) return null;
   const res = lastTimeForExercise(sessions, lastTimeView.name, lastTimeView.beforeKey);
   return (
@@ -40,7 +40,7 @@ export const LastTimeModalCmp = memo(function LastTimeModalCmp({ lastTimeView, s
   );
 });
 
-export const ExNoteModalCmp = memo(function ExNoteModalCmp({ exNote, setExNote, setExerciseComment }) {
+const ExNoteModalCmp = memo(function ExNoteModalCmp({ exNote, setExNote, setExerciseComment }) {
   if (!exNote) return null;
   return (
     <div onClick={() => setExNote(null)}

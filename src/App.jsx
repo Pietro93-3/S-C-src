@@ -29,116 +29,14 @@ import { nomeFile, mandaFuori, statoCopia, segnaCopia, ESITI } from "./lib/salva
 import { chiaveData } from "./lib/dateKeys.js";
 import { buildBackup, backupSummary, listInternalBackups, createInternalBackup, leggiCopia, copiaFallita, deleteInternalBackup, formatBackupSize, restoreBackup, resetAppToFreshProfile, isAppBackupKey, setActivePrefix, BACKUP_SCHEMA_VERSION, MAX_INTERNAL_BACKUPS } from "./lib/storage.js";
 
-
-
-
-
-// Calcola il carico in kg da una percentuale e un massimale.
-// Arrotonda a 0.5 kg (unità minima del disco).
-
-
-// Epley: stima 1RM da un peso e un numero di reps effettive.
-// Usata per ricavare 1RM dai 6RM/3RM testati nel Protocollo 2.
-
-
-// Autoregolazione P2: dati i reps della 3a serie e il blocco corrente,
-// ritorna {adj: [min, max], colore: "green"|"yellow"|"red", label}
-// La tabella è quella dell'autore — nessuna modifica.
-
-
-// Espande la rotazione 4 giorni del P2: dato un numero di settimana (0-based)
-// e il numero di sessione nella settimana (0-based, 0-3), ritorna l'indice
-// del giorno-tipo (0=G1, 1=G2, 2=G3) da usare.
-// Logica: puntatore ciclico G1→G2→G3 che avanza di seduta in seduta.
-
-
-
-
-
-// Esercizi isometrici / a tempo: si registrano in secondi (durata della tenuta), non in ripetizioni.
-
-
-
-
-// massimali. Se l'atleta è molto stanco, alza di 1 il RIR nelle settimane di lavoro (intensità
-// più conservativa) lasciando invariato il volume.
-// Alternative equivalenti per gruppo/funzione, usate per la variabilità (qualità/dedizione alta).
-
-
-// Catalogo varianti per punto critico (sticking point) di ogni fondamentale.
-// In buca → lavoro nella parte bassa (fermi/deficit); a metà → fermi/pin a mezza alzata;
-// in chiusura → lockout (rack pull, board, presa stretta). "Non lo so" → variante generica, meno condizionata.
-
-
-
-
-// ─── SCHEDE REALI: estratte dai 17 file Excel originali (esercizi, serie, reps, RIR, recuperi, AMRAP) ───
-
-// Protocollo corrente (#17): clona la scheda reale e aggiunge i test dip/trazioni al Giorno 1
-// ─── COMPONENTS ───────────────────────────────────────────────────────────────
-
-
-
-
-
-
-
-
-// Ultima volta che un esercizio è stato eseguito prima di una certa data (per "Ultima volta").
-
-
-// ─── MAIN APP ─────────────────────────────────────────────────────────────────
-
-// Wrapper che gestisce i profili e imposta il prefisso di salvataggio.
-// ── Sub-componenti estratti a livello modulo (memoizzati) ──────────────────────
-// Costanti di presentazione condivise (non ricreate a ogni render).
-// Set di icone SVG inline, coerenti tra loro (stroke 2px, 24x24 viewBox, currentColor): sostituiscono
-// gli emoji funzionali, ambigui e poco leggibili a dimensioni piccole. Nessuna dipendenza esterna.
-
-// Estratti da PowerbuildingApp per evitare la ridefinizione a ogni render e permettere a React
-// di saltarne il re-render quando le props non cambiano (React.memo). Ricevono via props solo ciò
-// che usano; gli helper a livello modulo (es. lastTimeForExercise) restano accessibili direttamente.
-
-
-
-
-
-
-
-// ─── EXPORT per i test (e futuro refactoring in domain/) ──────────────────────
-
-// ─── GESTIONE PROTOCOLLO SUL CALENDARIO ───────────────────────────────────────
-//
-// Ogni sessione pianificata da un protocollo riceve il tag fromProtocol:true, così
-// è distinguibile dalle sessioni libere e può essere sospesa/rimossa senza toccare
-// l'allenamento che l'utente ha già loggato a mano.
-//
+// Le sedute messe in calendario da un protocollo hanno fromProtocol:true: così si
+// possono sospendere o togliere senza toccare quelle scritte a mano.
 // Stato del protocollo attivo (pb_protocol_state):
 // { protocolloId, giorni:["Lun","Mer","Ven"], startDate:"YYYY-MM-DD",
 //   sospeso:bool, settimanaRipresa:0, giornoRipresa:0 }
-//
-// La pianificazione usa il puntatore ciclico G1→G2→G3 per 3 giorni,
-// o la rotazione 4 giorni confermata dall'autore per 4 giorni.
 
-
-
-// Costruisce una sessione-scheletro da un giorno-tipo del protocollo (solo metadati,
-// nessun carico calcolato — i carichi li inserisce l'utente durante l'allenamento).
-
-
-
-
-
-
-
-
-
-// Cambiando profilo, l'app interna viene rimontata (key) e ricarica i dati del profilo.
-// Error Boundary: invece di una schermata nera muta quando una vista crasha, mostra il messaggio
-// d'errore reale (diagnosticabile da te e dai tester) e offre vie d'uscita senza perdere i dati.
-
-
-
+// AppErrorBoundary: invece di una schermata nera mostra l'errore e offre una via
+// d'uscita senza perdere i dati.
 export default function PowerbuildingAppRoot() {
   const [epoch, setEpoch] = useState(0);
   useEffect(() => { setActivePrefix(""); }, []);

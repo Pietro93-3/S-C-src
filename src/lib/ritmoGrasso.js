@@ -28,10 +28,10 @@
 
 // Energia cedibile al giorno per kg di grasso. È un TETTO, non un obiettivo:
 // starci sopra il naso significa erodere massa magra.
-export const KCAL_PER_KG_GRASSO_GIORNO = 30;
+const KCAL_PER_KG_GRASSO_GIORNO = 30;
 
 // Densità energetica del tessuto adiposo: ~87% lipidi a 9400 kcal/kg.
-export const KCAL_PER_KG_ADIPE = 7700;
+const KCAL_PER_KG_ADIPE = 7700;
 
 // Quanto del tetto usare davvero. Nessuno vuole vivere al 100% del massimo
 // fisiologico: è il punto in cui la massa magra inizia ad andarsene, non una

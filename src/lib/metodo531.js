@@ -1,5 +1,5 @@
 // ─── METODO 5/3/1 ─────────────────────────────────────────────────────────────
-// Regole BLINDATE (confermate esplicitamente):
+// Regole:
 //   - punto di partenza: il vero 1RM dell'atleta
 //   - Training Max (TM) = 90% del 1RM reale
 //   - TUTTE le percentuali del programma si calcolano sul TM, mai sul 1RM
@@ -10,7 +10,6 @@
 //   - l'AMRAP fa da GUARDIA per-lift: se l'atleta raggiunge/supera le reps minime
 //     prescritte, il TM sale dell'incremento fisso; se resta sotto, il TM resta fermo
 //   - l'AMRAP alimenta comunque la stima e1RM (Epley) per Dashboard/PR
-//   - alternanza dei cicli di forza: 3A (RIRR) ↔ 3B (5/3/1) ad ogni nuovo blocco
 
 // Lift di "parte sopra" → incremento +2.5 kg. Gli altri fondamentali → +5 kg.
 const UPPER_LIFTS = new Set(['bench', 'military', 'dipZav', 'pullupZav']);

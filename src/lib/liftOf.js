@@ -33,8 +33,3 @@ export function liftOf(nome, liftDichiarato) {
   const n = (nome || "").trim().toLowerCase().replace(/\s+/g, " ");
   return MAPPA[n] || null;
 }
-
-// Esposta per i test: quali nomi della libreria contano come alzata.
-export function nomiPerAlzata(lift) {
-  return Object.entries(MAPPA).filter(([, l]) => l === lift).map(([n]) => n);
-}

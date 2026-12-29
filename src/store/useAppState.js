@@ -2,6 +2,7 @@
 // Custom hook che raccoglie tutti gli useState, useRef, useEffect di persistenza
 // e le azioni sui protocolli. Restituisce tutto ciò di cui le view hanno bisogno.
 
+import { pesoValido } from "../lib/misureCorpo.js";
 import { sessioniConNomi, risultatiConNomi, wodConNomi } from "../lib/nomiCircuiti.js";
 import { eAfterburner } from "../lib/afterburner.js";
 import { bozzaCardio } from "../lib/cardioCircuito.js";
@@ -565,7 +566,7 @@ const sospendiProtocollo = () => {
 const riprendiProtocollo = () => {
   if (!protocolState?.sospeso) return;
   const protocollo = getProtocollo(protocolState.protocolloId);
-  if (!protocollo) return;
+  if (!protocollo?.giorni.length) return;
   const oggi = oggiChiave();
   pianificaProtocollo(
     protocollo,
@@ -1128,15 +1129,17 @@ const cancellaProtocollo = () => {
   };
 
   const logBw = (dateKey, kg) => {
-    if (!kg || isNaN(Number(kg))) return;
-    setBwLog(prev => ({ ...prev, [dateKey]: { kg: Number(kg), ts: Date.now() } }));
+    const v = Number(kg);
+    if (!v) { setBwLog(prev => { const c = { ...prev }; delete c[dateKey]; return c; }); return; } // casella svuotata: la pesata si toglie
+    if (!pesoValido(v)) return;
+    setBwLog(prev => ({ ...prev, [dateKey]: { kg: v, ts: Date.now() } }));
   };
 
   // Peso corretto a mano nel profilo: se si tiene un diario delle pesate conta come
   // quella di oggi, altrimenti alla riapertura l'ultima pesata lo rimetterebbe indietro.
   const pesoAMano = (kg) => {
     const ultimo = latestBodyweight(bwLog, null), n = Number(kg);
-    if (ultimo > 0 && n >= 30 && n <= 300 && n !== ultimo) logBw(todayKeyNow(), n);
+    if (ultimo > 0 && pesoValido(n) && n !== ultimo) logBw(todayKeyNow(), n);
   };
 
   // Imposta il 6RM di un lift per il metodo 605 (vive in protocolState.sixRM).
@@ -1156,12 +1159,12 @@ const cancellaProtocollo = () => {
   const logTimerWod = (dateKey, entry) => {
     const e = { id: "twod_" + Date.now() + "_" + Math.floor(Math.random() * 1e6), ...entry, ts: Date.now() };
     setTimerWodLog(prev => ({ ...prev, [dateKey]: [...(prev[dateKey] || []), e] }));
-    if (entry.cond?.id) segnaCircuitoFatto(dateKey, entry);
+    if (entry.cond?.id) segnaCircuitoFatto(dateKey, e);
   };
   // Il circuito nel diario diventa svolto. Uno dei miei, avviato dal Timer senza
   // essere in programma, ci entra ora; e se conta come cardio i minuti sono quelli
   // del cronometro.
-  const segnaCircuitoFatto = (dateKey, { cond, durataSec, km, tratti, mode, giri }) => setSessions(prev => {
+  const segnaCircuitoFatto = (dateKey, { id, cond, durataSec, km, tratti, mode, giri }) => setSessions(prev => {
     const sess = prev[dateKey];
     const suo = ex => ex.condData?.condId === cond.id;
     let ei = (sess?.sessione || []).findIndex(ex => suo(ex) && !ex.fatto);
@@ -1180,22 +1183,24 @@ const cancellaProtocollo = () => {
     if (dalTimer > (ex.finisher?.fatti || 0)) ex.finisher = { ...(ex.finisher || {}), fatti: dalTimer, dalTimer, ts: Date.now() };
     const sec = Math.round(durataSec || 0);
     if (cond.mio?.cardio && sec >= 60 && !ex.runData?.sec) {
-      ex.runData = { tipo: cond.mio.timer.cfg.mezzo || "altro", sec, km: km || null, intensita: cond.mio.cardio, nota: "", ts: Date.now(), ...(tratti?.length ? { tratti } : {}) };
+      ex.runData = { tipo: cond.mio.timer.cfg.mezzo || "altro", sec, km: km || null, intensita: cond.mio.cardio, nota: "", ts: Date.now(), dalTimer: id, ...(tratti?.length ? { tratti } : {}) };
     }
     // Anche CBI e CAI del catalogo: il mezzo è l'ultimo usato, e si cambia con un tocco
     if (["cbi", "cai"].includes(ex.condData.categoria) && !eAfterburner(ex) && sec >= 60 && !ex.runData?.sec) {
       const { tipo, intensita } = bozzaCardio(ex, prev);
-      ex.runData = { tipo, sec, km: km || null, intensita, nota: "", ts: Date.now(), ...(tratti?.length ? { tratti } : {}) };
+      ex.runData = { tipo, sec, km: km || null, intensita, nota: "", ts: Date.now(), dalTimer: id, ...(tratti?.length ? { tratti } : {}) };
     }
     return { ...prev, [dateKey]: recalcSession(base) };
   });
+  // I minuti scritti dal cronometro se ne vanno col suo risultato; quelli corretti a
+  // mano (salvaCardioEsercizio non riporta `dalTimer`) restano.
   const removeTimerWod = (dateKey, id) => {
     const tolto = (timerWodLog[dateKey] || []).find(e => e.id === id)?.cond?.id;
     if (tolto && !(timerWodLog[dateKey] || []).some(e => e.id !== id && e.cond?.id === tolto)) {
       setSessions(prev => {
         const sess = prev[dateKey];
         if (!sess?.sessione?.some(ex => ex.fatto && ex.condData?.condId === tolto)) return prev;
-        return { ...prev, [dateKey]: recalcSession({ ...sess, sessione: sess.sessione.map(ex => { if (ex.condData?.condId !== tolto) return ex; const { fatto, ...resto } = ex; if (resto.finisher?.dalTimer && resto.finisher.dalTimer === resto.finisher.fatti) resto.finisher = { ...resto.finisher, fatti: 0, dalTimer: undefined }; return resto; }) }) }; // eslint-disable-line no-unused-vars
+        return { ...prev, [dateKey]: recalcSession({ ...sess, sessione: sess.sessione.map(ex => { if (ex.condData?.condId !== tolto) return ex; const { fatto, ...resto } = ex; if (resto.finisher?.dalTimer && resto.finisher.dalTimer === resto.finisher.fatti) resto.finisher = { ...resto.finisher, fatti: 0, dalTimer: undefined }; if (resto.runData?.dalTimer === id) delete resto.runData; return resto; }) }) }; // eslint-disable-line no-unused-vars
       });
     }
     setTimerWodLog(prev => {

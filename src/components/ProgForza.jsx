@@ -4,12 +4,11 @@
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { Traguardi } from "./Traguardi.jsx";
-import { CampoNumero } from "./CampoNumero.jsx";
 import { TermineTecnico } from "./Glossario.jsx";
 import { BilancioTitano } from "./BilancioTitano.jsx";
 import { LevelBar } from "./ProgressCharts.jsx";
 import { GraficoCarichi } from "./GraficiConfronto.jsx";
-import { PaginaInterna, RigaPagina, Segmento, card, field, lbl, testo, titolo, virgola, conSegno } from "./NutriBase.jsx";
+import { PaginaInterna, RigaPagina, Segmento, field, testo, titolo, virgola, conSegno } from "./NutriBase.jsx";
 import { classifyLift, LEVEL_LABELS } from "../data/strengthStandards.js";
 import { equilibrioAlzate } from "../lib/statsForza.js";
 import { verdettoForza } from "../lib/statsAlzate.js";

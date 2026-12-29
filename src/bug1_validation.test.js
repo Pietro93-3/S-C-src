@@ -3,7 +3,7 @@ import { generaSlotCalendario } from './lib/schedule.js';
 
 const DOW = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
 const mkProto = (n) => ({
-  id: 't', settimane: 2, rotazione4: false,
+  id: 't', settimane: 2,
   giorni: Array.from({length: Math.min(n,4)}, (_,i) => ({ nome: `G${i+1}`, esercizi: [] })),
 });
 

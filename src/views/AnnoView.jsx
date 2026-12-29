@@ -43,7 +43,7 @@ function Mesi({ perMese }) {
 }
 
 // L'immagine: disegnata a mano su un canvas, 1080 × 1350
-export function disegnaAnno(r, crea = () => document.createElement("canvas")) {
+function disegnaAnno(r, crea = () => document.createElement("canvas")) {
   const c = crea(); c.width = 1080; c.height = 1350;
   const x = c.getContext("2d"), F = getComputedStyle(document.body).fontFamily || "sans-serif";
   const scrivi = (t, px, py, dim, colore, { peso = 700, f = F, allinea = "left", max = 920 } = {}) => {

@@ -1,4 +1,5 @@
 // ─── CARDIOMODAL ───────────────────────────────────────────────────────────
+import { CARDIO_MAX } from "../lib/schedule.js";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
@@ -35,7 +36,8 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
  const totalSec = (Number(d.durataMin) || 0) * 60 + (Number(d.durataSec) || 0);
  const kmN = Number(String(d.distanzaKm).replace(",", "."));
  const mostraAnalisi = d.tipo === "corsa" && kmN > 0 && totalSec > 0;
- const canSave = d.tipo && totalSec > 0;
+ const troppo = (Number(d.durataMin) || 0) > CARDIO_MAX.min ? "I minuti sono troppi: ricontrolla la durata." : typeMeta.hasDist && kmN > CARDIO_MAX.km ? "I chilometri sono troppi: ricontrolla la distanza." : null;
+ const canSave = d.tipo && totalSec > 0 && !troppo;
  const save = () => {
    const fatto = circuito ? salvaCardioEsercizio(cardioModal.dkey, cardioModal.ei, { ...d, distanzaKm: typeMeta.hasDist ? d.distanzaKm : "" })
      : modifica
@@ -111,6 +113,7 @@ import { RunningAnalysis } from "./RunningAnalysis.jsx";
        <input type="text" placeholder="es. defaticamento, recupero attivo…"
          value={d.nota} onChange={e => setCardioDraft(p => ({ ...p, nota: e.target.value }))} style={{ ...field, marginBottom: 18 }} />
 
+       {troppo && <p role="alert" style={{ margin: "0 0 12px", fontSize: 15, color: "#D9713C" }}>{troppo}</p>}
        <div style={{ display: "flex", gap: 10 }}>
          <button onClick={close}
            style={{ flex: 1, background: "#222226", color: "#A3A9B1", border: "none", borderRadius: 10, padding: "12px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>{cardioModal.appenaAggiunto ? "Non ora" : "Annulla"}</button>

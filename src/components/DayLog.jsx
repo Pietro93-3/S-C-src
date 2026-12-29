@@ -11,7 +11,6 @@ import { AfterburnerCard } from "./Afterburner.jsx";
 import { eAfterburner } from "../lib/afterburner.js";
 import { CardioCircuito } from "./CardioCircuito.jsx";
 import { siRegistraComeCardio, bozzaCardio } from "../lib/cardioCircuito.js";
-import { getProtocollo } from "../data/protocols.js";
 import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
 import { tabellaMetodo } from "../lib/tabelleMetodi.js";
 import { getTimerSession, setTimerSession } from "../lib/timerStore.js";
@@ -1131,20 +1130,6 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
      {/* Attività aerobiche aggiunte a questa giornata di allenamento */}
      <TimerWodList dkey={dkey} />
      <CardioList dkey={dkey} />
-
-     {/* Nota di fine protocollo (es. settimana di scarico): solo nell'ultima settimana */}
-     {(() => {
-       if (!sess?.fromProtocol || !sess.protocolloId) return null;
-       const p = getProtocollo(sess.protocolloId);
-       if (!p?.note_fine) return null;
-       if (Number(sess.settimana) !== p.settimane - 1) return null;
-       return (
-         <div style={{ marginTop: 12, background: "rgba(240,136,62,0.07)", border: "1px solid rgba(240,136,62,0.3)", borderRadius: 10, padding: "11px 13px" }}>
-           <div style={{ fontSize: 13, fontWeight: 700, color: "#F0883E", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>Fine protocollo</div>
-           <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.55 }}>{p.note_fine}</div>
-         </div>
-       );
-     })()}
 
      {/* Azioni a livello di giornata. Un solo accento pieno: "Aggiungi" è quello
          che si tocca a ogni esercizio, e deve trovarsi senza leggere. Il verbo al

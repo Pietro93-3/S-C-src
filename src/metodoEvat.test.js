@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { incrementoEvat, recuperoEvat, baseEvat, caricoEvat, carichiEvat } from './lib/metodoEvat.js';
 
-// La tabella del documento intesta la fascia come "Kg 1RM", ma l'esempio la
+// La tabella intestava la fascia come "Kg 1RM", ma l'esempio la
 // smentisce: con 1RM 150 (fascia >140 → +10) gli incrementi mostrati sono +5,
 // coerenti con il carico di lavoro di 105 kg. La fascia si legge sul carico.
 describe('EVAt — la fascia si legge sul carico di lavoro, non sul 1RM', () => {
-  it('riproduce esattamente l\'esempio del documento (1RM 150 → +5, non +10)', () => {
+  it('riproduce l\'esempio (1RM 150 → +5, non +10)', () => {
     expect(baseEvat(150)).toBe(105);
     expect(incrementoEvat(150)).toBe(5);
     const atteso = [

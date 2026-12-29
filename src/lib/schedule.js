@@ -12,13 +12,7 @@ import { serieTSBO } from "./metodoTSBO.js";
 import { seriePyr7, serieWave6, oneRepMaxPerLift, recuperoPyr7, recuperoWave6 } from "./metodoPyrWave.js";
 
 // Mappa giorno-nome → DOW JavaScript (Dom=0, Lun=1, …, Sab=6).
-export const WEEKDAY_TO_JS = { Lun:1, Mar:2, Mer:3, Gio:4, Ven:5, Sab:6, Dom:0 };
-
-// Indice del giorno-tipo (0=G1, 1=G2, 2=G3) per la rotazione 4-giorni di P2.
-export function giornoTipoPerSeduta(settimana, sessioneNellaSettimana) {
-  const sedutaAssoluta = settimana * 4 + sessioneNellaSettimana;
-  return sedutaAssoluta % 3;
-}
+const WEEKDAY_TO_JS = { Lun:1, Mar:2, Mer:3, Gio:4, Ven:5, Sab:6, Dom:0 };
 
 // Produce la lista di slot {date, giornoTipoIdx, settimana, giornoNellaSettimana}
 // a partire dalla data di inizio, dai giorni scelti e dal punto di ripresa.
@@ -28,14 +22,9 @@ export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaSta
   const targetDows = [...dowValues].sort((a, b) => normalizeDow(a) - normalizeDow(b));
   if (!targetDows.length || !protocollo) return [];
 
-  const varianteStr = String(giorni.length);
-  const giorniProtocollo = protocollo.giorni.some(g => g.variante)
-    ? protocollo.giorni.filter(g => g.variante === varianteStr)
-    : protocollo.giorni;
-  const giorniEffettivi = giorniProtocollo.length > 0 ? giorniProtocollo : protocollo.giorni;
-  const nGiorni = giorniEffettivi.length;
+  const nGiorni = protocollo.giorni.length;
+  if (!nGiorni) return [];
   const nSettimane = protocollo.settimane;
-  const n4 = giorni.length === 4 && protocollo.rotazione4;
 
   let cur = new Date(dataDal + "T00:00:00");
   const startDow = cur.getDay();
@@ -69,14 +58,9 @@ export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaSta
     }
 
     if (targetDows.includes(dow)) {
-      const giornoTipoIdx = n4
-        ? giornoTipoPerSeduta(settimanaCorrente, giornoNellaSettimana)
-        : sedutaAssoluta % nGiorni;
+      const giornoTipoIdx = sedutaAssoluta % nGiorni;
       const dateKey = dayKey(cur.getFullYear(), cur.getMonth(), cur.getDate());
-      const realIdx = giorniEffettivi[giornoTipoIdx]
-        ? protocollo.giorni.indexOf(giorniEffettivi[giornoTipoIdx])
-        : giornoTipoIdx;
-      slots.push({ date: dateKey, giornoTipoIdx: realIdx, settimana: settimanaCorrente, giornoNellaSettimana });
+      slots.push({ date: dateKey, giornoTipoIdx, settimana: settimanaCorrente, giornoNellaSettimana });
       giornoNellaSettimana++;
       sedutaAssoluta++;
       if (giornoNellaSettimana >= giorni.length) {
@@ -100,18 +84,6 @@ export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaSta
 // Le serie sono vuote (kg non compilato): l'utente le logga durante l'allenamento.
 // rms: { squat, bench, dead, pullupZav, dipZav, military } — usato per calcolare kg suggeriti
 //      per esercizi con percentuale. Opzionale: se assente o lift non noto, kg rimane vuoto.
-// Riconosce un blocco EMOM scritto come "EMOM 4' · 5 reps" nel campo reps.
-// Ritorna { minuti, reps } oppure null se non è un EMOM.
-export function parseEmom(settimaneEx) {
-  if (!Array.isArray(settimaneEx) || settimaneEx.length !== 1) return null;
-  const testo = String(settimaneEx[0]?.reps || '');
-  const m = testo.match(/EMOM\s*(\d+)\s*'?\s*[·:\-–]?\s*(\d+)\s*reps?/i);
-  if (!m) return null;
-  const minuti = Number(m[1]), reps = Number(m[2]);
-  if (!(minuti > 0 && minuti <= 60 && reps > 0)) return null;
-  return { minuti, reps };
-}
-
 export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rms = {}, bodyweightKg = 0) {
   const giorno = protocollo.giorni[giornoTipoIdx];
   if (!giorno) return null;
@@ -168,7 +140,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
     let recuperoPW = null;
 
     if (ex.tipo === 'percentuale' && settimaneEx && settimaneEx.serie) {
-      // P2 — serie con pct/ref/tipo
+      // A.P.R.E.E. — serie con pct/ref/tipo
       serieIniziali = (settimaneEx.serie || []).map(s => {
         // Le serie con ref B/C/D dipendono dall'autoregolazione (B = A + X):
         // il carico non è noto alla generazione, quindi niente prefill fuorviante.
@@ -222,33 +194,24 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       commento = righe.join('\n');
 
     } else if (ex.tipo === 'percentuale_p3' && settimaneEx) {
-      // P3 — schema fisso (serie × reps @pct)
-      if (settimaneEx.pct != null) {
-        const pct = settimaneEx.pct;
-        const kgCalc = calcolaKgSuggerito(ex.lift, pct);
-        for (let i = 0; i < settimaneEx.serie; i++) {
-          serieIniziali.push({
-            _id: newSerieId(),
-            reps: String(settimaneEx.reps),
-            kg: kgCalc,
-            pct,
-            tipo: 'p3',
-            note: `${settimaneEx.reps} @ ${pct}%`,
-          });
-        }
-        const repsLabel = `${settimaneEx.serie}x${settimaneEx.reps}`;
-        const righe = [`Metodo: ${repsLabel} @${pct}%`, `Percentuale: ${pct}%`];
-        const rm = ex.lift ? (Number(rms[ex.lift]) || 0) : 0;
-        if (rm) righe.push(`RM: ${rm} kg`);
-        commento = righe.join('\n');
-      } else {
-        // deload: nessuna percentuale
-        for (let i = 0; i < settimaneEx.serie; i++) {
-          serieIniziali.push({ _id: newSerieId(), reps: String(settimaneEx.reps), kg: '', note: 'deload' });
-        }
-        const repsLabel = `${settimaneEx.serie}x${settimaneEx.reps}`;
-        commento = `Metodo: ${repsLabel} (deload)\nRecupero: ${ex.recupero || ''}`;
+      // RIRR e percentuale a scelta — schema fisso (serie × reps @pct)
+      const pct = settimaneEx.pct;
+      const kgCalc = calcolaKgSuggerito(ex.lift, pct);
+      for (let i = 0; i < settimaneEx.serie; i++) {
+        serieIniziali.push({
+          _id: newSerieId(),
+          reps: String(settimaneEx.reps),
+          kg: kgCalc,
+          pct,
+          tipo: 'p3',
+          note: `${settimaneEx.reps} @ ${pct}%`,
+        });
       }
+      const repsLabel = `${settimaneEx.serie}x${settimaneEx.reps}`;
+      const righe = [`Metodo: ${repsLabel} @${pct}%`, `Percentuale: ${pct}%`];
+      const rm = ex.lift ? (Number(rms[ex.lift]) || 0) : 0;
+      if (rm) righe.push(`RM: ${rm} kg`);
+      commento = righe.join('\n');
 
     } else if (ex.tipo === 'pyr7' || ex.tipo === 'wave6') {
       // Pyr7 (7 serie) / Wave6 (6 serie) tabellate sul 1RM reale. Front squat derivato (75% squat).
@@ -268,7 +231,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
             note: `${s.reps} @ ${s.pct}% 1RM`,
           });
         });
-        // Il recupero è tabellato per allenamento nel documento e cresce con le
+        // Il recupero è tabellato per allenamento e cresce con le
         // percentuali: senza, la scheda mostrava sette serie fino al 96% del
         // massimale e nessuna indicazione su quanto fermarsi in mezzo.
         recuperoPW = ex.tipo === 'pyr7' ? recuperoPyr7(settimanaIdx) : recuperoWave6(settimanaIdx);
@@ -364,7 +327,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       }
 
     } else if (ex.tipo === '605') {
-      // P4A — metodo 605: piramide discendente. settimana (0-based) = indice allenamento.
+      // Metodo 605: piramide discendente. settimana (0-based) = indice allenamento.
       // Il 6RM arriva in rms come chiave dedicata "<lift>_6rm". NON si ripiega sul
       // 1RM: sono carichi diversi (il 6RM sta intorno all'85% del massimale) e
       // spacciarlo per 6RM proporrebbe carichi molto più alti del dovuto.
@@ -402,7 +365,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       }
 
     } else if (ex.tipo === 'percentuale_531') {
-      // P3B — metodo 5/3/1: percentuali sul Training Max (TM), passato in rms come "<lift>_tm".
+      // Metodo 5/3/1: percentuali sul Training Max (TM), passato in rms come "<lift>_tm".
       const tm = Number(rms[`${ex.lift}_tm`]) || 0;
       const wk = settimanaIdx + 1; // schema 531 è 1-based (settimane 1..4)
       const serie = serie531(tm, wk);
@@ -429,29 +392,8 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
         serieIniziali = serie.map(s => ({ _id: newSerieId(), reps: s.amrap ? '' : String(s.reps), kg: '', pct: s.pct, amrap: s.amrap, tipo: '531', note: s.note }));
         commento = `Metodo: 5/3/1\nInserisci il tuo 1RM per calcolare il Training Max.`;
       }
-    } else if (Array.isArray(settimaneEx) && parseEmom(settimaneEx)) {
-      // EMOM — "EMOM 4' · 5 reps" significa 4 minuti, 5 ripetizioni all'inizio di
-      // ogni minuto: sono 4 serie da 5, non una sola. Generarne una con reps "-"
-      // rendeva il blocco inutilizzabile.
-      const em = parseEmom(settimaneEx);
-      for (let m = 1; m <= em.minuti; m++) {
-        serieIniziali.push({
-          _id: newSerieId(),
-          reps: String(em.reps),
-          kg: '',
-          tipo: 'emom',
-          minuto: m,
-          note: `Minuto ${m} di ${em.minuti}`,
-        });
-      }
-      commento = [
-        `EMOM ${em.minuti}' · ${em.reps} ripetizioni ogni minuto`,
-        `Allo scoccare di ogni minuto esegui ${em.reps} ripetizioni: il tempo che avanza è il recupero.`,
-        `Totale ${em.minuti * em.reps} ripetizioni in ${em.minuti} minuti.`,
-      ].join('\n');
-
     } else if (Array.isArray(settimaneEx)) {
-      // Standard (P1, accessori P2/P3)
+      // Serie × ripetizioni, senza percentuali
       // Crea una serie-segnaposto per ogni "slot" (utente inserisce il valore reale)
       settimaneEx.forEach(gruppo => {
         for (let i = 0; i < (gruppo.serie || 1); i++) {
@@ -531,6 +473,8 @@ export function dayKey(y, m, d) {
 
 
 
+// Uno zero di troppo ("450" per "45" passa, "99999" no): più di un giorno intero non è un'attività.
+export const CARDIO_MAX = { min: 1440, km: 1000 };
 // Normalizza e valida un record di attività aerobica.
 export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanzaKm, nota } = {}) {
   const dur = Math.round(Number(durataMin) || 0);
@@ -539,6 +483,7 @@ export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanz
   const dist = distanzaKm === "" || distanzaKm == null
     ? null
     : Number(String(distanzaKm).replace(",", "."));
+  if (dur < 0 || dur > CARDIO_MAX.min || dist > CARDIO_MAX.km) return null;
   return {
     tipo,
     durataMin: dur,

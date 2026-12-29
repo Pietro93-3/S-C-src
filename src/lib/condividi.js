@@ -45,7 +45,7 @@ function pulisciFasi(c) {
   return valida(cfg) ? cfg : null;
 }
 
-export function pulisciCircuito(c) {
+function pulisciCircuito(c) {
   if (!c || typeof c !== "object") return null;
   const nome = testo(c.nome, 40), cardio = ["facile", "moderata", "intensa"].includes(c.cardio) ? c.cardio : null;
   if (!nome) return null;

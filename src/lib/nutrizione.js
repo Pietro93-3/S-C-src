@@ -20,7 +20,7 @@ export const OBIETTIVI_PESO = [
 ];
 
 // Kcal per grammo di macronutriente
-export const KCAL_G = { carb: 4, prot: 4, gras: 9 };
+const KCAL_G = { carb: 4, prot: 4, gras: 9 };
 
 // Metabolismo basale (Mifflin-St Jeor). Ritorna 0 se mancano i dati.
 export function metabolismoBasale({ pesoKg, altezzaCm, eta, sesso }) {
@@ -111,10 +111,10 @@ export function totaliRicetta(ricetta) {
 // retta di tendenza (minimi quadrati) su tutte le pesate, così il rumore si
 // annulla e resta la direzione vera. Più ti pesi, più la stima è precisa.
 
-export const KCAL_PER_KG = 7700;        // ~7700 kcal ≈ 1 kg di tessuto
-export const FINESTRA_DEFAULT = 21;     // giorni considerati
-export const MIN_GIORNI_KCAL = 10;      // minimo di giorni loggati per esporre il dato
-export const MIN_PESATE = 6;            // minimo di pesate per una tendenza sensata
+const KCAL_PER_KG = 7700;        // ~7700 kcal ≈ 1 kg di tessuto
+const FINESTRA_DEFAULT = 21;     // giorni considerati
+const MIN_GIORNI_KCAL = 10;      // minimo di giorni loggati per esporre il dato
+const MIN_PESATE = 6;            // minimo di pesate per una tendenza sensata
 
 // Pendenza di una regressione lineare (minimi quadrati) su punti {x, y}.
 // Ritorna la variazione di y per unità di x, cioè kg al giorno.
@@ -184,7 +184,7 @@ export function fabbisognoReale({ foodLog = {}, bwLog = {}, oggiKey, finestra = 
 // all'obiettivo e confronto fra giorni di allenamento e di riposo.
 
 // Serie giorno per giorno sulla finestra, dal più vecchio al più recente.
-export function serieGiorni({ foodLog = {}, bwLog = {}, sessions = {}, oggiKey, giorni = 30 }) {
+function serieGiorni({ foodLog = {}, bwLog = {}, sessions = {}, oggiKey, giorni = 30 }) {
   const out = [];
   for (let i = giorni - 1; i >= 0; i--) {
     const k = shiftKey(oggiKey, -i);
@@ -332,7 +332,7 @@ export function mediaMobilePeso(bwLog = {}, giorni = 7) {
 // Soglie di rischio cardiometabolico indicate dall'OMS, distinte per sesso.
 // Vanno lette come indicatori di popolazione: su un atleta molto muscoloso il
 // girovita può essere alto senza che sia grasso viscerale.
-export const SOGLIE_VITA = {
+const SOGLIE_VITA = {
   M: { ok: 94, alto: 102 },
   F: { ok: 80, alto: 88 },
 };

@@ -1,6 +1,7 @@
 // ─── OGGI ─────────────────────────────────────────────────────────────────────
 // Una domanda sola: quanto posso ancora mangiare? L'anello risponde, sotto un
 // riquadro per pasto. Gli alimenti si aprono toccando il pasto.
+import { pesoValido, vitaValida } from "../lib/misureCorpo.js";
 import { useMemo, useState } from "react";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
@@ -140,11 +141,13 @@ function Pasto({ nome, voci, stimate, onAggiungi, onQta, onTogli }) {
 function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
   const peso = bwLog?.[dkey]?.kg, vita = waistLog?.[dkey]?.cm;
   const [bozza, setBozza] = useState(null);
+  const [provato, setProvato] = useState(false);       // l'avviso esce al tocco, non mentre si scrive
+  const errore = !bozza ? null : Number(bozza.kg) && !pesoValido(bozza.kg) ? "Il peso va da 30 a 300 kg." : Number(bozza.cm) && !vitaValida(bozza.cm) ? "Il girovita va da 40 a 200 cm." : null;
   const quando = dkey === oggiKey ? "di stamattina" : "del giorno";
   const riga = { width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 10, border: "none", background: "transparent", padding: "0 18px", textAlign: "left", cursor: "pointer", fontFamily: "inherit", fontSize: 15 };
   if (!bozza) {
     return (
-      <button onClick={() => setBozza({ kg: peso ?? "", cm: vita ?? "" })} style={riga}>
+      <button onClick={() => { setProvato(false); setBozza({ kg: peso ?? "", cm: vita ?? "" }); }} style={riga}>
         <span style={{ flex: 1, color: ui.t2 }}>Peso {quando}</span>
         {peso ? <span style={{ color: ui.t1, fontWeight: 600 }}>{virgola(peso)} kg{vita ? ` · vita ${virgola(vita)} cm` : ""}</span>
           : <span style={{ color: ui.accent, fontWeight: 600 }}>Segna</span>}
@@ -152,8 +155,9 @@ function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
     );
   }
   const salva = () => {
-    if (Number(bozza.kg) > 0) logBw(dkey, bozza.kg);
-    if (Number(bozza.cm) > 0) logVita(dkey, bozza.cm);
+    if (errore) { setProvato(true); return; }
+    if (Number(bozza.kg) > 0 || peso) logBw(dkey, bozza.kg);
+    if (Number(bozza.cm) > 0 || vita) logVita(dkey, bozza.cm);
     setBozza(null);
   };
   return (
@@ -164,7 +168,12 @@ function Misure({ dkey, oggiKey, bwLog, waistLog, logBw, logVita }) {
         <label style={{ flex: 1 }}><span style={lbl}>Girovita (cm)</span>
           <CampoNumero value={bozza.cm} placeholder="facoltativo" onChange={e => setBozza(b => ({ ...b, cm: e.target.value }))} onKeyDown={e => e.key === "Enter" && salva()} style={field} /></label>
       </div>
+      {provato && errore && <p role="alert" style={{ ...testo, color: ui.orange, margin: "12px 0 0" }}>{errore}</p>}
       <button onClick={salva} style={{ ...primario, minHeight: 48, marginTop: 14 }}>Salva misure</button>
+      {(peso || vita) && (
+        <button onClick={() => { logBw(dkey, null); logVita(dkey, null); setBozza(null); }}
+          style={{ width: "100%", minHeight: 44, marginTop: 4, background: "transparent", border: "none", color: ui.red, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Cancella le misure</button>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // ─── METODI Pyr7 e Wave6 (fase definizione, per squat/panca/front squat/military) ─
-// Regole BLINDATE (confermate esplicitamente):
+// Regole:
 //   - percentuali sul 1RM REALE (PW-A)
-//   - tabelle esatte verbatim: Pyr7 = 7 serie, Wave6 = 6 serie (2 onde da 3)
+//   - Pyr7 = 7 serie, Wave6 = 6 serie (2 onde da 3)
 //   - front squat derivato: 1RM_front = 1RM_squat × 0.75 (PW-C), per entrambi i metodi (PW-D)
 //   - scarico = 2×6-8 standard, non una 7ª riga (PW-E) → gestito a livello di protocollo
 //
@@ -18,7 +18,7 @@ export const PYR7_TABLE = [
   [ {reps:4,pct:82},{reps:3,pct:86},{reps:2,pct:92},{reps:1,pct:96},{reps:2,pct:92},{reps:3,pct:86},{reps:4,pct:82} ],
 ];
 
-// Recuperi dichiarati nella tabella del documento, allenamento per allenamento.
+// Recuperi, allenamento per allenamento.
 // Nel Pyr7 crescono man mano che le percentuali salgono: agli ultimi allenamenti
 // l'apice è al 96% del massimale e due minuti e mezzo servono davvero.
 export const PYR7_RECUPERO = ["1'30-2'", "1'30-2'", "2'", "2'", "2'", "2'30''"];
@@ -58,7 +58,7 @@ function kgDa(oneRepMax, pct) {
 }
 
 // Serie di una seduta da una tabella (Pyr7 o Wave6), dato il 1RM e l'allenamento (0-based).
-export function serieDaTabella(table, oneRepMax, allenamentoIdx) {
+function serieDaTabella(table, oneRepMax, allenamentoIdx) {
   if (!(oneRepMax > 0)) return [];
   const row = table[Math.max(0, Math.min(table.length - 1, allenamentoIdx))];
   return row.map((cell) => ({

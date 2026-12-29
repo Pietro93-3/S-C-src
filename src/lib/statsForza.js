@@ -1,6 +1,6 @@
 // ─── STATISTICHE DI FORZA ─────────────────────────────────────────────────────
 
-export const RAPPORTI_ATTESI = {
+const RAPPORTI_ATTESI = {
   panca_squat:  { valore: 0.75, label: "Bench press / Squat" },
   stacco_squat: { valore: 1.20, label: "Deadlift / Squat" },
 };

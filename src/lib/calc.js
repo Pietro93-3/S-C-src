@@ -1,10 +1,10 @@
 // ─── CALCOLI PURI ─────────────────────────────────────────────────────────────
-// Nessun React. Dipendenze: data/exercises.jsx (groupOf), data/protocols.js (PROTOCOLLI).
+// Nessun React. Dipendenze: data/exercises.jsx (groupOf), lib/metodiRipetizioni.js.
 
 import { groupOf } from "../data/exercises.jsx";
 import { serieFinisher } from "./finisher.js";
 import { serieSvolta } from "./serieSvolta.js";
-import { PROTOCOLLI } from "../data/protocols.js";
+import { CORREZIONI_APREE } from "./metodiRipetizioni.js";
 
 // conditioningScalingAdvice: stub per scaling RX/Scaled WOD.
 export function conditioningScalingAdvice() { return { suggested: "rx", note: "" }; }
@@ -22,9 +22,9 @@ export function epley(kg, reps) {
   return Math.round(kg * (1 + reps / 30) * 2) / 2;
 }
 
-// Autoregolazione P2: aggiustamento carico dai reps della 3ª serie.
+// A.P.R.E.E.: aggiustamento carico dai reps della 3ª serie.
 export function calcolaAutoregolazione(reps3aSerie, blocco) {
-  const table = PROTOCOLLI["2"].autoregolazione[blocco] || [];
+  const table = CORREZIONI_APREE[blocco] || [];
   const n = Number(reps3aSerie);
   if (!n || n < 0) return null;
   for (const row of table) {

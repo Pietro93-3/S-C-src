@@ -3,7 +3,7 @@
 // dati GIÀ presenti (pb_sessions, pb_saved_cycles, pb_profile). Nessun nuovo dato,
 // nessuna modifica al database. Tutte le funzioni accettano i dati come argomenti
 // e ritornano valori serializzabili — pensate per essere chiamate dentro useMemo.
-import { epley, recalcSession } from "./calc.js";
+import { recalcSession } from "./calc.js";
 import { serieSvolta } from "./carichiRiferimento.js";
 import { oggiChiave, giorniPrima, giorniTra } from "./dateKeys.js";
 

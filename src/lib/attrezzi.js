@@ -4,7 +4,7 @@ import { loadLS, saveLS } from "./storage.js";
 
 export const BARRE = [20, 15, 10];
 export const TUTTI_I_DISCHI = [25, 20, 15, 10, 5, 2.5, 1.25, 0.5];
-export const PREDEFINITI = { barra: 20, dischi: [25, 20, 15, 10, 5, 2.5, 1.25] };
+const PREDEFINITI = { barra: 20, dischi: [25, 20, 15, 10, 5, 2.5, 1.25] };
 const CHIAVE = "pb_attrezzi";
 
 export function attrezzi() {

@@ -13,17 +13,17 @@ export const IconCalendar  = (p) => <Icon {...p} d={<><rect x="3" y="4" width="1
 export const IconMove      = (p) => <Icon {...p} d={<><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" /></>} />;
 export const IconTrash     = (p) => <Icon {...p} d={<><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></>} />;
 export const IconPlus      = (p) => <Icon {...p} d={<path d="M12 5v14M5 12h14" />} />;
-export const IconRun       = (p) => <Icon {...p} d={<><circle cx="13" cy="4" r="2" /><path d="M11 6l-2 4 3 2 1 6M9 10l-4 1M12 12l3-1 3 3" /></>} />;
+const IconRun       = (p) => <Icon {...p} d={<><circle cx="13" cy="4" r="2" /><path d="M11 6l-2 4 3 2 1 6M9 10l-4 1M12 12l3-1 3 3" /></>} />;
 export const IconCopy      = (p) => <Icon {...p} d={<><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>} />;
 export const IconDots      = (p) => <Icon {...p} d={<><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></>} />;
 export const IconBarcode   = (p) => <Icon {...p} d={<path d="M3 5v14M7 5v14M11 5v10M15 5v14M18 5v10M21 5v14" />} />;
 
 // ── Icone attività aerobica (sostituiscono le emoji) ──────────────────────────
-export const IconWalk      = (p) => <Icon {...p} d={<><circle cx="13" cy="4" r="2" /><path d="M13 6v6l3 3M13 9l-3 1-1 5M13 12l-1 6" /></>} />;
-export const IconBike      = (p) => <Icon {...p} d={<><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="18.5" cy="17.5" r="3.5" /><path d="M15 17.5L12 9l-2 0M12 9l3-2 2 3" /></>} />;
-export const IconWaves     = (p) => <Icon {...p} d={<path d="M2 6c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2M2 12c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2M2 18c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2" />} />;
+const IconWalk      = (p) => <Icon {...p} d={<><circle cx="13" cy="4" r="2" /><path d="M13 6v6l3 3M13 9l-3 1-1 5M13 12l-1 6" /></>} />;
+const IconBike      = (p) => <Icon {...p} d={<><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="18.5" cy="17.5" r="3.5" /><path d="M15 17.5L12 9l-2 0M12 9l3-2 2 3" /></>} />;
+const IconWaves     = (p) => <Icon {...p} d={<path d="M2 6c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2M2 12c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2M2 18c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2" />} />;
 export const IconActivity  = (p) => <Icon {...p} d={<path d="M22 12h-4l-3 9L9 3l-3 9H2" />} />;
-export const IconRowing    = (p) => <Icon {...p} d={<><circle cx="6" cy="6" r="2" /><path d="M8 8l3 3 5-2 3 3M11 11l-3 7M16 9l2 9" /></>} />;
+const IconRowing    = (p) => <Icon {...p} d={<><circle cx="6" cy="6" r="2" /><path d="M8 8l3 3 5-2 3 3M11 11l-3 7M16 9l2 9" /></>} />;
 // ── Icone dashboard / stato (sostituiscono le emoji) ──────────────────────────
 export const IconTimer     = (p) => <Icon {...p} d={<><circle cx="12" cy="14" r="8" /><path d="M12 14l3-3" /><path d="M9 2h6" /><path d="M12 2v4" /></>} />;
 // Fiamma simmetrica con la fiammella interna: a 19px la profondità viene da due

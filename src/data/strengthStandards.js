@@ -22,7 +22,7 @@ const CENTRI = [[16, 0], [20, 1], [38, 1], [45, 2], [55, 3], [65, 4], [75, 5]];
 const PESI = { M: [52, 125], F: [43, 100] };   // fuori di qui gli atleti sono pochi: vale il bordo
 
 export const LEVEL_LABELS = ["Principiante", "Intermedio", "Avanzato", "Elite"];
-export const LEVEL_COLORS = ["#A3A9B1", "#58A6FF", "#F0883E", "#CFEF32"];
+const LEVEL_COLORS = ["#A3A9B1", "#58A6FF", "#F0883E", "#CFEF32"];
 const IGNOTO = { label: "—", idx: 0, pct: 0, color: "#8B9199", ratio: 0, next: null };
 
 function fattoreEta(eta, anni) {

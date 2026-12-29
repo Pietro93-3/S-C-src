@@ -185,7 +185,7 @@ function InCorso() {
       {av.fonte === "sedute" && <div style={{ fontSize: 13, color: ui.t2 }}>{av.fatte} {av.fatte === 1 ? "seduta" : "sedute"} su {av.pianificate}{av.ultima ? ` · ultima ${quandoUltima(av.ultima)}` : ""}</div>}
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
         {st.sospeso
-          ? <button onClick={riprendiProtocollo} style={{ ...secondario, flex: 1, color: ui.accent }}>Riprendi</button>
+          ? p.giorni.length > 0 && <button onClick={riprendiProtocollo} style={{ ...secondario, flex: 1, color: ui.accent }}>Riprendi</button>
           : <><button onClick={() => setView("calendar")} style={{ ...secondario, flex: 1 }}>Vai al diario</button>
               <button onClick={sospendiProtocollo} style={{ ...secondario, flex: 1 }}>Metti in pausa</button></>}
         <Conferma conferma="Tolgo le sedute future?" onConferma={cancellaProtocollo} stile={{ flex: "1 1 100%" }}>Termina</Conferma>

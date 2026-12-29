@@ -145,7 +145,7 @@ export const EXERCISE_CATEGORIES = {
 export const EXERCISE_LIBRARY = Object.values(EXERCISE_CATEGORIES).flat();
 
 // Gruppo muscolare ESPLICITO per ogni categoria.
-export const CATEGORY_GROUP = {
+const CATEGORY_GROUP = {
   "Varianti di Squat": "Legs", "Varianti di Panca Piana": "Chest", "Varianti di Stacco": "Legs",
   "Quadricipiti e Glutei": "Legs", "Femorali e Polpacci": "Legs", "Pettorali": "Chest",
   "Schiena": "Back", "Spalle": "Shoulders", "Bicipiti": "Arms", "Tricipiti": "Arms", "Core": "Core",
@@ -154,7 +154,7 @@ export const CATEGORY_GROUP = {
 };
 
 // Override per movimenti a corpo libero/kettlebell il cui gruppo prevalente differisce dalla categoria.
-export const FREEBODY_GROUP_OVERRIDE = {
+const FREEBODY_GROUP_OVERRIDE = {
   "Piegamenti": "Chest", "Piegamenti su ginocchia": "Chest", "Piegamenti declinati": "Chest", "Piegamenti diamante": "Arms",
   "Trazioni a corpo libero": "Back", "Trazioni presa supina": "Back", "Australian pull-up": "Back", "Dip su panca": "Arms",
   "Air Squat": "Legs", "Affondi a corpo libero": "Legs", "Affondi camminata": "Legs", "Bulgarian split squat corpo libero": "Legs",
@@ -196,7 +196,7 @@ Object.entries(EXERCISE_CATEGORIES).forEach(([cat, list]) => {
 });
 
 // Esercizi isometrici / a tempo: si registrano in secondi, non in ripetizioni.
-export const TIMED_EXERCISES = new Set([
+const TIMED_EXERCISES = new Set([
   "Plank", "Plank laterale", "Hollow hold", "Ponte glutei", "Glute bridge monopodalico",
   "Wall sit", "Hang", "L-sit", "Dead hang",
   "Copenhagen plank", "Frog stand",

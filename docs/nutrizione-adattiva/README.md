@@ -4,8 +4,7 @@ Stima dinamica del dispendio energetico e adattamento automatico di calorie e
 macronutrienti a partire dai dati reali dell'utente.
 
 Il documento è autoconclusivo: modello dei dati, matematica, pipeline, API,
-database, eventi, scheduler, edge case, validazioni e codice di riferimento in
-TypeScript e Dart. I numeri riportati nella sezione 24 non sono stime a
+database, eventi, scheduler, edge case, validazioni e codice di riferimento. I numeri riportati nella sezione 24 non sono stime a
 tavolino: vengono dall'esecuzione di [`simulazione.mjs`](simulazione.mjs).
 
 ---
@@ -1463,14 +1462,7 @@ Clean Architecture, dipendenze rivolte verso il dominio.
 └───────────────────────────────────────────────────────────┘
 ```
 
-Codice di riferimento:
-
-| | TypeScript | Dart |
-|---|---|---|
-| dominio | [`esempi/typescript/domain.ts`](esempi/typescript/domain.ts) | [`esempi/dart/domain.dart`](esempi/dart/domain.dart) |
-| stimatore | [`esempi/typescript/estimator.ts`](esempi/typescript/estimator.ts) | [`esempi/dart/estimator.dart`](esempi/dart/estimator.dart) |
-| applicazione | [`esempi/typescript/application.ts`](esempi/typescript/application.ts) | [`esempi/dart/application.dart`](esempi/dart/application.dart) |
-| infrastruttura | [`esempi/typescript/infrastructure.ts`](esempi/typescript/infrastructure.ts) | [`esempi/dart/infrastructure.dart`](esempi/dart/infrastructure.dart) |
+Il codice vero dell'app è in `src/lib/tdeeAdattivo.js`.
 
 ### 23.1 La porta che rende sostituibile il motore
 

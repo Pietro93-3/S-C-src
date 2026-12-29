@@ -12,22 +12,22 @@ function parseBodyweight(raw) {
   return Math.round(kg * 10) / 10;
 }
 
-// Mock P1 (3 giorni, rotazione4:false)
-const P1 = { id:"1", settimane:2, rotazione4:false, giorni:[
+// Mock P1 (3 giorni)
+const P1 = { id:"1", settimane:2, giorni:[
   { nome:"G1", esercizi:[] },
   { nome:"G2", esercizi:[] },
   { nome:"G3", esercizi:[] },
 ]};
 
-// Mock P2 (3 o 4 giorni, rotazione4:true)
-const P2 = { id:"2", settimane:7, rotazione4:true, giorni:[
+// Mock P2 (3 o 4 giorni)
+const P2 = { id:"2", settimane:7, giorni:[
   { nome:"G1", esercizi:[] },
   { nome:"G2", esercizi:[] },
   { nome:"G3", esercizi:[] },
 ]};
 
 // Mock P3 con varianti (come il vero protocollo Strength)
-const P3 = { id:"3", settimane:9, rotazione4:true, giorni:[
+const P3 = { id:"3", settimane:9, giorni:[
   { nome:"G1_4", variante:"4", esercizi:[] },
   { nome:"G2_4", variante:"4", esercizi:[] },
   { nome:"G3_4", variante:"4", esercizi:[] },
@@ -95,7 +95,7 @@ describe("BUG 2 — Calendario: giorni in ordine corretto", () => {
   });
 
   it("Dom ordinato dopo Sab (Dom=0 ma è l'ultimo giorno della settimana)", () => {
-    const P_small = { id:"x", settimane:1, rotazione4:false, giorni:[{nome:"G1",esercizi:[]},{nome:"G2",esercizi:[]}] };
+    const P_small = { id:"x", settimane:1, giorni:[{nome:"G1",esercizi:[]},{nome:"G2",esercizi:[]}] };
     // Sab + Dom — Dom deve venire dopo Sab
     const slots = generaSlotCalendario({ protocollo: P_small, giorni: ["Dom","Sab"], dataDal: "2024-01-07" });
     const days = slots.map(s => new Date(s.date + "T12:00:00").getDay());
@@ -120,25 +120,8 @@ describe("BUG 2 — Calendario: giorni in ordine corretto", () => {
 });
 
 
-describe("BUG 6 — P3: filtro variante giorni", () => {
-  it("P3 con 3 giorni: usa solo i giorni variante='3' (3 giorni, non 7)", () => {
-    const slots = generaSlotCalendario({ protocollo: P3, giorni: ["Lun","Mer","Ven"], dataDal: "2024-01-07" });
-    // Tutti i giornoTipoIdx devono puntare ai giorni variante:"3" (indici 4,5,6 nel P3.giorni)
-    const validIndices = new Set([4, 5, 6]);
-    slots.forEach(s => {
-      expect(validIndices.has(s.giornoTipoIdx)).toBe(true);
-    });
-  });
-
-  it("P3 con 4 giorni: usa solo i giorni variante='4' (indici 0-3)", () => {
-    const slots = generaSlotCalendario({ protocollo: P3, giorni: ["Lun","Mar","Gio","Ven"], dataDal: "2024-01-07" });
-    const validIndices = new Set([0, 1, 2, 3]);
-    slots.forEach(s => {
-      expect(validIndices.has(s.giornoTipoIdx)).toBe(true);
-    });
-  });
-
-  it("P1 senza varianti: usa tutti i giorni (no filtro)", () => {
+describe("BUG 6 — quante sedute", () => {
+  it("P1: usa tutti i giorni", () => {
     const slots = generaSlotCalendario({ protocollo: P1, giorni: ["Lun","Mer","Ven"], dataDal: "2024-01-07" });
     expect(slots.length).toBeGreaterThan(0);
     slots.forEach(s => {

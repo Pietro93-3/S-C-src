@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { generaSlotCalendario } from './lib/schedule.js';
 
 const proto = {
-  id: 'test', settimane: 2, rotazione4: false,
+  id: 'test', settimane: 2,
   giorni: [
     { nome: 'G1', esercizi: [] },
     { nome: 'G2', esercizi: [] },

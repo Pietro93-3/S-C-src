@@ -11,7 +11,7 @@
 
 const RIEGEL = 1.06;
 
-export const RACE_DISTANCES = [
+const RACE_DISTANCES = [
   { label: "5 km", km: 5 },
   { label: "10 km", km: 10 },
   { label: "Mezza maratona", km: 21.0975 },
@@ -24,7 +24,7 @@ export function projectTime(km, totalSec, targetKm) {
 }
 
 // Livello dal 5 km equivalente (secondi). Bande amatoriali, neutre per sesso.
-export function runningLevel(eq5kSec) {
+function runningLevel(eq5kSec) {
   const min = eq5kSec / 60;
   if (min >= 32) return { id: "principiante", label: "Principiante", colore: "#58A6FF",
     desc: "Stai costruendo la base aerobica. Concentrati sulla continuità e sul correre a ritmo conversazionale." };

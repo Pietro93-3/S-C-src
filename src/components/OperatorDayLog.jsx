@@ -16,7 +16,7 @@ export function OperatorDayLog({ dkey }) {
 
 // ── Bottoni azione condivisi ──────────────────────────────────────────────────
 
-export function DayActions({ dkey }) {
+function DayActions({ dkey }) {
   const { setExPicker, setCardioModal, setCopyFrom } = useAppContext();
   return (
     <div style={{ marginTop: 16 }}>

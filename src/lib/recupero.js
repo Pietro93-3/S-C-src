@@ -12,7 +12,7 @@ import { serieSvolta } from "./serieSvolta.js";
 import { getTimerSession } from "./timerStore.js";
 import { timerOccupato } from "./etichettaTimer.js";
 
-export const RECUPERO_BASE = 120;
+const RECUPERO_BASE = 120;
 export const PASSO = 30;
 const MIN = 15, MAX = 900;
 
