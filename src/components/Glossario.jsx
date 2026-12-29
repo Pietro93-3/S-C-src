@@ -12,7 +12,7 @@ export const GLOSSARIO = {
   AMRAP: "As Many Reps As Possible. Esegui più ripetizioni possibili con il carico indicato, fermandoti vicino al cedimento.",
   Deload: "Settimana di scarico: volume e intensità ridotti per recuperare prima di ripartire più forte.",
   Epley: "Una formula che stima il tuo massimale (1RM) partendo dal peso e dalle ripetizioni di una serie.",
-  WOD: "Workout of the Day. Un circuito a corpo libero o misto, spesso a tempo, di origine CrossFit.",
+  WOD: "Workout of the Day. Un circuito a corpo libero o misto, spesso a tempo.",
   RX: "La versione \"come prescritta\" di un circuito, con i carichi e gli schemi standard.",
   Scaled: "Versione adattata di un circuito, con carichi o movimenti più accessibili.",
   "Serie allenanti": "Le serie che producono stimolo: si escludono i riscaldamenti. Intorno alle 10 a settimana per gruppo muscolare inizia la crescita, e i benefici continuano fino a circa 20; sotto le 6 si mantiene soltanto.",

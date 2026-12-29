@@ -1,5 +1,5 @@
 // ─── STORICO DI UN CIRCUITO ───────────────────────────────────────────────────
-// "GC#22 fatto oggi" contro "GC#22 fatto fra un anno": perché il confronto sia
+// Lo stesso circuito fatto oggi e fatto fra un anno: perché il confronto sia
 // possibile, il risultato salvato dal timer deve sapere DA QUALE circuito arriva.
 // Prima non lo sapeva — restava un AMRAP da 45 minuti come tanti — quindi lo
 // storico non era ricostruibile nemmeno a posteriori.

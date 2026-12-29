@@ -3,7 +3,7 @@
 // cardio creati dall'utente. Una corsa a metri o un "10 Burpees" non hanno durata:
 // si chiudono col tasto "Fatto". Dove il testo dà una forbice, il riposo è il più
 // corto (sul cronometro c'è "+30 s") e i giri si cambiano dalla scheda del diario.
-// Restano fuori le prove a tempo (Fast 5, Connaught Range…): lì conta il cronometro.
+// Restano fuori le prove a tempo (5 km a tempo, scala di burpees…): lì conta il cronometro.
 import { schemaDi } from "../data/conditioning.js";
 import { timerDaCondizionamento } from "./timerDaCondizionamento.js";
 
@@ -17,7 +17,7 @@ const RIPOSO_MIN = 60;
 // n: giri di [classica, base, avanzata]. fasi(v): il giro della versione v.
 // prima/dopo: riscaldamento e defaticamento in secondi. senzaFine: l'ultimo recupero
 // non serve. coda: blocchi dopo i giri. fissi: i giri non si cambiano.
-const BOO = { classica: [10, 800, 5, 400], base: [5, 400, 5, 400], avanzata: [20, 800, 10, 400] };
+const DUE_CORSE = { classica: [10, 800, 5, 400], base: [5, 400, 5, 400], avanzata: [20, 800, 10, 400] };
 const CIRCUITI = {
   "cai-1": { n: [8, 4, 15], fasi: () => [forte(m(400)), lento(m(400))] },
   "cai-2": { n: [4, 3], prima: 600, dopo: 300, senzaFine: true, fasi: () => [forte(sec(480)), lento(sec(120))] },
@@ -32,7 +32,7 @@ const CIRCUITI = {
   } },
   "cai-13": { n: [5, 3, 5], senzaFine: true, fasi: v => [forte(sec(v === "avanzata" ? 120 : 60), "Kettlebell Swing"), forte(m(800), "Corsa"), fermo(120)] },
   "cai-14": { n: [3, 3, 4], senzaFine: true, fasi: v => {
-    const [a, b, c, d] = BOO[v] || BOO.classica;
+    const [a, b, c, d] = DUE_CORSE[v] || DUE_CORSE.classica;
     return [fai(`${a} Burpees`), forte(m(b), "Corsa"), fai(`${c} Burpees`), forte(m(d), "Corsa"), fermo(120)];
   } },
   "cai-16": { n: [3, 2, 5], senzaFine: true, fasi: () => [30, 30, 180].flatMap(r => [forte(m(200), "Sprint"), fermo(r)]) },

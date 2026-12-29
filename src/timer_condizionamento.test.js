@@ -13,7 +13,7 @@ describe('Riconoscimento del formato dal testo del circuito', () => {
   });
 
   it('AMRAP scritto al contrario ("45 minuti AMRAP")', () => {
-    const c = timerDaCondizionamento(w('TACTICAL GRINDER', ['45 minuti AMRAP', '400 metri corsa']));
+    const c = timerDaCondizionamento(w('LONG GRINDER', ['45 minuti AMRAP', '400 metri corsa']));
     expect(c.mode).toBe('amrap');
     expect(c.cfg.amrapMin).toBe(45);
   });
@@ -34,18 +34,18 @@ describe('Riconoscimento del formato dal testo del circuito', () => {
   });
 
   it('Death by dal nome o dalla descrizione', () => {
-    expect(timerDaCondizionamento(w('GC#20 — DEATH BY BURPEE')).mode).toBe('deathby');
+    expect(timerDaCondizionamento(w('DEATH BY BURPEE')).mode).toBe('deathby');
     expect(timerDaCondizionamento(w('X', ['Ogni minuto parte un nuovo round.'])).mode).toBe('deathby');
   });
 
   it('senza formato dichiarato parte il cronometro, senza tetto', () => {
-    const c = timerDaCondizionamento(w('GC#19 — CHIPPER', ['Completa nel minor tempo possibile.', '100 Air Squat']));
+    const c = timerDaCondizionamento(w('CHIPPER', ['Completa nel minor tempo possibile.', '100 Air Squat']));
     expect(c.mode).toBe('fortime');
     expect(c.cfg.capMin).toBe(0);
   });
 
   it('un timer dichiarato "da 30 a 120 minuti" diventa un tetto', () => {
-    const c = timerDaCondizionamento(w('PEGGY', ['Imposta un timer da 30 a 120 minuti.']));
+    const c = timerDaCondizionamento(w('SALITE', ['Imposta un timer da 30 a 120 minuti.']));
     expect(c.mode).toBe('fortime');
     expect(c.cfg.capMin).toBe(30);
   });
@@ -60,7 +60,7 @@ describe('Riconoscimento del formato dal testo del circuito', () => {
   });
 
   it('la riga che dichiara il formato non diventa un esercizio', () => {
-    const c = timerDaCondizionamento(w('GC#22', ['45 minuti AMRAP', '400 metri corsa', '20 Squat']));
+    const c = timerDaCondizionamento(w('LONG GRINDER', ['45 minuti AMRAP', '400 metri corsa', '20 Squat']));
     expect(c.esercizi.some(e => /AMRAP/i.test(e.nome))).toBe(false);
     // la distanza resta intera: 400 sono metri, non ripetizioni
     expect(c.esercizi).toContainEqual({ reps: null, nome: '400 metri corsa' });
@@ -98,7 +98,7 @@ describe('Applicato al catalogo vero', () => {
 
   it('i formati dichiarati nei nomi vengono riconosciuti', () => {
     const perNome = (n) => timerDaCondizionamento(COND_WORKOUTS.find(w => w.nome === n));
-    expect(perNome('GC#20 — DEATH BY BURPEE').mode).toBe('deathby');
+    expect(perNome('DEATH BY BURPEE').mode).toBe('deathby');
     expect(perNome('CORE EMOM 12').mode).toBe('emom');
     expect(perNome('ABC CORE').mode).toBe('amrap');
   });

@@ -8,27 +8,27 @@ export const COND_CATEGORIE = {
   cbi: {
     label: "Condizionamento a Bassa Intensità (CBI)",
     sigla: "CBI",
-    intro: "Il CBI deve costituire il 70-80% del lavoro settimanale di condizionamento. L'intensità deve essere bassa: dovresti poter sostenere una conversazione durante l'esercizio.",
+    intro: "Lavoro lento, che costruisce la base: la maggior parte del tuo cardio dovrebbe stare qui, circa tre quarti. Il ritmo è giusto se riesci a chiacchierare.",
   },
   cai: {
     label: "Condizionamento ad Alta Intensità (CAI)",
     sigla: "CAI",
-    intro: "Il CAI deve costituire il 20-30% del lavoro settimanale di condizionamento. Sessioni ad alta intensità per sviluppare i sistemi energetici anaerobici e la capacità cardiovascolare.",
+    intro: "Lavoro intenso, in piccole dosi: circa un quarto del cardio della settimana. Migliora fiato e velocità, ma chiede recupero.",
   },
   wc: {
     label: "Work Capacity",
     sigla: "WC",
-    intro: "Sviluppano la capacità di lavoro e la forma fisica generale. Molti dei sistemi energetici già allenati vengono combinati insieme a intensità e durate variabili. Non usare queste sessioni come unica fonte di lavoro: alternale con le sessioni CBI e CAI.",
+    intro: "Circuiti che mescolano forza, corsa e corpo libero. Fanno fare fatica in tanti modi diversi: alternali al cardio lento e a quello intenso, senza vivere solo di questi.",
   },
   power: {
     label: "Power",
     sigla: "PWR",
-    intro: "Si concentrano sullo sviluppo della potenza, della resistenza alla potenza e dell'esplosività. Non dovrebbero costituire la parte principale del tuo lavoro. Inserisci lo sviluppo della potenza solo occasionalmente.",
+    intro: "Gesti veloci ed esplosivi, con pause lunghe. Ne bastano pochi e ogni tanto, quando sei fresco.",
   },
   finisher: {
     label: "Finisher",
     sigla: "FIN",
-    intro: "Brevi circuiti da eseguire a fine sessione: core e condizionamento concentrato in pochi minuti. Non sostituiscono il lavoro principale.",
+    intro: "Pochi minuti a fine allenamento, soprattutto per il core. Sono un'aggiunta, non l'allenamento.",
   },
 };
 
@@ -46,11 +46,11 @@ export const COND_WORKOUTS = [
       "Ritmo blando e costante",
     ],
     corpo: [
-      "Da 30 a 120 minuti di attività cardio in Zona 2 (ritmo blando e costante). Scegli un'attività tra corsa, ciclismo, nuoto, vogatore o camminata veloce.",
-      "Non è necessario avere un cardiofrequenzimetro, ma se lo usi dovresti rimanere nel range di 120-150 bpm o tra il 50% e il 70% della frequenza cardiaca massima. Se pensi di avere difficoltà a mantenere una conversazione, stai andando troppo forte.",
+      "La base di tutto: movimento lento e continuo, con la corsa, la bici, la piscina, il vogatore o una camminata di buon passo.",
+      "Il controllo più semplice è la voce: se riesci a fare frasi intere senza ansimare il ritmo è giusto. Con il cardiofrequenzimetro sei più o meno fra il 60 e il 70% del massimo.",
     ],
-    base: "Inizia con 30 minuti e aumenta gradualmente.",
-    avanzata: "Aumenta la durata fino a 90-120 minuti.",
+    base: "Parti da 30 minuti e allunga un po' ogni settimana.",
+    avanzata: "Sessioni lunghe, da 90 a 120 minuti.",
   },
   {
     id: "cbi-2",
@@ -62,14 +62,14 @@ export const COND_WORKOUTS = [
       "Alternare corsa e camminata veloce",
     ],
     corpo: [
-      "Corsa su colline e/o terreno irregolare. Ignora la frequenza cardiaca. Mantieni un ritmo che ti permetta di parlare facilmente, alternando la corsa a una camminata veloce se il terreno si fa troppo ripido.",
+      "Sentieri, sterrato, saliscendi. Il passo lo decide il terreno: guarda il fiato e non l'orologio, e dove la salita è dura cammina pure.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cbi-3",
-    nome: "VIR (CORSA A INTENSITÀ VARIABILE)",
+    nome: "CORSA VARIABILE",
     categoria: "cbi",
     schema: [
       "Corsa: 30–50 minuti",
@@ -77,8 +77,8 @@ export const COND_WORKOUTS = [
       "Variazioni occasionali (scale, colline, scatti brevi)",
     ],
     corpo: [
-      "Corsa da 30 a 50 minuti a ritmo di bassa intensità. Durante il percorso puoi variare inserendo salite di scale, colline, spostamenti laterali o brevi scatti occasionali.",
-      "L'unica regola è che subito dopo devi ritornare a un ritmo blando di bassa intensità.",
+      "Una corsa facile, spezzata ogni tanto da qualcosa di diverso: una rampa di scale, un dosso, qualche passo laterale, un allungo di pochi secondi.",
+      "Finita la variazione torna subito al ritmo facile. Se il fiato non rientra, stai aggiungendo troppo.",
     ],
     base: null,
     avanzata: null,
@@ -93,15 +93,15 @@ export const COND_WORKOUTS = [
       "Riposo: 2–5 min tra ogni sprint",
     ],
     corpo: [
-      "Parte A: Esegui da 30 a 120 minuti di Cardio LSS in Zona 2.",
-      "Parte B: Subito dopo aver finito il cardio, esegui da 3 a 5 sprint della durata di 30-60 secondi l'uno. Riposa da 2 a 5 minuti tra ogni sprint.",
+      "Prima una sessione lunga in Zona 2, poi pochi sprint a gambe già stanche.",
+      "Fra uno sprint e l'altro recupera quasi del tutto: conta che siano veloci, non che siano tanti.",
     ],
     base: "3 sprint da 30 secondi.",
     avanzata: "5 sprint da 60 secondi.",
   },
   {
     id: "cbi-5",
-    nome: "CONTINUOUS LOADED CARRY",
+    nome: "LOADED CARRY LUNGO",
     categoria: "cbi",
     schema: [
       "Camminata con pesi (KB o manubri)",
@@ -109,15 +109,15 @@ export const COND_WORKOUTS = [
       "Peso leggero, bassa intensità",
     ],
     corpo: [
-      "Camminata trasportando pesi (kettlebell o manubri) per un tempo da 30 a 120 minuti. Usa un peso molto leggero, l'attività deve rimanere a bassa intensità.",
-      "Se la presa delle mani inizia a cedere, fai delle piccole pause libere e poi riprendi.",
+      "Una camminata lunga con un kettlebell o un manubrio per mano. Il carico deve sembrarti quasi troppo leggero: il cuore lavora piano e a stancarsi sono presa e schiena.",
+      "Quando le dita cedono appoggia, sgranchisci le mani e riparti.",
     ],
-    base: "30 minuti con peso minimo.",
-    avanzata: "Aumenta gradualmente durata e peso.",
+    base: "30 minuti col carico più leggero che hai.",
+    avanzata: "Aggiungi prima minuti, poi chili.",
   },
   {
     id: "cbi-6",
-    nome: "RUCK / WEIGHT VEST HIKE",
+    nome: "RUCK",
     categoria: "cbi",
     schema: [
       "Camminata con zaino o giubbotto zavorrato",
@@ -125,10 +125,10 @@ export const COND_WORKOUTS = [
       "Ritmo costante in Zona 2",
     ],
     corpo: [
-      "Camminata con zaino zavorrato o giubbotto zavorrato. Usa un peso pari al 10% o 20% del tuo peso corporeo attuale. Cammina mantenendo un ritmo costante in Zona 2.",
+      "Zaino carico o giubbotto zavorrato e passo costante. Tieni il peso alto e aderente alla schiena, e il busto dritto.",
     ],
-    base: "10% del peso corporeo, 30-45 minuti.",
-    avanzata: "20% del peso corporeo, durata più lunga.",
+    base: "Un decimo del tuo peso, per 30-45 minuti.",
+    avanzata: "Un quinto del tuo peso e percorsi più lunghi.",
   },
 
   // ══════════════════════════════════════════════════════════════════════════════
@@ -136,7 +136,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "cai-1",
-    nome: "400 METER REPEATS",
+    nome: "RIPETUTE 400 M",
     categoria: "cai",
     schema: [
       "Corsa 400m",
@@ -144,14 +144,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 4–15+ round",
     ],
     corpo: [
-      "400 metri di corsa seguiti da 400 metri di camminata o corsa lenta come recupero attivo. Ripeti per il numero di round previsto.",
+      "Un giro di pista forte e uno di recupero, camminando o trotterellando. Cerca lo stesso tempo dal primo giro all'ultimo: se crolli eri partito troppo forte.",
     ],
-    base: "4 round, aumenta gradualmente nel tempo.",
-    avanzata: "15+ round.",
+    base: "4 giri, poi uno in più quando i tempi restano stabili.",
+    avanzata: "15 giri o più.",
   },
   {
     id: "cai-2",
-    nome: "4×8 INTERVAL RUN",
+    nome: "INTERVALLI 4×8'",
     categoria: "cai",
     schema: [
       "Riscaldamento: 10 min",
@@ -161,15 +161,15 @@ export const COND_WORKOUTS = [
       "Defaticamento: 5 min",
     ],
     corpo: [
-      "10 minuti di riscaldamento + 4 round di intervalli (8 minuti di corsa all'85-90% della frequenza cardiaca massima seguiti da 2 minuti di recupero camminando o correndo lentamente) + 5 minuti di defaticamento finale.",
-      "Non devi arrivare allo sfinimento all'ultimo intervallo. Lo sforzo deve essere impegnativo, ma devi sentirti come se avessi l'energia per fare un altro round.",
+      "Quattro blocchi lunghi a ritmo sostenuto, con una pausa breve in mezzo. Allenano a stare a lungo vicino al limite senza superarlo.",
+      "Alla fine dovresti sentire che un altro blocco ci sarebbe stato.",
     ],
-    base: "2–3 intervalli, aumenta gradualmente fino a 4.",
+    base: "2 o 3 blocchi, finché quattro non diventano gestibili.",
     avanzata: null,
   },
   {
     id: "cai-3",
-    nome: "HILL SPRINTS",
+    nome: "SCATTI IN SALITA",
     categoria: "cai",
     schema: [
       "Sprint in salita × 10 sec — massimo sforzo",
@@ -178,14 +178,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 5–10 round",
     ],
     corpo: [
-      "Da 5 a 10 round. Fai uno scatto in salita per 10 secondi al massimo sforzo, poi torna indietro camminando. Riposa da 2 a 5 minuti tra uno scatto e l'altro.",
+      "Pochi secondi in salita al massimo della velocità. La pendenza protegge le gambe più del piano, ma il riscaldamento serve lo stesso. Scendi al passo e riparti solo quando ti senti fresco.",
     ],
-    base: "5 round, aumenta gradualmente fino a 10.",
-    avanzata: "10+ round e/o giubbotto zavorrato (5–10 kg).",
+    base: "5 scatti, poi piano piano fino a 10.",
+    avanzata: "10 scatti o più, oppure un giubbotto da 5–10 kg.",
   },
   {
     id: "cai-4",
-    nome: "PEGASUS HILLS (PEGGY)",
+    nome: "SALITE E PIEGAMENTI",
     categoria: "cai",
     schema: [
       "Collina o scalinata: 30–100m",
@@ -195,15 +195,15 @@ export const COND_WORKOUTS = [
       "Riposo: solo quando serve",
     ],
     corpo: [
-      "Trova una collina o una scalinata di 30-100 metri con una buona pendenza. Imposta un timer da 30 a 120 minuti. Corri su e giù a un ritmo basso, lento e sostenibile. Ogni volta che arrivi in cima, 20 piegamenti.",
-      "Riposa solo quando ne hai bisogno durante la sessione, ma l'obiettivo a lungo termine è completare tutto il tempo senza pause.",
+      "Su e giù da una salita o da una scalinata per un tempo fissato, con 20 piegamenti a ogni arrivo in cima. Il passo è tranquillo: a farsi sentire è la durata.",
+      "Le pause sono libere. Col tempo prova a farne sempre meno.",
     ],
-    base: "Timer da 30 minuti, riposo libero.",
-    avanzata: "Timer da 60 minuti in su e/o completamento senza riposo.",
+    base: "Timer da 30 minuti, con le pause che vuoi.",
+    avanzata: "Timer da 60 minuti in su, con meno pause possibile.",
   },
   {
     id: "cai-5",
-    nome: "SILDI SUICIDES (SILDI)",
+    nome: "PESI IN CIMA",
     categoria: "cai",
     schema: [
       "Collina ripida + pesi leggeri (6–16 kg per mano)",
@@ -213,15 +213,15 @@ export const COND_WORKOUTS = [
       "Riposo: solo quando serve",
     ],
     corpo: [
-      "Trova una collina ripida e usa pesi leggeri (6-16 kg per mano, poi nel tempo puoi salire oltre i 20 kg). Imposta un timer da 30 a 120 minuti. Inizia dal fondo, porta i pesi in cima camminando a passo svelto, e lasciali lì. Scendi e risali di corsa a mani vuote, poi riporta i pesi in fondo camminando e ricomincia. Continua fino allo scadere del tempo.",
-      "Riposa quando necessario. L'obiettivo a lungo termine è finire la sessione senza pause. Quando hai i pesi in mano, cammina veloce; a mani vuote, corri.",
+      "Serve una salita ripida e un peso per mano. Porta su i pesi camminando svelto e lasciali in cima, scendi e risali di corsa a mani libere, poi riportali in fondo e ricomincia.",
+      "Con i pesi si cammina sempre, senza si corre. Fermati quando serve.",
     ],
-    base: "Timer da 30 minuti, peso 6–8 kg.",
-    avanzata: "Carico sopra i 20 kg, timer da 60 minuti in su. Completamento senza riposo.",
+    base: "Timer da 30 minuti, con 6–8 kg per mano.",
+    avanzata: "Oltre 20 kg per mano, timer da 60 minuti in su, con meno pause possibile.",
   },
   {
     id: "cai-6",
-    nome: "4×4 NORWEGIAN",
+    nome: "4×4 NORVEGESE",
     categoria: "cai",
     schema: [
       "Riscaldamento: 10 min",
@@ -231,14 +231,14 @@ export const COND_WORKOUTS = [
       "Defaticamento: 5 min — Totale ~40 min",
     ],
     corpo: [
-      "10 minuti di riscaldamento + 4 round totali (4 minuti di corsa all'85-95% della frequenza cardiaca massima seguiti da 3 minuti di corsa leggera o camminata veloce) + 5 minuti di defaticamento.",
+      "Un classico per il massimo consumo di ossigeno. I quattro minuti forti devono portarti vicino al limite solo verso la fine: se dopo il primo sei già a pezzi, rallenta.",
     ],
-    base: "2–3 intervalli, aumenta gradualmente fino a 4.",
+    base: "2 o 3 intervalli, poi si arriva a 4.",
     avanzata: null,
   },
   {
     id: "cai-7",
-    nome: "CONNAUGHT RANGE (10 A 1)",
+    nome: "BURPEES E SCATTI 10-1",
     categoria: "cai",
     schema: [
       "10 Burpees → Sprint 100m",
@@ -246,27 +246,27 @@ export const COND_WORKOUTS = [
       "… fino a 1 Burpee",
     ],
     corpo: [
-      "Completa nel minor tempo possibile questo circuito scalando i burpees. 10 burpees, 100 metri di sprint, 9 burpees, 100 metri di sprint... e così via fino ad arrivare a 1 burpee finale.",
+      "Una scala che scende: 10 burpees e 100 metri, poi 9 e altri 100, fino all'ultimo burpee. Il tempo totale è il risultato da battere.",
     ],
-    base: "Inizia da 5 burpees a scendere (5, 4, 3, 2, 1).",
+    base: "Parti da 5 burpees invece che da 10.",
     avanzata: null,
   },
   {
     id: "cai-8",
-    nome: "FAST 5 (CORSA A TEMPO)",
+    nome: "5 KM A TEMPO",
     categoria: "cai",
     schema: [
       "Corsa di 5 km — 80–85% FCmax",
     ],
     corpo: [
-      "Corsa di 5 chilometri cercando di mantenere l'80-85% della frequenza cardiaca massima.",
+      "Una corsa unica a ritmo impegnativo ma controllato, più veloce di quella facile e più lenta di una gara. Segna il tempo: a parità di sforzo dovrebbe scendere.",
     ],
-    base: "2,5 chilometri.",
-    avanzata: "10 chilometri.",
+    base: "2,5 km.",
+    avanzata: "10 km.",
   },
   {
     id: "cai-9",
-    nome: "600 METER RESETS",
+    nome: "RIPETUTE 600 M",
     categoria: "cai",
     schema: [
       "Riscaldamento: 10 min",
@@ -275,14 +275,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 6 round",
     ],
     corpo: [
-      "10 minuti di riscaldamento iniziale, seguiti da 6 round. Ogni round consiste in 600 metri di corsa o sprint al massimo sforzo, seguiti da 4-5 minuti di riposo.",
+      "Seicento metri tirati e poi una pausa lunga. Il recupero fa parte dell'allenamento: serve a rendere forte anche la ripetuta dopo.",
     ],
-    base: "4 round.",
-    avanzata: "10 round.",
+    base: "4 ripetute.",
+    avanzata: "10 ripetute.",
   },
   {
     id: "cai-10",
-    nome: "HEAVY RESETS",
+    nome: "UN MINUTO E MEZZO FORTE",
     categoria: "cai",
     schema: [
       "Attività cardio — 90 sec — Massimo Sforzo",
@@ -290,14 +290,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 5 round",
     ],
     corpo: [
-      "5 round di attività cardio. Ogni round dura 90 secondi eseguiti al massimo sforzo, seguiti da 2-5 minuti di riposo.",
+      "Scegli un attrezzo o la corsa e dai tutto quello che puoi tenere per 90 secondi. Recupera finché il respiro non torna normale, poi di nuovo.",
     ],
-    base: "4 round e/o riduci il tempo di lavoro a 60 secondi invece di 90.",
-    avanzata: "Fino a 10 round e/o aumenta il tempo di lavoro a 2 minuti.",
+    base: "4 ripetute, oppure 60 secondi alla volta.",
+    avanzata: "Fino a 10 ripetute, oppure 2 minuti alla volta.",
   },
   {
     id: "cai-11",
-    nome: "INDOOR POWER INTERVALS",
+    nome: "DUE MINUTI FORTE",
     categoria: "cai",
     schema: [
       "Attività cardio — 2 min — Massimo Sforzo (80–90% FCmax)",
@@ -305,14 +305,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 5 round",
     ],
     corpo: [
-      "5 round di attività cardio (cercando di raggiungere l'80-90% della frequenza cardiaca massima). Ogni round dura 2 minuti al massimo sforzo, seguiti da 4-5 minuti di riposo.",
+      "Adatto a bici, vogatore ed ellittica. Due minuti che finiscono in affanno e una pausa lunga: parti deciso, senza bruciare tutto nei primi 30 secondi.",
     ],
-    base: "Intervalli da 1 minuto anziché 2.",
-    avanzata: "Fino a 10 round.",
+    base: "Un minuto alla volta invece di due.",
+    avanzata: "Fino a 10 ripetute.",
   },
   {
     id: "cai-12",
-    nome: "KB INTERVAL",
+    nome: "SNATCH E BURPEES",
     categoria: "cai",
     schema: [
       "Snatch × 1 min → Burpees × 1 min",
@@ -320,15 +320,15 @@ export const COND_WORKOUTS = [
       "Riposo: 2–3 min — Ripetere × 5 round",
     ],
     corpo: [
-      "1 minuto di Snatch, 1 minuto di Burpees, 30 secondi di Snatch, 30 secondi di Burpees. Riposa da 2 a 3 minuti alla fine. Ripeti per 5 round.",
+      "Kettlebell e corpo libero senza fermarsi, prima un minuto ciascuno e poi mezzo. Con lo snatch cambia braccio a metà del tempo.",
     ],
-    base: "3 round totali.",
-    avanzata: "1 minuto per ciascuno dei quattro movimenti, ripetuto per 5 round.",
-    alternativa: "Al posto dello Snatch puoi fare Push-Press con manubri o bilanciere.",
+    base: "3 giri.",
+    avanzata: "Tutti e quattro i blocchi durano un minuto, per 5 giri.",
+    alternativa: "Se lo snatch non ti viene bene, usa il push press con manubri o bilanciere.",
   },
   {
     id: "cai-13",
-    nome: "BLACK ON OXYGEN",
+    nome: "SWING E 800 M",
     categoria: "cai",
     schema: [
       "Kettlebell Swing × 60 sec",
@@ -336,28 +336,28 @@ export const COND_WORKOUTS = [
       "Riposo: 2–3 min — Ripetere × 5 round",
     ],
     corpo: [
-      "60 secondi di Kettlebell Swing seguiti da 800 metri di corsa (o altro cardio). Riposa da 2 a 3 minuti alla fine. Ripeti per 5 round.",
+      "Un minuto di swing per caricare anche e schiena, poi 800 metri con le gambe già piene. Al posto della corsa va bene qualsiasi attrezzo da cardio.",
     ],
-    base: "3 round totali.",
-    avanzata: "Usa un peso più alto OPPURE tieni lo stesso peso ma fai 2 minuti di swing anziché 1.",
+    base: "3 giri.",
+    avanzata: "Un kettlebell più pesante, oppure lo stesso peso con 2 minuti di swing.",
   },
   {
     id: "cai-14",
-    nome: "BOO II",
+    nome: "BURPEES, 800 E 400",
     categoria: "cai",
     schema: [
       "10 Burpees → Corsa 800m → 5 Burpees → Corsa 400m",
       "Riposo: 2–3 min — Ripetere × 3 round",
     ],
     corpo: [
-      "10 Burpees, Corsa di 800m, 5 Burpees, Corsa di 400m. Riposo: 2-3 minuti. Ripeti per 3 round.",
+      "Due corse per giro, ognuna dopo una serie di burpees. La seconda è più corta: prova a farla più veloce della prima.",
     ],
-    base: "5 Burpees, 400m corsa, 5 Burpees, 400m corsa.",
-    avanzata: "20 Burpees, 800m corsa, 10 Burpees, 400m corsa. Riposo 2 minuti tra i round. Esegui da 3 a 5 round totali.",
+    base: "5 burpees e 400 m, due volte per giro.",
+    avanzata: "20 burpees e 800 m, poi 10 e 400 m, per 3-5 giri.",
   },
   {
     id: "cai-15",
-    nome: "FOBBIT INTERVALS",
+    nome: "CARDIO E KETTLEBELL",
     categoria: "cai",
     schema: [
       "AMRAP 20 min",
@@ -367,15 +367,15 @@ export const COND_WORKOUTS = [
       "KB Snatch × 10 per braccio",
     ],
     corpo: [
-      "Tapis roulant, vogatore o salto della corda per 2 minuti, poi fai 20 Kettlebell Swing, poi di nuovo tapis roulant, vogatore o corda per 2 minuti, infine 10 Kettlebell Snatch per braccio. Ripeti continuamente fino a completare 20 minuti totali.",
+      "Due minuti su un attrezzo da cardio, una serie di swing, altri due minuti e una serie di snatch. Si gira senza soste fino alla fine del tempo. Funziona bene al chiuso.",
     ],
-    base: "Fai 10 swing e 5 snatch per braccio, e/o riduci la durata totale della sessione a 15 minuti.",
-    avanzata: "Usa kettlebell più pesanti e/o aumenta la durata totale della sessione a 30 minuti.",
-    alternativa: "Puoi usare la cyclette o lo step al posto del tapis roulant, manubri al posto del kettlebell, e push-press con bilanciere o manubri al posto dello snatch.",
+    base: "Metà ripetizioni coi kettlebell, oppure 15 minuti in tutto.",
+    avanzata: "Kettlebell più pesanti, oppure 30 minuti in tutto.",
+    alternativa: "Cyclette o step per il cardio, manubri al posto del kettlebell, push press al posto dello snatch.",
   },
   {
     id: "cai-16",
-    nome: "OXYGEN DEBT 101",
+    nome: "TRIPLI 200",
     categoria: "cai",
     schema: [
       "Sprint 200m × 3 — Riposo 30 sec tra gli sprint",
@@ -383,28 +383,29 @@ export const COND_WORKOUTS = [
       "Ripetere × 3–4 round",
     ],
     corpo: [
-      "200m di sprint, seguiti da 30 secondi di riposo. Ripeti questa sequenza per 3 volte consecutive per completare 1 round. Riposa 3 minuti tra i round. Esegui da 3 a 4 round totali.",
+      "Tre volte 200 metri quasi senza fiato in mezzo, poi una pausa vera. Il terzo è quello che conta: tieni qualcosa da parte per farlo bene.",
     ],
-    base: "Esegui solo 2 round totali.",
-    avanzata: "Esegui 5 round totali.",
+    base: "2 giri.",
+    avanzata: "5 giri.",
   },
   {
     id: "cai-17",
-    nome: "SPEED-ENDURANCE LADDERS",
+    nome: "SCALA 400-100",
     categoria: "cai",
     schema: [
       "400m (40s riposo) → 300m (30s) → 200m (20s) → 100m (10s)",
       "Poi risali: 100m (10s) → 200m (20s) → 300m (30s) → 400m",
     ],
     corpo: [
-      "Esegui la seguente scala: 400m di corsa (riposo 40 secondi), 300m (riposo 30 secondi), 200m (riposo 20 secondi), 100m (riposo 10 secondi). Poi risali la scala al contrario, con gli stessi riposi: 100m, 200m, 300m, 400m.",
+      "Ogni tratto è più corto del precedente, e anche la pausa si accorcia. Arrivato ai 100 metri rifai la scala al contrario.",
+      "Accelera mentre le distanze si riducono e distribuisci bene lo sforzo quando risalgono.",
     ],
-    base: "Arrivato in fondo alla scala, riposa 2 minuti completi prima di risalire. Se è troppo, fermati alla sola discesa.",
-    avanzata: "Sali e scendi la scala continuamente per il maggior numero di volte possibile (una discesa e una risalita completa contano come 1 round). Fai più round totali possibili. Se necessario, inserisci un riposo di 2 minuti alla base della scala.",
+    base: "In fondo alla scala fermati 2 minuti prima di risalire. Se è troppo, basta la discesa.",
+    avanzata: "Discesa e risalita valgono un giro: fanne più che puoi, con 2 minuti di pausa fra i giri se servono.",
   },
   {
     id: "cai-18",
-    nome: "MEAT-EATER",
+    nome: "100 M E SWING",
     categoria: "cai",
     schema: [
       "Sprint 100m + KB Swing × 20 (24–48 kg)",
@@ -412,15 +413,15 @@ export const COND_WORKOUTS = [
       "Ripetere × 10 round",
     ],
     corpo: [
-      "100m sprint + 20 Kettlebell Swing (peso da 24kg a 48kg) + camminata lenta per ritornare al punto di partenza. Ripeti per 10 round totali.",
+      "Uno scatto, venti swing pesanti e il ritorno al passo, che è l'unico recupero. Usa un kettlebell che ti obblighi a spingere davvero con le anche.",
     ],
-    base: "Fai solo 5 round totali e/o inizia con un kettlebell più leggero se necessario.",
-    avanzata: "Completa la sessione a tempo nel minor tempo possibile (significa che puoi fare jogging per tornare al punto di partenza anziché camminare) e/o usa un kettlebell più pesante.",
-    alternativa: "Puoi usare un manubrio al posto del kettlebell.",
+    base: "5 giri, o un kettlebell più leggero.",
+    avanzata: "A tempo: torna indietro correndo piano invece di camminare, o alza il peso.",
+    alternativa: "Va bene anche un manubrio.",
   },
   {
     id: "cai-19",
-    nome: "MEAT-EATER II",
+    nome: "SWING E BURPEES",
     categoria: "cai",
     schema: [
       "KB Swing × 10 + Burpees × 10",
@@ -428,14 +429,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 10 round",
     ],
     corpo: [
-      "10 Kettlebell Swing + 10 Burpees + 60 secondi di riposo. Ripeti per 10 round totali.",
+      "Breve e si fa in due metri quadrati. Un minuto di pausa è poco: scegli un peso che ti lasci finire tutti e dieci i giri con la stessa tecnica.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-20",
-    nome: "DISARMED",
+    nome: "BURPEES, SWING E PLANK",
     categoria: "cai",
     schema: [
       "10 Burpees + Swing × 2 min",
@@ -443,29 +444,29 @@ export const COND_WORKOUTS = [
       "Finisher: Plank & Plank laterale × 3 round",
     ],
     corpo: [
-      "10 Burpees + 2 minuti di swing. Riposo 60 secondi alla fine. Ripeti per 3-5 round totali.",
-      "Finisher: Tabata (30 secondi di lavoro e 10 secondi di riposo) alternando Plank e Plank laterale. Ripeti per 3 round.",
+      "Dieci burpees per alzare il battito e due minuti di swing per tenerlo su. Dividi gli swing in blocchi, se serve.",
+      "In chiusura il core: plank e plank laterale alternati, 30 secondi di lavoro e 10 di pausa, per 3 giri.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-21",
-    nome: "STANDARD ISSUE HILLS",
+    nome: "SALITE BREVI",
     categoria: "cai",
     schema: [
       "Sprint in salita — 5–10 ripetizioni",
       "Riposo: 1–2 min tra ogni sprint",
     ],
     corpo: [
-      "Da 5 a 10 sprint in salita. Riposa da 1 a 2 minuti tra ogni sprint.",
+      "La versione essenziale: trova una salita, corrila forte, recupera e ripeti. La lunghezza la scegli tu, basta che resti la stessa per tutta la sessione.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-22",
-    nome: "APEX HILLS",
+    nome: "SALITA E SWING",
     categoria: "cai",
     schema: [
       "Sprint in salita",
@@ -474,14 +475,14 @@ export const COND_WORKOUTS = [
       "Riposo: 1–2 min — Ripetere × 5–10",
     ],
     corpo: [
-      "Esegui uno sprint in salita, fai 10 kettlebell swing in cima, poi torna indietro camminando. Riposa da 1 a 2 minuti in fondo prima di ripartire. Ripeti per 5-10 round totali.",
+      "Come le salite brevi, ma in cima ti aspetta un kettlebell. Fai gli swing appena arrivi, senza riprendere fiato, e poi scendi con calma.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-23",
-    nome: "BLOODY LUNGS I",
+    nome: "SALITA CON PIEGAMENTI",
     categoria: "cai",
     schema: [
       "10 Piegamenti alla base",
@@ -490,14 +491,14 @@ export const COND_WORKOUTS = [
       "Camminata di ritorno — Ripetere × 5",
     ],
     corpo: [
-      "10 piegamenti, sprint in salita, 10 Burpees in cima, camminata per tornare indietro. Ripeti per 5 round totali.",
+      "Piegamenti in basso, scatto, burpees in alto. Le braccia arrivano stanche allo scatto e le gambe ai burpees. Il recupero è solo la discesa.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-24",
-    nome: "BLOODY LUNGS II",
+    nome: "SALITA CON SNATCH",
     categoria: "cai",
     schema: [
       "10 Burpees alla base",
@@ -507,14 +508,14 @@ export const COND_WORKOUTS = [
       "Riposo: 1–2 min — Ripetere × 5–10",
     ],
     corpo: [
-      "10 Burpees, sprint in salita, 5 Snatch con kettlebell o manubrio per braccio in cima, camminata per tornare indietro. Riposo da 1 a 2 minuti in fondo. Ripeti per 5-10 round.",
+      "Burpees alla partenza e snatch all'arrivo, con la salita in mezzo. Lascia il kettlebell o il manubrio già pronto in cima.",
     ],
-    base: "Esegui solo 5 round totali.",
-    avanzata: "Esegui 10 o più round totali, ed elimina l'intervallo di riposo tra i round.",
+    base: "5 giri.",
+    avanzata: "10 giri o più, senza la pausa in fondo.",
   },
   {
     id: "cai-25",
-    nome: "ANAEROBIC CAPACITY",
+    nome: "JOGGING E SPRINT",
     categoria: "cai",
     schema: [
       "Jogging 800m → Sprint 400m",
@@ -524,28 +525,28 @@ export const COND_WORKOUTS = [
       "Finisher: 50 Piegamenti",
     ],
     corpo: [
-      "Corsa a intervalli variati: Jogging 800m, Sprint 400m, Jogging 800m, Sprint 400m, Jogging 400m, Sprint 200m, Jogging 400m, Sprint 200m. Subito dopo esegui 50 piegamenti dopo l'ultimo sprint.",
+      "Il ritmo cambia di continuo: tratti facili che si accorciano e sprint che diventano più brevi e più veloci. Si chiude con 50 piegamenti a cuore ancora alto.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-26",
-    nome: "BUFFALO LAPS",
+    nome: "BURPEES, 400 E SWING",
     categoria: "cai",
     schema: [
       "10 Burpees → Corsa 400m → 10 KB Swing",
       "Riposo: 45–60 sec — Ripetere × 4 round",
     ],
     corpo: [
-      "10 Burpees, Corsa 400m, 10 Kettlebell Swing. Riposo da 45 a 60 secondi alla fine di ogni giro. Ripeti per 4 round totali.",
+      "Un giro di pista fra due esercizi a corpo intero. La pausa è corta: parti a un ritmo che riesci a ripetere quattro volte.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-27",
-    nome: "MEAT-EATER III",
+    nome: "PRESS, 300 M E AFFONDI",
     categoria: "cai",
     schema: [
       "10 Double KB Clean and Press",
@@ -554,7 +555,7 @@ export const COND_WORKOUTS = [
       "Ripetere × 4–6 round",
     ],
     corpo: [
-      "10 Double Kettlebell Clean and Press, Sprint 300m, esegui 100m di affondi per tornare alla linea di partenza. Ripeti per 4-6 round totali.",
+      "Due kettlebell dalla terra a sopra la testa, 300 metri veloci e poi si torna indietro ad affondi. Il giorno dopo le gambe si ricordano di quei 100 metri.",
     ],
     base: null,
     avanzata: null,
@@ -565,7 +566,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "wc-1",
-    nome: "GC#1 — BEAT YOUR FACE",
+    nome: "BURPEES 3-2-1",
     categoria: "wc",
     schema: [
       "Burpees × 3 min → Riposo 3 min",
@@ -574,14 +575,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 1–3 round",
     ],
     corpo: [
-      "Fai il massimo dei burpees nel tempo indicato. Segna il totale e prova a superarti le volte successive.",
+      "Più burpees possibile in 3 minuti, poi in 2, poi in 1, con una pausa lunga quanto il lavoro. Somma le ripetizioni: è il numero da battere.",
     ],
-    base: "1 round, aumenta gradualmente.",
+    base: "Un giro solo, poi si aggiunge.",
     avanzata: null,
   },
   {
     id: "wc-2",
-    nome: "GC#2",
+    nome: "SCALA 10-1 A QUATTRO",
     categoria: "wc",
     schema: [
       "10 Trazioni, 10 Burpees, 10 Jump Squat, 10 Piegamenti",
@@ -589,15 +590,14 @@ export const COND_WORKOUTS = [
       "Da completare a tempo",
     ],
     corpo: [
-      "Circuito a tempo con serie decrescenti da 10 a 1 (10, 9, 8, 7, 6, 5, 4, 3, 2, 1). Esercizi: 10 Trazioni, 10 Burpees, 10 Jump Squat, 10 Piegamenti. Nel giro dopo fai 9 ripetizioni di tutto, poi 8, e così via.",
-      "Segna il tempo finale e prova a migliorarti.",
+      "Quattro esercizi a corpo libero, dieci ripetizioni ciascuno, poi nove, otto, fino a una. Il primo terzo è il più duro: spezza le trazioni prima di arrivare al limite.",
     ],
-    base: "Elimina i burpees dal circuito.",
+    base: "Senza burpees.",
     avanzata: null,
   },
   {
     id: "wc-3",
-    nome: "GC#3",
+    nome: "BURPEES ALTERNATI",
     categoria: "wc",
     schema: [
       "Burpees × 30 sec → Dips × 30 sec",
@@ -606,15 +606,14 @@ export const COND_WORKOUTS = [
       "Riposo: 1 min — Ripetere × 3–5 round",
     ],
     corpo: [
-      "30 secondi Burpees, 30 secondi Dips, 30 secondi Burpees, 30 secondi Squat, 30 secondi Burpees, 30 secondi Iperestensioni a terra. Riposa 1 minuto alla fine di ogni giro. Ripeti da 3 a 5 round.",
-      "Segna il tempo finale o il totale delle ripetizioni e prova a migliorarti.",
+      "Un burpee sì e uno no: ogni mezzo minuto di burpees è seguito da un esercizio più calmo, dove si riprende un po' di fiato. Segna il totale delle ripetizioni.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-4",
-    nome: "GC#4",
+    nome: "TRE VOLTE CENTO",
     categoria: "wc",
     schema: [
       "Trazioni × 100 → Corsa 400m",
@@ -623,14 +622,14 @@ export const COND_WORKOUTS = [
       "1 round — Da completare a tempo",
     ],
     corpo: [
-      "1 solo round da completare nel minor tempo possibile. 100 Trazioni, Corsa 400 metri, 100 Piegamenti, Corsa 400 metri, 100 Kettlebell Swing, Corsa 400 metri.",
+      "Trecento ripetizioni divise in tre blocchi, con un giro di pista dopo ognuno. Si fa una volta sola: dividi ogni centinaio in serie piccole fin dall'inizio.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-5",
-    nome: "GC#5",
+    nome: "DIP, PIEGAMENTI, TRAZIONI",
     categoria: "wc",
     schema: [
       "PARTE A — 3 round:",
@@ -640,15 +639,15 @@ export const COND_WORKOUTS = [
       "5 Trazioni + 10 Burpees",
     ],
     corpo: [
-      "Parte A: Massime ripetizioni di Dip per 1 minuto (riposo 90 secondi), poi massime ripetizioni di Piegamenti per 1 minuto (riposo 90 secondi). Ripeti per 3 round.",
-      "Parte B: 5 Trazioni, 10 Burpees. Ripeti per 3 round a tempo.",
+      "Prima la quantità: un minuto a tutta su ogni esercizio di spinta, con pause abbastanza lunghe da ripetersi.",
+      "Poi tre giri veloci di trazioni e burpees, a tempo.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-6",
-    nome: "GC#6",
+    nome: "SWING, BURPEES, SQUAT",
     categoria: "wc",
     schema: [
       "KB Swing × 10 + Burpees × 5 + Squat × 10",
@@ -656,14 +655,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 3 round",
     ],
     corpo: [
-      "AMRAP di 5 minuti (fai più giri possibili in 5 minuti). Esercizi: 10 Kettlebell Swing, 5 Burpees, 10 Squat. Riposo di 60-90 secondi alla fine del tempo. Ripeti per 3 round totali.",
+      "Cinque minuti di giri senza pausa, un po' di riposo e si ricomincia, per tre volte. L'obiettivo è fare nel terzo blocco gli stessi giri del primo.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-7",
-    nome: "GC#7",
+    nome: "50-50-50 E 800 M",
     categoria: "wc",
     schema: [
       "Burpees × 50 + Squat × 50 + Piegamenti × 50",
@@ -671,14 +670,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 3–5 round — A tempo",
     ],
     corpo: [
-      "Da 3 a 5 round a tempo. 50 Burpees, 50 Squat, 50 Piegamenti, 800 metri di corsa. Segna il tempo finale e prova a migliorarlo.",
+      "Centocinquanta ripetizioni e poi 800 metri: qui vince chi non si ferma, non chi parte forte. Il tempo finale è il riferimento per la prossima volta.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-8",
-    nome: "GC#8",
+    nome: "CIRCUITO E VERTICALE",
     categoria: "wc",
     schema: [
       "PARTE A — 4 round a tempo:",
@@ -688,32 +687,32 @@ export const COND_WORKOUTS = [
       "Handstand 60 sec — Riposo 2–3 min",
     ],
     corpo: [
-      "Parte A (4 round a tempo): 10 Snatch per braccio con Kettlebell o Manubrio, 25 Salti sul box, 25 Hanging Knees to Elbow (ginocchia ai gomiti alla sbarra), 25 Dip, 5 Burpees.",
-      "Parte B: Handstand (tenuta statica in verticale al muro) per 60 secondi (riposo 2-3 minuti). Ripeti per 3 round.",
+      "Quattro giri a tempo su anche, gambe, core e spinta.",
+      "A battito sceso, tre tenute in verticale al muro. Se un minuto è troppo, dividilo in due.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-9",
-    nome: "GC#9",
+    nome: "GIRI BREVI E DIECI SPRINT",
     categoria: "wc",
     schema: [
       "PARTE A — AMRAP 10 min:",
       "3 Trazioni + 5 Burpees + 10 Squat",
       "PARTE B:",
-      "Sprint 100m × 10",
+      "Sprint 100m × 10 — ritorno camminando",
     ],
     corpo: [
-      "Parte A: AMRAP di 10 minuti (fai più giri possibili) di: 3 Trazioni, 5 Burpees, 10 Squat.",
-      "Parte B: Subito dopo i 10 minuti, esegui 10 sprint da 100 metri.",
+      "Dieci minuti di giri corti a corpo libero.",
+      "Subito dopo, dieci sprint da 100 metri: il recupero è la camminata di ritorno.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-10",
-    nome: "GC#10",
+    nome: "JOGGING, BURPEES E CORE",
     categoria: "wc",
     schema: [
       "PARTE A — 4 round:",
@@ -722,15 +721,15 @@ export const COND_WORKOUTS = [
       "Sit-up, Plank laterale SX, Plank laterale DX, Sit-up",
     ],
     corpo: [
-      "Parte A: Jogging per 2 minuti + 30 Burpees. Ripeti per 4 round.",
-      "Parte B (Tabata 30 secondi di lavoro e 10 secondi di riposo): Sit-up, Plank laterale sinistro, Plank laterale destro, Sit-up.",
+      "Due minuti di corsa lenta e trenta burpees, quattro volte.",
+      "Poi il core, 30 secondi di lavoro e 10 di pausa: sit-up, plank laterale da un lato e dall'altro, ancora sit-up.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-11",
-    nome: "GC#11 — OUTSIDE THE WIRE",
+    nome: "SPRINT, BEAR CRAWL E CENTO",
     categoria: "wc",
     schema: [
       "PARTE A — 3–5 round a tempo:",
@@ -739,15 +738,15 @@ export const COND_WORKOUTS = [
       "100 Burpees oppure 100 Trazioni",
     ],
     corpo: [
-      "Parte A (a tempo): 100 metri sprint + 50 metri bear crawl (camminata dell'orso). Ripeti per 3-5 round.",
-      "Parte B: Finito il blocco A, esegui subito 100 Burpees oppure 100 Trazioni alla sbarra.",
+      "Cento metri di corsa veloce e cinquanta a quattro zampe, con le ginocchia che sfiorano il terreno.",
+      "Appena finito, cento burpees o cento trazioni: scegli prima di cominciare.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-12",
-    nome: "GC#12",
+    nome: "2,5 KM E SPINTA",
     categoria: "wc",
     schema: [
       "PARTE A — a tempo:",
@@ -757,15 +756,15 @@ export const COND_WORKOUTS = [
       "Iperestensioni × 20 + Trazioni × 20",
     ],
     corpo: [
-      "Parte A: 2,5 chilometri di corsa a tempo.",
-      "Parte B (3-5 round a tempo): 20 Push Press con bilanciere (carico leggero, tra il 15% e il 30% del tuo massimale), 20 Iperestensioni a terra, 20 Trazioni alla sbarra.",
+      "Una corsa a tempo.",
+      "Poi giri da venti: spinta sopra la testa con un bilanciere leggero, iperestensioni a terra e trazioni. Venti trazioni per giro sono tante, usa un elastico se serve.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-13",
-    nome: "GC#13",
+    nome: "CINQUANTA PIEGAMENTI DI CORSA",
     categoria: "wc",
     schema: [
       "10 Piegamenti → Corsa 100m → 10 Squat → Corsa 100m",
@@ -773,8 +772,7 @@ export const COND_WORKOUTS = [
       "Riposo: 5 min — Ripetere × 2–5 round",
     ],
     corpo: [
-      "Esegui senza sosta: 10 Piegamenti, 100 metri di corsa, 10 Squat, 100 metri di corsa, 10 Piegamenti... continua così fino a quando non hai completato 50 piegamenti totali per finire il round.",
-      "Esegui da 2 a 5 round totali. Riposa 5 minuti tra ogni round. Segna il tempo di ogni singolo round.",
+      "Piegamenti e squat alternati, con 100 metri di corsa ogni volta. Il giro si chiude quando arrivi a cinquanta. Cinque minuti di riposo e via col prossimo: segna il tempo di ognuno.",
     ],
     base: null,
     avanzata: null,
@@ -785,7 +783,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "pwr-1",
-    nome: "POWER 35",
+    nome: "SALTI E SPINTE ESPLOSIVE",
     categoria: "power",
     schema: [
       "PARTE A — 3–5 round:",
@@ -796,15 +794,15 @@ export const COND_WORKOUTS = [
       "Sprint 50m — Riposo 3–5 min",
     ],
     corpo: [
-      "Parte A (da 3 a 5 round): 10 piegamenti pliometrici, 10 jump squat, 5 trazioni pliometriche. Riposa da 1 a 2 minuti tra un esercizio e l'altro.",
-      "Parte B (finiti i round precedenti): 5 round di sprint da 50 metri. Riposa da 3 a 5 minuti tra ogni sprint.",
+      "Tre esercizi in cui mani o piedi si staccano da terra. Le pause sono lunghe perché ogni ripetizione deve essere veloce.",
+      "Poi cinque sprint brevi, recuperando del tutto.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-2",
-    nome: "POWER 36",
+    nome: "POTENZA COMPLETA",
     categoria: "power",
     schema: [
       "Push-Press bilanciere × 5 (60–70% 1RM) — Riposo 1–2 min",
@@ -814,14 +812,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 3 round",
     ],
     corpo: [
-      "3 round totali. 5 Push-Press con bilanciere (usando il 60% o 70% del tuo massimale 1RM) - Riposo 1-2 minuti. 10 Squat jump tenendo due kettlebell o manubri (peso da 8kg a 24kg) - Riposo 1-2 minuti. 5 Snatch con kettlebell o manubrio per braccio (peso da 8kg a 24kg) - Riposo 1-2 minuti. 5 Trazioni pliometriche - Riposo 1-2 minuti.",
+      "Una spinta, un salto, uno strappo e una tirata, uno alla volta e senza fretta. I carichi sono medi: se il movimento rallenta, togli peso.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-3",
-    nome: "POWER 37",
+    nome: "SPRINT E BALZI",
     categoria: "power",
     schema: [
       "PARTE A — 5 round:",
@@ -832,15 +830,15 @@ export const COND_WORKOUTS = [
       "Riposo: 3–5 min",
     ],
     corpo: [
-      "Parte A (5 round): 50 metri di sprint + 5 piegamenti pliometrici. Riposa da 3 a 5 minuti tra i round.",
-      "Parte B (finita la parte A): 3 round di 50 metri di sprint + 5 jump squat. Riposa da 3 a 5 minuti tra i round.",
+      "Cinque giri di sprint e piegamenti esplosivi.",
+      "Altri tre di sprint e squat con salto. Recupera sempre finché non ti senti pronto a dare il massimo.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-4",
-    nome: "POWER 38",
+    nome: "PESANTE E VELOCE",
     categoria: "power",
     schema: [
       "Front Squat × 3 (85% 1RM) → Squat Jump × 10 — Riposo 2 min",
@@ -849,14 +847,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 2–3 round",
     ],
     corpo: [
-      "Da 2 a 3 round totali. 3 Front Squat (all'85% del tuo massimale 1RM) + 10 Squat Jumps - Riposo 2 minuti. 3 Military Press (all'85% del tuo massimale 1RM) + 10 Piegamenti pliometrici - Riposo 2 minuti. 3 Trazioni zavorrate (peso da 5kg a 20kg) + 10 Lanci con palla medica a terra (Medicine Ball Slams).",
+      "Tre coppie: un'alzata pesante e subito un gesto esplosivo che usa gli stessi muscoli. Servono massimali recenti per scegliere i carichi.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-5", // l'id resta pwr-5: è referenziato come finisher da Blocco Base e Circuiti FR
-    nome: "AB TRIAD",
+    nome: "TRIPLA ALLA SBARRA",
     categoria: "finisher",
     schema: [
       "5 Hanging Leg Raise",
@@ -865,11 +863,11 @@ export const COND_WORKOUTS = [
       "Ripetere × 3–5 round",
     ],
     corpo: [
-      "Esercizi: 5 Hanging Leg Raise (sollevamento gambe tese alla sbarra), 5 Hanging Knee Raise (sollevamento ginocchia al petto), 5 Hanging Toes to Bar (piedi alla sbarra). Da 3 a 5 round totali.",
-      "Obiettivo 1: Cerca di unire i 3 movimenti senza riposo nello stesso round (15 ripetizioni totali di fila). Obiettivo 2: Quando ci riesci, prova a fare tutti i round di fila senza riposare tra i round. Obiettivo 3: Quando ci riesci, aumenta a 10 ripetizioni per ogni singolo esercizio e ricomincia la progressione.",
+      "Tre modi di portare su le gambe, dal più controllato al più difficile. Evita di dondolare.",
+      "Per progredire: prima unisci i tre esercizi senza scendere dalla sbarra, poi togli le pause fra i giri, infine passa a 10 ripetizioni.",
     ],
-    base: "Se hai problemi a rimanere appeso alla sbarra, esegui gli esercizi sulla stazione con i poggiagomiti (parallele per addominali).",
-    avanzata: "10 ripetizioni per esercizio, tutti i round senza riposo.",
+    base: "Se la presa cede, usa la stazione con gli appoggi per i gomiti.",
+    avanzata: "10 ripetizioni per esercizio, tutti i giri di fila.",
   },
   {
     id: "fin-1",
@@ -881,8 +879,7 @@ export const COND_WORKOUTS = [
       "× 2 round · riposo 1' tra i round",
     ],
     corpo: [
-      "Protocollo Tabata: 20\" di lavoro, 10\" di riposo. Sequenza: Plank, Barchetta, Plank laterale (un lato), Plank laterale (altro lato).",
-      "Completa 2 round della sequenza con 1' di riposo tra un round e l'altro.",
+      "Quattro posizioni di 20 secondi con 10 di pausa: plank, barchetta e plank laterale sui due lati. Un minuto di riposo e si rifà tutto una seconda volta.",
     ],
     base: null,
     avanzata: null,
@@ -1330,12 +1327,8 @@ export const COND_WORKOUTS = [
       "Riposo: solo in plank. Se lo interrompi, 10 Burpees e riprendi",
     ],
     corpo: [
-      "Preparazione: Nessuna attrezzatura. Cronometra il tempo totale.",
-      "Protocollo Completa nel minor tempo possibile: 100 Sit-up · 100 Mountain Climber per lato (200 totali) · 100 Flutter Kick per lato (200 totali) · 100 V-Up · 100 Bicycle Crunch per lato (200 totali)",
-      "Totale: 500 ripetizioni, contando una volta sola gli esercizi per lato (800 contando i due lati).",
-      "Regole: Riposa solo quando necessario.",
-      "Ogni pausa deve essere in posizione di plank (non puoi sdraiarti o sederti).",
-      "Se interrompi il plank, esegui 10 Burpees come penalità e poi riprendi.",
+      "Cinque esercizi, 100 ripetizioni ciascuno, senza attrezzi e col cronometro acceso. Quelli per lato si contano una volta sola: contando i due lati le ripetizioni sono 800.",
+      "Il riposo si fa in plank. Se lasci la posizione, 10 burpees e poi riprendi da dove eri.",
     ],
     base: null,
     avanzata: null,
@@ -1355,13 +1348,10 @@ export const COND_WORKOUTS = [
       "Riposo: al massimo 60\" tra i round",
     ],
     corpo: [
-      "Protocollo 10 round: 10 V-Up · 10 Sit-up · 10 Reverse Crunch · 10 Hollow Rock · 30\" Hollow Hold",
-      "Totale: 400 ripetizioni · 5 minuti complessivi di Hollow Hold",
-      "Regole: Nessun riposo tra gli esercizi.",
-      "Riposo massimo di 60 secondi tra i round.",
+      "Dieci giri di core, con il riposo solo fra un giro e l'altro e mai oltre il minuto. Alla fine sono 400 ripetizioni e 5 minuti di hollow hold.",
     ],
     base: null,
-    avanzata: "Se superi i 60 secondi di riposo tra i round, devi recuperare con 20 Mountain Climber per lato prima di iniziare il round successivo.",
+    avanzata: "Se il riposo supera il minuto, 20 Mountain Climber per lato prima di ripartire.",
   },
 
   // ══════════════════════════════════════════════════════════════════════════════
@@ -1377,8 +1367,8 @@ export const COND_WORKOUTS = [
       "10' defaticamento",
     ],
     corpo: [
-      "10' di riscaldamento, 6× (1' di corsa veloce 80–90% dello sforzo massimo + 2' di corsa lenta 60–70%). 10' di defaticamento.",
-      "Per progredire: 8× (1' veloce + 2' lento), poi 6× (2' veloce + 2' lento), poi 5× (3' veloce + 2' lento).",
+      "Tratti veloci e lenti dentro la stessa corsa, senza mai fermarsi. In quelli lenti continua a correre, anche pianissimo.",
+      "Quando diventa facile aggiungi giri, poi allunga i tratti veloci: 8× (1' + 2'), 6× (2' + 2'), 5× (3' + 2').",
     ],
     base: null,
     avanzata: "Piramide: 1' veloce + 1' lento, 2'+2', 3'+2', 4'+2', 3'+2', 2'+1', 1' veloce.",
@@ -1394,10 +1384,10 @@ export const COND_WORKOUTS = [
       "10' defaticamento",
     ],
     corpo: [
-      "Protocollo base: 10-15' riscaldamento, 20' di corsa al 75-85% della frequenza cardiaca massima, 10' defaticamento.",
+      "Venti minuti al ritmo che potresti tenere per circa un'ora: respiro impegnato, ma regolare. Riesci a dire qualche parola, non a conversare.",
     ],
     base: null,
-    avanzata: "Progressione: 25' → 30' → 40' di corsa a tempo.",
+    avanzata: "Allunga la parte centrale: 25', poi 30', poi 40'.",
   },
   {
     id: "cai-30",
@@ -1408,14 +1398,14 @@ export const COND_WORKOUTS = [
       "Recupero: 3'",
     ],
     corpo: [
-      "5 round da 3 minuti al 90-95% dello sforzo, con 3 minuti di recupero tra i round.",
+      "Tre minuti forti e tre facili sui pedali. Meglio una cadenza alta con una resistenza media che spingere piano un rapporto durissimo.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-31",
-    nome: "REPEAT SPRINT ABILITY",
+    nome: "SPRINT 30 M RIPETUTI",
     categoria: "cai",
     schema: [
       "10 round: 30 m sprint + 30\" recupero",
@@ -1423,14 +1413,14 @@ export const COND_WORKOUTS = [
       "Ripeti",
     ],
     corpo: [
-      "10 round: 30 metri di sprint seguiti da 30 secondi di recupero. Poi 5 minuti di recupero completo e ripeti.",
+      "Dieci scatti cortissimi con poca pausa, cinque minuti di riposo e poi di nuovo. Allena a ripetere la velocità: fermati se i tempi peggiorano molto.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "cai-32",
-    nome: "30/30 INTERVALS",
+    nome: "30/30",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1438,14 +1428,14 @@ export const COND_WORKOUTS = [
       "10' defaticamento",
     ],
     corpo: [
-      "10' di riscaldamento, da 15 a 30 ripetizioni di 30 secondi forte (90%) alternati a 30 secondi lenti, 10' di defaticamento.",
+      "Mezzo minuto forte, mezzo facile. Il lavoro è spezzato in pezzi piccoli e così riesci ad accumularne parecchio. La parte facile resta corsa, non passeggiata.",
     ],
     base: "15 ripetizioni.",
     avanzata: "30 ripetizioni.",
   },
   {
     id: "cai-33",
-    nome: "800 METER REPEATS",
+    nome: "RIPETUTE 800 M",
     categoria: "cai",
     schema: [
       "800 m corsa",
@@ -1453,14 +1443,14 @@ export const COND_WORKOUTS = [
       "Ripetere × 4-15 round",
     ],
     corpo: [
-      "Da 4 a 15 (o più) round. Esegui 800 metri di corsa seguiti da 800 metri di camminata o corsa lenta.",
+      "Due giri di pista forti e due di recupero. Il passo è un po' più lento di quello dei 400: devi poterlo ripetere uguale.",
     ],
-    base: "4 round.",
-    avanzata: "15 o più round.",
+    base: "4 giri.",
+    avanzata: "15 giri o più.",
   },
   {
     id: "cai-34",
-    nome: "100 METER SPRINTS",
+    nome: "SPRINT 100 M",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1468,14 +1458,14 @@ export const COND_WORKOUTS = [
       "Recupero: 60-120\" · 10' defaticamento",
     ],
     corpo: [
-      "10' di riscaldamento, 6-12 sprint da 100 metri al 90-95% dello sforzo massimo. Recupero 60-120 secondi camminando o con corsa molto lenta tra le ripetute. 10' di defaticamento.",
+      "Cento metri quasi al massimo, sciolti e composti. Non arrivare mai al 100%: è lì che di solito ci si fa male.",
     ],
     base: "6 sprint.",
     avanzata: "12 sprint.",
   },
   {
     id: "cai-35",
-    nome: "MILE REPEATS",
+    nome: "RIPETUTE DA UN MIGLIO",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1483,14 +1473,14 @@ export const COND_WORKOUTS = [
       "Recupero: 2'30\"-3' · 10' defaticamento",
     ],
     corpo: [
-      "10' di riscaldamento, 2-4 ripetute da 1,6 km al ritmo gara dei 10 km (85-90% dello sforzo massimo). Recupero 2'30\"-3' di corsa lenta tra le ripetute. 10' di defaticamento.",
+      "Ripetute lunghe al ritmo che terresti in una gara di 10 km. Se l'ultima è molto più lenta della prima, la prossima volta parti più piano.",
     ],
     base: "2 ripetute.",
     avanzata: "4 ripetute.",
   },
   {
     id: "cai-36",
-    nome: "2/1 RUN",
+    nome: "INTERVALLI 2+1",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1498,14 +1488,14 @@ export const COND_WORKOUTS = [
       "10' defaticamento",
     ],
     corpo: [
-      "10' di riscaldamento, 8-12 round di 2 minuti di corsa all'85-90% dello sforzo massimo seguiti da 1 minuto di corsa lenta al 60-70%. 10' di defaticamento.",
+      "Due minuti forti e uno solo di corsa lenta: il cuore non fa in tempo a scendere del tutto. Tieni un passo che regge fino all'ultimo giro.",
     ],
-    base: "8 round.",
-    avanzata: "12 round.",
+    base: "8 giri.",
+    avanzata: "12 giri.",
   },
   {
     id: "cai-37",
-    nome: "PEGASUS FLAT (PEGGY IN PIANO)",
+    nome: "CORSA, AFFONDI E PIEGAMENTI",
     categoria: "cai",
     schema: [
       "Timer 30-120 min",
@@ -1514,15 +1504,15 @@ export const COND_WORKOUTS = [
       "Riposo: solo quando serve",
     ],
     corpo: [
-      "Trova un tratto pianeggiante all'aperto o una pista di atletica. Imposta un timer da 30 a 120 minuti. Corri per 150-200 metri a ritmo basso, lento e sostenibile (Zona 2). Esegui immediatamente 10-12 affondi camminati e, subito dopo, 20 piegamenti.",
-      "Riposa solo quando ne hai bisogno, ma l'obiettivo a lungo termine è completare tutto il tempo senza pause.",
+      "Le salite con piegamenti, per chi abita in pianura: al posto della collina ci sono affondi camminati. Si corre piano e si gira fino alla fine del tempo.",
+      "Le pause sono libere, e col tempo devono diventare sempre meno.",
     ],
     base: "Timer 30 minuti.",
     avanzata: "Timer 120 minuti senza pause.",
   },
   {
     id: "cai-38",
-    nome: "SILDI FLAT (SILDI IN PIANO)",
+    nome: "PESI AVANTI E INDIETRO",
     categoria: "cai",
     schema: [
       "Timer 30-120 min · rettilineo 50-100 m",
@@ -1532,15 +1522,15 @@ export const COND_WORKOUTS = [
       "Riposo: solo quando serve",
     ],
     corpo: [
-      "Trova una pista, un rettilineo o uno spazio pianeggiante di 50-100 metri. Prepara due pesi leggeri (6-16 kg per mano, salendo oltre i 20 kg nel tempo). Imposta un timer da 30 a 120 minuti. Trasporta i pesi (farmer's walk) fino alla fine del rettilineo camminando a passo svelto e appoggiali a terra. Torna indietro di corsa a mani vuote, poi corri di nuovo verso i pesi, riportali al punto di partenza e ricomincia. Continua fino allo scadere del tempo.",
-      "Riposa quando necessario. Quando hai i pesi in mano cammina veloce con schiena dritta e spalle attive; a mani vuote, corri.",
+      "Un rettilineo e un peso per mano. Porta i pesi in fondo camminando svelto e appoggiali, torna indietro correndo, corri a riprenderli e riportali alla partenza.",
+      "Con i pesi tieni il petto alto e le spalle basse. Fermati quando serve.",
     ],
     base: "Timer 30 minuti, pesi 6-8 kg.",
     avanzata: "Timer 120 minuti senza pause, pesi oltre 20 kg.",
   },
   {
     id: "cai-39",
-    nome: "APEX FLAT (APEX IN PIANO)",
+    nome: "SPRINT E SWING IN PIANO",
     categoria: "cai",
     schema: [
       "Sprint 30-50 m in piano",
@@ -1548,10 +1538,10 @@ export const COND_WORKOUTS = [
       "Ritorno camminando · riposo 1-2' · × 5-10 round",
     ],
     corpo: [
-      "Trova un rettilineo in piano di circa 30-50 metri e posiziona un kettlebell alla fine del percorso. Esegui uno sprint alla massima velocità fino al kettlebell, fai 10 swing, poi torna indietro camminando a passo lento. Riposa 1-2 minuti al punto di partenza prima di ripartire. Ripeti per 5-10 round totali.",
+      "Scatta fino al kettlebell che hai lasciato in fondo, fai gli swing senza riprendere fiato e torna al passo. Poi la pausa, e si riparte.",
     ],
-    base: "5 round.",
-    avanzata: "10 round.",
+    base: "5 giri.",
+    avanzata: "10 giri.",
   },
 
   // ══════════════════════════════════════════════════════════════════════════════
@@ -1559,7 +1549,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "wc-14",
-    nome: "GC#14",
+    nome: "SCALA 1-10 A QUATTRO",
     categoria: "wc",
     schema: [
       "Scala crescente 1 → 10",
@@ -1567,15 +1557,14 @@ export const COND_WORKOUTS = [
       "Da completare a tempo",
     ],
     corpo: [
-      "Circuito a tempo con serie crescenti da 1 a 10. Esercizi: Trazioni alla sbarra, Affondi (ripetizioni per gamba), Piegamenti, Kettlebell Swing. Nel primo giro fai 1 ripetizione di tutto, nel secondo giro 2, e così via fino a 10.",
-      "Segna il tempo finale e prova a migliorarti.",
+      "Si comincia con una ripetizione per esercizio e se ne aggiunge una a ogni giro. All'inizio sembra troppo facile: è negli ultimi tre giri che si decide il tempo.",
     ],
-    base: "Esegui la progressione da 1 a 8.",
+    base: "Fermati al giro da 8.",
     avanzata: null,
   },
   {
     id: "wc-15",
-    nome: "GC#15",
+    nome: "400, BURPEES E CORE",
     categoria: "wc",
     schema: [
       "PARTE A — 4 round a tempo, senza recupero:",
@@ -1584,15 +1573,15 @@ export const COND_WORKOUTS = [
       "1' Plank + 20 Crunch inversi + 30\" Hollow · riposo 60\"",
     ],
     corpo: [
-      "Parte A: Corsa 400 metri + 15 Burpees. Ripeti per 4 round nel minor tempo possibile (senza recupero tra i round).",
-      "Parte B (3 round): 1 minuto di Plank, 20 Crunch inversi, 30 secondi di Hollow Position. Riposa 60 secondi alla fine di ogni round.",
+      "Quattro giri di pista, ognuno chiuso da quindici burpees, senza soste.",
+      "Poi tre giri lenti di core, dove conta la qualità della posizione.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-16",
-    nome: "GC#16",
+    nome: "SWING, BURPEES, SQUAT A MINUTI",
     categoria: "wc",
     schema: [
       "EMOM 15 minuti",
@@ -1600,15 +1589,14 @@ export const COND_WORKOUTS = [
       "Ripetere la sequenza × 5",
     ],
     corpo: [
-      "EMOM di 15 minuti. Minuto 1: 15 Kettlebell Swing. Minuto 2: 10 Burpees. Minuto 3: 15 Squat a corpo libero. Ripeti questa sequenza da 3 minuti per 5 volte totali.",
-      "Se non riesci a completare le ripetizioni entro il minuto, riduci il target di 2-3 ripetizioni per i giri successivi.",
+      "Un esercizio al minuto: quello che avanza è il tuo riposo. Se ti restano meno di dieci secondi, togli due o tre ripetizioni dal giro dopo.",
     ],
-    base: "Riduci il target di 2-3 reps per esercizio.",
+    base: "2 o 3 ripetizioni in meno per esercizio.",
     avanzata: null,
   },
   {
     id: "wc-17",
-    nome: "GC#17",
+    nome: "PIRAMIDE 50-10-50",
     categoria: "wc",
     schema: [
       "1 round a tempo — piramide:",
@@ -1616,15 +1604,14 @@ export const COND_WORKOUTS = [
       "20 Dip, 30 Sit-up, 40 Piegamenti, 50 Squat Jump",
     ],
     corpo: [
-      "1 solo round da completare nel minor tempo possibile: 50 Squat Jump, 40 Piegamenti, 30 Sit-up, 20 Dip, 10 Burpees, 20 Dip, 30 Sit-up, 40 Piegamenti, 50 Squat Jump.",
-      "Gestisci le pause come preferisci all'interno del round, ma mantieni il cronometro attivo fino alla fine dell'ultimo Squat Jump.",
+      "Le ripetizioni calano fino ai dieci burpees e poi risalgono nello stesso ordine al contrario. Le pause sono libere, ma il cronometro non si ferma mai.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "wc-18",
-    nome: "GC#18",
+    nome: "800, TRAZIONI E BURPEES",
     categoria: "wc",
     schema: [
       "PARTE A — 3 round a tempo:",
@@ -1632,9 +1619,8 @@ export const COND_WORKOUTS = [
       "PARTE B — AMRAP 3 min di Burpees",
     ],
     corpo: [
-      "Parte A (3 round a tempo): Corsa 800 metri, 20 Trazioni, 30 Piegamenti.",
-      "Parte B: Subito dopo aver finito la Parte A, esegui un AMRAP di 3 minuti di soli Burpees.",
-      "Segna il tempo della Parte A e il numero di Burpees della Parte B.",
+      "Tre giri a tempo di corsa, trazioni e piegamenti.",
+      "Senza riprendere fiato, tre minuti di soli burpees. Segna due numeri: il tempo della prima parte e i burpees della seconda.",
     ],
     base: null,
     avanzata: null,
@@ -1645,7 +1631,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "wc-19",
-    nome: "GC#19 — CHIPPER",
+    nome: "CHIPPER",
     categoria: "wc",
     schema: [
       "Protocollo: Completa nel minor tempo possibile.",
@@ -1664,7 +1650,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-20",
-    nome: "GC#20 — DEATH BY BURPEE",
+    nome: "DEATH BY BURPEE",
     categoria: "wc",
     schema: [
       "Ogni minuto parte un nuovo round.",
@@ -1682,7 +1668,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-21",
-    nome: "GC#21 — DEVIL MILE",
+    nome: "CINQUE GIRI DA 400",
     categoria: "wc",
     schema: [
       "5 round:",
@@ -1701,7 +1687,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-22",
-    nome: "GC#22 — TACTICAL GRINDER",
+    nome: "LONG GRINDER",
     categoria: "wc",
     schema: [
       "45 minuti AMRAP",
@@ -1719,7 +1705,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-23",
-    nome: "GC#23 — THE GAUNTLET",
+    nome: "DIECI GIRI CORTI",
     categoria: "wc",
     schema: [
       "10 round",
@@ -1738,7 +1724,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-24",
-    nome: "GC#24 — SPARTAN",
+    nome: "BOX, SWING E 400",
     categoria: "wc",
     schema: [
       "5 round",
@@ -1755,7 +1741,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-25",
-    nome: "GC#25 — CARRY GRINDER",
+    nome: "FARMER E BURPEES",
     categoria: "wc",
     schema: [
       "5 round",
@@ -1772,7 +1758,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-26",
-    nome: "GC#26 — BEAR COMPLEX CONDITIONING",
+    nome: "BEAR COMPLEX E CORSA",
     categoria: "wc",
     schema: [
       "5 round",
@@ -1795,7 +1781,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-27",
-    nome: "GC#27 — CRAWL HELL",
+    nome: "BEAR CRAWL E BURPEES",
     categoria: "wc",
     schema: [
       "Per tempo:",
@@ -1812,7 +1798,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-28",
-    nome: "GC#28 — MURPH LITE",
+    nome: "MURPH A METÀ",
     categoria: "wc",
     schema: [
       "Per tempo",
@@ -1830,7 +1816,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-29",
-    nome: "GC#29 — BODYWEIGHT DENSITY",
+    nome: "CORPO LIBERO 5-10-15-20",
     categoria: "wc",
     schema: [
       "20 minuti AMRAP",
@@ -1847,7 +1833,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-30",
-    nome: "GC#30 — LAST MAN STANDING",
+    nome: "BURPEES A MINUTI E 400",
     categoria: "wc",
     schema: [
       "30 minuti.",
@@ -1867,7 +1853,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-31",
-    nome: "GC#31 — EVERY REP COUNTS",
+    nome: "CENTO DI TUTTO",
     categoria: "wc",
     schema: [
       "100 Push-up",
@@ -1884,7 +1870,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-32",
-    nome: "GC#32 — GRINDER 1000",
+    nome: "MILLE RIPETIZIONI",
     categoria: "wc",
     schema: [
       "1000 ripetizioni totali.",
@@ -1903,7 +1889,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-33",
-    nome: "GC#33 — TACTICAL PYRAMID",
+    nome: "PIRAMIDE 1-10-1",
     categoria: "wc",
     schema: [
       "Piramide: da 1 a 10 e ritorno a 1",
@@ -1920,7 +1906,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-34",
-    nome: "GC#34 — OPERATOR",
+    nome: "800 E CORPO LIBERO",
     categoria: "wc",
     schema: [
       "4 round",
@@ -1938,7 +1924,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-35",
-    nome: "GC#35 — FINAL EXAM",
+    nome: "TRECENTO E 5 KM",
     categoria: "wc",
     schema: [
       "Per tempo",
@@ -1955,7 +1941,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-36",
-    nome: "GC#36 — IRON COMPLEX",
+    nome: "KETTLEBELL SENZA POSA",
     categoria: "wc",
     schema: [
       "Protocollo: 3-5 round.",
@@ -1977,7 +1963,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-37",
-    nome: "GC#37 — LONG CYCLE COMPLEX",
+    nome: "CLEAN, PRESS E SQUAT",
     categoria: "wc",
     schema: [
       "Protocollo: 5 round.",
@@ -1999,7 +1985,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-38",
-    nome: "GC#38 — TACTICAL KB",
+    nome: "KETTLEBELL E 200",
     categoria: "wc",
     schema: [
       "Protocollo: 4-6 round.",
@@ -2020,7 +2006,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-39",
-    nome: "GC#39 — ARMOR BUILDER",
+    nome: "DOPPIO KETTLEBELL 2-1-3",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2040,7 +2026,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-40",
-    nome: "GC#40 — GRINDER COMPLEX",
+    nome: "KETTLEBELL A GIRI",
     categoria: "wc",
     schema: [
       "30 minuti.",
@@ -2059,7 +2045,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-41",
-    nome: "GC#41 — DEVIL COMPLEX",
+    nome: "SNATCH E OVERHEAD",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2080,7 +2066,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-42",
-    nome: "GC#42 — BEAR BELL",
+    nome: "KETTLEBELL PER LATO",
     categoria: "wc",
     schema: [
       "Per lato, 5 giri senza appoggiare il kettlebell:",
@@ -2100,7 +2086,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-43",
-    nome: "GC#43 — KETTLEBELL CHIPPER",
+    nome: "KETTLEBELL CHIPPER",
     categoria: "wc",
     schema: [
       "Per tempo.",
@@ -2119,7 +2105,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-44",
-    nome: "GC#44 — EVERY MINUTE BELL",
+    nome: "SWING E CLEAN A MINUTI",
     categoria: "wc",
     schema: [
       "EMOM 20'",
@@ -2138,7 +2124,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-45",
-    nome: "GC#45 — OPERATOR BELL",
+    nome: "KETTLEBELL E CARRY",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2157,7 +2143,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-46",
-    nome: "GC#46 — COMPLEX DOUBLE KB A",
+    nome: "DOPPIO KETTLEBELL A",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2174,7 +2160,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-47",
-    nome: "GC#47 — COMPLEX DOUBLE KB B",
+    nome: "DOPPIO KETTLEBELL B",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2191,7 +2177,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-48",
-    nome: "GC#48 — COMPLEX DOUBLE KB C",
+    nome: "DOPPIO KETTLEBELL C",
     categoria: "wc",
     schema: [
       "4 round.",
@@ -2213,7 +2199,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "pwr-6",
-    nome: "POWER 39",
+    nome: "CLEAN E SALTI IN LUNGO",
     categoria: "power",
     schema: [
       "PARTE A — 3-5 round:",
@@ -2221,15 +2207,15 @@ export const COND_WORKOUTS = [
       "PARTE B — 5× sprint in salita 30 m · riposo 3-5'",
     ],
     corpo: [
-      "Parte A (3-5 round): 5 Power Clean con bilanciere al 70% del massimale. Subito dopo: 5 Salti in lungo da fermo (Broad Jumps) massimizzando la distanza. Riposa 3 minuti alla fine di ogni round.",
-      "Parte B: 5 round di sprint in salita da 30 metri. Riposa da 3 a 5 minuti tra ogni sprint.",
+      "Cinque girate al petto e cinque balzi in avanti a piedi uniti, cercando ogni volta di arrivare più lontano.",
+      "Poi cinque sprint corti in salita.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-7",
-    nome: "POWER 40",
+    nome: "MUSCLE-UP E BOX JUMP",
     categoria: "power",
     schema: [
       "3 round totali · riposo 2' tra gli esercizi:",
@@ -2237,14 +2223,14 @@ export const COND_WORKOUTS = [
       "5 Box Jump alti · 10 KB Swing pesanti (24-32 kg)",
     ],
     corpo: [
-      "3 round totali: 5 Muscle-up alla sbarra (o 5 trazioni esplosive al petto) — riposo 2'. 10 Clapping Push-ups — riposo 2'. 5 Box Jump alti (massima altezza possibile) — riposo 2'. 10 Kettlebell Swing con massima enfasi sull'estensione d'anca (24-32 kg) — riposo 2'.",
+      "Quattro gesti esplosivi separati da due minuti pieni. Senza muscle-up, tira la sbarra al petto più veloce che puoi. Sul box scendi un piede alla volta.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-8",
-    nome: "POWER 41",
+    nome: "STACCO, PANCA E SALTI",
     categoria: "power",
     schema: [
       "3 Stacchi @80-85% + 5 Box Jump alti · riposo 3'",
@@ -2252,15 +2238,14 @@ export const COND_WORKOUTS = [
       "3 round totali",
     ],
     corpo: [
-      "3 round: 3 Stacchi da terra all'80-85% del massimale + 5 Salti su box alto — riposo 3 minuti. 3 Distensioni su panca piana all'80-85% + 5 Piegamenti pliometrici — riposo 3 minuti.",
-      "Esegui il movimento pliometrico immediatamente dopo il sollevamento pesante per sfruttare il potenziamento post-attivazione (PAP).",
+      "Un'alzata pesante sveglia il sistema nervoso e il salto che segue ne approfitta. Passa dall'una all'altro senza aspettare, poi riposa davvero.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-9",
-    nome: "POWER 42",
+    nome: "PALLA MEDICA E SPRINT",
     categoria: "power",
     schema: [
       "PARTE A — 4 round:",
@@ -2269,15 +2254,15 @@ export const COND_WORKOUTS = [
       "8 Chest Pass al muro + 5 Piegamenti pliometrici · riposo 2'",
     ],
     corpo: [
-      "Parte A (4 round): 8 Lanci della palla medica all'indietro sopra la testa (esplosivi, massima distanza) + 50 metri di sprint. Riposa 3 minuti tra i round.",
-      "Parte B (3 round): 8 Lanci della palla medica al petto contro il muro (Chest Pass esplosivo) + 5 Piegamenti pliometrici. Riposa 2 minuti tra i round.",
+      "Lanci all'indietro sopra la testa, più lontano che puoi, e subito uno sprint.",
+      "Poi passaggi dal petto contro il muro e piegamenti esplosivi.",
     ],
     base: null,
     avanzata: null,
   },
   {
     id: "pwr-10",
-    nome: "POWER 43",
+    nome: "THRUSTER, SNATCH E SALTI",
     categoria: "power",
     schema: [
       "3-4 round · riposo 1-2' tra gli esercizi:",
@@ -2285,7 +2270,7 @@ export const COND_WORKOUTS = [
       "5 Snatch 1 braccio per lato · 10 Affondi saltati",
     ],
     corpo: [
-      "3-4 round: 5 Thruster con manubri o bilanciere (carico medio-pesante, movimento esplosivo) — riposo 1-2'. 10 Tuck Jumps — riposo 1-2'. 5 Snatch a un braccio con manubrio per lato (carico pesante) — riposo 1-2'. 10 Affondi saltati pliometrici — riposo 1-2'.",
+      "Due alzate veloci e due esercizi di salto, alternati. Atterra morbido e lascia perdere le ripetizioni in più: qui conta l'esplosività.",
     ],
     base: null,
     avanzata: null,

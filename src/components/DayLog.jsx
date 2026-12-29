@@ -233,8 +233,8 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
   const timerDi = (ex) => timerDelCircuito(ex, ex.condData?.categoria === "cai" ? bozzaCardio(ex, sessions).tipo : undefined);
   const apriTimerCond = (ex) => {
     const conf = timerDi(ex);
-    // Identità e SCHEDA del circuito. L'identità serve allo storico ('GC#22
-    // oggi contro GC#22 fra un anno'); lo schema serve mentre ci si allena, ed
+    // Identità e SCHEDA del circuito. L'identità serve allo storico ('oggi
+    // contro fra un anno'); lo schema serve mentre ci si allena, ed
     // è il motivo per cui viaggia anche quando il parser non ha capito il
     // formato: meglio un cronometro semplice con la scheda sotto gli occhi che
     // un cronometro perfetto e nessuna idea di cosa fare.
@@ -294,7 +294,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
         condData: {
           condId: w.id, categoria: w.categoria, schema: w.schema || [],
           versione: "classica", versioneLabel: "Classica",
-          versioneTesto: (w.corpo || []).join(" "),
+          versioneTesto: null,
           ...(w.mio ? { mio: w.mio, versioneLabel: null } : {}),
         },
       };

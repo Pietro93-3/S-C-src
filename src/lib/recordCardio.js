@@ -65,9 +65,8 @@ export function recordAttivita(cardioLog = {}, sessions = {}, dkey) {
 // Finire prima è un merito solo dove il circuito chiede di finire prima: 40 minuti
 // di Zona 2 o di ripetute col cronometro acceso non sono peggio di 30.
 const PERCATEGORIA = new Set(["wc", "finisher", "power"]);
-const A_TEMPO = new Set(COND_WORKOUTS
-  .filter(w => PERCATEGORIA.has(w.categoria) || (w.categoria === "cai" && /minor tempo|corsa a tempo/i.test([w.nome, ...(w.corpo || [])].join(" "))))
-  .map(w => w.id));
+const CAI_A_TEMPO = new Set(["cai-7", "cai-8"]);
+const A_TEMPO = new Set(COND_WORKOUTS.filter(w => PERCATEGORIA.has(w.categoria) || CAI_A_TEMPO.has(w.id)).map(w => w.id));
 
 // Il risultato come numero, con il verso del miglioramento, o null.
 // { valore, unita, piuAltoMeglio, extra? }

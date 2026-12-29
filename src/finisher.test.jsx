@@ -20,7 +20,7 @@ const ieri = giorniPrima(OGGI, 1);
 describe('Finisher — lettura', () => {
   // [giri, numero di esercizi, ripetizioni del primo giro, secondi del primo giro]
   const ATTESI = {
-    'AB TRIAD': [5, 3, 15, 0], 'BARCHETTA, PLANK': [2, 4, 0, 80], 'AB LADDER': [1, 6, 45, 0], 'DEAD BUG FINISHER': [3, 4, 40, 90],
+    'TRIPLA ALLA SBARRA': [5, 3, 15, 0], 'BARCHETTA, PLANK': [2, 4, 0, 80], 'AB LADDER': [1, 6, 45, 0], 'DEAD BUG FINISHER': [3, 4, 40, 90],
     'CORE CARRY': [5, 3, 0, 30], 'HANGING GAUNTLET': [5, 4, 15, 10], 'RUSSIAN CORE': [4, 4, 60, 30], 'CORE EMOM': [5, 3, 10, 60],
     'CRAWL FINISHER': [5, 4, 20, 20], 'ANTI-ROTATION': [4, 4, 20, 90], '100 CORE CHALLENGE': [1, 4, 100, 0], 'CORE DEATH LADDER': [10, 5, 17, 5],
     'HOLLOW HELL': [5, 4, 30, 60], 'NAVAL CORE': [5, 4, 80, 30], 'CRUNCH PYRAMID': [10, 3, 30, 0], 'ABC CORE': [null, 3, 40, 0],
@@ -43,7 +43,7 @@ describe('Finisher — lettura', () => {
   });
 
   it('la versione avanzata di Ab Triad vale 10 ripetizioni', () => {
-    expect(totaliFinisher(ex('AB TRIAD', { fatti: 3 }, { versioneTesto: '10 ripetizioni per esercizio, tutti i round senza riposo.' })).reps).toBe(90);
+    expect(totaliFinisher(ex('TRIPLA ALLA SBARRA', { fatti: 3 }, { versioneTesto: '10 ripetizioni per esercizio, tutti i round senza riposo.' })).reps).toBe(90);
   });
 
   it('un finisher già in diario con lo schema tagliato si rilegge intero dal catalogo', () => {
@@ -81,9 +81,9 @@ describe('Finisher — nei progressi', () => {
   });
 
   it('entra anche dalle sedute ibride e segna la seduta come svolta', () => {
-    const s = { fromHybrid: true, tipoHybrid: 'fr', sessione: [ex('AB TRIAD', { fatti: 3 })] };
+    const s = { fromHybrid: true, tipoHybrid: 'fr', sessione: [ex('TRIPLA ALLA SBARRA', { fatti: 3 })] };
     expect(sedutaFatta(s)).toBe(true);
-    expect(stat(ex('AB TRIAD', { fatti: 3 }), { fromHybrid: true }).g.Core.serie).toBe(9);
+    expect(stat(ex('TRIPLA ALLA SBARRA', { fatti: 3 }), { fromHybrid: true }).g.Core.serie).toBe(9);
     expect(recalcSession(s).sets).toBe(9);
   });
 });
@@ -112,7 +112,7 @@ describe('Finisher — scheda', () => {
 
   it('i giri del cronometro si segnano da soli, e il risultato si vede una volta sola', () => {
     const k = oggiChiave(), giri = n => Array.from({ length: n }, (_, i) => ({ n: i + 1, durata: 70, completo: true }));
-    const cd = { condId: id('AB TRIAD') };
+    const cd = { condId: id('TRIPLA ALLA SBARRA') };
     expect(giriDalTimer(cd, { mode: 'fortime', giri: [...giri(2), { durata: 5, completo: false }] })).toBe(2);
     expect(giriDalTimer(cd, { mode: 'fortime', giri: [] })).toBeNull();
     expect(giriDalTimer({ condId: id('100 CORE CHALLENGE') }, { mode: 'fortime', giri: [] })).toBe(1);
@@ -120,7 +120,7 @@ describe('Finisher — scheda', () => {
 
     const attuale = {};
     localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80 }));
-    localStorage.setItem('pb_sessions', JSON.stringify({ [k]: { groups: ['Core'], exs: 1, sets: 0, kg: 0, sessione: [ex('AB TRIAD')] } }));
+    localStorage.setItem('pb_sessions', JSON.stringify({ [k]: { groups: ['Core'], exs: 1, sets: 0, kg: 0, sessione: [ex('TRIPLA ALLA SBARRA')] } }));
     const { container, getByText, getByLabelText, queryByLabelText, queryByText } = render(<PowerbuildingAppRoot />);
     fireEvent.click(getByText('Cronometro'));
     act(() => { setTimerSession(s => ({ ...s, startTs: Date.now() - 152000, marks: [74, 150] })); });

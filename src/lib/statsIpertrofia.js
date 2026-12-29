@@ -87,10 +87,9 @@ export function serieSettimanaliPerGruppo(sessionsArr = [], { settimane = 4, tod
       // groupOf e non la mappa secca: riconosce anche i nomi liberi (quelli scritti
       // a mano e quelli dei WOD) e toglie i suffissi di tecnica — "Panca (Rest pause)"
       // con la mappa secca non trovava nessun gruppo e spariva dal conteggio.
-      // Il nome prima, il gruppo salvato sulla voce come riserva: i circuiti di
-      // condizionamento hanno nomi propri ("AB TRIAD") che nessuna mappa
-      // riconosce, ma portano già scritto il gruppo che allenano.
-      const g = ex.condData?.mio ? null : groupOf(ex.nome) || ex.gruppo || null; // il nome di un circuito mio è libero
+      // I circuiti di condizionamento no: "SALITA CON PIEGAMENTI" non è petto.
+      // Portano già scritto il gruppo che allenano, quando ce n'è uno.
+      const g = ex.condData ? (ex.condData.mio ? null : ex.gruppo || null) : groupOf(ex.nome) || ex.gruppo || null; // il nome di un circuito non dice che muscolo allena
       let serie = serieAllenanti(ex);
       let dure = serie.filter(eDura).length;
 

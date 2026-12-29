@@ -159,7 +159,7 @@ describe('Afterburner: nel diario', () => {
     localStorage.setItem('pb_ex_tab', 'aerobica');
     render(<App />);
     tocca('Aggiungi');
-    for (const n of ['Afterburner', 'Cardio LSS', 'VIR', 'Trail run', 'Loaded carry', 'Ruck']) expect(screen.getByRole('button', { name: new RegExp(`^${n}`) })).toBeTruthy();
+    for (const n of ['Afterburner', 'Cardio LSS', 'Corsa variabile', 'Trail run', 'Loaded carry', 'Ruck']) expect(screen.getByRole('button', { name: new RegExp(`^${n}`) })).toBeTruthy();
     const cerca = screen.getByPlaceholderText(/Cerca/);
     fireEvent.change(cerca, { target: { value: 'bench press' } });
     fireEvent.click(screen.getAllByText('Bench press').at(-1));

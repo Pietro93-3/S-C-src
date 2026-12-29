@@ -143,6 +143,9 @@ src/
   il tasto "Fatto". I cfg della v100 (`{ volte, forte, lento }`) vivono ancora nei dati: leggerli sempre con `normale()`.
 - **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
+- **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:
+  `lib/nomiCircuiti.js` riallinea all'avvio diario e risultati. Il nome di un circuito non dice mai che muscolo allena: vale `ex.gruppo`.
+- **Crediti** (Impostazioni → Crediti e licenze, `public/licenze.txt`): aggiungendo una libreria, un font o dei dati di altri, metterli lì.
 - **Circuiti CAI a intervalli** (`lib/fasiCatalogo.js`): partono col cronometro a fasi; aggiungendone uno, metterlo lì. `timerDelCircuito(ex)` è l'unico
   modo di sapere che timer ha un circuito in diario. `ex.giriCircuito` = giri scelti. Lo schema di Base/Avanzata sta in `data/versioniCircuiti.js`: se una
   versione cambia giri, esercizi o durata va scritto lì. Recuperi e regole devono stare nello `schema`: il diario non mostra la descrizione.

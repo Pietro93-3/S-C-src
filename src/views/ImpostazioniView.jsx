@@ -87,7 +87,33 @@ function Copie({ onTutti }) {
   );
 }
 
-const PAGINE = { aspetto: "Aspetto", dati: "I tuoi dati", allenamento: "Allenamento", timer: "Timer e suoni", copie: "Backup" };
+const CREDITI = [
+  ["Open Food Facts", "I dati dei prodotti quando leggi un codice a barre. Li inseriscono i volontari e sono aperti a tutti, con licenza ODbL.", "https://world.openfoodfacts.org", "openfoodfacts.org"],
+  ["Oswald", "Il carattere dei numeri grandi. Licenza SIL Open Font.", "https://github.com/googlefonts/OswaldFont", "Il progetto"],
+  ["Feather e Lucide", "Lo stile e parte dei disegni delle icone. Licenze MIT e ISC.", "https://lucide.dev", "lucide.dev"],
+  ["React", "Quello che fa funzionare le schermate. Licenza MIT.", "https://react.dev", "react.dev"],
+];
+function Crediti() {
+  const link = { display: "inline-flex", alignItems: "center", minHeight: TAP_MIN, fontSize: 15, fontWeight: 600, color: ui.accent, textDecoration: "none" };
+  return (
+    <>
+      <p style={{ ...testo, margin: "0 0 8px" }}>S&C usa il lavoro di altre persone, messo a disposizione gratis.</p>
+      {CREDITI.map(([nome, cosa, url, dove]) => (
+        <div key={nome} style={{ padding: "14px 0 4px", borderTop: `1px solid ${ui.hairline}` }}>
+          <h2 style={{ ...titolo, margin: "0 0 4px" }}>{nome}</h2>
+          <p style={{ ...testo, margin: 0 }}>{cosa}</p>
+          <a href={url} target="_blank" rel="noreferrer" style={link}>{dove} ›</a>
+        </div>
+      ))}
+      <div style={{ paddingTop: 8, borderTop: `1px solid ${ui.hairline}` }}>
+        <a href="./licenze.txt" target="_blank" rel="noreferrer" style={link}>Testo completo delle licenze ›</a>
+        <p style={{ ...testo, margin: "4px 0 0" }}>I nomi di allenamenti e marchi citati nell'app sono dei rispettivi proprietari. S&C non è collegata a nessuno di loro.</p>
+      </div>
+    </>
+  );
+}
+
+const PAGINE = { aspetto: "Aspetto", dati: "I tuoi dati", allenamento: "Allenamento", timer: "Timer e suoni", copie: "Backup", crediti: "Crediti e licenze" };
 
 export function ImpostazioniView() {
   const { imposta, apriImpostazioni, chiudiImpostazioni, profile, setShowBackup, setBackupMsg, setRestoreConfirm } = useAppContext();
@@ -95,6 +121,7 @@ export function ImpostazioniView() {
   if (PAGINE[pagina]) return (
     <PaginaInterna indietro={torna === "nutrizione" ? "Nutrizione" : torna === "dashboard" ? "Progressi" : "Impostazioni"} nome={PAGINE[pagina]} onIndietro={chiudiImpostazioni}>
       {pagina === "aspetto" && <Aspetto />}
+      {pagina === "crediti" && <Crediti />}
       {pagina === "dati" && <DatiPersonali />}
       {pagina === "allenamento" && <Allenamento />}
       {pagina === "copie" && <Copie onTutti={() => { setShowBackup(true); setBackupMsg(null); setRestoreConfirm(null); }} />}
@@ -110,7 +137,8 @@ export function ImpostazioniView() {
       <RigaPagina label={PAGINE.dati} valore={dati || "da completare"} onClick={() => apriImpostazioni("dati")} />
       <RigaPagina label={PAGINE.allenamento} valore="serie, nomi, dischi" onClick={() => apriImpostazioni("allenamento")} />
       <RigaPagina label={PAGINE.timer} onClick={() => apriImpostazioni("timer")} />
-      <RigaPagina label={PAGINE.copie} valore={`ogni ${promemoria()} giorni`} onClick={() => apriImpostazioni("copie")} ultima />
+      <RigaPagina label={PAGINE.copie} valore={`ogni ${promemoria()} giorni`} onClick={() => apriImpostazioni("copie")} />
+      <RigaPagina label={PAGINE.crediti} onClick={() => apriImpostazioni("crediti")} ultima />
 
       <div style={{ ...card, padding: 16, marginTop: 24, minHeight: TAP_MIN }}>
         <div style={{ display: "flex", alignItems: "baseline", fontSize: 15, color: ui.t1 }}><span style={{ flex: 1 }}>Spazio usato</span><b>{usato < 1 ? "meno dell'1" : usato}%</b></div>

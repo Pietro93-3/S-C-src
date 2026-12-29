@@ -2,6 +2,7 @@
 // Custom hook che raccoglie tutti gli useState, useRef, useEffect di persistenza
 // e le azioni sui protocolli. Restituisce tutto ciò di cui le view hanno bisogno.
 
+import { sessioniConNomi, risultatiConNomi } from "../lib/nomiCircuiti.js";
 import { eAfterburner } from "../lib/afterburner.js";
 import { bozzaCardio } from "../lib/cardioCircuito.js";
 import { programma, pulisciPiano, stacca } from "../lib/programmaPasti.js";
@@ -61,7 +62,7 @@ const [profile, setProfile] = useState(() => loadLS("pb_profile", { sex: "M", ag
 
 // ── Diario allenamenti ──
 // sessions: { "YYYY-MM-DD": { groups:["Legs",...], exs, sets, kg, min, sessione:[{nome, lift, serie:[{kg,reps,sforzo}]}] } }
-const [sessions, setSessions] = useState(() => loadLS("pb_sessions", {}));
+const [sessions, setSessions] = useState(() => sessioniConNomi(loadLS("pb_sessions", {})));
 // Log peso corporeo DATATO: { [dateKey]: { kg, ts } }. A differenza di profile.weight (valore singolo
 // sovrascritto), questo è uno storico — necessario per leggere il trend di ricomposizione, e per i
 // segnali oggettivi di recupero/fatica (cali rapidi di peso). Un dato non registrato è perso per
@@ -127,7 +128,7 @@ const [recipes, setRecipes] = useState(() => loadLS("pb_recipes", []));
 const [waistLog, setWaistLog] = useState(() => loadLS("pb_waist_log", {}));
 // Log workout a timer fatti dal diario (AMRAP/EMOM/...): { "YYYY-MM-DD": [{ id, mode, sub, esercizi, risultato, ts }] }.
 // Stessa forma datata di wodLog/cardioLog: entra nei backup (prefisso pb_) e nel diario come card.
-const [timerWodLog, setTimerWodLog] = useState(() => loadLS("pb_timerwod_log", {}));
+const [timerWodLog, setTimerWodLog] = useState(() => risultatiConNomi(loadLS("pb_timerwod_log", {})));
 // Giorno di destinazione quando il timer è aperto dal diario (null = oggi)
 const [timerDkey, setTimerDkey] = useState(null);
 // menu a 3 puntini in homepage

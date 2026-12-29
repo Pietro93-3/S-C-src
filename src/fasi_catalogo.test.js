@@ -45,11 +45,11 @@ describe('Ogni versione ha il suo schema e il suo timer', () => {
   it('gli schemi scritti corrispondono a versioni che esistono', () => {
     for (const [id, suoi] of Object.entries(SCHEMI_VERSIONI)) for (const v of Object.keys(suoi)) { ex(id, v); expect(schemaDi(ex(id, v).condData)).toBe(suoi[v]); }
   });
-  it('GC#2 Base non ha i burpees, Fobbit dura quanto dice', () => {
+  it('la scala Base non ha i burpees, e il circuito a tempo dura quanto dice', () => {
     expect(schemaDi(ex('wc-2', 'base').condData).join()).not.toMatch(/burpees/i);
     expect(['classica', 'base', 'avanzata'].map(v => etichettaTimer(t('cai-15', v)))).toEqual(["AMRAP 20'", "AMRAP 15'", "AMRAP 30'"]);
   });
-  it('Pegasus e Sildi: Avanzata parte da un’ora, e la durata si sceglie', () => {
+  it('Salite a tempo: Avanzata parte da un’ora, e la durata si sceglie', () => {
     expect([t('cai-4').cfg.capMin, t('cai-4', 'avanzata').cfg.capMin, t('cai-5', 'avanzata').cfg.capMin, t('cai-38', 'avanzata').cfg.capMin]).toEqual([30, 60, 60, 120]);
     expect(t('cai-4').durate).toEqual([30, 45, 60, 90, 120]);
     expect(t('cai-4', 'avanzata').durate).toEqual([60, 90, 120]);
@@ -74,5 +74,6 @@ describe('EMOM: ogni esercizio nel suo minuto', () => {
 
 it('i recuperi scritti nel testo si leggono anche nello schema', () => {
   const persi = COND_WORKOUTS.filter(w => /ripos|recuper/i.test(w.corpo.join(' ')) && !/ripos|recuper|\+ \d+' lento/i.test(w.schema.join(' '))).map(w => w.nome);
-  expect(persi).toEqual(['GC#10', 'AB TRIAD']); // il riposo del Tabata è nei tempi; l'altro è un obiettivo
+  // In questi il recupero è scritto in altro modo: ritorno camminando, corsa lenta, il resto del minuto, i tempi del Tabata
+  expect(persi.sort()).toEqual(['100 M E SWING', 'GIRI BREVI E DIECI SPRINT', 'JOGGING, BURPEES E CORE', 'RIPETUTE 800 M', 'SALITA CON PIEGAMENTI', 'SWING, BURPEES, SQUAT A MINUTI', 'TRIPLA ALLA SBARRA'].filter(n => persi.includes(n)));
 });

@@ -159,7 +159,7 @@ function CategorySection({ cat, items, gruppo, selezione, scelti, onTocca }) {
 const CBI = [
   { id: "cbi-4", nome: "Afterburner", sotto: "Zona 2 e poi sprint", tipo: "ellittica", cerca: "aft" },
   { id: "cbi-1", nome: "Cardio LSS", sotto: "Zona 2 costante, 30–120 min", tipo: "ellittica" },
-  { id: "cbi-3", nome: "VIR", sotto: "corsa a ritmo variabile, 30–50 min", tipo: "corsa" },
+  { id: "cbi-3", nome: "Corsa variabile", sotto: "facile, con qualche allungo, 30–50 min", tipo: "corsa", cerca: "vir" },
   { id: "cbi-2", nome: "Trail run", sotto: "corsa su colline e sterrato", tipo: "corsa" },
   { id: "cbi-5", nome: "Loaded carry", sotto: "camminata con kettlebell o manubri", tipo: "camminata" },
   { id: "cbi-6", nome: "Ruck", sotto: "camminata con zaino o giubbotto zavorrato", tipo: "camminata", cerca: "weight vest hike" },

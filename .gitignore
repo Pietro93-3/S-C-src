@@ -14,3 +14,6 @@ Thumbs.db
 
 # File temporanei dei test
 src/_tmp_*.test.js
+
+# Documenti personali: l'archivio può essere pubblico
+*.docx

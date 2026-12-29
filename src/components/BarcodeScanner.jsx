@@ -144,7 +144,7 @@ export function BarcodeScanner({ onProdotto, onClose }) {
         {errore && <div style={{ fontSize: 13, color: "#F0883E", marginTop: 10, lineHeight: 1.5 }}>{errore}</div>}
 
         <div style={{ fontSize: 13, color: "#8B9199", marginTop: 14, borderTop: "1px solid #1f1f22", paddingTop: 8, lineHeight: 1.5 }}>
-          {ATTRIBUZIONE}. Database collaborativo: verifica i valori prima di salvarli.
+          <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>{ATTRIBUZIONE}</a>. Database collaborativo: verifica i valori prima di salvarli.
         </div>
       </div>
     </div>
@@ -240,7 +240,7 @@ export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
           Aggiungi al pasto
         </button>
 
-        <div style={{ fontSize: 13, color: "#8B9199", marginTop: 10, textAlign: "center" }}>{ATTRIBUZIONE}</div>
+        <div style={{ fontSize: 13, color: "#8B9199", marginTop: 10, textAlign: "center" }}><a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>{ATTRIBUZIONE}</a></div>
       </div>
     </div>
   );

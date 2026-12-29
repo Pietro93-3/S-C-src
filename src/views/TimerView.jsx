@@ -1,9 +1,9 @@
 // ─── TIMER STANDALONE ─────────────────────────────────────────────────────────
-// Timer generico stile SmartWOD: AMRAP / FOR TIME / EMOM / TABATA / DEATH BY / SERIE.
-// Indipendente dai WOD: serve anche per HIC, riposi SE, intervalli custom.
+// Timer generico: AMRAP / FOR TIME / EMOM / TABATA / DEATH BY / SERIE.
+// Indipendente dai WOD: serve anche per riposi e intervalli liberi.
 // La sessione vive in timerStore (localStorage): sopravvive al cambio vista
 // e alla chiusura dell'app — il tempo deriva dall'orologio di sistema.
-// Setup: valori grandi tappabili al centro + picker a lista (ispirato a SmartWOD).
+// Setup: valori grandi tappabili al centro + picker a lista.
 import { CampoNumero } from "../components/CampoNumero.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
@@ -898,7 +898,7 @@ export function TimerView() {
     setView("calendar");
   };
 
-  // Frase descrittiva stile SmartWOD
+  // Frase descrittiva
   const frase =
     mode === "amrap"    ? ((cfg.amrapExtra || []).length > 0
       ? `Il maggior numero possibile di round in ${fmtParla(cfg.amrapMin * 60)}, poi ${(cfg.amrapExtra || []).map(b => `${fmtParla(b.rest)} di riposo e ${fmtParla(b.min * 60)}`).join(", ")}`
