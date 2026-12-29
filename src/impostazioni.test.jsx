@@ -1,3 +1,4 @@
+import { versioneLeggibile } from './views/ImpostazioniView.jsx';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import { transformSync } from '@babel/core';
@@ -86,4 +87,8 @@ describe('La schermata', () => {
     expect(JSON.parse(localStorage.getItem('pb_profile'))).toMatchObject({ heightCm: 181, sex: 'F' });
     expect(within(container).queryByText('Impostazioni')).toBeNull();
   });
+});
+
+it('la versione si legge come 1.36, non v136', () => {
+  expect(['v136', 'v205', undefined].map(versioneLeggibile)).toEqual(['1.36', '2.05', '']);
 });

@@ -14,6 +14,8 @@ import { TEMI, temaAttivo, scegliTema, ricaricaSu } from "../lib/tema.js";
 import { spazioUsato, spazioPerTipo } from "../lib/storage.js";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
+// "v136" serve agli aggiornamenti; a chi legge si mostra "1.36"
+export const versioneLeggibile = v => { const n = Number(String(v || "").replace("v", "")); return n > 0 ? `${Math.floor(n / 100)}.${String(n % 100).padStart(2, "0")}` : ""; };
 const it = n => String(n).replace(".", ",");
 
 const tasto = sel => ({ minHeight: 48, padding: "0 6px", borderRadius: 12, border: `1.5px solid ${sel ? ui.accent : "transparent"}`, background: ui.card2, color: sel ? ui.t1 : ui.t2, fontSize: 17, fontWeight: sel ? 600 : 450, cursor: "pointer", fontFamily: "inherit", fontVariantNumeric: "tabular-nums" });
@@ -149,7 +151,7 @@ export function ImpostazioniView() {
         ))}</div>
         <p style={{ ...testo, margin: "10px 0 0" }}>{usato >= 80 ? "Sta finendo: salva una copia fuori dal telefono dal Backup." : "È la memoria che il browser dà all'app."}</p>
       </div>
-      <p style={{ fontSize: 13, color: ui.t3, textAlign: "center", marginTop: 20 }}>S&C {window.__scVersione || ""}</p>
+      <p style={{ fontSize: 13, color: ui.t3, textAlign: "center", marginTop: 20 }}>S&C {versioneLeggibile(window.__scVersione)}</p>
     </>
   );
 }
