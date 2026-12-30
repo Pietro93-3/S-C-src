@@ -14,9 +14,9 @@ import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pct
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito } from "../lib/schedule.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
-import { protocolloFinito } from "../lib/fineProtocollo.js";
+import { protocolloFinito, protocolliFatti } from "../lib/fineProtocollo.js";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
-import { PaginaFine } from "../components/FineProtocollo.jsx";
+import { PaginaFine, nomeProtocollo, periodo } from "../components/FineProtocollo.jsx";
 import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
@@ -69,8 +69,8 @@ export function ProtocolliView({ backHandlerRef }) {
           onConferma: nomi => salvaProtocollo({ ...p, sedute: p.sedute.map((s, k) => (k !== i ? s : { ...s, esercizi: [...s.esercizi, ...nomi.map(nome => ({ nome, ...ESERCIZIO_VUOTO }))] })) }),
         })} />)}
       {pagina.id === "avvio" && p && (aSettimane(p) ? <AvvioSettimane p={p} daCapo={pagina.daCapo} indietro={indietro} /> : <Avvio p={p} vai={setPagina} indietro={indietro} />)}
-      {pagina.id === "fine" && protocolState && <PaginaFine indietro={indietro}
-        rifai={mieiProtocolli.some(x => x.id === protocolState.protocolloId) ? () => setPagina({ id: "avvio", pid: protocolState.protocolloId, daCapo: protocolState.pesi || {}, da: { id: "fine" } }) : null} />}
+      {pagina.id === "fine" && (pagina.run || protocolState) && <PaginaFine run={pagina.run} indietro={indietro}
+        rifai={!pagina.run && mieiProtocolli.some(x => x.id === protocolState.protocolloId) ? () => setPagina({ id: "avvio", pid: protocolState.protocolloId, daCapo: protocolState.pesi || {}, da: { id: "fine" } }) : null} />}
       {pagina.id === "metodo" && <SchedaMetodo id={pagina.metodo} indietro={indietro} />}
 
       {libreria && p && <LibreriaEsercizi richiesta={libreria} onChiudi={() => setLibreria(null)} />}
@@ -83,6 +83,12 @@ export function ProtocolliView({ backHandlerRef }) {
 function Elenco({ crea, vai }) {
   const { mieiProtocolli, protocolState, sessions, togliSeduteFuture, setView } = useAppContext();
   const oggi = oggiChiave();
+  const [tutti, setTutti] = useState(false);
+  // Quello in corso non c'è finché non è finito
+  const fatti = useMemo(() => {
+    const l = protocolliFatti(sessions), ora = protocolState?.protocolloId && !protocolloFinito(sessions, protocolState, oggi) ? l.filter(r => r.id === protocolState.protocolloId && r.a >= (protocolState.inizio || protocolState.startDate || "")).at(-1) : null;
+    return l.filter(r => r !== ora).reverse();
+  }, [sessions, protocolState, oggi]);
   // Sedute messe in calendario da protocolli che non sono quello in corso.
   const vecchie = useMemo(() => Object.keys(sessions).filter(k => k > oggi && generata(sessions[k])
     && !sedutaToccata(sessions[k]) && !(protocolState?.protocolloId && sessions[k].protocolloId === protocolState.protocolloId)), [sessions, protocolState, oggi]);
@@ -128,6 +134,23 @@ function Elenco({ crea, vai }) {
           <Conferma conferma={`Toglierle tutte? Non si recuperano`} onConferma={() => togliSeduteFuture(vecchie)} stile={{ width: "100%" }}>Togli dal calendario</Conferma>
         </div>
       )}
+
+      {fatti.length > 0 && <>
+        <div style={{ ...sectionLabel, marginTop: 26 }}>Protocolli fatti</div>
+        <div style={{ ...card, padding: "4px 18px" }}>
+          {fatti.slice(0, tutti ? undefined : 4).map((r, i) => (
+            <button key={r.id + r.inizio} onClick={() => vai({ id: "fine", run: r })}
+              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 58, padding: "8px 0", background: "transparent", border: "none", borderTop: i ? `1px solid ${ui.hairline}` : "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1 }}>{nomeProtocollo(r.id)}</span>
+                <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>{periodo(r)} · {r.fatte} allenamenti</span>
+              </span>
+              <span style={{ color: ui.t2, fontSize: 17 }}>›</span>
+            </button>
+          ))}
+          {!tutti && fatti.length > 4 && <button onClick={() => setTutti(true)} style={{ ...btnGhost, minHeight: TAP_MIN, width: "100%", borderTop: `1px solid ${ui.hairline}` }}>Mostra tutti</button>}
+        </div>
+      </>}
 
       <div style={{ ...sectionLabel, marginTop: 26 }}>Metodi in memoria</div>
       <div style={{ ...card, padding: "4px 18px" }}>

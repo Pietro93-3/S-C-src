@@ -108,6 +108,7 @@ src/
 - **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"
   passa da `ricolloca` (o da `aggiornaSedute`), che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
   contro l'ultima, che spesso è di scarico. `setPaginaProtocolli` apre Protocolli su una pagina precisa.
+  I protocolli fatti si ricavano dal diario (`protocolliFatti`), non si salvano; fra due protocolli si confronta il massimale stimato della serie migliore, mai i kg.
 - **I nomi degli esercizi si salvano in italiano e si mostrano in inglese**: il nome è
   la chiave dello storico. A schermo passare sempre da `nomeEn()` / `testoEn()`.
 - **`* { touch-action: pan-y }`** in `styles.css` impedisce a iOS di consegnare i
