@@ -97,7 +97,7 @@ function cardio(tutte, settimane) {
 // `rif`: i carichi di riferimento (riferimentiTutti), `bw`: il peso, per trazioni e dip zavorrati.
 // → null se non c'è niente da contare, o { settimane, gruppi: { id: { da, a, volte } },
 //     fini: null | { quote, verso, da, a }, cardio: null | {…},
-//     pct: null | { media, settimane: [n | null], esercizi: [{ nome, da, a }] } }
+//     pct: null | { media, settimane: [n | null], esercizi: [{ nome, da, a, picco? }] } }
 export function stimaProtocollo(p, { giorni = [], ordine = null, rif = {}, bw = 0 } = {}) {
   // Senza un massimale si parte da 100: i metodi restano in proporzione, e i kg sono già la percentuale
   const rms = {};
@@ -128,7 +128,9 @@ export function stimaProtocollo(p, { giorni = [], ordine = null, rif = {}, bw = 
     settimane: Array.from({ length: settimane }, (_, w) => { const l = punti.filter(x => x.w === w); return l.length ? arr(media(l.map(x => x.v))) : null; }),
     esercizi: nomi.map(nome => {
       const sue = punti.filter(x => x.nome === nome), sett = [...new Set(sue.map(x => x.w))].sort((a, b) => a - b), di = w => arr(media(sue.filter(x => x.w === w).map(x => x.v)));
-      return { nome, da: di(sett[0]), a: di(sett.at(-1)) };
+      const da = di(sett[0]), a = di(sett.at(-1)), picco = Math.max(...sett.map(di));
+      // Con lo scarico in fondo la prima e l'ultima da sole direbbero che non sale
+      return { nome, da, a, ...(picco > Math.max(da, a) ? { picco } : {}) };
     }),
   } : null;
   // Con almeno quattro settimane si dice anche se cambia strada dalla prima metà alla seconda

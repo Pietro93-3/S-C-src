@@ -111,7 +111,7 @@ export function StimaProtocollo({ p, giorni, ordine, nota }) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 17, fontWeight: 650, color: ui.t1 }}><span>Intensità media</span><span style={tabularNums}>{s.pct.media}%</span></div>
           <div style={testo}>Del massimale{s.pct.esercizi.length === 1 ? `, su ${nomeEn(s.pct.esercizi[0].nome)}` : ", dalla prima all'ultima settimana"}.</div>
           {s.pct.esercizi.length > 1 && <div style={{ marginTop: 6 }}>{s.pct.esercizi.map(e => (
-            <div key={e.nome} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15, color: ui.t1, lineHeight: 1.9 }}><span>{nomeEn(e.nome)}</span><span style={{ whiteSpace: "nowrap", ...tabularNums }}>{tra(e.da, e.a, "%")}</span></div>
+            <div key={e.nome} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15, color: ui.t1, lineHeight: 1.9 }}><span>{nomeEn(e.nome)}</span><span style={{ whiteSpace: "nowrap", ...tabularNums }}>{e.picco ? `${it(e.da)} → ${it(e.picco)} → ${it(e.a)}%` : tra(e.da, e.a, "%")}</span></div>
           ))}</div>}
           {varia && <div style={{ ...testo, marginTop: 6, ...tabularNums }}>Settimana per settimana: {s.pct.settimane.map(x => (x == null ? "–" : `${x}%`)).join(" · ")}</div>}
         </div>

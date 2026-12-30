@@ -67,6 +67,11 @@ describe('A cosa è rivolto', () => {
   });
 });
 
+it('con lo scarico in fondo si vede fin dove sale', () => {
+  const s = stimaProtocollo(p([[es('Squat', { metodo: 'pct', passo: 5, perSett: [null, null, null, { serie: 2, reps: '8', pct: 70 }] })]]), { giorni: ['Lun'] });
+  expect(s.pct.esercizi).toEqual([{ nome: 'Squat', da: 70, picco: 80, a: 70 }]);
+});
+
 describe('Cardio e condizionamento', () => {
   const di = (es, g = ['Lun', 'Gio']) => stimaProtocollo(p([es]), { giorni: g });
   it('minuti, intensità e quanti ne contano per l\'OMS', () => {
