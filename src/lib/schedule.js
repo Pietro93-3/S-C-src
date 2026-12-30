@@ -8,6 +8,7 @@ import { bpmValido } from "./misureCorpo.js";
 import { isWeightedLift, zavorraFromTotal, isBodyweightOnly } from "./weightedLifts.js";
 import { carichi605, variante605, stima6RM } from "./metodo605.js";
 import { voceInDiario } from "./voceInDiario.js";
+import { giorniPrima } from "./dateKeys.js";
 import { serie531 } from "./metodo531.js";
 import { carichiEvat, EVAT_REPS, recuperoEvat, incrementoEvat } from "./metodoEvat.js";
 import { serieRussianBear } from "./metodoRussianBear.js";
@@ -513,4 +514,27 @@ export function normalizeCardio({ tipo, durataMin, durataSec, intensita, distanz
     ...(dove ? { luogo: dove } : {}),
     ...(salita ? { dislivello: salita } : {}),   // metri in salita
   };
+}
+
+// Riscrive in calendario un protocollo a sedute cambiato mentre è in corso. Ogni seduta resta
+// nel suo giorno, anche se era stata spostata; quelle fatte o ritoccate non si toccano.
+// Se il protocollo è più corto le ultime escono, se è più lungo se ne aggiungono in fondo.
+export function aggiornaSedute(protocollo, sessions, { giorni, ordine = null, dal = "", oggi, libero, rms, bw }) {
+  const n = protocollo.giorni.length, d = giorni?.length, out = { ...sessions };
+  if (!n || !d) return sessions;
+  const giro = ordine?.length ? ordine : ordineSolito(n, d);
+  const metti = (k, tipo, w, g) => { out[k] = { ...buildSessioneProtocollo(protocollo, tipo, w, rms, bw), ...(typeof g === "number" ? { giornoNellaSettimana: g } : {}) }; };
+  const sue = Object.keys(sessions).filter(k => k >= dal && sessions[k]?.protocolloId === protocollo.id).sort();
+  for (const k of sue) {
+    const { settimana: w = 0, giornoNellaSettimana: g, giornoTipoIdx = 0 } = sessions[k];
+    if (k < oggi || !libero(sessions[k])) continue;
+    if (w >= protocollo.settimane) delete out[k];
+    else metti(k, (typeof g === "number" ? giro[(w * d + g) % giro.length] : giornoTipoIdx) % n, w, g);
+  }
+  if (sue.length) {
+    const ultima = sue.at(-1), w = Math.max(...sue.map(k => Number(sessions[k].settimana) || 0)) + 1;
+    const dopo = [ultima, oggi].sort().at(-1);
+    if (w < protocollo.settimane) for (const x of generaSlotCalendario({ protocollo, giorni, dataDal: giorniPrima(dopo, -1), settimanaStart: w, ordine })) if (libero(out[x.date])) metti(x.date, x.giornoTipoIdx, x.settimana, x.giornoNellaSettimana);
+  }
+  return out;
 }

@@ -15,7 +15,7 @@ import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
-import { GIORNI, LIFT_NOME, it, uid, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
+import { GIORNI, LIFT_NOME, it, uid, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 import { ExercisesView } from "./ExercisesView.jsx";
 import { ui, radiusUi, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
@@ -96,18 +96,17 @@ export function CreaSettimane({ vai, indietro }) {
 // ── Modifica ─────────────────────────────────────────────────────────────────
 
 export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
-  const { salvaProtocollo, eliminaProtocollo, aggiornaSettimane, protocolState, sessions } = useAppContext();
+  const { salvaProtocollo, eliminaProtocollo, protocolState, sessions } = useAppContext();
   const [quale, setQuale] = useState(dove?.[0] || 0);
   const [aperta, setAperta] = useState(dove?.[1] || null);     // "giorno-posto" della voce aperta
   const [aggiungi, setAggiungi] = useState(null); // giorno che aspetta qualcosa
   const [circuito, setCircuito] = useState(null); // { g, i? }: i = si sta cambiando quello
   const [cardio, setCardio] = useState(null);
-  const [avviso, setAvviso] = useState("");
   const w = Math.min(quale, p.piano.length - 1), sett = p.piano[w];
-  const attivo = protocolState?.protocolloId === p.id, inCorso = attivo && !protocolState.sospeso;
+  const attivo = protocolState?.protocolloId === p.id;
   const pronto = p.piano.some(contaAllenamenti), dopo = p.piano.length - 1 - w;
 
-  const setPiano = piano => { salvaProtocollo({ ...p, piano }); setAvviso(""); };
+  const setPiano = piano => { salvaProtocollo({ ...p, piano }); };
   const setGiorno = (g, voci) => setPiano(p.piano.map((s, k) => (k === w ? s.map((x, j) => (j === g ? voci : x)) : s)));
   const setVoce = (g, i, v) => setGiorno(g, sett[g].map((x, k) => (k === i ? v : x)));
   const metti = (g, voci) => { setGiorno(g, [...sett[g], ...voci]); setAperta(`${g}-${sett[g].length}`); };
@@ -128,12 +127,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
       <Indietro onClick={indietro} />
       <input value={p.nome} maxLength={40} onChange={e => salvaProtocollo({ ...p, nome: e.target.value })} aria-label="Nome del protocollo"
         style={{ ...inputStyle, width: "100%", boxSizing: "border-box", fontSize: 20, fontWeight: 700, margin: "6px 0 12px" }} />
-      {attivo && (
-        <div style={{ ...card, padding: "14px 18px" }}>
-          <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{inCorso ? "È in corso. Quando hai finito di cambiare, aggiorna il calendario: gli allenamenti già fatti restano com'erano." : "È in pausa: le modifiche valgono da quando lo riprendi."}</div>
-          {inCorso && <button onClick={() => { aggiornaSettimane(p); setAvviso("Calendario aggiornato"); }} style={{ ...secondario, width: "100%", marginTop: 10, color: ui.accent }}>{avviso || "Aggiorna il calendario"}</button>}
-        </div>
-      )}
+      <AvvisoInCorso p={p} />
 
       <div role="tablist" aria-label="Settimane" style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 10 }}>
         {p.piano.map((_, k) => <button key={k} role="tab" aria-selected={k === w} aria-label={`Settimana ${k + 1}`} onClick={() => cambia(k)} style={{ ...chip(k === w), minWidth: TAP_MIN, padding: "0 10px", fontSize: 15 }}>{k + 1}</button>)}

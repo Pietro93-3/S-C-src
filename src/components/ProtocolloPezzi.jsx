@@ -148,3 +148,17 @@ export function GiorniOccupati({ occupati, sostituibili, sostituisci, onCambia }
     </div>
   );
 }
+
+// In cima a un protocollo che si sta modificando mentre è in corso
+export function AvvisoInCorso({ p }) {
+  const { protocolState, aggiornaProtocollo } = useAppContext();
+  const [fatto, setFatto] = useState(null); // il protocollo com'era quando è stato aggiornato
+  if (protocolState?.protocolloId !== p.id) return null;
+  const inCorso = !protocolState.sospeso;
+  return (
+    <div style={{ ...card, padding: "14px 18px" }}>
+      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{inCorso ? "È in corso. Quando hai finito di cambiare, aggiorna il calendario: gli allenamenti già fatti restano com'erano." : "È in pausa: le modifiche valgono da quando lo riprendi."}</div>
+      {inCorso && <button onClick={() => { aggiornaProtocollo(p); setFatto(p); }} style={{ ...secondario, width: "100%", marginTop: 10, color: ui.accent }}>{fatto === p ? "✓ Calendario aggiornato" : "Aggiorna il calendario"}</button>}
+    </div>
+  );
+}

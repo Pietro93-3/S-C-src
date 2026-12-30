@@ -106,7 +106,7 @@ src/
 - **Stima di un protocollo** (`lib/stimaProtocollo.js`): costruisce le sedute vere e le conta con `serieSettimanaliPerGruppo`, la funzione di Progressi. Non rifare il conto a parte.
 - **ABA / BAB**: con meno sedute che giorni le sedute girano da sole (`ordineSolito`); `ordine` nello stato del protocollo e in `p.calendario` c'è solo se l'utente l'ha cambiato.
 - **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"
-  passa da `ricolloca`, che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
+  passa da `ricolloca` (o da `aggiornaSedute`), che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
   contro l'ultima, che spesso è di scarico. `setPaginaProtocolli` apre Protocolli su una pagina precisa.
 - **I nomi degli esercizi si salvano in italiano e si mostrano in inglese**: il nome è
   la chiave dello storico. A schermo passare sempre da `nomeEn()` / `testoEn()`.

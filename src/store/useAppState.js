@@ -21,12 +21,12 @@ import { applicaRimando } from "../lib/rimanda.js";
 import { circuitoInDiario } from "../lib/circuitoInDiario.js";
 import { aSettimane, compilaSettimane, slotSettimane, sedutaDelGiorno, scartiUltimaVolta, lunediDiRipresa, ricolloca } from "../lib/settimane.js";
 import { creaCircuito, comeWorkout } from "../lib/mieiCircuiti.js";
-import { generaSlotCalendario, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
+import { generaSlotCalendario, aggiornaSedute, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
 import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/metodoEvat.js";
 import { carichi605 } from "../lib/metodo605.js";
 import { riscalaVoce } from "../lib/nutrizione.js";
 import { MICRO_IDS, soloMicro } from "../lib/micronutrienti.js";
-import { oggiChiave } from "../lib/dateKeys.js";
+import { oggiChiave, giorniPrima } from "../lib/dateKeys.js";
 import { latestBodyweight, isWeightedLift, zavorraFromTotal } from "../lib/weightedLifts.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { compilaProtocollo } from "../lib/metodi.js";
@@ -505,6 +505,18 @@ const aggiornaSettimane = p => {
   }));
 };
 
+// Lo stesso per i protocolli a sedute
+const aggiornaProtocollo = p => {
+  if (aSettimane(p)) { aggiornaSettimane(p); return; }
+  if (!protocolState || protocolState.protocolloId !== p.id || protocolState.sospeso) return;
+  const c = compilaProtocollo(p), lift531 = [...new Set(c.giorni.flatMap(g => g.esercizi).filter(e => e.tipo === "percentuale_531").map(e => e.lift))];
+  setSessions(prev => aggiornaSedute(c, prev, {
+    giorni: protocolState.giorni, ordine: protocolState.ordine, dal: protocolState.inizio || protocolState.startDate || "", oggi: oggiChiave(), libero: g => giornoLibero(g, p.id),
+    rms: carichiMetodi(prev, protocolState), bw: latestBodyweight(bwLog, profile),
+  }));
+  setProtocolState(conTrainingMax(protocolState, lift531, protocolState));
+};
+
 // Sposta in avanti quello che resta del protocollo (lib/rimanda.js), con "Annulla"
 const rimanda = mappa => {
   const date = [...new Set([...Object.keys(mappa), ...Object.values(mappa)])], prima = Object.fromEntries(date.map(k => [k, sessions[k]]));
@@ -590,7 +602,8 @@ const riprendiProtocollo = () => {
   if (!protocolState?.sospeso) return;
   const protocollo = getProtocollo(protocolState.protocolloId);
   if (!protocollo?.giorni.length) return;
-  const oggi = oggiChiave();
+  // Oggi c'è ancora la sua seduta (o quella già fatta): la prossima comincia da domani, o andrebbe persa
+  const oggi = sessions[oggiChiave()]?.sessione?.length ? giorniPrima(oggiChiave(), -1) : oggiChiave();
   if (aSettimane(protocollo)) {
     const { settimanaRipresa: settimana = 0, giornoRipresa: giorno = 0, giri, pesi } = protocolState;
     pianificaSettimane(protocollo, { lunedi: lunediDiRipresa(giorno, oggi), giri, pesi, da: settimana < protocollo.piano.length * (giri || 1) ? { settimana, giorno } : { settimana: 0, giorno: 0 } });
@@ -1315,7 +1328,7 @@ const cancellaProtocollo = () => {
     resetConfirm, setResetConfirm, backupListTick, setBackupListTick, backupScrollRef,
     // Protocollo attivo
     protocolState,
-    pianificaProtocollo, pianificaSettimane, aggiornaSettimane, rimanda, paginaProtocolli, setPaginaProtocolli, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
+    pianificaProtocollo, pianificaSettimane, aggiornaProtocollo, rimanda, paginaProtocolli, setPaginaProtocolli, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
     // Program editing helpers (need state closure)
     SFORZO,
     // Session action handlers
