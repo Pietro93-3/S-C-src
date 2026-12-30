@@ -71,9 +71,11 @@ export function StimaProtocollo({ p, giorni, ordine, nota }) {
   const fuori = Object.entries(s.gruppi).filter(([, g]) => !g.a).map(([id]) => GRUPPI_LABEL[id]);
   const varia = s.pct && new Set(s.pct.settimane).size > 1;
   const riga = { borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 14 };
-  const poche = Object.entries(s.gruppi).filter(([, g]) => g.a < minimo).map(([id]) => GRUPPI_LABEL[id].toLowerCase());
+  const nomi = f => Object.entries(s.gruppi).filter(([, g]) => f(g)).map(([id]) => GRUPPI_LABEL[id].toLowerCase());
+  const poche = nomi(g => g.a < minimo), tante = nomi(g => g.da > massimo);
   const inBreve = [s.fini && (s.fini.verso.length > 1 ? "Misto" : NOMI[s.fini.verso[0]].replace(/^./, c => c.toUpperCase())), s.pct && `${s.pct.media}%`, s.cardio && (s.cardio.minuti ? `${s.cardio.minuti} min di cardio` : "condizionamento")].filter(Boolean).join(" · ");
-  const seguito = !righe.length ? "" : poche.length === 6 ? "Poche serie per tutti i muscoli" : poche.length ? `Poche serie per ${poche.join(", ")}` : "Serie giuste per tutti i muscoli";
+  const seguito = !righe.length ? "" : poche.length === 6 ? "Poche serie per tutti i muscoli"
+    : [poche.length && `Poche serie per ${poche.join(", ")}`, tante.length && `${poche.length ? "tante" : "Tante serie"} per ${tante.join(", ")}`].filter(Boolean).join("; ") || "Serie giuste per tutti i muscoli";
   return (
     <div style={{ ...card, padding: "4px 18px" }}>
       <button onClick={() => setAperta(!aperta)} aria-expanded={aperta} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 60, padding: "8px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
