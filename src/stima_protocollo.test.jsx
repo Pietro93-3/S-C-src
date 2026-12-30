@@ -1,0 +1,63 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { render, cleanup, fireEvent } from '@testing-library/react';
+import PowerbuildingAppRoot from './App.jsx';
+import { vaiA } from './testUtils/naviga.js';
+import { stimaProtocollo } from './lib/stimaProtocollo.js';
+import { serieSettimanaliPerGruppo } from './lib/statsIpertrofia.js';
+import { compilaProtocollo } from './lib/metodi.js';
+import { buildSessioneProtocollo, generaSlotCalendario } from './lib/schedule.js';
+
+const es = (nome, x = {}) => ({ nome, metodo: 'libero', serie: 3, reps: '8', pct: 70, passo: 0, ...x });
+const p = (sedute, settimane = 4) => ({ id: 'p', nome: 'P', settimane, sedute: sedute.map((esercizi, i) => ({ nome: 'ABC'[i], esercizi })) });
+const tre = ['Lun', 'Mer', 'Ven'];
+
+describe('Serie per muscolo di un protocollo', () => {
+  it('sono quelle che si ritrovano in Progressi dopo averlo fatto', () => {
+    const q = p([[es('Panca Piana'), es('Squat', { serie: 4 })], [es('Rematore bilanciere', { serie: 5 })]]);
+    const s = stimaProtocollo(q, { giorni: tre });
+    const c = compilaProtocollo(q), fatte = generaSlotCalendario({ protocollo: c, giorni: tre, dataDal: '2026-11-02' })
+      .map(x => ({ date: x.date, sessione: buildSessioneProtocollo(c, x.giornoTipoIdx, x.settimana, {}).sessione }));
+    const vere = serieSettimanaliPerGruppo(fatte, { settimane: 4, todayKey: '2026-11-29' });
+    for (const g of Object.keys(vere)) expect(s.gruppi[g].da).toBe(vere[g].serieSettimana);
+    expect(s.gruppi.Chest).toEqual({ da: 4.5, a: 4.5, volte: 1.5 });
+    expect(s.pct).toBeNull();
+  });
+  it('3-5 serie per 8-10 dà un intervallo, i cedimenti contano, i riscaldamenti no', () => {
+    const s = stimaProtocollo(p([[es('Panca Piana', { serie: 3, serieMax: 5, reps: '8-10' })]]), { giorni: tre });
+    expect([s.gruppi.Chest.da, s.gruppi.Chest.a]).toEqual([9, 15]);
+    expect(stimaProtocollo(p([[es('Panca Piana', { metodo: 'apree' })]], 1), { giorni: ['Lun'] }).gruppi.Chest.da).toBe(3);
+  });
+  it('l\'intensità è del massimale anche dove il metodo usa Training Max o 6RM', () => {
+    const di = (m, x) => stimaProtocollo(p([[es('Squat', { metodo: m, ...x })]], 1), { giorni: ['Lun'] }).pct?.media;
+    expect(di('pct', { pct: 72.5 })).toBe(73);
+    expect(di('531')).toBe(72);
+    expect(di('rirr')).toBe(80);
+    expect(di('apree')).toBe(84);
+    for (const m of ['evat', '605', 'pyr7', 'wave6', 'russianBear']) { expect(di(m)).toBeGreaterThan(60); expect(di(m)).toBeLessThan(95); }
+    const s = stimaProtocollo(p([[es('Squat', { metodo: 'pct', passo: 5 }), es('Leg press', { metodo: 'pct', pct: 60 })]], 3), { giorni: ['Lun'], rif: { squat: 137 } });
+    expect(s.pct).toEqual({ media: 68, settimane: [65, 68, 70], esercizi: [{ nome: 'Squat', da: 70, a: 80 }, { nome: 'Leg press', da: 60, a: 60 }] });
+  });
+  it('coi kg serve un massimale, senza non si inventa', () => {
+    const q = { id: 'x', nome: '', piano: [[[{ t: 'es', nome: 'Squat', metodo: 'kg', righe: [{ kg: '80', reps: '5' }, { kg: '80', reps: '' }] }], [], [], [], [], [], []]] };
+    expect(stimaProtocollo(q)).toMatchObject({ pct: null, gruppi: { Legs: { da: 2 } } });
+    expect(stimaProtocollo(q, { rif: { squat: 100 } }).pct.media).toBe(80);
+  });
+  it('solo cardio: niente da dire', () => {
+    expect(stimaProtocollo(p([[{ t: 'cardio', tipo: 'corsa', durataMin: 30 }]]), { giorni: ['Lun'] })).toBeNull();
+    expect(stimaProtocollo(p([[]]), { giorni: ['Lun'] })).toBeNull();
+  });
+});
+
+describe('Nell\'app', () => {
+  beforeEach(() => { cleanup(); localStorage.clear(); });
+  it('si vede mentre si compone, e cambia coi giorni', () => {
+    localStorage.setItem('pb_miei_protocolli', JSON.stringify([p([[es('Panca Piana', { metodo: 'pct', serie: 5 })]])]));
+    const { container } = render(<PowerbuildingAppRoot />);
+    const tocca = t => fireEvent.click([...document.querySelectorAll('button')].find(b => b.textContent.trim() === t));
+    vaiA(container, 'Protocolli'); tocca('Modifica');
+    expect(document.querySelector('[aria-label="Petto: 5 serie a settimana"]')).toBeTruthy();
+    expect(document.body.textContent).toContain('Intensità media70%');
+    tocca('Metti in calendario'); tocca('Gio');
+    expect(document.querySelector('[aria-label="Petto: 10 serie a settimana"]')).toBeTruthy();
+  });
+});

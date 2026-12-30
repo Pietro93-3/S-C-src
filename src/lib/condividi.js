@@ -10,7 +10,7 @@ import { COND_WORKOUTS } from "../data/conditioning.js";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { creaCircuito, soloDelModo, comeWorkout } from "./mieiCircuiti.js";
 import { aSettimane, eVoce, workoutDi, SETTIMANE_MAX } from "./settimane.js";
-import { METODI } from "./metodi.js";
+import { METODI, settimaneCambiate } from "./metodi.js";
 import { apriDieta } from "./dieta.js";
 import { normale, valida, RITMI, FASE_NOME_MAX } from "./fasi.js";
 
@@ -107,7 +107,7 @@ export function pacchettoProtocollo(p, { pesi = false } = {}) {
   const saltati = new Set(), testa = { v: 1, t: "p", n: p.nome };
   const dati = aSettimane(p)
     ? { ...testa, w: p.piano.map(sett => sett.map(voci => voci.map(v => voceInviata(v, pesi, saltati)).filter(Boolean))) }
-    : { ...testa, q: p.settimane, e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: serieInviate(e), b: e.reps, p: e.pct, u: e.passo, ...(e.rec ? { r: e.rec } : {}) })) })) };
+    : { ...testa, q: p.settimane, e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: serieInviate(e), b: e.reps, p: e.pct, u: e.passo, ...(e.rec ? { r: e.rec } : {}), ...(settimaneCambiate(e) ? { y: e.perSett.map(x => (x ? [serieInviate(x), x.reps, x.pct, x.rec || ""] : 0)) } : {}) })) })) };
   return { dati, saltati: [...saltati] };
 }
 
@@ -155,6 +155,15 @@ function voceRicevuta(e, miei) {
   return righe.length ? { ...base, metodo: "kg", righe } : null;
 }
 
+function perSettRicevute(y) {
+  const l = lista(y, SETTIMANE_MAX).map(x => {
+    if (!Array.isArray(x)) return null;
+    const { metodo, ...v } = parametri({ a: x[0], b: x[1], p: x[2] }), rec = testo(x[3], 20); // eslint-disable-line no-unused-vars
+    return { ...v, ...(rec ? { rec } : {}) };
+  });
+  return l.some(Boolean) ? { perSett: l } : {};
+}
+
 function apriProtocollo(d) {
   const nome = testo(d.n, 40) || "Protocollo ricevuto";
   if (Array.isArray(d.w)) {
@@ -167,7 +176,7 @@ function apriProtocollo(d) {
   const voce = e => { const v = voceRicevuta(e, miei), u = numero(e.u, 1, 60); return v && u ? { ...v, piuMin: Math.round(u) } : v; };
   const sedute = lista(d.e, 7).map((s, i) => ({
     nome: testo(s?.n, 30) || `Seduta ${"ABCDEFG"[i]}`,
-    esercizi: lista(s?.e, 40).map(e => (e && (e.c || e.m || e.d) ? voce(e) : testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...(testo(e.r, 20) ? { rec: testo(e.r, 20) } : {}), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0 } : null)).filter(Boolean),
+    esercizi: lista(s?.e, 40).map(e => (e && (e.c || e.m || e.d) ? voce(e) : testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...(testo(e.r, 20) ? { rec: testo(e.r, 20) } : {}), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0, ...perSettRicevute(e.y) } : null)).filter(Boolean),
   })).filter(s => s.esercizi.length);
   return sedute.length ? { tipo: "protocollo", protocollo: { nome, settimane: Math.round(numero(d.q, 1, SETTIMANE_MAX) ?? 6), sedute }, conPesi: false } : null;
 }

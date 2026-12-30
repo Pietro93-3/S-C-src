@@ -10,11 +10,12 @@ import { useState, useEffect, useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { ui, radiusUi, tabularNums, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
-import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "../lib/metodi.js";
+import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, valoriSettimana, settimaneCambiate, testoSerie, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "../lib/metodi.js";
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito } from "../lib/schedule.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
 import { protocolloFinito } from "../lib/fineProtocollo.js";
+import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { PaginaFine } from "../components/FineProtocollo.jsx";
 import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { oggiChiave } from "../lib/dateKeys.js";
@@ -27,6 +28,7 @@ import { IconTrash } from "../components/icons.jsx";
 import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
+const LUN = ["Lun"];
 const LETTERE = "ABCDEFG";
 
 export function ProtocolliView({ backHandlerRef }) {
@@ -185,6 +187,9 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
   const setSeduta = (i, patch) => set({ sedute: p.sedute.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const pronto = p.sedute.some(s => s.esercizi.length);
   const attivo = protocolState?.protocolloId === p.id;
+  // I giorni si scelgono dopo: finché non ci sono, ogni seduta una volta a settimana
+  const piene = p.sedute.filter(s => s.esercizi.length).length;
+  const quando = p.calendario?.giorni || GIORNI_PROPOSTI[piene] || LUN;
 
   return (
     <>
@@ -205,6 +210,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
       {p.sedute.length < 7 && (
         <button onClick={() => set({ sedute: [...p.sedute, { nome: `Seduta ${"ABCDEFG"[p.sedute.length]}`, esercizi: [] }] })} style={{ ...secondario, width: "100%", marginBottom: 10 }}>+ Aggiungi seduta</button>
       )}
+      <StimaProtocollo p={p} giorni={quando} ordine={p.calendario?.ordine} nota={p.calendario ? `con ${quando.length === 1 ? "un allenamento" : `${quando.length} allenamenti`} a settimana` : piene > 1 ? "con ogni seduta una volta a settimana" : "con un allenamento a settimana"} />
       {p.sedute.length > 1 && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, margin: "0 0 12px" }}>Quando lo metti in calendario scegli i giorni e l'ordine: per esempio ABA una settimana e BAB quella dopo.</div>}
       {!attivo && (
         <button disabled={!pronto} onClick={() => vai({ id: "avvio", pid: p.id, da: { id: "modifica", pid: p.id } })}
@@ -306,9 +312,54 @@ function Parametri({ e, settimane, set, vediMetodo }) {
       {e.metodo === "pct" && <>
         <div style={riga}><span style={{ flex: 1 }}>Prima settimana</span><Passo v={e.pct} min={30} max={100} passo={2.5} onCambia={pct => set({ pct })} testo={`${it(e.pct)}%`} nome="percentuale" /></div>
         <div style={riga}><span style={{ flex: 1 }}>Aumento a settimana</span><Passo v={e.passo} min={0} max={10} passo={0.5} onCambia={passo => set({ passo })} testo={`+${it(e.passo)}`} nome="aumento" /></div>
-        <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{Array.from({ length: settimane }, (_, w) => `${it(pctSettimana(e, w))}%`).join(" → ")}</div>
       </>}
+      {settimane > 1 && <PerSettimana e={e} settimane={settimane} set={set} />}
     </>
+  );
+}
+
+// Serie, ripetizioni, percentuale e recupero diversi da una settimana all'altra
+function PerSettimana({ e, settimane, set }) {
+  const [vista, setVista] = useState(settimaneCambiate(e, settimane) > 0);
+  const [aperta, setAperta] = useState(null);
+  const pct = e.metodo === "pct";
+  const scritto = v => `${testoSerie(v)}×${v.reps}${pct ? ` @${it(v.pct)}%` : ""}${v.rec ? ` · ${v.rec}` : ""}`;
+  // null in fondo non serve a niente, e senza nessuna cambiata il campo sparisce
+  const salva = f => {
+    const l = Array.from({ length: Math.max(settimane, e.perSett?.length || 0) }, (_, w) => f(w, e.perSett?.[w] || null));
+    set({ perSett: l.some(Boolean) ? l : undefined });
+  };
+  if (!vista) return <>
+    {pct && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{Array.from({ length: settimane }, (_, w) => `${it(pctSettimana(e, w))}%`).join(" → ")}</div>}
+    <button onClick={() => setVista(true)} style={{ ...btnGhost, display: "block", color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Cambia settimana per settimana</button>
+  </>;
+  return (
+    <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 8 }}>
+      {Array.from({ length: settimane }, (_, w) => {
+        const v = valoriSettimana(e, w), sua = !!e.perSett?.[w], on = aperta === w, dopo = settimane - 1 - w;
+        const cambia = patch => salva((k, x) => (k === w ? { ...v, ...patch } : x));
+        return (
+          <div key={w} style={{ borderTop: w ? `1px solid ${ui.hairline}` : "none" }}>
+            <button onClick={() => setAperta(on ? null : w)} aria-expanded={on} aria-label={`Settimana ${w + 1}: ${scritto(v)}`}
+              style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 46, padding: "4px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", fontSize: 13 }}>
+              <span style={{ width: 50, flexShrink: 0, color: ui.t2 }}>Sett. {w + 1}</span>
+              <span style={{ flex: 1, minWidth: 0, color: sua ? ui.accent : ui.t1, fontWeight: sua ? 650 : 400, ...tabularNums }}>{scritto(v)}</span>
+              <span style={{ color: ui.t2, fontSize: 17, transform: on ? "rotate(90deg)" : "none" }}>›</span>
+            </button>
+            {on && (
+              <div style={{ paddingBottom: 8 }}>
+                <SerieRipetizioni e={v} set={cambia} breve />
+                {pct && <div style={{ display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2 }}><span style={{ flex: 1 }}>Del massimale</span><Passo v={v.pct} min={30} max={100} passo={2.5} onCambia={x => cambia({ pct: x })} testo={`${it(v.pct)}%`} nome={`percentuale settimana ${w + 1}`} /></div>}
+                {sua && <div style={{ display: "flex", flexWrap: "wrap", gap: "0 18px" }}>
+                  {dopo > 0 && <button onClick={() => salva((k, x) => (k > w ? { ...v } : x))} style={{ ...btnGhost, color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Uguale nelle settimane dopo</button>}
+                  <button onClick={() => { salva((k, x) => (k === w ? null : x)); setAperta(null); }} style={{ ...btnGhost, padding: 0, minHeight: TAP_MIN }}>Rimetti com'era</button>
+                </div>}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -370,6 +421,7 @@ function Avvio({ p, vai, indietro }) {
       <button onClick={() => setCalendario(true)} style={{ ...secondario, width: "100%", textAlign: "left", marginBottom: 20 }}>{dal === oggi ? "Oggi" : dataIt(dal)}</button>
       {calendario && <CalendarioScelta dkey={dal} oggiKey={oggi} registrati={{}} onChiudi={() => setCalendario(false)} onScegli={k => { setDal(k < oggi ? oggi : k); setCalendario(false); }} />}
 
+      {giorni.length > 0 && <StimaProtocollo p={p} giorni={giorni} ordine={ordine} nota="con questi giorni" />}
       <Massimali alzate={alzate} />
       <GiorniOccupati occupati={occupati.length} sostituibili={sostituibili.length} sostituisci={sostituisci} onCambia={setSostituisci} />
       {altro && !protocolState.sospeso && <div style={{ fontSize: 13, color: ui.orange, lineHeight: 1.5, marginBottom: 10 }}>«{altro.nome}» è in corso: avviando questo si chiude, e le sue sedute future escono dal calendario.</div>}

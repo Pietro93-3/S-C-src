@@ -54,6 +54,22 @@ describe('Da 3 a 5 serie per 8-10', () => {
   });
 });
 
+describe('Settimana per settimana', () => {
+  const q = { id: 'q', nome: 'Q', settimane: 3, sedute: [{ nome: 'A', esercizi: [
+    { nome: 'Squat', metodo: 'pct', serie: 4, reps: '8', pct: 70, passo: 2.5, rec: "2'", perSett: [null, { serie: 5, serieMax: 6, reps: '3-5', pct: 85, rec: "3'-4'" }, null] },
+    { nome: 'Curl martello', metodo: 'libero', serie: 3, reps: '10', pct: 70, passo: 0, perSett: [null, null, { serie: 2, reps: '12', pct: 70 }] },
+  ] }] };
+  it('solo quella cambiata è diversa', () => {
+    const di = w => buildSessioneProtocollo(compilaProtocollo(q), 0, w, { squat: 100 }, 70).sessione.map(e => [e.serie.length, e.serie[0].reps, e.serie[0].kg, e.serieMax, e.rec]);
+    expect(di(0)).toEqual([[4, '8', '70', undefined, "2'"], [3, '10', '', undefined, undefined]]);
+    expect(di(1)).toEqual([[5, '3-5', '85', 6, "3'-4'"], [3, '10', '', undefined, undefined]]);
+    expect(di(2)).toEqual([[4, '8', '75', undefined, "2'"], [2, '12', '', undefined, undefined]]);
+  });
+  it('si manda uguale', async () => {
+    expect((await leggiLink(await creaLink(pacchettoProtocollo(q).dati, 'https://x/'))).protocollo.sedute).toEqual(q.sedute);
+  });
+});
+
 describe('L\'ordine delle sedute', () => {
   const tre = ['Lun', 'Mer', 'Ven'], lettere = (n, giorni, x = {}) => {
     const s = generaSlotCalendario({ protocollo: { giorni: Array(n).fill({}), settimane: 4 }, giorni, dataDal: '2027-01-04', ...x });
@@ -123,5 +139,18 @@ describe('Nell\'app', () => {
     expect(s.map(x => x.reps)).toEqual(['8-10', '8-10', '8-10', '8-10']);
     tocca('Aggiungi la serie 5');
     expect(document.body.textContent).not.toContain('fino a 5');
+  });
+  it('si cambia una settimana, la si porta avanti e si torna indietro', () => {
+    localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 4, sedute: [{ nome: 'A', esercizi: [{ nome: 'Squat', metodo: 'pct', serie: 3, reps: '8', pct: 70, passo: 2.5 }] }] }]));
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Protocolli'); tocca('Modifica');
+    fireEvent.click(document.querySelector('button[aria-expanded]'));
+    const es = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].sedute[0].esercizi[0];
+    tocca('Cambia settimana per settimana'); tocca('Settimana 2: 3×8 @72,5%'); tocca('Più percentuale settimana 2');
+    expect(es().perSett).toEqual([null, { serie: 3, reps: '8', pct: 75 }, null, null]);
+    tocca('Uguale nelle settimane dopo'); expect(es().perSett.map(x => x?.pct)).toEqual([undefined, 75, 75, 75]);
+    tocca('Rimetti com\'era'); expect(es().perSett.map(x => x?.pct)).toEqual([undefined, undefined, 75, 75]);
+    tocca('Settimana 3'); tocca('Rimetti'); tocca('Settimana 4'); tocca('Rimetti');
+    expect(es().perSett).toBeUndefined();
   });
 });

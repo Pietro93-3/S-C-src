@@ -122,6 +122,14 @@ const intero = (v, min, max, def) => { const n = Math.round(Number(v)); return N
 // % della settimana w (da 0) per "Percentuale a scelta", mai oltre il 100.
 export const pctSettimana = (e, w) => Math.min(100, Math.round(((Number(e.pct) || 0) + (Number(e.passo) || 0) * w) * 10) / 10);
 
+// I numeri di un esercizio nella settimana w. `perSett[w]` = { serie, serieMax, reps, pct, rec }
+// cambiati a mano: valgono tutti insieme, il resto segue l'esercizio.
+export function valoriSettimana(e, w) {
+  const { serie, serieMax, reps, rec } = e, suoi = e.perSett?.[w];
+  return suoi ? { ...suoi } : { serie, serieMax, reps, rec, pct: pctSettimana(e, w) };
+}
+export const settimaneCambiate = (e, settimane = SETTIMANE_MAX) => (e.perSett || []).slice(0, settimane).filter(Boolean).length;
+
 export function compilaEsercizio(e, settimane) {
   // Circuiti e cardio non hanno un metodo: passano interi (lib/voceInDiario.js)
   if (eVoce(e)) return { nome: "", lift: null, tipo: "standard", settimane: [], voce: e };
@@ -129,14 +137,17 @@ export function compilaEsercizio(e, settimane) {
   const m = metodoDi(disponibili.includes(e.metodo) ? e.metodo : "libero");
   const lift = liftDaNome(e.nome);
   const comune = { nome: e.nome, recupero: e.rec || e.recupero || m.recupero, metodo: m.id };
-  const serie = intero(e.serie, 1, 20, 3), reps = String(e.reps || "").trim() || "8";
-  const max = intero(e.serieMax, 1, 20, 0), piu = { ...(max > serie ? { serieMax: max } : {}), ...(e.rec ? { rec: e.rec } : {}) };
+  // Ogni settimana i suoi numeri: quelli dell'esercizio, o quelli cambiati a mano
+  const gruppo = w => {
+    const x = valoriSettimana(e, w), serie = intero(x.serie, 1, 20, 3), max = intero(x.serieMax, 1, 20, 0);
+    return { serie, reps: String(x.reps || "").trim() || "8", ...(max > serie ? { serieMax: max } : {}), ...(x.rec ? { recScritto: x.rec } : {}) };
+  };
   if (m.id === "libero") {
-    return { ...comune, ...piu, lift: null, tipo: "standard", settimane: Array(settimane).fill([{ serie, reps, ...piu }]) };
+    return { ...comune, lift: null, tipo: "standard", settimane: Array.from({ length: settimane }, (_, w) => [gruppo(w)]) };
   }
   if (m.id === "pct") {
-    return { ...comune, ...piu, lift: lift || chiaveCarico(e.nome), tipo: "percentuale_p3",
-      settimane: Array.from({ length: settimane }, (_, w) => ({ blocco: "p3", serie, reps, ...piu, pct: pctSettimana(e, w), rec: comune.recupero })) };
+    return { ...comune, lift: lift || chiaveCarico(e.nome), tipo: "percentuale_p3",
+      settimane: Array.from({ length: settimane }, (_, w) => ({ blocco: "p3", ...gruppo(w), pct: valoriSettimana(e, w).pct, rec: valoriSettimana(e, w).rec || comune.recupero })) };
   }
   // Metodo più corto del protocollo: finita la tabella si ricomincia.
   return { ...comune, lift, tipo: m.tipo, ciclo: m.durata, settimane: m.settimane || [], ...(m.numSerie ? { numSerie: m.numSerie } : {}) };
@@ -155,7 +166,7 @@ export function compilaProtocollo(p) {
 export const testoSerie = e => (Number(e.serieMax) > Number(e.serie) ? `${e.serie}-${e.serieMax}` : `${e.serie}`);
 
 export function riassuntoEsercizio(e) {
-  const m = metodoDi(e.metodo), rec = e.rec ? ` · rec ${e.rec}` : "";
+  const m = metodoDi(e.metodo), rec = `${e.rec ? ` · rec ${e.rec}` : ""}${settimaneCambiate(e) ? " · cambia nelle settimane" : ""}`;
   if (m.id === "libero") return `${testoSerie(e)}×${e.reps}${rec}`;
   if (m.id === "pct") return `${testoSerie(e)}×${e.reps} @${String(e.pct).replace(".", ",")}%${Number(e.passo) ? ` · +${String(e.passo).replace(".", ",")} a settimana` : ""}${rec}`;
   return m.nome;

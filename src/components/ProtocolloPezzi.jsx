@@ -73,7 +73,7 @@ export function Intervallo({ nome, da, a, max, onCambia, decimali = false, vuoto
 }
 
 // Serie e ripetizioni di un esercizio: 3×8, o da 3 a 5 serie per 8-10 ripetizioni
-export function SerieRipetizioni({ e, set }) {
+export function SerieRipetizioni({ e, set, breve = false }) {
   const riga = { display: "flex", alignItems: "center", minHeight: 56, fontSize: 15, color: ui.t2 };
   const [r1, r2] = String(e.reps ?? "").split("-");
   return (
@@ -81,7 +81,7 @@ export function SerieRipetizioni({ e, set }) {
       <div style={riga}><span style={{ flex: 1 }}>Serie</span><Intervallo nome="Serie" da={e.serie} a={e.serieMax} max={20} onCambia={(serie, serieMax) => set({ serie, serieMax: serieMax || undefined })} /></div>
       <div style={riga}><span style={{ flex: 1 }}>Ripetizioni</span><Intervallo nome="Ripetizioni" da={r1} a={r2} max={200} onCambia={(d, f) => set({ reps: f ? `${d}-${f}` : String(d) })} /></div>
       <CampoRecupero rec={e.rec} onCambia={rec => set({ rec })} />
-      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, paddingBottom: 6 }}>La seconda casella serve solo per un intervallo, per esempio da 8 a 10. Con un recupero da 2 a 4 il timer suona a 2.</div>
+      {!breve && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, paddingBottom: 6 }}>La seconda casella serve solo per un intervallo, per esempio da 8 a 10. Con un recupero da 2 a 4 il timer suona a 2.</div>}
     </>
   );
 }

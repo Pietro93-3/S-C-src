@@ -11,6 +11,7 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { CampoNumero } from "../components/CampoNumero.jsx";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 import { CondSwapModal } from "../components/CondSwapModal.jsx";
+import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
@@ -188,6 +189,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
         </div>
       ))}
 
+      <StimaProtocollo p={p} nota={p.piano.length > 1 ? `media delle ${p.piano.length} settimane` : ""} />
       {!attivo && (
         <button disabled={!pronto} onClick={() => vai({ id: "avvio", pid: p.id, da: { id: "modifica", pid: p.id } })} style={{ ...btnPrimary, ...(pronto ? {} : spento) }}>
           {pronto ? "Metti in calendario" : "Aggiungi almeno una cosa"}

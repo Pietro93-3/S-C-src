@@ -129,6 +129,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
     // Un metodo più corto del protocollo ricomincia dalla sua prima settimana.
     const settimanaIdx = ex.ciclo ? settimanaProtocollo % ex.ciclo : settimanaProtocollo;
     const settimaneEx = ex.settimane[settimanaIdx];
+    const settimana0 = (Array.isArray(settimaneEx) ? settimaneEx[0] : settimaneEx) || {}; // serie facoltative e recupero scritto
 
     // ── Determina nomi: superset split ──────────────────────────────────────
     // Riconosce "Superset: A + B + C" o nomi contenenti " + "
@@ -423,7 +424,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       const serieStr = formatGruppi(settimaneEx);
       const righe = [];
       if (serieStr) righe.push(`Serie: ${serieStr}`);
-      if (ex.recupero && !ex.rec) righe.push(`Recupero: ${ex.recupero}`);
+      if (ex.recupero && !settimana0.recScritto) righe.push(`Recupero: ${ex.recupero}`);
       commento = righe.join('\n');
 
     } else {
@@ -444,8 +445,8 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       ...(ex.ciclo ? { ciclo: ex.ciclo } : {}),
       giornoTipoIdx,
       settimaneData: settimaneEx || [],
-      ...(ex.serieMax ? { serieMax: ex.serieMax } : {}),
-      ...(ex.rec ? { rec: ex.rec } : {}),
+      ...(settimana0.serieMax ? { serieMax: settimana0.serieMax } : {}),
+      ...(settimana0.recScritto ? { rec: settimana0.recScritto } : {}),
       serie: serieIniziali,
       ...(bloccoAttuale ? { blocco: bloccoAttuale } : {}),
       ...(commento ? { commento } : {}),
