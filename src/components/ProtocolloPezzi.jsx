@@ -98,7 +98,7 @@ export function CampoRecupero({ rec, onCambia }) {
 }
 
 // Le alzate su cui il protocollo calcola percentuali, col carico che userà: [[lift, nome]]
-export function Massimali({ alzate }) {
+export function Massimali({ alzate, dopo = false }) {
   const { sessions, profile, bwLog, setProfile } = useAppContext();
   const rif = useMemo(() => riferimentiTutti(sessions, profile, { bwLog }), [sessions, profile, bwLog]);
   if (!alzate.length) return null;
@@ -121,7 +121,7 @@ export function Massimali({ alzate }) {
         );
       })}
     </div>
-    <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, margin: "0 0 20px" }}>Vengono dalle serie che hai svolto; se non ce ne sono, dal profilo. Dove manca il numero, i kg li scrivi tu nel diario.</div>
+    <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, margin: "0 0 20px" }}>Vengono dalle serie che hai svolto; se non ce ne sono, dal profilo. Dove manca il numero, i kg li scrivi tu nel diario.{dopo ? " Se prima di cominciare i massimali salgono, i kg si alzano da soli." : ""}</div>
   </>
   );
 }

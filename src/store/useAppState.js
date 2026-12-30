@@ -18,6 +18,7 @@ import { getProtocollo, registraProtocolli } from "../data/protocols.js";
 import { BOZZA_CARDIO } from "../data/cardio.js";
 import { liftDaNome } from "../lib/carichiRiferimento.js";
 import { applicaRimando } from "../lib/rimanda.js";
+import { inAttesa, massimaliSaliti, alzaCarichi } from "../lib/carichiInAttesa.js";
 import { circuitoInDiario } from "../lib/circuitoInDiario.js";
 import { aSettimane, compilaSettimane, slotSettimane, sedutaDelGiorno, scartiUltimaVolta, lunediDiRipresa, ricolloca } from "../lib/settimane.js";
 import { creaCircuito, comeWorkout } from "../lib/mieiCircuiti.js";
@@ -475,6 +476,24 @@ const conTrainingMax = (stato, lift531, ripresa) => {
   return { ...stato, trainingMax: tm };
 };
 
+// I massimali con cui si scrivono i kg restano nello stato: finché il protocollo non è cominciato
+// le sue sedute seguono quelli nuovi (lib/carichiInAttesa.js)
+const carichiDi = ripresa => ({ rms: carichiMetodi(sessions, ripresa), bw: latestBodyweight(bwLog, profile) });
+useEffect(() => {
+  const st = protocolState;
+  if (!st?.carichi || !inAttesa(sessions, st)) return;
+  const ora = carichiDi(st), rms = massimaliSaliti(st.carichi.rms, ora.rms), p = mieiProtocolli.find(x => x.id === st.protocolloId);
+  if (!rms || !p) return;
+  const nuovi = { rms, bw: ora.bw }, c = aSettimane(p) ? null : compilaProtocollo(p);
+  const costruisci = (s, x) => {
+    if (c) return c.giorni[s.giornoTipoIdx] ? buildSessioneProtocollo(c, s.giornoTipoIdx, s.settimana, x.rms, x.bw) : null;
+    const n = p.piano.length, voci = p.piano[s.settimana % n]?.[s.giornoNellaSettimana];
+    return voci ? sedutaDelGiorno(p, { voci, settimana: s.settimana, giorno: s.giornoNellaSettimana, giro: Math.floor(s.settimana / n) }, { ...x, pesi: st.pesi }) : null;
+  };
+  setSessions(prev => alzaCarichi(prev, st, { oggi: oggiChiave(), costruisci, prima: st.carichi, ora: nuovi }));
+  setProtocolState(ps => ps && ({ ...ps, carichi: nuovi, ...(ps.trainingMax ? { trainingMax: Object.fromEntries(Object.entries(ps.trainingMax).map(([k, v]) => [k, Math.max(v, rms[`${k}_tm`] || 0)])) } : {}) }));
+}, [sessions, profile, bwLog, protocolState, mieiProtocolli]); // eslint-disable-line react-hooks/exhaustive-deps
+
 // Mette in calendario un protocollo a settimane (lib/settimane.js). `pesi`: { ultimi, piu, perGiro }
 const pianificaSettimane = (p, { lunedi, giri = 1, pesi = {}, da = { settimana: 0, giorno: 0 }, sostituisci = false }) => {
   const ripresa = protocolState?.protocolloId === p.id && protocolState?.sospeso ? protocolState : null;
@@ -491,7 +510,7 @@ const pianificaSettimane = (p, { lunedi, giri = 1, pesi = {}, da = { settimana: 
   const lift531 = [...new Set(p.piano.flat(2).filter(v => v.metodo === "531").map(v => liftDaNome(v.nome)).filter(Boolean))];
   setProtocolState(conTrainingMax({
     protocolloId: p.id, startDate: slots[0]?.date || lunedi, sospeso: false, settimanaRipresa: da.settimana, giornoRipresa: da.giorno,
-    inizio: ripresa?.inizio || slots[0]?.date || lunedi, lunedi, da, giri, pesi: { ...pesi, scarti },
+    inizio: ripresa?.inizio || slots[0]?.date || lunedi, lunedi, da, giri, pesi: { ...pesi, scarti }, carichi: carichiDi(prima),
     ...(protocolState?.sixRM ? { sixRM: protocolState.sixRM } : {}),
   }, lift531, prima));
 };
@@ -503,6 +522,7 @@ const aggiornaSettimane = p => {
     slots: slotSettimane(p, { lunedi, giri, da }), oggi: oggiChiave(), dal: protocolState.inizio || "", libero: g => giornoLibero(g, p.id),
     dati: { rms: carichiMetodi(prev, protocolState), bw: latestBodyweight(bwLog, profile), pesi },
   }));
+  setProtocolState({ ...protocolState, carichi: carichiDi(protocolState) });
 };
 
 // ABA, BAB…: quello del protocollo com'è adesso, se è fatto per gli stessi giorni
@@ -517,7 +537,7 @@ const aggiornaProtocollo = p => {
     giorni: protocolState.giorni, ordine, dal: protocolState.inizio || protocolState.startDate || "", oggi: oggiChiave(), libero: g => giornoLibero(g, p.id),
     rms: carichiMetodi(prev, protocolState), bw: latestBodyweight(bwLog, profile),
   }));
-  setProtocolState(conTrainingMax({ ...protocolState, ordine }, lift531, protocolState));
+  setProtocolState(conTrainingMax({ ...protocolState, ordine, carichi: carichiDi(protocolState) }, lift531, protocolState));
 };
 
 // Sposta in avanti quello che resta del protocollo (lib/rimanda.js), con "Annulla"
@@ -561,6 +581,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
     sospeso: false,
     settimanaRipresa: settimanaStart,
     giornoRipresa: giornoStart,
+    carichi: carichiDi(ripresa),
   };
   // Dove è cominciato davvero: startDate si sposta a ogni ripresa, e contare le
   // sedute da lì farebbe sparire quelle fatte prima della pausa.

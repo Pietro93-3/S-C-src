@@ -106,6 +106,8 @@ src/
   `pct` c'è solo se scritta a mano, altrimenti segue "Prima settimana" e "Aumento".
 - **Stima di un protocollo** (`lib/stimaProtocollo.js`): costruisce le sedute vere e le conta con `serieSettimanaliPerGruppo`, la funzione di Progressi. Non rifare il conto a parte.
   Forza, massa e resistenza: le fasce di Progressi (1-5, 6-12, 13+) corrette dalla percentuale. Il cardio passa da `riepilogoCardio`; un circuito senza durata resta fuori dai minuti e si dice.
+- **Protocollo non ancora cominciato** (`lib/carichiInAttesa.js`): i massimali usati stanno in `protocolState.carichi`; fino alla prima serie svolta, se salgono, si alzano i kg
+  delle sue sedute (mai quelli scritti a mano, mai in giù). Dopo restano fermi: li ricalcola solo "Aggiorna il calendario".
 - **Superset**: `ss: true` = in superset con la voce dopo, uguale nei due tipi di protocollo; in diario diventa `superset`. Sull'ultima voce non vale.
 - **ABA / BAB**: con meno sedute che giorni le sedute girano da sole (`ordineSolito`); `ordine` in `p.calendario` c'è solo se l'utente l'ha cambiato: leggerlo con `ordineScelto`.
   Giorni e ordine si scelgono già modificando il protocollo, perché le serie a settimana dipendono da quelli.

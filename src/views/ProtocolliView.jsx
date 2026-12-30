@@ -14,6 +14,7 @@ import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pct
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito, ordineScelto } from "../lib/schedule.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
+import { inAttesa } from "../lib/carichiInAttesa.js";
 import { protocolloFinito, protocolliFatti } from "../lib/fineProtocollo.js";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { PaginaFine, nomeProtocollo, periodo } from "../components/FineProtocollo.jsx";
@@ -175,6 +176,7 @@ function InCorso({ vai }) {
   const dal = st.inizio || st.startDate || "";
   const av = progressoProtocollo(sessions, { appartiene: (s, k) => s?.protocolloId === st.protocolloId && k >= dal, startDate: st.startDate, tot: settimane });
   const finito = protocolloFinito(sessions, st, oggiChiave());
+  const prima = st.carichi && inAttesa(sessions, st) ? Object.keys(sessions).filter(k => k >= dal && sessions[k]?.protocolloId === st.protocolloId).sort()[0] : null;
   const stato = finito ? { id: "completo", label: "Finito", colore: ui.green } : statoProtocollo({ sospeso: st.sospeso, ultima: av.ultima, pct: av.pct });
   return (
     <div style={card}>
@@ -188,6 +190,7 @@ function InCorso({ vai }) {
         <div style={{ flex: 1, height: 6, background: ui.inset, borderRadius: 3, overflow: "hidden" }}><div style={{ width: `${av.pct}%`, height: "100%", background: stato.colore }} /></div>
         <span style={{ fontSize: 13, fontWeight: 700, color: ui.t1, ...tabularNums }}>{av.pct}%</span>
       </div>
+      {prima > oggiChiave() && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginTop: 6 }}>Comincia {dataIt(prima)}. Se intanto i massimali salgono, i kg si alzano da soli.</div>}
       {av.fonte === "sedute" && <div style={{ fontSize: 13, color: ui.t2 }}>{av.fatte} {av.fatte === 1 ? "seduta" : "sedute"} su {av.pianificate}{av.ultima ? ` · ultima ${quandoUltima(av.ultima)}` : ""}</div>}
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
         {finito ? <button onClick={() => vai({ id: "fine" })} style={{ ...secondario, flex: 1, color: ui.accent }}>Com'è andato</button> : st.sospeso
@@ -205,7 +208,9 @@ function InCorso({ vai }) {
 function Modifica({ p, vai, indietro, apriLibreria }) {
   const { salvaProtocollo, eliminaProtocollo, protocolState } = useAppContext();
   const [nuova, setNuova] = useState(null); // la seduta appena duplicata: ci si va sopra
+  const [tolte, setTolte] = useState(0); // nella chiave: tolta una seduta, le altre non ne ereditano le caselle aperte
   const set = patch => salvaProtocollo({ ...p, ...patch });
+  const libera = [..."ABCDEFG"].filter(l => !p.sedute.some(s => s.nome === `Seduta ${l}`)), lettera = libera.includes("ABCDEFG"[p.sedute.length]) ? "ABCDEFG"[p.sedute.length] : libera[0];
   const setSeduta = (i, patch) => set({ sedute: p.sedute.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const pronto = p.sedute.some(s => s.esercizi.length);
   const attivo = protocolState?.protocolloId === p.id;
@@ -216,7 +221,6 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
   const ordine = attivo && p.calendario?.giorni?.length !== giorni.length ? protocolState.ordine || null : ordineScelto(p, giorni.length);
   // La copia va in fondo: le lettere A, B, C seguono il posto
   const duplica = s => {
-    const lettera = "ABCDEFG"[p.sedute.length];
     set({ sedute: [...p.sedute, { ...JSON.parse(JSON.stringify(s)), nome: /^Seduta [A-G]$/.test(s.nome) ? `Seduta ${lettera}` : nomeCopia(s.nome, p.sedute.map(x => x.nome), 30) }] });
     setNuova(p.sedute.length);
   };
@@ -234,12 +238,12 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
       </div>
 
       {p.sedute.map((s, i) => (
-        <Seduta key={i} s={s} appenaFatta={nuova === i} settimane={p.settimane} onCambia={patch => setSeduta(i, patch)} apriLibreria={apriLibreria} onDuplica={p.sedute.length < 7 && s.esercizi.length ? () => duplica(s) : null}
+        <Seduta key={`${tolte}-${i}`} s={s} appenaFatta={nuova === i} settimane={p.settimane} onCambia={patch => setSeduta(i, patch)} apriLibreria={apriLibreria} onDuplica={p.sedute.length < 7 && s.esercizi.length ? () => duplica(s) : null}
           vediMetodo={m => vai({ id: "metodo", metodo: m, da: { id: "modifica", pid: p.id } })}
-          onTogli={p.sedute.length > 1 ? () => set({ sedute: p.sedute.filter((_, k) => k !== i) }) : null} />
+          onTogli={p.sedute.length > 1 ? () => { setTolte(tolte + 1); setNuova(null); set({ sedute: p.sedute.filter((_, k) => k !== i) }); } : null} />
       ))}
       {p.sedute.length < 7 && (
-        <button onClick={() => set({ sedute: [...p.sedute, { nome: `Seduta ${"ABCDEFG"[p.sedute.length]}`, esercizi: [] }] })} style={{ ...secondario, width: "100%", marginBottom: 10 }}>+ Aggiungi seduta</button>
+        <button onClick={() => set({ sedute: [...p.sedute, { nome: `Seduta ${lettera}`, esercizi: [] }] })} style={{ ...secondario, width: "100%", marginBottom: 10 }}>+ Aggiungi seduta</button>
       )}
       {pronto && <>
         <div style={{ ...sectionLabel, marginTop: 16 }}>{attivo ? "Ordine delle sedute" : "In che giorni ti alleni"}</div>
@@ -457,7 +461,7 @@ function Avvio({ p, vai, indietro }) {
       {calendario && <CalendarioScelta dkey={dal} oggiKey={oggi} registrati={{}} onChiudi={() => setCalendario(false)} onScegli={k => { setDal(k < oggi ? oggi : k); setCalendario(false); }} />}
 
       {giorni.length > 0 && <StimaProtocollo p={p} giorni={giorni} ordine={ordine} nota="con questi giorni" />}
-      <Massimali alzate={alzate} />
+      <Massimali alzate={alzate} dopo={dal > oggi} />
       <GiorniOccupati occupati={occupati.length} sostituibili={sostituibili.length} sostituisci={sostituisci} onCambia={setSostituisci} />
       {altro && !protocolState.sospeso && <div style={{ fontSize: 13, color: ui.orange, lineHeight: 1.5, marginBottom: 10 }}>«{altro.nome}» è in corso: avviando questo si chiude, e le sue sedute future escono dal calendario.</div>}
 

@@ -173,6 +173,17 @@ describe('Nell\'app', () => {
     tocca('Settimana 3'); tocca('Rimetti'); tocca('Settimana 4'); tocca('Rimetti');
     expect(es().perSett).toBeUndefined();
   });
+  it('tolta una seduta, l\'altra mostra i suoi numeri e i nomi non si ripetono', () => {
+    const E = (nome, serie, reps) => ({ nome, metodo: 'libero', serie, reps, pct: 70, passo: 0 });
+    localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 4, sedute: [{ nome: 'Seduta A', esercizi: [E('Squat', 7, '3')] }, { nome: 'Seduta B', esercizi: [E('Panca Piana', 4, '12')] }] }]));
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Protocolli'); tocca('Modifica'); fireEvent.click(document.querySelector('button[aria-expanded]'));
+    fireEvent.click(document.querySelector('[aria-label="Togli Seduta A"]').closest('button')); tocca('Tolgo?');
+    fireEvent.click(document.querySelector('button[aria-expanded]'));
+    expect(['Serie', 'Ripetizioni'].map(n => document.querySelector(`input[aria-label="${n}"]`).value)).toEqual(['4', '12']);
+    tocca('+ Aggiungi seduta');
+    expect(JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].sedute.map(s => s.nome)).toEqual(['Seduta B', 'Seduta A']);
+  });
   it('cambiare le serie non ferma la percentuale, e quelle già ferme si rimettono in riga', () => {
     const metti = perSett => localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 3, sedute: [{ nome: 'A', esercizi: [{ nome: 'Squat', metodo: 'pct', serie: 3, reps: '8', pct: 60, passo: 0, perSett }] }] }]));
     const es = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].sedute[0].esercizi[0];

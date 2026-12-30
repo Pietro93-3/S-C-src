@@ -438,7 +438,7 @@ export function AvvioSettimane({ p, daCapo, indietro }) {
           </div>}
         </div>
       </>}
-      <Massimali alzate={alzate} />
+      <Massimali alzate={alzate} dopo={slot[0]?.date > oggi} />
       <GiorniOccupati occupati={occupati.length} sostituibili={sostituibili.length} sostituisci={sostituisci} onCambia={setSostituisci} />
       {altro && !protocolState.sospeso && <div style={{ fontSize: 13, color: ui.orange, lineHeight: 1.5, marginBottom: 10 }}>«{altro.nome}» è in corso: avviando questo si chiude, e le sue sedute future escono dal calendario.</div>}
       <button disabled={nuove < 1} onClick={avvia} style={{ ...btnPrimary, ...(nuove < 1 ? spento : {}) }}>{nuove < 1 ? "Nessun giorno libero" : `Avvia: ${quante(nuove, "allenamento", "allenamenti")}`}</button>
