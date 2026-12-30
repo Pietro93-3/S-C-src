@@ -124,7 +124,7 @@ describe('Nell\'app', () => {
     expect(s[lun]).toEqual(diario[g(0)]);
     // Tolgo il giovedì dalla prima settimana e aggiorno
     vaiA(container, 'Protocolli'); tocca('Modifica');
-    fireEvent.click([...document.querySelectorAll('button[aria-expanded]')].at(-1)); tocca('Togli');
+    fireEvent.click([...document.querySelectorAll('button[aria-expanded]')].at(-2)); tocca('Togli');
     tocca('Aggiorna il calendario');
     s = legge('pb_sessions');
     expect(s[giorniPrima(pros, -3)]).toBeUndefined();

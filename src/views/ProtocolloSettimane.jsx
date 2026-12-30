@@ -12,7 +12,7 @@ import { CampoNumero } from "../components/CampoNumero.jsx";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 import { CondSwapModal } from "../components/CondSwapModal.jsx";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
-import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
+import { AzioniProtocollo } from "../components/AzioniProtocollo.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
 import { GIORNI, LIFT_NOME, it, uid, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
@@ -189,7 +189,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
           {pronto ? "Metti in calendario" : "Aggiungi almeno una cosa"}
         </button>
       )}
-      {pronto && <CondividiProtocollo p={p} />}
+      {pronto && <AzioniProtocollo p={p} vai={vai} />}
       <Conferma conferma={attivo ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ width: "100%", marginTop: 12, background: "transparent" }}
         onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina protocollo</Conferma>
 

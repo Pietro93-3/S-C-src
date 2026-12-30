@@ -6,25 +6,25 @@
 //   modifica → sedute ed esercizi (si salva da solo a ogni tocco)
 //   avvio   → giorni, data, massimali
 //   metodo  → la tabella delle percentuali
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { ui, radiusUi, tabularNums, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
-import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, valoriSettimana, settimaneCambiate, testoSerie, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "../lib/metodi.js";
+import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, valoriSettimana, settimaneCambiate, testoSerie, nomeCopia, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "../lib/metodi.js";
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito, ordineScelto } from "../lib/schedule.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
 import { protocolloFinito, protocolliFatti } from "../lib/fineProtocollo.js";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { PaginaFine, nomeProtocollo, periodo } from "../components/FineProtocollo.jsx";
-import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
+import { AzioniProtocollo } from "../components/AzioniProtocollo.jsx";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { CreaSettimane, ModificaSettimane, AvvioSettimane, LibreriaEsercizi, ScegliCardio, DettagliCardio, DettagliCircuito, voceCircuito } from "./ProtocolloSettimane.jsx";
 import { CondSwapModal } from "../components/CondSwapModal.jsx";
 import { aSettimane, contaAllenamenti, eVoce, nomeVoce, riassuntoVoce } from "../lib/settimane.js";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
-import { IconTrash } from "../components/icons.jsx";
+import { IconTrash, IconCopy } from "../components/icons.jsx";
 import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
@@ -64,10 +64,8 @@ export function ProtocolliView({ backHandlerRef }) {
       {pagina.id === "elenco" && <Elenco crea={crea} vai={setPagina} />}
       {pagina.id === "settimane" && <CreaSettimane vai={setPagina} indietro={indietro} />}
       {pagina.id === "modifica" && p && (aSettimane(p)
-        ? <ModificaSettimane p={p} dove={pagina.dove} vai={setPagina} indietro={indietro} apriLibreria={setLibreria} />
-        : <Modifica p={p} vai={setPagina} indietro={indietro} apriLibreria={i => setLibreria({
-          onConferma: nomi => salvaProtocollo({ ...p, sedute: p.sedute.map((s, k) => (k !== i ? s : { ...s, esercizi: [...s.esercizi, ...nomi.map(nome => ({ nome, ...ESERCIZIO_VUOTO }))] })) }),
-        })} />)}
+        ? <ModificaSettimane key={p.id} p={p} dove={pagina.dove} vai={setPagina} indietro={indietro} apriLibreria={setLibreria} />
+        : <Modifica key={p.id} p={p} vai={setPagina} indietro={indietro} apriLibreria={setLibreria} />)}
       {pagina.id === "avvio" && p && (aSettimane(p) ? <AvvioSettimane p={p} daCapo={pagina.daCapo} indietro={indietro} /> : <Avvio p={p} vai={setPagina} indietro={indietro} />)}
       {pagina.id === "fine" && (pagina.run || protocolState) && <PaginaFine run={pagina.run} indietro={indietro}
         rifai={!pagina.run && mieiProtocolli.some(x => x.id === protocolState.protocolloId) ? () => setPagina({ id: "avvio", pid: protocolState.protocolloId, daCapo: protocolState.pesi || {}, da: { id: "fine" } }) : null} />}
@@ -206,6 +204,7 @@ function InCorso({ vai }) {
 
 function Modifica({ p, vai, indietro, apriLibreria }) {
   const { salvaProtocollo, eliminaProtocollo, protocolState } = useAppContext();
+  const [nuova, setNuova] = useState(null); // la seduta appena duplicata: ci si va sopra
   const set = patch => salvaProtocollo({ ...p, ...patch });
   const setSeduta = (i, patch) => set({ sedute: p.sedute.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const pronto = p.sedute.some(s => s.esercizi.length);
@@ -215,6 +214,12 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
   const piene = p.sedute.filter(s => s.esercizi.length);
   const giorni = (attivo && protocolState.giorni) || p.calendario?.giorni || GIORNI_PROPOSTI[piene.length] || LUN;
   const ordine = attivo && p.calendario?.giorni?.length !== giorni.length ? protocolState.ordine || null : ordineScelto(p, giorni.length);
+  // La copia va in fondo: le lettere A, B, C seguono il posto
+  const duplica = s => {
+    const lettera = "ABCDEFG"[p.sedute.length];
+    set({ sedute: [...p.sedute, { ...JSON.parse(JSON.stringify(s)), nome: /^Seduta [A-G]$/.test(s.nome) ? `Seduta ${lettera}` : nomeCopia(s.nome, p.sedute.map(x => x.nome), 30) }] });
+    setNuova(p.sedute.length);
+  };
   const setCalendario = (g, o) => set({ calendario: { giorni: g, ordine: o, n: piene.length } });
 
   return (
@@ -229,7 +234,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
       </div>
 
       {p.sedute.map((s, i) => (
-        <Seduta key={i} s={s} settimane={p.settimane} onCambia={patch => setSeduta(i, patch)} onAggiungi={() => apriLibreria(i)}
+        <Seduta key={i} s={s} appenaFatta={nuova === i} settimane={p.settimane} onCambia={patch => setSeduta(i, patch)} apriLibreria={apriLibreria} onDuplica={p.sedute.length < 7 && s.esercizi.length ? () => duplica(s) : null}
           vediMetodo={m => vai({ id: "metodo", metodo: m, da: { id: "modifica", pid: p.id } })}
           onTogli={p.sedute.length > 1 ? () => set({ sedute: p.sedute.filter((_, k) => k !== i) }) : null} />
       ))}
@@ -247,15 +252,20 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
           {pronto ? "Metti in calendario" : "Aggiungi almeno una cosa"}
         </button>
       )}
-      {pronto && <CondividiProtocollo p={p} />}
+      {pronto && <AzioniProtocollo p={p} vai={vai} />}
       <Conferma conferma={attivo ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ width: "100%", marginTop: 12, background: "transparent" }}
         onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina protocollo</Conferma>
     </>
   );
 }
 
-function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
+function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vediMetodo, appenaFatta }) {
   const { sessions } = useAppContext();
+  const qui = useRef(null);
+  useEffect(() => { if (appenaFatta) qui.current?.scrollIntoView?.({ behavior: "smooth", block: "center" }); }, [appenaFatta]);
+  const onAggiungi = () => apriLibreria({ onConferma: nomi => onCambia({ esercizi: [...s.esercizi, ...nomi.map(nome => ({ nome, ...ESERCIZIO_VUOTO }))] }) });
+  // Restano serie, ripetizioni, percentuali e settimane; il metodo solo se vale anche per quello nuovo
+  const sostituisci = i => apriLibreria({ sostituisci: true, onConferma: ([nome]) => nome && setEs(i, { nome, ...(metodiPer(nome).some(m => m.id === s.esercizi[i].metodo) ? {} : { metodo: "libero" }) }) });
   const [aperto, setAperto] = useState(null);
   const [scegli, setScegli] = useState(null); // "cardio", "circuito", o il posto del circuito da cambiare
   const metti = v => { onCambia({ esercizi: [...s.esercizi, v] }); setAperto(s.esercizi.length); setScegli(null); };
@@ -266,10 +276,11 @@ function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
     onCambia({ esercizi: l }); setAperto(i + d);
   };
   return (
-    <div style={{ ...card, padding: "10px 18px 16px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+    <div ref={qui} style={{ ...card, padding: "10px 18px 16px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
         <input value={s.nome} maxLength={30} onChange={e => onCambia({ nome: e.target.value })} aria-label="Nome della seduta"
           style={{ ...inputStyle, flex: 1, minWidth: 0, background: "transparent", padding: "10px 0", fontSize: 17, fontWeight: 650 }} />
+        {onDuplica && <button aria-label={`Duplica ${s.nome}`} onClick={onDuplica} style={{ ...icona, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><IconCopy size={17} color={ui.t2} /></button>}
         {onTogli && <Conferma conferma="Tolgo?" onConferma={onTogli} stile={{ background: "transparent", padding: 0, minWidth: TAP_MIN }}><span aria-label={`Togli ${s.nome}`}><IconTrash size={17} color={ui.t2} /></span></Conferma>}
       </div>
       {s.esercizi.map((e, i) => {
@@ -281,7 +292,7 @@ function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
               style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 56, padding: "6px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{voce ? testoEn(nomeVoce(e)) : nomeEn(e.nome)}</span>
-                <span style={{ display: "block", fontSize: 13, color: voce || e.metodo === "libero" ? ui.t2 : ui.accent, marginTop: 1 }}>{voce ? `${riassuntoVoce(e)}${e.piuMin ? ` · +${e.piuMin} min a settimana` : ""}` : riassuntoEsercizio(e)}</span>
+                <span style={{ display: "block", fontSize: 13, color: voce || e.metodo === "libero" ? ui.t2 : ui.accent, marginTop: 1 }}>{voce ? `${riassuntoVoce(e)}${e.piuMin ? ` · +${e.piuMin} min a settimana` : ""}` : riassuntoEsercizio(e)}{e.ss && i < s.esercizi.length - 1 ? " · superset col prossimo" : ""}</span>
               </span>
               <span style={{ color: ui.t2, fontSize: 17, transform: on ? "rotate(90deg)" : "none" }}>›</span>
             </button>
@@ -296,7 +307,12 @@ function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
                       style={{ minHeight: 40, padding: "0 13px", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.accent : ui.card2, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m.nome}</button>;
                   })}
                 </div>
-                <Parametri e={e} settimane={settimane} set={patch => setEs(i, patch)} vediMetodo={vediMetodo} /></>}
+                <Parametri e={e} settimane={settimane} set={patch => setEs(i, patch)} vediMetodo={vediMetodo} />
+                <button onClick={() => sostituisci(i)} style={{ ...btnGhost, display: "block", color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Cambia esercizio</button></>}
+                {i < s.esercizi.length - 1 && (
+                  <label style={{ display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2, cursor: "pointer" }}><span style={{ flex: 1 }}>In superset col prossimo</span>
+                    <input type="checkbox" checked={!!e.ss} onChange={x => setEs(i, { ss: x.target.checked || undefined })} style={{ width: 22, height: 22, margin: 0, accentColor: ui.accent }} /></label>
+                )}
                 <div style={{ display: "flex", alignItems: "center", marginTop: 8 }}>
                   <button aria-label="Sposta su" disabled={i === 0} onClick={() => sposta(i, -1)} style={{ ...icona, opacity: i ? 1 : 0.3 }}>↑</button>
                   <button aria-label="Sposta giù" disabled={i === s.esercizi.length - 1} onClick={() => sposta(i, 1)} style={{ ...icona, opacity: i < s.esercizi.length - 1 ? 1 : 0.3 }}>↓</button>

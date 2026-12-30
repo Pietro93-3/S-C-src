@@ -463,7 +463,11 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
   }
 
   // ── Espande tutti gli esercizi del giorno (gestendo superset → N esercizi) ─
-  const sessione = giorno.esercizi.flatMap(ex => buildEsercizi(ex));
+  // `ss`: in superset con quello dopo, come nei protocolli a settimane
+  const sessione = giorno.esercizi.flatMap((ex, i) => {
+    const l = buildEsercizi(ex);
+    return ex.ss && l.length && i < giorno.esercizi.length - 1 ? [...l.slice(0, -1), { ...l.at(-1), superset: true }] : l;
+  });
 
   return {
     sessione,

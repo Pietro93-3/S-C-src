@@ -89,10 +89,13 @@ describe('Nell\'app', () => {
     localStorage.setItem('pb_miei_protocolli', JSON.stringify([p([[es('Panca Piana', { metodo: 'pct', serie: 5 })]])]));
     const { container } = render(<PowerbuildingAppRoot />);
     const tocca = t => fireEvent.click([...document.querySelectorAll('button')].find(b => b.textContent.trim() === t));
+    const apri = () => fireEvent.click([...document.querySelectorAll('button[aria-expanded]')].find(b => b.textContent.includes('70%Poche')));
     vaiA(container, 'Protocolli'); tocca('Modifica');
+    expect(document.body.textContent).toContain('Massa · 70%Poche serie per');
+    apri();
     expect(document.querySelector('[aria-label="Petto: 5 serie a settimana"]')).toBeTruthy();
     expect(document.body.textContent).toContain('Intensità media70%');
-    tocca('Metti in calendario'); tocca('Gio');
+    tocca('Metti in calendario'); apri(); tocca('Gio');
     expect(document.querySelector('[aria-label="Petto: 10 serie a settimana"]')).toBeTruthy();
   });
 });

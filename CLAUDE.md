@@ -105,6 +105,7 @@ src/
 - **Settimana per settimana** nei protocolli a sedute: `e.perSett[w]` = i numeri di quella settimana, tutti insieme. Leggerli sempre con `valoriSettimana(e, w)`.
 - **Stima di un protocollo** (`lib/stimaProtocollo.js`): costruisce le sedute vere e le conta con `serieSettimanaliPerGruppo`, la funzione di Progressi. Non rifare il conto a parte.
   Forza, massa e resistenza: le fasce di Progressi (1-5, 6-12, 13+) corrette dalla percentuale. Il cardio passa da `riepilogoCardio`; un circuito senza durata resta fuori dai minuti e si dice.
+- **Superset**: `ss: true` = in superset con la voce dopo, uguale nei due tipi di protocollo; in diario diventa `superset`. Sull'ultima voce non vale.
 - **ABA / BAB**: con meno sedute che giorni le sedute girano da sole (`ordineSolito`); `ordine` in `p.calendario` c'è solo se l'utente l'ha cambiato: leggerlo con `ordineScelto`.
   Giorni e ordine si scelgono già modificando il protocollo, perché le serie a settimana dipendono da quelli.
 - **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"

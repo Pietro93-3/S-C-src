@@ -157,7 +157,7 @@ export function compilaProtocollo(p) {
   const settimane = intero(p.settimane, 1, SETTIMANE_MAX, 6);
   return {
     id: p.id, nome: p.nome?.trim() || "Protocollo", settimane, mio: true,
-    giorni: (p.sedute || []).filter(s => s.esercizi?.length).map(s => ({ nome: s.nome, esercizi: s.esercizi.map(e => compilaEsercizio(e, settimane)) })),
+    giorni: (p.sedute || []).filter(s => s.esercizi?.length).map(s => ({ nome: s.nome, esercizi: s.esercizi.map(e => ({ ...compilaEsercizio(e, settimane), ...(e.ss ? { ss: true } : {}) })) })),
   };
 }
 
@@ -170,4 +170,13 @@ export function riassuntoEsercizio(e) {
   if (m.id === "libero") return `${testoSerie(e)}×${e.reps}${rec}`;
   if (m.id === "pct") return `${testoSerie(e)}×${e.reps} @${String(e.pct).replace(".", ",")}%${Number(e.passo) ? ` · +${String(e.passo).replace(".", ",")} a settimana` : ""}${rec}`;
   return m.nome;
+}
+
+// "Grey man" → "Grey man 2" → "Grey man 3", saltando i nomi già presi
+export function nomeCopia(nome, presi = [], max = 40) {
+  const [, base, n] = (nome || "Protocollo").trim().match(/^(.*?)(?:\s+(\d+))?$/);
+  for (let i = (Number(n) || 1) + 1; ; i++) {
+    const x = `${(base || "Protocollo").slice(0, max - String(i).length - 1).trim()} ${i}`;
+    if (!presi.includes(x)) return x;
+  }
 }

@@ -1,6 +1,6 @@
 // Cosa allena il protocollo che si sta componendo (lib/stimaProtocollo.js). Se non c'è
 // niente da contare non compare; senza percentuali o massimali manca solo l'intensità.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { stimaProtocollo } from "../lib/stimaProtocollo.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
@@ -65,13 +65,25 @@ export function StimaProtocollo({ p, giorni, ordine, nota }) {
   const { sessions, profile, bwLog } = useAppContext();
   const rif = useMemo(() => riferimentiTutti(sessions, profile, { bwLog }), [sessions, profile, bwLog]);
   const s = useMemo(() => stimaProtocollo(p, { giorni, ordine, rif, bw: latestBodyweight(bwLog, profile) }), [p, giorni, ordine, rif, bwLog, profile]);
+  const [aperta, setAperta] = useState(false);
   if (!s) return null;
   const righe = Object.entries(s.gruppi).filter(([, g]) => g.a > 0).sort((x, y) => y[1].a - x[1].a);
   const fuori = Object.entries(s.gruppi).filter(([, g]) => !g.a).map(([id]) => GRUPPI_LABEL[id]);
   const varia = s.pct && new Set(s.pct.settimane).size > 1;
   const riga = { borderTop: `1px solid ${ui.hairline}`, marginTop: 14, paddingTop: 14 };
+  const poche = Object.entries(s.gruppi).filter(([, g]) => g.a < minimo).map(([id]) => GRUPPI_LABEL[id].toLowerCase());
+  const inBreve = [s.fini && (s.fini.verso.length > 1 ? "Misto" : NOMI[s.fini.verso[0]].replace(/^./, c => c.toUpperCase())), s.pct && `${s.pct.media}%`, s.cardio && (s.cardio.minuti ? `${s.cardio.minuti} min di cardio` : "condizionamento")].filter(Boolean).join(" · ");
+  const seguito = !righe.length ? "" : poche.length === 6 ? "Poche serie per tutti i muscoli" : poche.length ? `Poche serie per ${poche.join(", ")}` : "Serie giuste per tutti i muscoli";
   return (
-    <div style={{ ...card, padding: "16px 18px" }}>
+    <div style={{ ...card, padding: "4px 18px" }}>
+      <button onClick={() => setAperta(!aperta)} aria-expanded={aperta} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 60, padding: "8px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", ...titolo }}>{inBreve || "Serie a settimana"}</span>
+          <span style={{ display: "block", ...testo, marginTop: 1 }}>{seguito || "Vedi i dettagli"}</span>
+        </span>
+        <span style={{ color: ui.t2, fontSize: 17, transform: aperta ? "rotate(90deg)" : "none" }}>›</span>
+      </button>
+      {aperta && <div style={{ borderTop: `1px solid ${ui.hairline}`, padding: "14px 0 12px" }}>
       {s.fini && <Fini f={s.fini} cardio={s.cardio} />}
       {righe.length > 0 && <div style={s.fini ? riga : null}>
         <div style={titolo}>Serie a settimana</div>
@@ -103,6 +115,7 @@ export function StimaProtocollo({ p, giorni, ordine, nota }) {
         </div>
       )}
       {s.cardio && <div style={righe.length || s.pct || s.fini ? riga : null}><Cardio c={s.cardio} /></div>}
+      </div>}
     </div>
   );
 }

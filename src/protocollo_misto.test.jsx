@@ -3,7 +3,7 @@ import { render, cleanup, fireEvent } from '@testing-library/react';
 import PowerbuildingAppRoot from './App.jsx';
 import { vaiA } from './testUtils/naviga.js';
 import { intervalloRecupero, scriviRecupero, durataRecupero } from './lib/recupero.js';
-import { compilaProtocollo } from './lib/metodi.js';
+import { compilaProtocollo, nomeCopia } from './lib/metodi.js';
 import { buildSessioneProtocollo, generaSlotCalendario, ordineSolito, ordineScelto } from './lib/schedule.js';
 import { sedutaToccata, sedutaFatta } from './lib/progressoProtocollo.js';
 import { creaLink, leggiLink, pacchettoProtocollo } from './lib/condividi.js';
@@ -74,6 +74,19 @@ describe('Settimana per settimana', () => {
   });
   it('si manda uguale', async () => {
     expect((await leggiLink(await creaLink(pacchettoProtocollo(q).dati, 'https://x/'))).protocollo.sedute).toEqual(q.sedute);
+  });
+});
+
+describe('Superset e copie', () => {
+  const e = (nome, x) => ({ nome, metodo: 'libero', serie: 3, reps: '8', pct: 70, passo: 0, ...x });
+  const q = { id: 'q', nome: 'Q', settimane: 2, sedute: [{ nome: 'A', esercizi: [e('Panca Piana', { ss: true }), e('Rematore bilanciere'), { t: 'circ', id: 'cai-40', v: 'classica', ss: true }, e('Plank', { ss: true })] }] };
+  it('il superset arriva in diario, tranne sull\'ultimo, e si manda', async () => {
+    expect(buildSessioneProtocollo(compilaProtocollo(q), 0, 0, {}).sessione.map(x => !!x.superset)).toEqual([true, false, true, false]);
+    expect((await leggiLink(await creaLink(pacchettoProtocollo(q).dati, 'https://x/'))).protocollo.sedute).toEqual(q.sedute);
+  });
+  it('i nomi delle copie', () => {
+    expect([nomeCopia('Grey man'), nomeCopia('Grey man 2'), nomeCopia('Grey man', ['Grey man 2']), nomeCopia('')]).toEqual(['Grey man 2', 'Grey man 3', 'Grey man 3', 'Protocollo 2']);
+    expect(nomeCopia('x'.repeat(40)).length).toBeLessThanOrEqual(40);
   });
 });
 
@@ -166,6 +179,7 @@ describe('Nell\'app', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Protocolli'); tocca('Modifica');
     const petto = () => document.querySelector('[aria-label^="Petto:"]').getAttribute('aria-label');
+    fireEvent.click([...document.querySelectorAll('button[aria-expanded]')].at(-1));
     expect(petto()).toBe('Petto: 4 serie a settimana');
     tocca('Sab'); expect(petto()).toBe('Petto: 6 serie a settimana');
     tocca('Settimana 2, Lun'); expect(petto()).toBe('Petto: 8 serie a settimana');
@@ -177,5 +191,22 @@ describe('Nell\'app', () => {
     // in corso: si cambia l'ordine e si aggiorna
     vaiA(container, 'Protocolli'); tocca('Modifica'); tocca('Settimana 1'); tocca('Aggiorna il calendario');
     expect(lettere()).toBe('BBAAABBBAAAB');
+  });
+  it('copia una seduta e tutto il protocollo, cambia un esercizio tenendo i numeri', () => {
+    localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Grey man', settimane: 4, sedute: [{ nome: 'Seduta A', esercizi: [{ nome: 'Panca Piana', metodo: '531', serie: 4, reps: '6-8', pct: 75, passo: 2.5, rec: "3'" }] }] }]));
+    const { container } = render(<PowerbuildingAppRoot />);
+    const tutti = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'));
+    vaiA(container, 'Protocolli'); tocca('Modifica');
+    tocca('Duplica Seduta A');
+    expect(tutti()[0].sedute.map(s => [s.nome, s.esercizi[0].nome])).toEqual([['Seduta A', 'Panca Piana'], ['Seduta B', 'Panca Piana']]);
+    fireEvent.click(document.querySelectorAll('button[aria-expanded]')[1]); tocca('Cambia esercizio');
+    fireEvent.change(document.querySelector('input[placeholder*="erca"]'), { target: { value: 'hammer' } });
+    fireEvent.click([...document.querySelectorAll('button, [role=button]')].find(b => /hammer|martello/i.test(b.textContent) && b.textContent.length < 60));
+    expect(tutti()[0].sedute[1].esercizi[0]).toMatchObject({ metodo: 'libero', serie: 4, reps: '6-8', rec: "3'" });
+    expect(tutti()[0].sedute[1].esercizi[0].nome).not.toBe('Panca Piana');
+    tocca('Fanne una copia');
+    expect(tutti().map(x => x.nome)).toEqual(['Grey man', 'Grey man 2']);
+    expect(document.querySelector('input[aria-label="Nome del protocollo"]').value).toBe('Grey man 2');
+    expect(tutti()[1].id).not.toBe('q');
   });
 });
