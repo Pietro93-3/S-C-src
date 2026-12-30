@@ -21,16 +21,13 @@ import { giorniPrima, giorniTra, lunediDi, oggiChiave } from "./dateKeys.js";
 import { newSerieId } from "./storage.js";
 import { eAfterburner, minuti } from "./afterburner.js";
 import { tipoCardio } from "./cardioCircuito.js";
-import { circuitoInDiario } from "./circuitoInDiario.js";
+import { eVoce, voceInDiario, workoutDi, etichettaCardio } from "./voceInDiario.js";
 import { versioni } from "./versioni.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
-import { CARDIO_TYPES } from "../data/cardio.js";
 
-export { SETTIMANE_MAX };
+export { SETTIMANE_MAX, eVoce, workoutDi, etichettaCardio };
 export const aSettimane = p => Array.isArray(p?.piano);
 export const settimanaVuota = () => Array.from({ length: 7 }, () => []);
-export const workoutDi = v => v.mio || COND_WORKOUTS.find(w => w.id === v.id) || null;
-export const etichettaCardio = tipo => CARDIO_TYPES.find(t => t.id === tipo)?.label || "Cardio";
 
 const copia = x => JSON.parse(JSON.stringify(x));
 const numero = v => Number(String(v ?? "").replace(",", ".")) || 0;
@@ -217,15 +214,7 @@ export function kgPrevisti(v, r, { scarti = {}, piu = 0, perGiro = 0 } = {}, gir
 function inDiario(v, { settimana, giro, rms, bw, pesi }) {
   const segni = { fromProtocol: true, settimana };
   const lega = l => (v.ss && l.length ? [...l.slice(0, -1), { ...l.at(-1), superset: true }] : l);
-  if (v.t === "cardio") {
-    const { t, ss, ...previsto } = v; // eslint-disable-line no-unused-vars
-    return lega([{ nome: etichettaCardio(v.tipo), lift: null, rec: "", rir: "", serie: [], previsto, ...segni }]);
-  }
-  if (v.t === "circ") {
-    const w = workoutDi(v);
-    if (!w) return [];
-    return lega([{ ...circuitoInDiario(w, v.mio ? { id: "classica", label: null, testo: null } : versioni(w).find(x => x.id === v.v) || versioni(w)[0]), ...(v.giri ? { giriCircuito: v.giri } : {}), ...(v.aft ? { aft: copia(v.aft) } : {}), ...segni }]);
-  }
+  if (eVoce(v)) return lega(voceInDiario(v, settimana));
   if (v.t === "altro") return lega([{ lift: null, rec: "", rir: "", serie: [], ...copia(v.ex), ...segni }]);
   if (v.metodo === "kg") {
     return lega([{ nome: v.nome, lift: null, rec: v.rec || "", rir: "", ...segni,

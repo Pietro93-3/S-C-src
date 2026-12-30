@@ -98,6 +98,8 @@ src/
 - **Protocolli a settimane** (`lib/settimane.js`, `views/ProtocolloSettimane.jsx`): hanno `piano` al posto di `sedute`, copiato dal diario o fatto a mano;
   distinguerli con `aSettimane(p)`. In diario le sedute nascono senza `daFare` né risultati. `ex.settMetodo` = settimana del metodo di quell'esercizio e vince su
   quella del protocollo. `ex.previsto` = cardio programmato: fatto, scrive `runData` e conta come un'attività libera (luogo e dislivello compresi).
+- **Circuiti e cardio nei protocolli** (`lib/voceInDiario.js`): voci `{ t: "circ" }` e `{ t: "cardio" }`, uguali nei due tipi. Nei protocolli a sedute stanno in `esercizi`
+  accanto agli esercizi, che `t` non ce l'hanno: prima di leggere `e.nome` o `e.metodo` guardare `eVoce(e)`. `piuMin` = minuti in più a settimana.
 - **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"
   passa da `ricolloca`, che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
   contro l'ultima, che spesso è di scarico. `setPaginaProtocolli` apre Protocolli su una pagina precisa.

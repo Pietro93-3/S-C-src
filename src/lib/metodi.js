@@ -7,6 +7,7 @@
 // leggono. Un protocollo personale viene tradotto (compilaProtocollo) nel formato
 // che legge lib/schedule.js, così calendario, carichi e tabelle del diario lavorano con lo
 // stesso motore di prima.
+import { eVoce } from "./voceInDiario.js";
 import { APREE, RIRR } from "./metodiRipetizioni.js";
 import { SCHEMA_531 } from "./metodo531.js";
 import { PYR7_TABLE, WAVE6_TABLE, PYR7_RECUPERO, WAVE6_RECUPERO } from "./metodoPyrWave.js";
@@ -122,6 +123,8 @@ const intero = (v, min, max, def) => { const n = Math.round(Number(v)); return N
 export const pctSettimana = (e, w) => Math.min(100, Math.round(((Number(e.pct) || 0) + (Number(e.passo) || 0) * w) * 10) / 10);
 
 export function compilaEsercizio(e, settimane) {
+  // Circuiti e cardio non hanno un metodo: passano interi (lib/voceInDiario.js)
+  if (eVoce(e)) return { nome: "", lift: null, tipo: "standard", settimane: [], voce: e };
   const disponibili = metodiPer(e.nome).map(m => m.id);
   const m = metodoDi(disponibili.includes(e.metodo) ? e.metodo : "libero");
   const lift = liftDaNome(e.nome);

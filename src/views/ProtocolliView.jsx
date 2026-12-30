@@ -18,11 +18,12 @@ import { protocolloFinito } from "../lib/fineProtocollo.js";
 import { PaginaFine } from "../components/FineProtocollo.jsx";
 import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { oggiChiave } from "../lib/dateKeys.js";
-import { nomeEn } from "../lib/nomiEsercizi.js";
-import { CreaSettimane, ModificaSettimane, AvvioSettimane, LibreriaEsercizi } from "./ProtocolloSettimane.jsx";
-import { aSettimane, contaAllenamenti } from "../lib/settimane.js";
+import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
+import { CreaSettimane, ModificaSettimane, AvvioSettimane, LibreriaEsercizi, ScegliCardio, DettagliCardio, DettagliCircuito, voceCircuito } from "./ProtocolloSettimane.jsx";
+import { CondSwapModal } from "../components/CondSwapModal.jsx";
+import { aSettimane, contaAllenamenti, eVoce, nomeVoce, riassuntoVoce } from "../lib/settimane.js";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
-import { IconTrash, IconPlus } from "../components/icons.jsx";
+import { IconTrash } from "../components/icons.jsx";
 import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Conferma, Indietro, Passo, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
@@ -109,7 +110,7 @@ function Elenco({ crea, vai }) {
       })}
       {!mieiProtocolli.length && (
         <div style={{ ...card, fontSize: 15, color: ui.t2, lineHeight: 1.55 }}>
-          Componi il tuo: scegli le sedute e gli esercizi, e per ognuno il metodo. L'app calcola i carichi e mette tutto in calendario.
+          Componi il tuo: scegli le sedute, gli esercizi con il loro metodo, i circuiti e il cardio. L'app calcola i carichi e mette tutto in calendario.
         </div>
       )}
       <button onClick={crea} style={btnPrimary}>Crea protocollo</button>
@@ -206,7 +207,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
       {!attivo && (
         <button disabled={!pronto} onClick={() => vai({ id: "avvio", pid: p.id, da: { id: "modifica", pid: p.id } })}
           style={{ ...btnPrimary, ...(pronto ? {} : { background: ui.card2, color: ui.t2, cursor: "default" }) }}>
-          {pronto ? "Metti in calendario" : "Aggiungi almeno un esercizio"}
+          {pronto ? "Metti in calendario" : "Aggiungi almeno una cosa"}
         </button>
       )}
       {pronto && <CondividiProtocollo p={p} />}
@@ -217,7 +218,11 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
 }
 
 function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
+  const { sessions } = useAppContext();
   const [aperto, setAperto] = useState(null);
+  const [scegli, setScegli] = useState(null); // "cardio", "circuito", o il posto del circuito da cambiare
+  const metti = v => { onCambia({ esercizi: [...s.esercizi, v] }); setAperto(s.esercizi.length); setScegli(null); };
+  const setVoce = (i, v) => onCambia({ esercizi: s.esercizi.map((e, k) => (k === i ? v : e)) });
   const setEs = (i, patch) => onCambia({ esercizi: s.esercizi.map((e, k) => (k === i ? { ...e, ...patch } : e)) });
   const sposta = (i, d) => {
     const l = [...s.esercizi]; [l[i], l[i + d]] = [l[i + d], l[i]];
@@ -232,38 +237,50 @@ function Seduta({ s, settimane, onCambia, onAggiungi, onTogli, vediMetodo }) {
       </div>
       {s.esercizi.map((e, i) => {
         const on = aperto === i;
-        const metodi = metodiPer(e.nome);
+        const voce = eVoce(e), metodi = voce ? [] : metodiPer(e.nome);
         return (
           <div key={i} style={{ borderTop: `1px solid ${ui.hairline}` }}>
             <button onClick={() => setAperto(on ? null : i)} aria-expanded={on}
               style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 56, padding: "6px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{nomeEn(e.nome)}</span>
-                <span style={{ display: "block", fontSize: 13, color: e.metodo === "libero" ? ui.t2 : ui.accent, marginTop: 1 }}>{riassuntoEsercizio(e)}</span>
+                <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{voce ? testoEn(nomeVoce(e)) : nomeEn(e.nome)}</span>
+                <span style={{ display: "block", fontSize: 13, color: voce || e.metodo === "libero" ? ui.t2 : ui.accent, marginTop: 1 }}>{voce ? `${riassuntoVoce(e)}${e.piuMin ? ` · +${e.piuMin} min a settimana` : ""}` : riassuntoEsercizio(e)}</span>
               </span>
               <span style={{ color: ui.t2, fontSize: 17, transform: on ? "rotate(90deg)" : "none" }}>›</span>
             </button>
             {on && (
               <div style={{ paddingBottom: 14 }}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
+                {e.t === "cardio" && <DettagliCardio v={e} settimane={settimane} set={v => setVoce(i, v)} />}
+                {e.t === "circ" && <DettagliCircuito v={e} settimane={settimane} sessions={sessions} set={v => setVoce(i, v)} onCircuito={() => setScegli(i)} />}
+                {!voce && <><div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
                   {metodi.map(m => {
                     const sel = m.id === e.metodo;
                     return <button key={m.id} aria-pressed={sel} onClick={() => setEs(i, { metodo: m.id })}
                       style={{ minHeight: 40, padding: "0 13px", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.accent : ui.card2, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m.nome}</button>;
                   })}
                 </div>
-                <Parametri e={e} settimane={settimane} set={patch => setEs(i, patch)} vediMetodo={vediMetodo} />
+                <Parametri e={e} settimane={settimane} set={patch => setEs(i, patch)} vediMetodo={vediMetodo} /></>}
                 <div style={{ display: "flex", alignItems: "center", marginTop: 8 }}>
                   <button aria-label="Sposta su" disabled={i === 0} onClick={() => sposta(i, -1)} style={{ ...icona, opacity: i ? 1 : 0.3 }}>↑</button>
                   <button aria-label="Sposta giù" disabled={i === s.esercizi.length - 1} onClick={() => sposta(i, 1)} style={{ ...icona, opacity: i < s.esercizi.length - 1 ? 1 : 0.3 }}>↓</button>
-                  <button onClick={() => { setAperto(null); onCambia({ esercizi: s.esercizi.filter((_, k) => k !== i) }); }} style={{ ...secondario, marginLeft: "auto", background: "transparent", color: ui.red }}>Togli esercizio</button>
+                  <button onClick={() => { setAperto(null); onCambia({ esercizi: s.esercizi.filter((_, k) => k !== i) }); }} style={{ ...secondario, marginLeft: "auto", background: "transparent", color: ui.red }}>{voce ? "Togli" : "Togli esercizio"}</button>
                 </div>
               </div>
             )}
           </div>
         );
       })}
-      <button onClick={onAggiungi} style={{ ...secondario, width: "100%", marginTop: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><IconPlus size={16} /> Esercizi</button>
+      <div style={{ fontSize: 13, color: ui.t2, margin: "12px 0 6px" }}>Aggiungi</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
+        {[["Esercizi", onAggiungi], ["Circuito", () => setScegli("circuito")], ["Cardio", () => setScegli("cardio")]].map(([n, fai]) => (
+          <button key={n} aria-label={`${n}: aggiungi a ${s.nome}`} onClick={fai} style={{ ...secondario, padding: "0 4px", fontSize: 13 }}>{n}</button>
+        ))}
+      </div>
+      {scegli === "cardio" && <ScegliCardio onScelto={metti} onClose={() => setScegli(null)} />}
+      {scegli != null && scegli !== "cardio" && (
+        <CondSwapModal titolo="Scegli il circuito" currentId={s.esercizi[scegli]?.id || s.esercizi[scegli]?.mio?.id || null} onClose={() => setScegli(null)}
+          onPick={x => { if (scegli === "circuito") metti(voceCircuito(x)); else { setVoce(scegli, voceCircuito(x)); setScegli(null); } }} />
+      )}
     </div>
   );
 }

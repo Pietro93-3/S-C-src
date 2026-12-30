@@ -191,7 +191,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
 
       {!attivo && (
         <button disabled={!pronto} onClick={() => vai({ id: "avvio", pid: p.id, da: { id: "modifica", pid: p.id } })} style={{ ...btnPrimary, ...(pronto ? {} : spento) }}>
-          {pronto ? "Metti in calendario" : "Aggiungi almeno un esercizio"}
+          {pronto ? "Metti in calendario" : "Aggiungi almeno una cosa"}
         </button>
       )}
       {pronto && <CondividiProtocollo p={p} />}
@@ -212,24 +212,44 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
         </Foglio>
       )}
       {cardio != null && (
-        <Foglio titolo="Che cardio?" onClose={() => setCardio(null)}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 16 }}>
-            {CARDIO_TYPES.map(t => {
-              const Ic = cardioIconMap[t.icon];
-              return <button key={t.id} onClick={() => { metti(cardio, [{ t: "cardio", tipo: t.id, durataMin: t.montagna ? 120 : 30, intensita: bozzaDi(t.id).intensita }]); setCardio(null); }}
-                style={{ ...secondario, minHeight: 52, background: ui.inset, display: "flex", alignItems: "center", gap: 10 }}>{Ic && <Ic size={18} color={ui.t2} />}{t.label}</button>;
-            })}
-          </div>
-        </Foglio>
+        <ScegliCardio onScelto={v => { metti(cardio, [v]); setCardio(null); }} onClose={() => setCardio(null)} />
       )}
       {circuito && (
         <CondSwapModal titolo="Scegli il circuito" currentId={circuito.i != null ? sett[circuito.g][circuito.i].id || sett[circuito.g][circuito.i].mio?.id : null} onClose={() => setCircuito(null)}
           onPick={x => {
-            const nuovo = x.mio ? { t: "circ", mio: x } : { t: "circ", id: x.id, v: "classica" };
+            const nuovo = voceCircuito(x);
             if (circuito.i != null) setVoce(circuito.g, circuito.i, { ...nuovo, ...(sett[circuito.g][circuito.i].ss ? { ss: true } : {}) }); else metti(circuito.g, [nuovo]);
             setCircuito(null);
           }} />
       )}
+    </>
+  );
+}
+
+export const voceCircuito = x => (x.mio ? { t: "circ", mio: x } : { t: "circ", id: x.id, v: "classica" });
+
+export function ScegliCardio({ onScelto, onClose }) {
+  return (
+    <Foglio titolo="Che cardio?" onClose={onClose}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 16 }}>
+        {CARDIO_TYPES.map(t => {
+          const Ic = cardioIconMap[t.icon];
+          return <button key={t.id} onClick={() => onScelto({ t: "cardio", tipo: t.id, durataMin: t.montagna ? 120 : 30, intensita: bozzaDi(t.id).intensita })}
+            style={{ ...secondario, minHeight: 52, background: ui.inset, display: "flex", alignItems: "center", gap: 10 }}>{Ic && <Ic size={18} color={ui.t2} />}{t.label}</button>;
+        })}
+      </div>
+    </Foglio>
+  );
+}
+
+// Quanti minuti in più ogni settimana: solo dove la stessa seduta torna (`settimane`)
+function AumentoMinuti({ v, da, settimane, onCambia }) {
+  if (!(settimane > 1) || !(Number(da) > 0)) return null;
+  const n = v.piuMin || 0, max = v.t === "cardio" ? 1440 : 300;
+  return (
+    <>
+      <div style={riga}><span style={{ flex: 1 }}>Aumento a settimana</span><Passo v={n} min={0} max={60} onCambia={onCambia} testo={`+${n} min`} nome="aumento minuti" /></div>
+      {n > 0 && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{Array.from({ length: settimane }, (_, w) => Math.min(max, Number(da) + n * w)).join(" → ")} min</div>}
     </>
   );
 }
@@ -305,7 +325,7 @@ function DettagliEsercizio({ v, set, onEsercizio, vediMetodo }) {
   );
 }
 
-function DettagliCircuito({ v, set, sessions, onCircuito }) {
+export function DettagliCircuito({ v, set, sessions, onCircuito, settimane }) {
   const w = workoutDi(v);
   const cambia = <button onClick={onCircuito} style={{ ...btnGhost, color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Cambia circuito</button>;
   if (!w) return <><div style={{ fontSize: 13, color: ui.t2 }}>Questo circuito non c'è più.</div>{cambia}</>;
@@ -321,6 +341,7 @@ function DettagliCircuito({ v, set, sessions, onCircuito }) {
       {aft ? <>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 6 }}>{MEZZI_CIRCUITO.map(t => <button key={t.id} aria-pressed={aft.tipo === t.id} onClick={() => setAft({ tipo: t.id })} style={chip(aft.tipo === t.id)}>{t.label}</button>)}</div>
         <div style={riga}><span style={{ flex: 1 }}>Zona 2</span><Passo v={aft.min} min={1} max={300} passo={5} onCambia={min => setAft({ min })} testo={`${aft.min} min`} nome="zona 2" /></div>
+        <AumentoMinuti v={v} da={aft.min} settimane={settimane} onCambia={piuMin => { const { tipo, min, n, sec, riposo, secs, pause } = aft; set({ ...v, piuMin, aft: v.aft || { tipo, min, n, sec, riposo, ...(secs ? { secs } : {}), ...(pause ? { pause } : {}) } }); }} />
         <div style={riga}><span style={{ flex: 1 }}>Sprint</span><Passo v={aft.n} min={1} max={20} onCambia={n => setAft({ n })} testo={aft.n} nome="sprint" /></div>
         <div style={riga}><span style={{ flex: 1 }}>Durata sprint</span><Passo v={aft.sec} min={5} max={300} passo={5} onCambia={sec => setAft({ sec })} testo={`${aft.sec} s`} nome="durata sprint" /></div>
         <div style={riga}><span style={{ flex: 1 }}>Pausa</span><Passo v={aft.riposo || 0} min={0} max={900} passo={15} onCambia={riposo => setAft({ riposo })} testo={`${aft.riposo || 0} s`} nome="pausa" /></div>
@@ -334,7 +355,7 @@ function DettagliCircuito({ v, set, sessions, onCircuito }) {
   );
 }
 
-function DettagliCardio({ v, set }) {
+export function DettagliCardio({ v, set, settimane }) {
   const t = CARDIO_TYPES.find(x => x.id === v.tipo) || CARDIO_TYPES.at(-1);
   const campo = { ...inputStyle, width: 110, boxSizing: "border-box", textAlign: "center" };
   const cambiaTipo = x => set({ ...v, tipo: x.id, ...(x.hasDist ? {} : { distanzaKm: undefined }), ...(x.salita ? {} : { luogo: undefined, dislivello: undefined }) });
@@ -342,6 +363,7 @@ function DettagliCardio({ v, set }) {
     <>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 10 }}>{CARDIO_TYPES.map(x => <button key={x.id} aria-pressed={x.id === v.tipo} onClick={() => cambiaTipo(x)} style={chip(x.id === v.tipo)}>{x.label}</button>)}</div>
       <div style={riga}><span style={{ flex: 1 }}>Minuti</span><CampoNumero intero aria-label="Minuti" value={v.durataMin ?? ""} placeholder="—" onChange={e => set({ ...v, durataMin: e.target.value, durataSec: undefined })} style={campo} /></div>
+      <AumentoMinuti v={v} da={v.durataMin} settimane={settimane} onCambia={piuMin => set({ ...v, piuMin })} />
       {t.hasDist && <div style={riga}><span style={{ flex: 1 }}>Chilometri</span><CampoNumero aria-label="Chilometri" value={v.distanzaKm ?? ""} placeholder="—" onChange={e => set({ ...v, distanzaKm: e.target.value })} style={campo} /></div>}
       {t.salita && <>
         <div style={riga}><span style={{ flex: 1 }}>Dislivello (m)</span><CampoNumero intero aria-label="Dislivello" value={v.dislivello ?? ""} placeholder="—" onChange={e => set({ ...v, dislivello: e.target.value })} style={campo} /></div>

@@ -7,6 +7,7 @@ import { CARDIO_TYPES } from "../data/cardio.js";
 import { bpmValido } from "./misureCorpo.js";
 import { isWeightedLift, zavorraFromTotal, isBodyweightOnly } from "./weightedLifts.js";
 import { carichi605, variante605, stima6RM } from "./metodo605.js";
+import { voceInDiario } from "./voceInDiario.js";
 import { serie531 } from "./metodo531.js";
 import { carichiEvat, EVAT_REPS, recuperoEvat, incrementoEvat } from "./metodoEvat.js";
 import { serieRussianBear } from "./metodoRussianBear.js";
@@ -115,6 +116,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
   // ── helper: espande un esercizio (gestisce superset) ─────────────────────
   // Ritorna array di 1..N oggetti esercizio, già pronti per la sessione.
   function buildEsercizi(ex) {
+    if (ex.voce) return voceInDiario(ex.voce, settimana, settimanaProtocollo);
     // Un metodo più corto del protocollo ricomincia dalla sua prima settimana.
     const settimanaIdx = ex.ciclo ? settimanaProtocollo % ex.ciclo : settimanaProtocollo;
     const settimaneEx = ex.settimane[settimanaIdx];

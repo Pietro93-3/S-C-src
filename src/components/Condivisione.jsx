@@ -7,7 +7,7 @@ import { riassunto, righeEsercizi, firmaProva } from "../lib/mieiCircuiti.js";
 import { oggiChiave, giorniPrima } from "../lib/dateKeys.js";
 import { pacchettoDieta, testoDieta, giorniDieta, scalaDieta, nomeGiorno } from "../lib/dieta.js";
 import { totaliVoci, r0 } from "../lib/nutrizione.js";
-import { aSettimane, nomeVoce } from "../lib/settimane.js";
+import { aSettimane, eVoce, nomeVoce } from "../lib/settimane.js";
 import { uid } from "./ProtocolloPezzi.jsx";
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
@@ -188,7 +188,7 @@ export function Ricevi() {
   if (p.tipo === "dieta") return <DietaRicevuta giorni={p.giorni} avviso={avviso} onChiudi={chiudi} />;
   if (p.tipo === "protocollo") {
     const pr = p.protocollo, lungo = aSettimane(pr);
-    const righe = lungo ? pr.piano[0].map((voci, g) => [GIORNI[g], voci.map(v => (v.t === "es" ? nomeEn(v.nome) : testoEn(nomeVoce(v))))]).filter(r => r[1].length) : pr.sedute.map(x => [x.nome, x.esercizi.map(e => nomeEn(e.nome))]);
+    const righe = lungo ? pr.piano[0].map((voci, g) => [GIORNI[g], voci.map(v => (v.t === "es" ? nomeEn(v.nome) : testoEn(nomeVoce(v))))]).filter(r => r[1].length) : pr.sedute.map(x => [x.nome, x.esercizi.map(e => (eVoce(e) ? testoEn(nomeVoce(e)) : nomeEn(e.nome)))]);
     const n = lungo ? pr.piano.length : pr.settimane;
     return (
       <Foglio titolo={pr.nome} sotto={`Ti hanno mandato un protocollo · ${n} ${n === 1 ? "settimana" : "settimane"}${p.conPesi ? ", con i pesi di chi te l'ha mandato" : ""}`} onClose={chiudi}>
