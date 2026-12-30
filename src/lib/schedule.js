@@ -17,9 +17,16 @@ import { seriePyr7, serieWave6, oneRepMaxPerLift, recuperoPyr7, recuperoWave6 } 
 // Mappa giorno-nome → DOW JavaScript (Dom=0, Lun=1, …, Sab=6).
 const WEEKDAY_TO_JS = { Lun:1, Mar:2, Mer:3, Gio:4, Ven:5, Sab:6, Dom:0 };
 
+// Che seduta tocca, allenamento per allenamento, finché le settimane non tornano uguali:
+// due sedute in tre giorni fanno ABA e BAB → [0,1,0, 1,0,1]. L'utente può cambiarlo (`ordine`).
+export function ordineSolito(sedute, giorni) {
+  const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  return Array.from({ length: (sedute / mcd(sedute, giorni)) * giorni }, (_, i) => i % sedute);
+}
+
 // Produce la lista di slot {date, giornoTipoIdx, settimana, giornoNellaSettimana}
 // a partire dalla data di inizio, dai giorni scelti e dal punto di ripresa.
-export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0 }) {
+export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0, ordine = null }) {
   const dowValues = giorni.map(g => WEEKDAY_TO_JS[g]).filter(n => n != null);
   const normalizeDow = d => d === 0 ? 7 : d;
   const targetDows = [...dowValues].sort((a, b) => normalizeDow(a) - normalizeDow(b));
@@ -28,6 +35,7 @@ export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaSta
   const nGiorni = protocollo.giorni.length;
   if (!nGiorni) return [];
   const nSettimane = protocollo.settimane;
+  const giro = ordine?.length ? ordine : ordineSolito(nGiorni, giorni.length);
 
   let cur = new Date(dataDal + "T00:00:00");
   const startDow = cur.getDay();
@@ -61,7 +69,7 @@ export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaSta
     }
 
     if (targetDows.includes(dow)) {
-      const giornoTipoIdx = sedutaAssoluta % nGiorni;
+      const giornoTipoIdx = giro[sedutaAssoluta % giro.length] % nGiorni;
       const dateKey = dayKey(cur.getFullYear(), cur.getMonth(), cur.getDate());
       slots.push({ date: dateKey, giornoTipoIdx, settimana: settimanaCorrente, giornoNellaSettimana });
       giornoNellaSettimana++;

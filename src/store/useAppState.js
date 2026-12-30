@@ -522,9 +522,9 @@ const rimanda = mappa => {
 // `sostituisci`: nei giorni già occupati da una seduta generata e mai svolta mette
 // quella nuova. Senza, quei giorni restano com'erano. Il lavoro svolto e le sedute
 // scritte a mano non si toccano in nessun caso.
-const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0, { sostituisci = false } = {}) => {
+const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0, { sostituisci = false, ordine = null } = {}) => {
   const ripresa = protocolState?.protocolloId === protocollo.id && protocolState?.sospeso ? protocolState : null;
-  const slots = generaSlotCalendario({ protocollo, giorni, dataDal, settimanaStart, giornoStart });
+  const slots = generaSlotCalendario({ protocollo, giorni, dataDal, settimanaStart, giornoStart, ordine });
   const oggi = oggiChiave();
   setSessions(prev => {
     const next = { ...prev };
@@ -541,6 +541,7 @@ const pianificaProtocollo = (protocollo, giorni, dataDal, settimanaStart = 0, gi
   const stato = {
     protocolloId: protocollo.id,
     giorni,
+    ...(ordine ? { ordine } : {}),
     startDate: dataDal,
     sospeso: false,
     settimanaRipresa: settimanaStart,
@@ -600,7 +601,8 @@ const riprendiProtocollo = () => {
     protocolState.giorni,
     oggi,
     protocolState.settimanaRipresa,
-    protocolState.giornoRipresa
+    protocolState.giornoRipresa,
+    { ordine: protocolState.ordine }
   );
   setProtocolState(prev => ({ ...prev, sospeso: false }));
 };

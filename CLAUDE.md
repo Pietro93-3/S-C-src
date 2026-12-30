@@ -100,6 +100,7 @@ src/
   quella del protocollo. `ex.previsto` = cardio programmato: fatto, scrive `runData` e conta come un'attività libera (luogo e dislivello compresi).
 - **Circuiti e cardio nei protocolli** (`lib/voceInDiario.js`): voci `{ t: "circ" }` e `{ t: "cardio" }`, uguali nei due tipi. Nei protocolli a sedute stanno in `esercizi`
   accanto agli esercizi, che `t` non ce l'hanno: prima di leggere `e.nome` o `e.metodo` guardare `eVoce(e)`. `piuMin` = minuti in più a settimana.
+- **ABA / BAB**: con meno sedute che giorni le sedute girano da sole (`ordineSolito`); `ordine` nello stato del protocollo e in `p.calendario` c'è solo se l'utente l'ha cambiato.
 - **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"
   passa da `ricolloca`, che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
   contro l'ultima, che spesso è di scarico. `setPaginaProtocolli` apre Protocolli su una pagina precisa.
