@@ -101,9 +101,10 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
   const settimanaProtocollo = Math.min(settimana, protocollo.settimane - 1);
 
   // ── helper: compatta array gruppi → stringa "2x6-8;1x8-10" ─────────────────
+  const conMax = g => (g.serieMax ? `${g.serie}-${g.serieMax}` : g.serie);
   function formatGruppi(gruppi) {
     if (!Array.isArray(gruppi)) return '';
-    return gruppi.map(g => `${g.serie}x${g.reps}`).join(';');
+    return gruppi.map(g => `${conMax(g)}x${g.reps}`).join(';');
   }
 
   // ── helper: kg suggerito da RM e percentuale ─────────────────────────────
@@ -219,7 +220,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
           note: `${settimaneEx.reps} @ ${pct}%`,
         });
       }
-      const repsLabel = `${settimaneEx.serie}x${settimaneEx.reps}`;
+      const repsLabel = `${conMax(settimaneEx)}x${settimaneEx.reps}`;
       const righe = [`Metodo: ${repsLabel} @${pct}%`, `Percentuale: ${pct}%`];
       const rm = ex.lift ? (Number(rms[ex.lift]) || 0) : 0;
       if (rm) righe.push(`RM: ${rm} kg`);
@@ -411,9 +412,9 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
         for (let i = 0; i < (gruppo.serie || 1); i++) {
           serieIniziali.push({
             // Segnaposto: l'info è nel commento. Nei protocolli personali invece
-            // un numero secco si precompila, così resta da scrivere solo il kg.
+            // le ripetizioni si vedono già (8, o 8-10 da completare), così resta da scrivere solo il kg.
             ...(protocollo.mio ? { _id: newSerieId() } : {}),
-            reps: protocollo.mio && /^\d+$/.test(String(gruppo.reps)) ? String(gruppo.reps) : '-',
+            reps: protocollo.mio && /^\d+(-\d+)?$/.test(String(gruppo.reps)) ? String(gruppo.reps) : '-',
             kg: '',
             nota: gruppo.nota || '',
           });
@@ -422,7 +423,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       const serieStr = formatGruppi(settimaneEx);
       const righe = [];
       if (serieStr) righe.push(`Serie: ${serieStr}`);
-      if (ex.recupero) righe.push(`Recupero: ${ex.recupero}`);
+      if (ex.recupero && !ex.rec) righe.push(`Recupero: ${ex.recupero}`);
       commento = righe.join('\n');
 
     } else {
@@ -443,6 +444,8 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
       ...(ex.ciclo ? { ciclo: ex.ciclo } : {}),
       giornoTipoIdx,
       settimaneData: settimaneEx || [],
+      ...(ex.serieMax ? { serieMax: ex.serieMax } : {}),
+      ...(ex.rec ? { rec: ex.rec } : {}),
       serie: serieIniziali,
       ...(bloccoAttuale ? { blocco: bloccoAttuale } : {}),
       ...(commento ? { commento } : {}),

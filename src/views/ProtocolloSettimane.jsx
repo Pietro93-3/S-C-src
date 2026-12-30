@@ -14,7 +14,7 @@ import { CondSwapModal } from "../components/CondSwapModal.jsx";
 import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
-import { GIORNI, LIFT_NOME, it, uid, secondario, icona, Conferma, Indietro, Passo, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
+import { GIORNI, LIFT_NOME, it, uid, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 import { ExercisesView } from "./ExercisesView.jsx";
 import { ui, radiusUi, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
@@ -27,7 +27,6 @@ import { circuitoInDiario } from "../lib/circuitoInDiario.js";
 import { versioni } from "../lib/versioni.js";
 import { timerDelCircuito, GIRI_CIRCUITO_MAX } from "../lib/fasiCatalogo.js";
 import { pianoAfterburner } from "../lib/afterburner.js";
-import { leggiRecupero } from "../lib/recupero.js";
 import { isTimedExercise } from "../data/exercises.jsx";
 import { CARDIO_TYPES, CARDIO_INTENSITIES, MEZZI_CIRCUITO, bozzaDi } from "../data/cardio.js";
 import { getProtocollo } from "../data/protocols.js";
@@ -285,7 +284,6 @@ function DettagliEsercizio({ v, set, onEsercizio, vediMetodo }) {
   const setRiga = (i, patch) => set({ ...v, righe: v.righe.map((r, k) => (k === i ? { ...r, ...patch } : r)) });
   const campo = { ...inputStyle, width: "100%", boxSizing: "border-box", textAlign: "center", padding: "10px 4px" };
   const solo = t => t.replace(/[^\d-]/g, "");
-  const rec = leggiRecupero(v.rec);
   return (
     <>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
@@ -308,8 +306,7 @@ function DettagliEsercizio({ v, set, onEsercizio, vediMetodo }) {
         </div>
       </>}
       {(v.metodo === "pct" || v.metodo === "libero") && <>
-        <div style={riga}><span style={{ flex: 1 }}>Serie</span><Passo v={v.serie} min={1} max={20} onCambia={serie => set({ ...v, serie })} testo={v.serie} nome="serie" /></div>
-        <div style={riga}><span style={{ flex: 1 }}>Ripetizioni</span><input value={v.reps} maxLength={7} onChange={e => set({ ...v, reps: solo(e.target.value) })} placeholder="8 o 8-10" aria-label="Ripetizioni" style={{ ...inputStyle, width: 110, boxSizing: "border-box", textAlign: "center" }} /></div>
+        <SerieRipetizioni e={v} set={patch => set({ ...v, ...patch })} />
         {v.metodo === "pct" && <div style={riga}><span style={{ flex: 1 }}>Del massimale</span><Passo v={v.pct} min={30} max={100} passo={2.5} onCambia={pct => set({ ...v, pct })} testo={`${it(v.pct)}%`} nome="percentuale" /></div>}
       </>}
       {m.righe && v.metodo === m.id && (
@@ -319,7 +316,7 @@ function DettagliEsercizio({ v, set, onEsercizio, vediMetodo }) {
           <button onClick={() => vediMetodo(m.id)} style={{ ...btnGhost, display: "block", color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Vedi la tabella</button>
         </div>
       )}
-      {!m.righe && <div style={riga}><span style={{ flex: 1 }}>Recupero</span><Passo v={rec || 0} min={0} max={600} passo={15} onCambia={s => set({ ...v, rec: s ? (s % 60 ? `${s} s` : `${s / 60} min`) : "" })} testo={v.rec ? testoEn(v.rec) : "libero"} nome="recupero" /></div>}
+      {v.metodo === "kg" && <CampoRecupero rec={v.rec} onCambia={rec => set({ ...v, rec })} />}
       <button onClick={onEsercizio} style={{ ...btnGhost, color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Cambia esercizio</button>
     </>
   );

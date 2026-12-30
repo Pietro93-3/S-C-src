@@ -14,7 +14,7 @@
 //         { t: "altro", ex }                  WOD e simili: si riportano come sono
 //
 // In calendario le voci nascono "da fare": niente risultati, battiti o tempi vecchi.
-import { METODI, metodiPer, metodoDi, compilaEsercizio, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "./metodi.js";
+import { testoSerie, METODI, metodiPer, metodoDi, compilaEsercizio, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "./metodi.js";
 import { buildSessioneProtocollo } from "./schedule.js";
 import { lastTimeForExercise, recalcSession } from "./calc.js";
 import { giorniPrima, giorniTra, lunediDi, oggiChiave } from "./dateKeys.js";
@@ -57,7 +57,7 @@ function voceDa(ex, sess) {
     const rec = ex.rec || (ex.fromProtocol ? ex.recupero : "") || "";
     const base = { t: "es", nome: ex.nome, ...(rec ? { rec } : {}), ...ss };
     if (ex.tipo === "percentuale_p3" && ex.settimaneData?.pct > 0) {
-      return { ...base, metodo: "pct", serie: ex.settimaneData.serie, reps: String(ex.settimaneData.reps), pct: ex.settimaneData.pct, passo: 0 };
+      return { ...base, metodo: "pct", serie: ex.settimaneData.serie, ...(ex.serieMax ? { serieMax: ex.serieMax } : {}), reps: String(ex.settimaneData.reps), pct: ex.settimaneData.pct, passo: 0 };
     }
     const m = ex.fromProtocol && METODI.find(x => x.righe && x.tipo === ex.tipo);
     if (m && metodiPer(ex.nome).includes(m)) {
@@ -156,8 +156,8 @@ export function riassuntoVoce(v) {
     }
     return gruppi.map(({ n, r }) => `${n}×${numero(r.sec) > 0 ? `${r.sec}s` : r.reps || "?"}${numero(r.kg) > 0 ? ` @${it(r.kg)} kg` : ""}`).join(", ") || "Nessuna serie";
   }
-  if (v.metodo === "libero") return `${v.serie}×${v.reps}`;
-  if (v.metodo === "pct") return `${v.serie}×${v.reps} @${it(v.pct)}%`;
+  if (v.metodo === "libero") return `${testoSerie(v)}×${v.reps}`;
+  if (v.metodo === "pct") return `${testoSerie(v)}×${v.reps} @${it(v.pct)}%`;
   return `${metodoDi(v.metodo).nome}, settimana ${v.sett || 1}`;
 }
 export function nomeVoce(v) {

@@ -128,14 +128,15 @@ export function compilaEsercizio(e, settimane) {
   const disponibili = metodiPer(e.nome).map(m => m.id);
   const m = metodoDi(disponibili.includes(e.metodo) ? e.metodo : "libero");
   const lift = liftDaNome(e.nome);
-  const comune = { nome: e.nome, recupero: e.recupero || m.recupero, metodo: m.id };
+  const comune = { nome: e.nome, recupero: e.rec || e.recupero || m.recupero, metodo: m.id };
   const serie = intero(e.serie, 1, 20, 3), reps = String(e.reps || "").trim() || "8";
+  const max = intero(e.serieMax, 1, 20, 0), piu = { ...(max > serie ? { serieMax: max } : {}), ...(e.rec ? { rec: e.rec } : {}) };
   if (m.id === "libero") {
-    return { ...comune, lift: null, tipo: "standard", settimane: Array(settimane).fill([{ serie, reps }]) };
+    return { ...comune, ...piu, lift: null, tipo: "standard", settimane: Array(settimane).fill([{ serie, reps, ...piu }]) };
   }
   if (m.id === "pct") {
-    return { ...comune, lift: lift || chiaveCarico(e.nome), tipo: "percentuale_p3",
-      settimane: Array.from({ length: settimane }, (_, w) => ({ blocco: "p3", serie, reps, pct: pctSettimana(e, w), rec: comune.recupero })) };
+    return { ...comune, ...piu, lift: lift || chiaveCarico(e.nome), tipo: "percentuale_p3",
+      settimane: Array.from({ length: settimane }, (_, w) => ({ blocco: "p3", serie, reps, ...piu, pct: pctSettimana(e, w), rec: comune.recupero })) };
   }
   // Metodo più corto del protocollo: finita la tabella si ricomincia.
   return { ...comune, lift, tipo: m.tipo, ciclo: m.durata, settimane: m.settimane || [], ...(m.numSerie ? { numSerie: m.numSerie } : {}) };
@@ -150,9 +151,12 @@ export function compilaProtocollo(p) {
 }
 
 // Una riga per esercizio: "5/3/1", "4×8", "5×5 @70% +2,5".
+// "3" o "3-5": le serie in più dopo la prima cifra si fanno se si vuole
+export const testoSerie = e => (Number(e.serieMax) > Number(e.serie) ? `${e.serie}-${e.serieMax}` : `${e.serie}`);
+
 export function riassuntoEsercizio(e) {
-  const m = metodoDi(e.metodo);
-  if (m.id === "libero") return `${e.serie}×${e.reps}`;
-  if (m.id === "pct") return `${e.serie}×${e.reps} @${String(e.pct).replace(".", ",")}%${Number(e.passo) ? ` · +${String(e.passo).replace(".", ",")} a settimana` : ""}`;
+  const m = metodoDi(e.metodo), rec = e.rec ? ` · rec ${e.rec}` : "";
+  if (m.id === "libero") return `${testoSerie(e)}×${e.reps}${rec}`;
+  if (m.id === "pct") return `${testoSerie(e)}×${e.reps} @${String(e.pct).replace(".", ",")}%${Number(e.passo) ? ` · +${String(e.passo).replace(".", ",")} a settimana` : ""}${rec}`;
   return m.nome;
 }

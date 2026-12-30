@@ -146,6 +146,7 @@ function SwipeHint() {
     </div>
   );
 }
+import { testoSerie } from "../lib/metodi.js";
 import { InlineSetCard } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
 import { RigaRecord } from "../components/RigaRecord.jsx";
@@ -804,6 +805,12 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                return <InlineSetCard key={s._id ?? si} s={s} si={si} dkey={dkey} ei={ei} isAmrap={isAmrap} prev={prev} timed={isTimedExercise(ex.nome)}
                  fatta={serieDaMostrareFatta(s, ex, sess)} futuro={dkey > oggiChiave()} record={recordOggi[`${ei}-${si}`]} />;
              });
+             // "3-5 serie": fatte le prime tre, le altre sono a scelta
+             if (ex.serieMax > serie.length) cards.push(
+               <button key="altra" onClick={() => addSetToEx(dkey, ei)} aria-label={`Aggiungi la serie ${serie.length + 1}, facoltativa`}
+                 style={{ minWidth: 78, minHeight: 78, padding: 6, borderRadius: 8, background: "transparent", border: "1.5px dashed #3A3D42", color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, cursor: "pointer", fontFamily: "inherit" }}>
+                 <span style={{ display: "block", color: "#CFEF32", fontSize: 17 }}>+</span>fino a {ex.serieMax}
+               </button>);
 
              // ── Banner Test AMRAP (Titano 2/4): ricalcolo del 1RM dal risultato ──
              if (ex.testAmrap) {
@@ -846,7 +853,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                cards.unshift(
                  <div key="p3banner" style={{ width: "100%", background: "rgba(52,152,219,0.1)", border: "1px solid rgba(52,152,219,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
                    <div style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", marginBottom: 3 }}>
-                     {sd.serie}×{sd.reps} @ {sd.pct}% 1RM · recupero {sd.rec}
+                     {testoSerie(sd)}×{sd.reps} @ {sd.pct}% 1RM · recupero {sd.rec}
                    </div>
                    {kgCalc
                      ? <div style={{ fontSize: 13, color: "#F2F3F5" }}>{isWeightedLift(ex.lift) ? "Zavorra suggerita" : "Carico suggerito"}: <strong style={{ color: "#F2F3F5" }}>{isWeightedLift(ex.lift) ? zavorraFromTotal(kgCalc, latestBodyweight(bwLog, profile)) : kgCalc} kg</strong> <span style={{ fontSize: 13, color: "#8B9199" }}>(riferimento {rm1} kg)</span></div>

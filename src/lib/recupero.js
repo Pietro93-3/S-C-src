@@ -35,6 +35,18 @@ export function leggiRecupero(testo) {
   return Math.round(u === "min" ? n * 60 : n);
 }
 
+// "2'-4'" → [2, 4], "90 s" → [1.5, null], in minuti. E ritorno: 1,5 → "1'30''"
+export function intervalloRecupero(testo) {
+  const s = leggiRecupero(testo);
+  if (!s) return [null, null];
+  const due = String(testo).split(/\s*[-–—÷/]\s*|\s+a\s+/)[1], f = due && /\d/.test(due) ? leggiRecupero(due) : null;
+  return [s / 60, f > s ? f / 60 : null].map(m => (m ? Math.round(m * 100) / 100 : null));
+}
+export function scriviRecupero(da, a) {
+  const uno = m => { const s = Math.round(m * 60), min = Math.floor(s / 60); return `${min ? `${min}'` : ""}${s % 60 ? `${s % 60}''` : ""}`; };
+  return da > 0 ? `${uno(da)}${a > da ? `-${uno(a)}` : ""}` : "";
+}
+
 // ── Preferenze ──
 const PREF = "pb_recupero_pref";
 export const prefRecupero = () => ({ off: false, base: RECUPERO_BASE, muto: false, fermo: false, tempi: {}, ...(loadLS(PREF, null) || {}) });

@@ -6,6 +6,7 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { ui, tabularNums, TAP_MIN } from "../lib/tokens.js";
 import { card, btnGhost, inputStyle, sectionLabel } from "../lib/stiliSetup.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
+import { intervalloRecupero, scriviRecupero } from "../lib/recupero.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 
 export const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
@@ -43,6 +44,56 @@ export function Passo({ v, min, max, passo = 1, onCambia, testo, nome }) {
       <span style={{ minWidth: 62, textAlign: "center", fontSize: 15, fontWeight: 650, color: ui.t1, ...tabularNums }}>{testo}</span>
       <button aria-label={`Più ${nome}`} onClick={() => va(passo)} style={b}>+</button>
     </span>
+  );
+}
+
+// Due caselle, "da – a": la seconda può restare vuota. Quello che si sta scrivendo resta qui e
+// parte solo quando ha senso: scrivendo 10 dopo l'8 si passa per 1.
+// `decimali`: anche 1,5. `vuoto`: si può svuotare anche la prima.
+export function Intervallo({ nome, da, a, max, onCambia, decimali = false, vuoto = false }) {
+  const [x, setX] = useState([String(da ?? ""), String(a ?? "")]);
+  const numeri = l => {
+    const [d, f] = l.map(v => { const n = Math.min(max, Number(v) || 0); return decimali ? Math.round(n * 100) / 100 : Math.round(n); });
+    return [d, f > d ? f : null];
+  };
+  const scrivi = (i, v) => {
+    const n = x.map((y, k) => (k === i ? v : y)), [d, f] = numeri(n);
+    setX(n);
+    if (d > 0 || vuoto) onCambia(d, d > 0 ? f : null);
+  };
+  const esci = () => { const [d, f] = numeri(x); setX([String(d || (vuoto ? "" : da)), d && f ? String(f) : ""]); };
+  const casella = { ...inputStyle, width: 62, boxSizing: "border-box", textAlign: "center", padding: "12px 4px" };
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+      <CampoNumero intero={!decimali} aria-label={nome} value={x[0]} placeholder="—" onChange={e => scrivi(0, e.target.value)} onBlur={esci} style={casella} />
+      <span style={{ fontSize: 15, color: ui.t2 }}>a</span>
+      <CampoNumero intero={!decimali} aria-label={`${nome}, fino a`} value={x[1]} placeholder="—" onChange={e => scrivi(1, e.target.value)} onBlur={esci} style={casella} />
+    </span>
+  );
+}
+
+// Serie e ripetizioni di un esercizio: 3×8, o da 3 a 5 serie per 8-10 ripetizioni
+export function SerieRipetizioni({ e, set }) {
+  const riga = { display: "flex", alignItems: "center", minHeight: 56, fontSize: 15, color: ui.t2 };
+  const [r1, r2] = String(e.reps ?? "").split("-");
+  return (
+    <>
+      <div style={riga}><span style={{ flex: 1 }}>Serie</span><Intervallo nome="Serie" da={e.serie} a={e.serieMax} max={20} onCambia={(serie, serieMax) => set({ serie, serieMax: serieMax || undefined })} /></div>
+      <div style={riga}><span style={{ flex: 1 }}>Ripetizioni</span><Intervallo nome="Ripetizioni" da={r1} a={r2} max={200} onCambia={(d, f) => set({ reps: f ? `${d}-${f}` : String(d) })} /></div>
+      <CampoRecupero rec={e.rec} onCambia={rec => set({ rec })} />
+      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, paddingBottom: 6 }}>La seconda casella serve solo per un intervallo, per esempio da 8 a 10. Con un recupero da 2 a 4 il timer suona a 2.</div>
+    </>
+  );
+}
+
+// Il recupero scritto in un protocollo, in minuti. Vuoto = la durata scelta in Opzioni del recupero.
+export function CampoRecupero({ rec, onCambia }) {
+  const [da, a] = intervalloRecupero(rec);
+  return (
+    <div style={{ display: "flex", alignItems: "center", minHeight: 56, fontSize: 15, color: ui.t2 }}>
+      <span style={{ flex: 1 }}>Recupero <span style={{ fontSize: 13 }}>(min)</span></span>
+      <Intervallo nome="Recupero in minuti" da={da} a={a} max={15} decimali vuoto onCambia={(d, f) => onCambia(scriviRecupero(d, f) || undefined)} />
+    </div>
   );
 }
 

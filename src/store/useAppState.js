@@ -753,6 +753,9 @@ const cancellaProtocollo = () => {
         const top = lt && topSetOf(lt.serie);
         if (top) { kg = top.kg; reps = top.reps; }
       }
+      // In un protocollo con "8-10" anche la serie in più è da 8-10, non da quante ne sono uscite prima
+      const x = sess.sessione[ei], previste = x.fromProtocol && (x.settimaneData?.[0]?.reps ?? x.settimaneData?.reps);
+      if (/^\d+-\d+$/.test(previste || "")) reps = previste;
       serie.push({ _id: newSerieId(), kg, reps, sforzo: null, daFare: true });
       return { ...prev, [key]: recalcSession(sess) };
     });

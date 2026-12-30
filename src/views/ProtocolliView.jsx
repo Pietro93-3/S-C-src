@@ -24,7 +24,7 @@ import { CondSwapModal } from "../components/CondSwapModal.jsx";
 import { aSettimane, contaAllenamenti, eVoce, nomeVoce, riassuntoVoce } from "../lib/settimane.js";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 import { IconTrash } from "../components/icons.jsx";
-import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Conferma, Indietro, Passo, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
+import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
 const LETTERE = "ABCDEFG";
@@ -302,10 +302,7 @@ function Parametri({ e, settimane, set, vediMetodo }) {
   }
   return (
     <>
-      <div style={riga}><span style={{ flex: 1 }}>Serie</span><Passo v={e.serie} min={1} max={20} onCambia={serie => set({ serie })} testo={e.serie} nome="serie" /></div>
-      <div style={riga}><span style={{ flex: 1 }}>Ripetizioni</span>
-        <input value={e.reps} maxLength={7} onChange={ev => set({ reps: ev.target.value.replace(/[^\d-]/g, "") })} placeholder="8 o 8-10" aria-label="Ripetizioni" inputMode="text"
-          style={{ ...inputStyle, width: 110, boxSizing: "border-box", textAlign: "center" }} /></div>
+      <SerieRipetizioni e={e} set={set} />
       {e.metodo === "pct" && <>
         <div style={riga}><span style={{ flex: 1 }}>Prima settimana</span><Passo v={e.pct} min={30} max={100} passo={2.5} onCambia={pct => set({ pct })} testo={`${it(e.pct)}%`} nome="percentuale" /></div>
         <div style={riga}><span style={{ flex: 1 }}>Aumento a settimana</span><Passo v={e.passo} min={0} max={10} passo={0.5} onCambia={passo => set({ passo })} testo={`+${it(e.passo)}`} nome="aumento" /></div>

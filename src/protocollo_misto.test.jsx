@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import PowerbuildingAppRoot from './App.jsx';
 import { vaiA } from './testUtils/naviga.js';
+import { intervalloRecupero, scriviRecupero, durataRecupero } from './lib/recupero.js';
 import { compilaProtocollo } from './lib/metodi.js';
 import { buildSessioneProtocollo, generaSlotCalendario, ordineSolito } from './lib/schedule.js';
 import { sedutaToccata, sedutaFatta } from './lib/progressoProtocollo.js';
@@ -29,6 +30,27 @@ describe('Circuiti e cardio in un protocollo a sedute', () => {
   it('si manda con un link', async () => {
     const r = await leggiLink(await creaLink(pacchettoProtocollo(p).dati, 'https://x/'));
     expect(r.protocollo.sedute).toEqual(p.sedute);
+  });
+});
+
+describe('Da 3 a 5 serie per 8-10', () => {
+  const q = { id: 'q', nome: 'Q', settimane: 2, sedute: [{ nome: 'A', esercizi: [
+    { nome: 'Curl martello', metodo: 'libero', serie: 3, serieMax: 5, reps: '8-10', pct: 70, passo: 2.5, rec: "2'-4'" },
+    { nome: 'Squat', metodo: 'pct', serie: 3, serieMax: 4, reps: '4-6', pct: 70, passo: 0 },
+  ] }] };
+  it('in diario nascono le tre serie da 8-10, le altre a scelta', () => {
+    const [a, b] = buildSessioneProtocollo(compilaProtocollo(q), 0, 0, { squat: 100 }, 70).sessione;
+    expect(a.serie.map(s => s.reps)).toEqual(['8-10', '8-10', '8-10']);
+    expect([a.serieMax, b.serieMax, b.serie.length]).toEqual([5, 4, 3]);
+    expect(a.commento).toBe('Serie: 3-5x8-10');
+    expect([a.rec, durataRecupero(a), b.rec]).toEqual(["2'-4'", 120, undefined]);
+  });
+  it('il recupero si legge e si riscrive', () => {
+    for (const [t, da, a] of [["2'-4'", 2, 4], ["1'30''", 1.5, null], ["45''-1'15''", 0.75, 1.25]]) { expect(intervalloRecupero(t)).toEqual([da, a]); expect(scriviRecupero(da, a)).toBe(t); }
+    expect([intervalloRecupero('90 s'), intervalloRecupero('2-3 min'), intervalloRecupero(''), scriviRecupero(0, 4)]).toEqual([[1.5, null], [2, 3], [null, null], '']);
+  });
+  it('si manda uguale', async () => {
+    expect((await leggiLink(await creaLink(pacchettoProtocollo(q).dati, 'https://x/'))).protocollo.sedute).toEqual(q.sedute);
   });
 });
 
@@ -79,5 +101,27 @@ describe('Nell\'app', () => {
     expect(st.ordine).toEqual([0, 1, 0, 0, 0, 1]);
     const s = Object.entries(JSON.parse(localStorage.getItem('pb_sessions'))).sort().map(([, x]) => 'AB'[x.giornoTipoIdx]).join('');
     expect(s).toBe('ABAAABABAAAB');
+  });
+  it('si scrive da 3 a 5 per 8-10, e la quarta si aggiunge dal riquadro', () => {
+    const es = { nome: 'Curl martello', metodo: 'libero', serie: 3, reps: '8', pct: 70, passo: 0 };
+    localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 1, sedute: [{ nome: 'A', esercizi: [es] }] }]));
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Protocolli'); tocca('Modifica');
+    fireEvent.click(document.querySelector('button[aria-expanded]'));
+    const scrivi = (nome, ...v) => { const i = document.querySelector(`input[aria-label="${nome}"]`); fireEvent.focus(i); for (const x of v) fireEvent.change(i, { target: { value: x } }); fireEvent.blur(i); };
+    scrivi('Serie, fino a', '5'); scrivi('Ripetizioni, fino a', '1', '10');
+    scrivi('Recupero in minuti', '2'); scrivi('Recupero in minuti, fino a', '4');
+    const salvato = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].sedute[0].esercizi[0];
+    expect(salvato()).toMatchObject({ serie: 3, serieMax: 5, reps: '8-10', rec: "2'-4'" });
+    scrivi('Recupero in minuti', '0'); expect(salvato().rec).toBeUndefined();
+    scrivi('Recupero in minuti', '1.5'); expect(salvato().rec).toBe("1'30''"); scrivi('Recupero in minuti, fino a', '3');
+    expect(document.body.textContent).toContain('3-5×8-10');
+    scrivi('Serie, fino a', '2'); expect(salvato().serieMax).toBeUndefined();
+    scrivi('Serie, fino a', '5');
+    tocca('Metti in calendario'); tocca('Avvia'); tocca('Aggiungi la serie 4');
+    const s = Object.values(JSON.parse(localStorage.getItem('pb_sessions')))[0].sessione[0].serie;
+    expect(s.map(x => x.reps)).toEqual(['8-10', '8-10', '8-10', '8-10']);
+    tocca('Aggiungi la serie 5');
+    expect(document.body.textContent).not.toContain('fino a 5');
   });
 });

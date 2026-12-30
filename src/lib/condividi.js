@@ -92,6 +92,7 @@ export const pacchettoCircuito = c => ({ v: 1, t: "c", c: { nome: c.nome, mode: 
 // ── Protocollo ────────────────────────────────────────────────────────────────
 // Percentuali e metodi partono sempre: ognuno li calcola sui suoi massimali. I kg solo
 // se lo sceglie chi manda. Il posto di un'uscita resta a casa.
+const serieInviate = v => (Number(v.serieMax) > Number(v.serie) ? [v.serie, v.serieMax] : v.serie);
 function voceInviata(v, pesi, saltati) {
   const s = v.ss ? { s: 1 } : {};
   if (v.t === "cardio") return { d: [v.tipo, v.durataMin || "", v.distanzaKm || "", v.intensita || "", v.dislivello || ""], ...s };
@@ -100,13 +101,13 @@ function voceInviata(v, pesi, saltati) {
   if (v.t !== "es") { saltati.add(v.ex?.nome || "Circuito"); return null; }
   const base = { n: v.nome, ...(v.rec ? { r: v.rec } : {}), ...s };
   if (v.metodo === "kg") return { ...base, x: v.righe.map(q => [q.reps ?? "", q.sec ?? "", ...(pesi && Number(q.kg) > 0 ? [Number(q.kg)] : [])]) };
-  return { ...base, k: v.metodo, a: v.serie, b: v.reps, p: v.pct, w: v.sett };
+  return { ...base, k: v.metodo, a: serieInviate(v), b: v.reps, p: v.pct, w: v.sett };
 }
 export function pacchettoProtocollo(p, { pesi = false } = {}) {
   const saltati = new Set(), testa = { v: 1, t: "p", n: p.nome };
   const dati = aSettimane(p)
     ? { ...testa, w: p.piano.map(sett => sett.map(voci => voci.map(v => voceInviata(v, pesi, saltati)).filter(Boolean))) }
-    : { ...testa, q: p.settimane, e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: e.serie, b: e.reps, p: e.pct, u: e.passo })) })) };
+    : { ...testa, q: p.settimane, e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: serieInviate(e), b: e.reps, p: e.pct, u: e.passo, ...(e.rec ? { r: e.rec } : {}) })) })) };
   return { dati, saltati: [...saltati] };
 }
 
@@ -117,7 +118,10 @@ const pulisciRighe = x => lista(x, 40).map(q => {
 }).filter(Boolean);
 // Le ripetizioni di un metodo: "5" o "8-10"
 const ripetizioni = v => (typeof v === "number" ? String(numero(v, 1, 1000) ?? "8") : RIPETIZIONI.test(v ?? "x") && v.trim() ? v.trim() : "8");
-const parametri = e => ({ metodo: e.k, serie: Math.round(numero(e.a, 1, 20) ?? 3), reps: ripetizioni(e.b), pct: numero(e.p, 1, 100) ?? 70 });
+function parametri(e) {
+  const [da, a] = Array.isArray(e.a) ? e.a : [e.a], serie = Math.round(numero(da, 1, 20) ?? 3), max = Math.round(numero(a, 1, 20) ?? 0);
+  return { metodo: e.k, serie, ...(max > serie ? { serieMax: max } : {}), reps: ripetizioni(e.b), pct: numero(e.p, 1, 100) ?? 70 };
+}
 
 function voceRicevuta(e, miei) {
   if (!e || typeof e !== "object") return null;
@@ -163,7 +167,7 @@ function apriProtocollo(d) {
   const voce = e => { const v = voceRicevuta(e, miei), u = numero(e.u, 1, 60); return v && u ? { ...v, piuMin: Math.round(u) } : v; };
   const sedute = lista(d.e, 7).map((s, i) => ({
     nome: testo(s?.n, 30) || `Seduta ${"ABCDEFG"[i]}`,
-    esercizi: lista(s?.e, 40).map(e => (e && (e.c || e.m || e.d) ? voce(e) : testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0 } : null)).filter(Boolean),
+    esercizi: lista(s?.e, 40).map(e => (e && (e.c || e.m || e.d) ? voce(e) : testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...(testo(e.r, 20) ? { rec: testo(e.r, 20) } : {}), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0 } : null)).filter(Boolean),
   })).filter(s => s.esercizi.length);
   return sedute.length ? { tipo: "protocollo", protocollo: { nome, settimane: Math.round(numero(d.q, 1, SETTIMANE_MAX) ?? 6), sedute }, conPesi: false } : null;
 }
