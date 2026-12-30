@@ -42,9 +42,44 @@ describe('Serie per muscolo di un protocollo', () => {
     expect(stimaProtocollo(q)).toMatchObject({ pct: null, gruppi: { Legs: { da: 2 } } });
     expect(stimaProtocollo(q, { rif: { squat: 100 } }).pct.media).toBe(80);
   });
-  it('solo cardio: niente da dire', () => {
-    expect(stimaProtocollo(p([[{ t: 'cardio', tipo: 'corsa', durataMin: 30 }]]), { giorni: ['Lun'] })).toBeNull();
+  it('vuoto: niente da dire', () => {
     expect(stimaProtocollo(p([[]]), { giorni: ['Lun'] })).toBeNull();
+  });
+});
+
+describe('A cosa è rivolto', () => {
+  const di = (es, sett = 1) => stimaProtocollo(p([es], sett), { giorni: ['Lun'] }).fini;
+  it('forza, massa, resistenza o misto', () => {
+    expect(di([es('Squat', { reps: '3-5' })]).verso).toEqual(['forza']);
+    expect(di([es('Squat', { reps: '8-10' }), es('Panca Piana', { reps: '12' })])).toMatchObject({ verso: ['massa'], quote: { forza: 0, massa: 100, resistenza: 0 } });
+    expect(di([es('Squat', { reps: '20' })]).verso).toEqual(['resistenza']);
+    expect(di([es('Squat', { reps: '5' }), es('Curl martello', { reps: '10' })]).verso).toEqual(['forza', 'massa']);
+  });
+  it('la percentuale corregge le ripetizioni', () => {
+    expect(di([es('Squat', { metodo: 'pct', reps: '5', pct: 60 })]).verso).toEqual(['massa']);
+    expect(di([es('Squat', { metodo: 'pct', reps: '6', pct: 87.5 })]).verso).toEqual(['forza']);
+    expect(di([es('Squat', { metodo: 'pyr7' })]).verso).toEqual(['forza']);
+    expect(di([es('Squat', { metodo: '605' })]).verso).toEqual(['massa']);
+  });
+  it('dice se cambia strada a metà', () => {
+    const v = (reps, pct) => ({ serie: 4, reps, pct });
+    expect(di([es('Squat', { metodo: 'pct', perSett: [v('10', 65), v('8', 70), v('4', 85), v('3', 90)] })], 4)).toMatchObject({ da: ['massa'], a: ['forza'] });
+  });
+});
+
+describe('Cardio e condizionamento', () => {
+  const di = (es, g = ['Lun', 'Gio']) => stimaProtocollo(p([es]), { giorni: g });
+  it('minuti, intensità e quanti ne contano per l\'OMS', () => {
+    const s = di([{ t: 'cardio', tipo: 'corsa', durataMin: 30, intensita: 'facile' }, { t: 'cardio', tipo: 'bici', durataMin: 20, intensita: 'intensa' }]);
+    expect(s.fini).toBeNull();
+    expect(s.cardio).toMatchObject({ minuti: 100, equivalenti: 140, volte: 4, intensita: { facile: 60, moderata: 0, intensa: 40 }, circuiti: {}, senza: [] });
+  });
+  it('Afterburner, circuiti col cronometro, e quelli senza durata', () => {
+    const s = di([{ t: 'circ', id: 'cbi-4', v: 'classica', aft: { tipo: 'cyclette', min: 40, n: 4, sec: 30, riposo: 90 }, piuMin: 5 }, { t: 'circ', id: 'cai-40', v: 'classica' }, { t: 'circ', id: 'cai-7', v: 'classica' }], ['Lun']).cardio;
+    expect(s.settimane[1] - s.settimane[0]).toBe(5);
+    expect(s.settimane[0]).toBeGreaterThan(70); expect(s.settimane[0]).toBeLessThan(100);
+    expect(s.circuiti).toEqual({ cbi: 1, cai: 2 });
+    expect(s.senza).toHaveLength(1);
   });
 });
 
