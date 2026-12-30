@@ -25,6 +25,13 @@ export function ordineSolito(sedute, giorni) {
   return Array.from({ length: (sedute / mcd(sedute, giorni)) * giorni }, (_, i) => i % sedute);
 }
 
+// L'ordine scelto a mano in `p.calendario`, o null se girano da sole. Vale finché i giorni e il
+// numero di sedute sono quelli: con una seduta nuova si torna all'alternanza, o non uscirebbe mai.
+export function ordineScelto(p, giorni) {
+  const { giorni: suoi, ordine, n: allora } = p?.calendario || {}, n = (p?.sedute || []).filter(s => s.esercizi?.length).length;
+  return ordine?.length && suoi?.length === giorni && ordine.length % giorni === 0 && (allora == null || allora === n) && ordine.every(i => i < n) ? ordine : null;
+}
+
 // Produce la lista di slot {date, giornoTipoIdx, settimana, giornoNellaSettimana}
 // a partire dalla data di inizio, dai giorni scelti e dal punto di ripresa.
 export function generaSlotCalendario({ protocollo, giorni, dataDal, settimanaStart = 0, giornoStart = 0, ordine = null }) {

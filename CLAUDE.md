@@ -104,7 +104,8 @@ src/
   dal riquadro tratteggiato "fino a 5", e non contano finché non ci sono.
 - **Settimana per settimana** nei protocolli a sedute: `e.perSett[w]` = i numeri di quella settimana, tutti insieme. Leggerli sempre con `valoriSettimana(e, w)`.
 - **Stima di un protocollo** (`lib/stimaProtocollo.js`): costruisce le sedute vere e le conta con `serieSettimanaliPerGruppo`, la funzione di Progressi. Non rifare il conto a parte.
-- **ABA / BAB**: con meno sedute che giorni le sedute girano da sole (`ordineSolito`); `ordine` nello stato del protocollo e in `p.calendario` c'è solo se l'utente l'ha cambiato.
+- **ABA / BAB**: con meno sedute che giorni le sedute girano da sole (`ordineSolito`); `ordine` in `p.calendario` c'è solo se l'utente l'ha cambiato: leggerlo con `ordineScelto`.
+  Giorni e ordine si scelgono già modificando il protocollo, perché le serie a settimana dipendono da quelli.
 - **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"
   passa da `ricolloca` (o da `aggiornaSedute`), che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
   contro l'ultima, che spesso è di scarico. `setPaginaProtocolli` apre Protocolli su una pagina precisa.

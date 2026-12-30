@@ -12,7 +12,7 @@ import { ui, radiusUi, tabularNums, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
 import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, valoriSettimana, settimaneCambiate, testoSerie, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "../lib/metodi.js";
 import { getProtocollo } from "../data/protocols.js";
-import { generaSlotCalendario, ordineSolito } from "../lib/schedule.js";
+import { generaSlotCalendario, ordineSolito, ordineScelto } from "../lib/schedule.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
 import { protocolloFinito, protocolliFatti } from "../lib/fineProtocollo.js";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
@@ -210,9 +210,12 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
   const setSeduta = (i, patch) => set({ sedute: p.sedute.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const pronto = p.sedute.some(s => s.esercizi.length);
   const attivo = protocolState?.protocolloId === p.id;
-  // I giorni si scelgono dopo: finché non ci sono, ogni seduta una volta a settimana
-  const piene = p.sedute.filter(s => s.esercizi.length).length;
-  const quando = p.calendario?.giorni || GIORNI_PROPOSTI[piene] || LUN;
+  // I giorni servono già qui, o le serie a settimana non si possono contare. In corso sono quelli
+  // con cui è partito: si cambia solo l'ordine.
+  const piene = p.sedute.filter(s => s.esercizi.length);
+  const giorni = (attivo && protocolState.giorni) || p.calendario?.giorni || GIORNI_PROPOSTI[piene.length] || LUN;
+  const ordine = attivo && p.calendario?.giorni?.length !== giorni.length ? protocolState.ordine || null : ordineScelto(p, giorni.length);
+  const setCalendario = (g, o) => set({ calendario: { giorni: g, ordine: o, n: piene.length } });
 
   return (
     <>
@@ -233,8 +236,11 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
       {p.sedute.length < 7 && (
         <button onClick={() => set({ sedute: [...p.sedute, { nome: `Seduta ${"ABCDEFG"[p.sedute.length]}`, esercizi: [] }] })} style={{ ...secondario, width: "100%", marginBottom: 10 }}>+ Aggiungi seduta</button>
       )}
-      <StimaProtocollo p={p} giorni={quando} ordine={p.calendario?.ordine} nota={p.calendario ? `con ${quando.length === 1 ? "un allenamento" : `${quando.length} allenamenti`} a settimana` : piene > 1 ? "con ogni seduta una volta a settimana" : "con un allenamento a settimana"} />
-      {p.sedute.length > 1 && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, margin: "0 0 12px" }}>Quando lo metti in calendario scegli i giorni e l'ordine: per esempio ABA una settimana e BAB quella dopo.</div>}
+      {pronto && <>
+        <div style={{ ...sectionLabel, marginTop: 16 }}>{attivo ? "Ordine delle sedute" : "In che giorni ti alleni"}</div>
+        <GiorniEOrdine giorni={giorni} ordine={ordine} sedute={piene} settimane={p.settimane} onCambia={setCalendario} bloccati={attivo} dal={attivo ? protocolState.inizio || protocolState.startDate : null} />
+        <StimaProtocollo p={p} giorni={giorni} ordine={ordine} nota={`con ${giorni.length === 1 ? "un allenamento" : `${giorni.length} allenamenti`} a settimana`} />
+      </>}
       {!attivo && (
         <button disabled={!pronto} onClick={() => vai({ id: "avvio", pid: p.id, da: { id: "modifica", pid: p.id } })}
           style={{ ...btnPrimary, ...(pronto ? {} : { background: ui.card2, color: ui.t2, cursor: "default" }) }}>
@@ -393,17 +399,14 @@ function Avvio({ p, vai, indietro }) {
   const compilato = useMemo(() => compilaProtocollo(p), [p]);
   const oggi = oggiChiave();
   const [giorni, setGiorni] = useState(p.calendario?.giorni || GIORNI_PROPOSTI[compilato.giorni.length] || ["Lun"]);
-  // null = girano in ordine; altrimenti quello scelto a mano, che vale finché i giorni sono quelli
-  const [ordine, setOrdine] = useState(p.calendario?.ordine?.every(i => i < compilato.giorni.length) ? p.calendario.ordine : null);
+  // null = girano da sole; altrimenti quello scelto a mano
+  const [ordine, setOrdine] = useState(ordineScelto(p, p.calendario?.giorni?.length));
   const [dal, setDal] = useState(oggi);
   const [calendario, setCalendario] = useState(false);
   const [sostituisci, setSostituisci] = useState(true);
 
   const slot = useMemo(() => generaSlotCalendario({ protocollo: compilato, giorni, dataDal: dal, ordine }), [compilato, giorni, dal, ordine]);
   const { occupati, sostituibili } = giorniOccupati(slot, sessions, p.id);
-  // Partendo a metà settimana il primo allenamento non è il primo giorno scelto: le colonne cominciano da lì
-  const primo = slot[0] ? Math.max(0, giorni.indexOf(GIORNI[(new Date(slot[0].date + "T12:00:00").getDay() + 6) % 7])) : 0;
-  const daPrimo = [...giorni.slice(primo), ...giorni.slice(0, primo)];
   const fissi = occupati.length - sostituibili.length;
   const nuove = slot.length - fissi - (sostituisci ? 0 : sostituibili.length);
 
@@ -414,7 +417,7 @@ function Avvio({ p, vai, indietro }) {
   const avvia = () => {
     if (protocolState && protocolState.protocolloId !== p.id && !protocolState.sospeso) cancellaProtocollo();
     pianificaProtocollo(compilato, giorni, dal, 0, 0, { sostituisci, ordine });
-    salvaProtocollo({ ...p, calendario: { giorni, ordine } });
+    salvaProtocollo({ ...p, calendario: { giorni, ordine, n: compilato.giorni.length } });
     if (slot[0]) setSelectedDay(slot[0].date);
     setView("calendar");
   };
@@ -427,18 +430,7 @@ function Avvio({ p, vai, indietro }) {
       <div style={sottotitoloPasso}>{compilato.settimane} settimane, {compilato.giorni.length} {compilato.giorni.length === 1 ? "seduta" : "sedute diverse"}.</div>
 
       <div style={sectionLabel}>In che giorni ti alleni</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 8 }}>
-        {GIORNI.map(g => {
-          const sel = giorni.includes(g);
-          return <button key={g} aria-pressed={sel} onClick={() => { setOrdine(null); setGiorni(l => { const n = sel ? l.filter(x => x !== g) : [...l, g]; return GIORNI.filter(x => n.includes(x)); }); }}
-            style={{ height: 48, border: "none", borderRadius: 12, background: sel ? ui.accent : ui.card, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 650, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>{g}</button>;
-        })}
-      </div>
-      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginBottom: 20 }}>
-        {!giorni.length ? "Scegli almeno un giorno." : compilato.giorni.length > 1 ? "Qui sotto l'ordine delle sedute. Tocca una lettera per cambiarla."
-          : "La stessa seduta ogni volta."}
-      </div>
-      {giorni.length > 0 && compilato.giorni.length > 1 && <Ordine giorni={daPrimo} sedute={compilato.giorni} settimane={compilato.settimane} ordine={ordine} onCambia={setOrdine} />}
+      <GiorniEOrdine giorni={giorni} ordine={ordine} sedute={compilato.giorni} settimane={compilato.settimane} onCambia={(g, o) => { setGiorni(g); setOrdine(o); }} dal={dal} />
 
       <div style={sectionLabel}>Da quando</div>
       <button onClick={() => setCalendario(true)} style={{ ...secondario, width: "100%", textAlign: "left", marginBottom: 20 }}>{dal === oggi ? "Oggi" : dataIt(dal)}</button>
@@ -452,6 +444,30 @@ function Avvio({ p, vai, indietro }) {
       <button disabled={!giorni.length} onClick={avvia} style={{ ...btnPrimary, ...(giorni.length ? {} : { background: ui.card2, color: ui.t2 }) }}>
         {giorni.length ? `Avvia: ${nuove} ${nuove === 1 ? "seduta" : "sedute"}` : "Scegli i giorni"}
       </button>
+    </>
+  );
+}
+
+// I giorni della settimana e, con più sedute, chi tocca quando. `dal`: da quando parte;
+// a metà settimana il primo allenamento non è il primo giorno scelto, e le colonne cominciano da lì.
+function GiorniEOrdine({ giorni, ordine, sedute, settimane, onCambia, dal = null, bloccati = false }) {
+  const daLi = dal ? (new Date(dal + "T12:00:00").getDay() + 6) % 7 : 0, primo = Math.max(0, giorni.findIndex(g => GIORNI.indexOf(g) >= daLi));
+  const inFila = [...giorni.slice(primo), ...giorni.slice(0, primo)];
+  const tocca = g => onCambia(GIORNI.filter(x => (x === g ? !giorni.includes(g) : giorni.includes(x))), null);
+  return (
+    <>
+      {!bloccati && <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 8 }}>
+        {GIORNI.map(g => {
+          const sel = giorni.includes(g);
+          return <button key={g} aria-pressed={sel} onClick={() => tocca(g)}
+            style={{ height: 48, border: "none", borderRadius: 12, background: sel ? ui.accent : ui.card, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 650, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>{g}</button>;
+        })}
+      </div>}
+      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginBottom: sedute.length > 1 && giorni.length ? 10 : 20 }}>
+        {!giorni.length ? "Scegli almeno un giorno." : sedute.length > 1 ? `Tocca una lettera per cambiare seduta.${bloccati ? " I giorni si cambiano rimettendolo in calendario." : ""}`
+          : bloccati ? `${giorni.join(", ")}. I giorni si cambiano rimettendolo in calendario.` : "La stessa seduta ogni volta."}
+      </div>
+      {giorni.length > 0 && sedute.length > 1 && <Ordine giorni={inFila} sedute={sedute} settimane={settimane} ordine={ordine} onCambia={o => onCambia(giorni, o)} />}
     </>
   );
 }

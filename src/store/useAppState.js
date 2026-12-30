@@ -21,7 +21,7 @@ import { applicaRimando } from "../lib/rimanda.js";
 import { circuitoInDiario } from "../lib/circuitoInDiario.js";
 import { aSettimane, compilaSettimane, slotSettimane, sedutaDelGiorno, scartiUltimaVolta, lunediDiRipresa, ricolloca } from "../lib/settimane.js";
 import { creaCircuito, comeWorkout } from "../lib/mieiCircuiti.js";
-import { generaSlotCalendario, aggiornaSedute, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
+import { generaSlotCalendario, aggiornaSedute, ordineScelto, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
 import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/metodoEvat.js";
 import { carichi605 } from "../lib/metodo605.js";
 import { riscalaVoce } from "../lib/nutrizione.js";
@@ -505,16 +505,19 @@ const aggiornaSettimane = p => {
   }));
 };
 
+// ABA, BAB…: quello del protocollo com'è adesso, se è fatto per gli stessi giorni
+const ordineOra = p => { const d = protocolState?.giorni?.length; return p?.calendario?.giorni?.length === d ? ordineScelto(p, d) : protocolState?.ordine || null; };
 // Lo stesso per i protocolli a sedute
 const aggiornaProtocollo = p => {
   if (aSettimane(p)) { aggiornaSettimane(p); return; }
   if (!protocolState || protocolState.protocolloId !== p.id || protocolState.sospeso) return;
+  const ordine = ordineOra(p);
   const c = compilaProtocollo(p), lift531 = [...new Set(c.giorni.flatMap(g => g.esercizi).filter(e => e.tipo === "percentuale_531").map(e => e.lift))];
   setSessions(prev => aggiornaSedute(c, prev, {
-    giorni: protocolState.giorni, ordine: protocolState.ordine, dal: protocolState.inizio || protocolState.startDate || "", oggi: oggiChiave(), libero: g => giornoLibero(g, p.id),
+    giorni: protocolState.giorni, ordine, dal: protocolState.inizio || protocolState.startDate || "", oggi: oggiChiave(), libero: g => giornoLibero(g, p.id),
     rms: carichiMetodi(prev, protocolState), bw: latestBodyweight(bwLog, profile),
   }));
-  setProtocolState(conTrainingMax(protocolState, lift531, protocolState));
+  setProtocolState(conTrainingMax({ ...protocolState, ordine }, lift531, protocolState));
 };
 
 // Sposta in avanti quello che resta del protocollo (lib/rimanda.js), con "Annulla"
@@ -615,7 +618,7 @@ const riprendiProtocollo = () => {
     oggi,
     protocolState.settimanaRipresa,
     protocolState.giornoRipresa,
-    { ordine: protocolState.ordine }
+    { ordine: ordineOra(mieiProtocolli.find(x => x.id === protocollo.id)) }
   );
   setProtocolState(prev => ({ ...prev, sospeso: false }));
 };

@@ -4,7 +4,7 @@ import PowerbuildingAppRoot from './App.jsx';
 import { vaiA } from './testUtils/naviga.js';
 import { intervalloRecupero, scriviRecupero, durataRecupero } from './lib/recupero.js';
 import { compilaProtocollo } from './lib/metodi.js';
-import { buildSessioneProtocollo, generaSlotCalendario, ordineSolito } from './lib/schedule.js';
+import { buildSessioneProtocollo, generaSlotCalendario, ordineSolito, ordineScelto } from './lib/schedule.js';
 import { sedutaToccata, sedutaFatta } from './lib/progressoProtocollo.js';
 import { creaLink, leggiLink, pacchettoProtocollo } from './lib/condividi.js';
 
@@ -52,6 +52,13 @@ describe('Da 3 a 5 serie per 8-10', () => {
   it('si manda uguale', async () => {
     expect((await leggiLink(await creaLink(pacchettoProtocollo(q).dati, 'https://x/'))).protocollo.sedute).toEqual(q.sedute);
   });
+});
+
+it('giorni e ordine viaggiano col protocollo; con una seduta in più si torna all\'alternanza', async () => {
+  const q = { ...p, sedute: [...p.sedute, { nome: 'B', esercizi: p.sedute[0].esercizi }], calendario: { giorni: ['Lun', 'Ven'], ordine: [0, 1, 1, 1], n: 2 } };
+  expect((await leggiLink(await creaLink(pacchettoProtocollo(q).dati, 'https://x/'))).protocollo.calendario).toEqual(q.calendario);
+  expect(ordineScelto(q, 2)).toEqual([0, 1, 1, 1]);
+  expect(ordineScelto({ ...q, sedute: [...q.sedute, q.sedute[0]] }, 2)).toBeNull();
 });
 
 describe('Settimana per settimana', () => {
@@ -152,5 +159,23 @@ describe('Nell\'app', () => {
     tocca('Rimetti com\'era'); expect(es().perSett.map(x => x?.pct)).toEqual([undefined, undefined, 75, 75]);
     tocca('Settimana 3'); tocca('Rimetti'); tocca('Settimana 4'); tocca('Rimetti');
     expect(es().perSett).toBeUndefined();
+  });
+  it('ABA e BAB si scelgono già modificando, e contano nelle serie a settimana', () => {
+    const e = (nome, serie) => ({ nome, metodo: 'libero', serie, reps: '8', pct: 70, passo: 0 });
+    localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 4, sedute: [{ nome: 'Seduta A', esercizi: [e('Panca Piana', 4)] }, { nome: 'Seduta B', esercizi: [e('Squat', 4)] }] }]));
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Protocolli'); tocca('Modifica');
+    const petto = () => document.querySelector('[aria-label^="Petto:"]').getAttribute('aria-label');
+    expect(petto()).toBe('Petto: 4 serie a settimana');
+    tocca('Sab'); expect(petto()).toBe('Petto: 6 serie a settimana');
+    tocca('Settimana 2, Lun'); expect(petto()).toBe('Petto: 8 serie a settimana');
+    const cal = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].calendario;
+    expect(cal()).toEqual({ giorni: ['Lun', 'Gio', 'Sab'], ordine: [0, 1, 0, 0, 0, 1], n: 2 });
+    tocca('Metti in calendario'); tocca('Avvia');
+    const lettere = () => Object.entries(JSON.parse(localStorage.getItem('pb_sessions'))).sort().map(([, x]) => (x.sessione[0].nome === 'Squat' ? 'B' : 'A')).join('');
+    expect(lettere()).toBe('ABAAABABAAAB');
+    // in corso: si cambia l'ordine e si aggiorna
+    vaiA(container, 'Protocolli'); tocca('Modifica'); tocca('Settimana 1'); tocca('Aggiorna il calendario');
+    expect(lettere()).toBe('BBAAABBBAAAB');
   });
 });

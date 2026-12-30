@@ -10,6 +10,7 @@ import { COND_WORKOUTS } from "../data/conditioning.js";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { creaCircuito, soloDelModo, comeWorkout } from "./mieiCircuiti.js";
 import { aSettimane, eVoce, workoutDi, SETTIMANE_MAX } from "./settimane.js";
+import { ordineScelto } from "./schedule.js";
 import { METODI, settimaneCambiate } from "./metodi.js";
 import { apriDieta } from "./dieta.js";
 import { normale, valida, RITMI, FASE_NOME_MAX } from "./fasi.js";
@@ -107,7 +108,7 @@ export function pacchettoProtocollo(p, { pesi = false } = {}) {
   const saltati = new Set(), testa = { v: 1, t: "p", n: p.nome };
   const dati = aSettimane(p)
     ? { ...testa, w: p.piano.map(sett => sett.map(voci => voci.map(v => voceInviata(v, pesi, saltati)).filter(Boolean))) }
-    : { ...testa, q: p.settimane, e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: serieInviate(e), b: e.reps, p: e.pct, u: e.passo, ...(e.rec ? { r: e.rec } : {}), ...(settimaneCambiate(e) ? { y: e.perSett.map(x => (x ? [serieInviate(x), x.reps, x.pct, x.rec || ""] : 0)) } : {}) })) })) };
+    : { ...testa, q: p.settimane, ...(p.calendario?.giorni?.length ? { c: [p.calendario.giorni.map(g => GIORNI.indexOf(g)), ordineScelto(p, p.calendario.giorni.length) || 0] } : {}), e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: serieInviate(e), b: e.reps, p: e.pct, u: e.passo, ...(e.rec ? { r: e.rec } : {}), ...(settimaneCambiate(e) ? { y: e.perSett.map(x => (x ? [serieInviate(x), x.reps, x.pct, x.rec || ""] : 0)) } : {}) })) })) };
   return { dati, saltati: [...saltati] };
 }
 
@@ -155,6 +156,7 @@ function voceRicevuta(e, miei) {
   return righe.length ? { ...base, metodo: "kg", righe } : null;
 }
 
+const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 function perSettRicevute(y) {
   const l = lista(y, SETTIMANE_MAX).map(x => {
     if (!Array.isArray(x)) return null;
@@ -178,7 +180,10 @@ function apriProtocollo(d) {
     nome: testo(s?.n, 30) || `Seduta ${"ABCDEFG"[i]}`,
     esercizi: lista(s?.e, 40).map(e => (e && (e.c || e.m || e.d) ? voce(e) : testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...(testo(e.r, 20) ? { rec: testo(e.r, 20) } : {}), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0, ...perSettRicevute(e.y) } : null)).filter(Boolean),
   })).filter(s => s.esercizi.length);
-  return sedute.length ? { tipo: "protocollo", protocollo: { nome, settimane: Math.round(numero(d.q, 1, SETTIMANE_MAX) ?? 6), sedute }, conPesi: false } : null;
+  if (!sedute.length) return null;
+  const [quali, giro] = Array.isArray(d.c) ? d.c : [], giorni = GIORNI.filter((_, i) => lista(quali, 7).includes(i));
+  const ordine = lista(giro, 7 * SETTIMANE_MAX), buono = ordine.length > 0 && ordine.every(i => Number.isInteger(i) && i >= 0 && i < sedute.length);
+  return { tipo: "protocollo", protocollo: { nome, settimane: Math.round(numero(d.q, 1, SETTIMANE_MAX) ?? 6), sedute, ...(giorni.length ? { calendario: { giorni, ordine: buono ? ordine : null, n: sedute.length } } : {}) }, conPesi: false };
 }
 
 // → { tipo: "circuito", circuito } | { tipo: "seduta", nome, esercizi } | { tipo: "protocollo", protocollo, conPesi } | null
