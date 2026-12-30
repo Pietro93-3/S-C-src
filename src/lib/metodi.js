@@ -123,11 +123,26 @@ const intero = (v, min, max, def) => { const n = Math.round(Number(v)); return N
 export const pctSettimana = (e, w) => Math.min(100, Math.round(((Number(e.pct) || 0) + (Number(e.passo) || 0) * w) * 10) / 10);
 
 // I numeri di un esercizio nella settimana w. `perSett[w]` = { serie, serieMax, reps, pct, rec }
-// cambiati a mano: valgono tutti insieme, il resto segue l'esercizio.
+// cambiati a mano: valgono tutti insieme, il resto segue l'esercizio. `pct` c'è solo se è
+// stata scritta a mano: altrimenti segue "Prima settimana" e "Aumento".
 export function valoriSettimana(e, w) {
   const { serie, serieMax, reps, rec } = e, suoi = e.perSett?.[w];
-  return suoi ? { ...suoi } : { serie, serieMax, reps, rec, pct: pctSettimana(e, w) };
+  return { ...(suoi || { serie, serieMax, reps, rec }), pct: suoi?.pct ?? pctSettimana(e, w) };
 }
+// Cambia i numeri della settimana w senza fermare la percentuale, se non è lei a cambiare
+export function cambiaSettimana(e, w, patch) {
+  const { pct: _, ...v } = valoriSettimana(e, w), prima = e.perSett?.[w]?.pct; // eslint-disable-line no-unused-vars
+  const pct = "pct" in patch ? patch.pct : prima === pctSettimana(e, w) ? null : prima;
+  const { pct: __, ...resto } = patch; // eslint-disable-line no-unused-vars
+  return { ...v, ...resto, ...(pct != null ? { pct } : {}) };
+}
+const senzaPct = (e, quali) => ({ perSett: e.perSett.map((x, w) => { if (!x || !quali(x, w)) return x; const { pct: _, ...y } = x; return y; }) }); // eslint-disable-line no-unused-vars
+// Le percentuali ferme, che non seguono l'aumento, e come rimetterle in riga
+export const pctFerme = (e, settimane = SETTIMANE_MAX) => (e.perSett || []).slice(0, settimane).some((x, w) => x?.pct != null && x.pct !== pctSettimana(e, w));
+export const seguiAumento = e => senzaPct(e, () => true);
+// Prima della v150 ogni settimana cambiata si portava dietro la percentuale di quel momento:
+// se è ancora quella del conto non l'ha scritta nessuno, e deve muoversi col resto.
+export const cambiaPct = (e, patch) => ({ ...patch, ...(e.perSett ? senzaPct(e, (x, w) => x.pct === pctSettimana(e, w)) : {}) });
 export const settimaneCambiate = (e, settimane = SETTIMANE_MAX) => (e.perSett || []).slice(0, settimane).filter(Boolean).length;
 
 export function compilaEsercizio(e, settimane) {

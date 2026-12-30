@@ -160,8 +160,8 @@ const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 function perSettRicevute(y) {
   const l = lista(y, SETTIMANE_MAX).map(x => {
     if (!Array.isArray(x)) return null;
-    const { metodo, ...v } = parametri({ a: x[0], b: x[1], p: x[2] }), rec = testo(x[3], 20); // eslint-disable-line no-unused-vars
-    return { ...v, ...(rec ? { rec } : {}) };
+    const { metodo, pct, ...v } = parametri({ a: x[0], b: x[1], p: x[2] }), rec = testo(x[3], 20); // eslint-disable-line no-unused-vars
+    return { ...v, ...(numero(x[2], 1, 100) != null ? { pct } : {}), ...(rec ? { rec } : {}) };
   });
   return l.some(Boolean) ? { perSett: l } : {};
 }

@@ -173,6 +173,27 @@ describe('Nell\'app', () => {
     tocca('Settimana 3'); tocca('Rimetti'); tocca('Settimana 4'); tocca('Rimetti');
     expect(es().perSett).toBeUndefined();
   });
+  it('cambiare le serie non ferma la percentuale, e quelle già ferme si rimettono in riga', () => {
+    const metti = perSett => localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 3, sedute: [{ nome: 'A', esercizi: [{ nome: 'Squat', metodo: 'pct', serie: 3, reps: '8', pct: 60, passo: 0, perSett }] }] }]));
+    const es = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].sedute[0].esercizi[0];
+    const kg = () => [0, 1, 2].map(w => buildSessioneProtocollo(compilaProtocollo(JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0]), 0, w, { squat: 100 }, 70).sessione[0].serie[0].kg);
+    const apri = () => { cleanup(); const { container } = render(<PowerbuildingAppRoot />); vaiA(container, 'Protocolli'); tocca('Modifica'); fireEvent.click(document.querySelector('button[aria-expanded]')); };
+    metti(); apri();
+    tocca('Cambia settimana per settimana'); tocca('Settimana 1');
+    const piu = [...document.querySelectorAll('input[aria-label="Serie"]')].at(-1); fireEvent.change(piu, { target: { value: '5' } }); fireEvent.blur(piu);
+    tocca('Stesse serie nelle settimane dopo');
+    expect(es().perSett.map(x => [x.serie, x.pct])).toEqual([[5, undefined], [5, undefined], [5, undefined]]);
+    for (let i = 0; i < 10; i++) tocca('Più aumento');
+    expect(kg()).toEqual(['60', '65', '70']);
+    // salvate prima della correzione: la percentuale era rimasta quella del momento
+    const v = { serie: 4, reps: '8', pct: 60 };
+    metti([v, v, v]); apri();
+    for (let i = 0; i < 10; i++) tocca('Più aumento');
+    expect(kg()).toEqual(['60', '65', '70']);
+    metti([null, { ...v, pct: 62.5 }, v]); apri();
+    tocca('Più aumento'); expect(document.body.textContent).toContain('non segue l\'aumento');
+    tocca('Fai salire'); expect(es().perSett.map(x => x?.pct)).toEqual([undefined, undefined, undefined]);
+  });
   it('ABA e BAB si scelgono già modificando, e contano nelle serie a settimana', () => {
     const e = (nome, serie) => ({ nome, metodo: 'libero', serie, reps: '8', pct: 70, passo: 0 });
     localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 4, sedute: [{ nome: 'Seduta A', esercizi: [e('Panca Piana', 4)] }, { nome: 'Seduta B', esercizi: [e('Squat', 4)] }] }]));

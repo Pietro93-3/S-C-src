@@ -102,7 +102,8 @@ src/
   accanto agli esercizi, che `t` non ce l'hanno: prima di leggere `e.nome` o `e.metodo` guardare `eVoce(e)`. `piuMin` = minuti in più a settimana.
 - **Intervalli nei protocolli**: `reps: "8-10"` è un testo, `serieMax` un numero facoltativo accanto a `serie`, `rec: "2'-4'"` il recupero (`scriviRecupero`); il timer prende il più corto. In diario nascono le serie minime; le altre si aggiungono
   dal riquadro tratteggiato "fino a 5", e non contano finché non ci sono.
-- **Settimana per settimana** nei protocolli a sedute: `e.perSett[w]` = i numeri di quella settimana, tutti insieme. Leggerli sempre con `valoriSettimana(e, w)`.
+- **Settimana per settimana** nei protocolli a sedute: `e.perSett[w]` = i numeri di quella settimana, tutti insieme. Leggerli sempre con `valoriSettimana(e, w)`, scriverli con `cambiaSettimana`:
+  `pct` c'è solo se scritta a mano, altrimenti segue "Prima settimana" e "Aumento".
 - **Stima di un protocollo** (`lib/stimaProtocollo.js`): costruisce le sedute vere e le conta con `serieSettimanaliPerGruppo`, la funzione di Progressi. Non rifare il conto a parte.
   Forza, massa e resistenza: le fasce di Progressi (1-5, 6-12, 13+) corrette dalla percentuale. Il cardio passa da `riepilogoCardio`; un circuito senza durata resta fuori dai minuti e si dice.
 - **Superset**: `ss: true` = in superset con la voce dopo, uguale nei due tipi di protocollo; in diario diventa `superset`. Sull'ultima voce non vale.
