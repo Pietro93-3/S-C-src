@@ -7,8 +7,10 @@
 import { GIRI_CIRCUITO_MAX } from "./fasiCatalogo.js";
 import { attraversa } from "./compressione.js";
 import { COND_WORKOUTS } from "../data/conditioning.js";
-import { CARDIO_TYPES } from "../data/cardio.js";
+import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { creaCircuito, soloDelModo, comeWorkout } from "./mieiCircuiti.js";
+import { aSettimane, workoutDi, SETTIMANE_MAX } from "./settimane.js";
+import { METODI } from "./metodi.js";
 import { apriDieta } from "./dieta.js";
 import { normale, valida, RITMI, FASE_NOME_MAX } from "./fasi.js";
 
@@ -87,11 +89,89 @@ export function pacchettoSeduta(sess, { pesi = false, nome = "" } = {}) {
 }
 export const pacchettoCircuito = c => ({ v: 1, t: "c", c: { nome: c.nome, mode: c.mode, cfg: soloDelModo(c.mode, c.cfg), esercizi: c.esercizi, cardio: c.cardio } });
 
-// → { tipo: "circuito", circuito } | { tipo: "seduta", nome, esercizi } | null
+// ── Protocollo ────────────────────────────────────────────────────────────────
+// Percentuali e metodi partono sempre: ognuno li calcola sui suoi massimali. I kg solo
+// se lo sceglie chi manda. Il posto di un'uscita resta a casa.
+function voceInviata(v, pesi, saltati) {
+  const s = v.ss ? { s: 1 } : {};
+  if (v.t === "cardio") return { d: [v.tipo, v.durataMin || "", v.distanzaKm || "", v.intensita || "", v.dislivello || ""], ...s };
+  if (v.t === "circ" && v.mio) return { m: { nome: v.mio.nome, cardio: v.mio.mio.cardio, ...v.mio.mio.timer }, ...s };
+  if (v.t === "circ" && workoutDi(v)) return { c: v.id, v: v.v, ...(v.giri ? { g: v.giri } : {}), ...(v.aft ? { f: v.aft } : {}), ...s };
+  if (v.t !== "es") { saltati.add(v.ex?.nome || "Circuito"); return null; }
+  const base = { n: v.nome, ...(v.rec ? { r: v.rec } : {}), ...s };
+  if (v.metodo === "kg") return { ...base, x: v.righe.map(q => [q.reps ?? "", q.sec ?? "", ...(pesi && Number(q.kg) > 0 ? [Number(q.kg)] : [])]) };
+  return { ...base, k: v.metodo, a: v.serie, b: v.reps, p: v.pct, w: v.sett };
+}
+export function pacchettoProtocollo(p, { pesi = false } = {}) {
+  const saltati = new Set(), testa = { v: 1, t: "p", n: p.nome };
+  const dati = aSettimane(p)
+    ? { ...testa, w: p.piano.map(sett => sett.map(voci => voci.map(v => voceInviata(v, pesi, saltati)).filter(Boolean))) }
+    : { ...testa, q: p.settimane, e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => ({ n: e.nome, k: e.metodo, a: e.serie, b: e.reps, p: e.pct, u: e.passo })) })) };
+  return { dati, saltati: [...saltati] };
+}
+
+const pulisciRighe = x => lista(x, 40).map(q => {
+  if (!Array.isArray(q)) return null;
+  const reps = typeof q[0] === "number" ? (numero(q[0], 0, 1000) ?? "") : RIPETIZIONI.test(q[0] ?? "x") ? q[0].trim() : "";
+  return { reps, ...(numero(q[1], 1, 7200) ? { sec: numero(q[1], 1, 7200) } : {}), kg: numero(q[2], 0.1, 1000) ?? "" };
+}).filter(Boolean);
+// Le ripetizioni di un metodo: "5" o "8-10"
+const ripetizioni = v => (typeof v === "number" ? String(numero(v, 1, 1000) ?? "8") : RIPETIZIONI.test(v ?? "x") && v.trim() ? v.trim() : "8");
+const parametri = e => ({ metodo: e.k, serie: Math.round(numero(e.a, 1, 20) ?? 3), reps: ripetizioni(e.b), pct: numero(e.p, 1, 100) ?? 70 });
+
+function voceRicevuta(e, miei) {
+  if (!e || typeof e !== "object") return null;
+  const ss = e.s ? { ss: true } : {};
+  if (Array.isArray(e.d)) {
+    const [tipo, min, km, inten, disl] = e.d, t = CARDIO_TYPES.find(x => x.id === tipo);
+    if (!t) return null;
+    return { t: "cardio", tipo, ...(numero(min, 1, 1440) ? { durataMin: Math.round(numero(min, 1, 1440)) } : {}), ...(t.hasDist && numero(km, 0.01, 1000) ? { distanzaKm: numero(km, 0.01, 1000) } : {}),
+      intensita: CARDIO_INTENSITIES.some(i => i.id === inten) ? inten : "moderata", ...(t.salita && numero(disl, 1, 10000) ? { dislivello: Math.round(numero(disl, 1, 10000)) } : {}), ...ss };
+  }
+  if (e.m) {
+    // Lo stesso circuito in più settimane deve restare lo stesso, o i risultati non si confrontano
+    const c = pulisciCircuito(e.m), k = c && JSON.stringify(c);
+    if (!c) return null;
+    if (!miei.has(k)) miei.set(k, comeWorkout(creaCircuito(c)));
+    return { t: "circ", mio: miei.get(k), ...ss };
+  }
+  if (typeof e.c === "string") {
+    if (!COND_WORKOUTS.some(x => x.id === e.c)) return null;
+    const giri = numero(e.g, 1, GIRI_CIRCUITO_MAX), f = e.c === "cbi-4" && e.f && typeof e.f === "object" ? e.f : null;
+    const elenco = (l, min, max) => (Array.isArray(l) && l.length <= 20 && l.every(x => numero(x, min, max) != null) ? l.map(Number) : null);
+    const n = f && numero(f.n, 0, 20), secs = f && elenco(f.secs, 5, 300), pause = f && elenco(f.pause, 0, 900);
+    return { t: "circ", id: e.c, v: testo(e.v, 20) || "classica", ...(giri ? { giri: Math.round(giri) } : {}), ...ss,
+      ...(f && numero(f.min, 1, 300) && n != null && numero(f.sec, 5, 300) ? { aft: { tipo: CARDIO_TYPES.some(x => x.id === f.tipo) ? f.tipo : "corsa", min: numero(f.min, 1, 300), n: Math.round(n), sec: numero(f.sec, 5, 300), riposo: numero(f.riposo, 0, 900) ?? 120, ...(secs ? { secs } : {}), ...(pause ? { pause } : {}) } } : {}) };
+  }
+  const nome = testo(e.n, 80), rec = testo(e.r, 20);
+  if (!nome) return null;
+  const base = { t: "es", nome, ...(rec ? { rec } : {}), ...ss };
+  if (METODI.some(m => m.id === e.k)) return { ...base, ...parametri(e), passo: 0, sett: Math.round(numero(e.w, 1, 52) ?? 1) };
+  const righe = pulisciRighe(e.x).slice(0, 20);
+  return righe.length ? { ...base, metodo: "kg", righe } : null;
+}
+
+function apriProtocollo(d) {
+  const nome = testo(d.n, 40) || "Protocollo ricevuto";
+  if (Array.isArray(d.w)) {
+    const miei = new Map();
+    const piano = lista(d.w, SETTIMANE_MAX).map(s => Array.from({ length: 7 }, (_, g) => lista(lista(s, 7)[g], 40).map(e => voceRicevuta(e, miei)).filter(Boolean)));
+    if (!piano.some(s => s.some(g => g.length))) return null;
+    return { tipo: "protocollo", protocollo: { nome, piano }, conPesi: piano.flat(2).some(v => v.righe?.some(r => r.kg)) };
+  }
+  const sedute = lista(d.e, 7).map((s, i) => ({
+    nome: testo(s?.n, 30) || `Seduta ${"ABCDEFG"[i]}`,
+    esercizi: lista(s?.e, 40).map(e => (testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0 } : null)).filter(Boolean),
+  })).filter(s => s.esercizi.length);
+  return sedute.length ? { tipo: "protocollo", protocollo: { nome, settimane: Math.round(numero(d.q, 1, SETTIMANE_MAX) ?? 6), sedute }, conPesi: false } : null;
+}
+
+// → { tipo: "circuito", circuito } | { tipo: "seduta", nome, esercizi } | { tipo: "protocollo", protocollo, conPesi } | null
 export function apriPacchetto(d) {
   if (!d || typeof d !== "object" || d.v !== 1) return null;
   if (d.t === "c") { const circuito = pulisciCircuito(d.c); return circuito ? { tipo: "circuito", circuito } : null; }
   if (d.t === "d") return apriDieta(d);
+  if (d.t === "p") return apriProtocollo(d);
   if (d.t !== "s") return null;
   const esercizi = lista(d.e, 40).map(e => {
     if (!e || typeof e !== "object") return null;
@@ -99,11 +179,7 @@ export function apriPacchetto(d) {
     if (e.m) { const c = pulisciCircuito(e.m); return c && { nome: c.nome, superset, workout: comeWorkout(creaCircuito(c)), circuito: c }; }
     if (typeof e.c === "string") { const w = COND_WORKOUTS.find(x => x.id === e.c); return w ? { nome: w.nome, superset, workout: w, versione: testo(e.v, 20), ...(numero(e.g, 1, GIRI_CIRCUITO_MAX) ? { giri: Math.round(numero(e.g, 1, GIRI_CIRCUITO_MAX)) } : {}) } : null; }
     const nome = testo(e.n, 80);
-    const serie = lista(e.x, 40).map(q => {
-      if (!Array.isArray(q)) return null;
-      const reps = typeof q[0] === "number" ? (numero(q[0], 0, 1000) ?? "") : RIPETIZIONI.test(q[0] ?? "x") ? q[0].trim() : "";
-      return { reps, ...(numero(q[1], 1, 7200) ? { sec: numero(q[1], 1, 7200) } : {}), kg: numero(q[2], 0.1, 1000) ?? "" };
-    }).filter(Boolean);
+    const serie = pulisciRighe(e.x);
     return nome && serie.length ? { nome, superset, rec: testo(e.r, 20), rir: testo(e.i, 10), serie } : null;
   }).filter(Boolean);
   return esercizi.length ? { tipo: "seduta", nome: testo(d.n, 40), esercizi, conPesi: esercizi.some(e => e.serie?.some(s => s.kg)) } : null;

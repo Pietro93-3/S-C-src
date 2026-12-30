@@ -11,6 +11,7 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { CampoNumero } from "../components/CampoNumero.jsx";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 import { CondSwapModal } from "../components/CondSwapModal.jsx";
+import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
 import { GIORNI, LIFT_NOME, it, uid, secondario, icona, Conferma, Indietro, Passo, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
@@ -193,6 +194,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
           {pronto ? "Metti in calendario" : "Aggiungi almeno un esercizio"}
         </button>
       )}
+      {pronto && <CondividiProtocollo p={p} />}
       <Conferma conferma={attivo ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ width: "100%", marginTop: 12, background: "transparent" }}
         onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina protocollo</Conferma>
 
@@ -352,14 +354,16 @@ function DettagliCardio({ v, set }) {
 
 // ── Avvio ────────────────────────────────────────────────────────────────────
 
-export function AvvioSettimane({ p, indietro }) {
+export function AvvioSettimane({ p, daCapo, indietro }) {
   const { sessions, pianificaSettimane, protocolState, cancellaProtocollo, setView, setSelectedDay } = useAppContext();
   const oggi = oggiChiave(), questa = lunediDi(oggi), prossima = giorniPrima(questa, -7);
   const [lunedi, setLunedi] = useState(p.piano[0].some((v, g) => v.length && giorniPrima(questa, -g) < oggi) ? prossima : questa);
   const [calendario, setCalendario] = useState(false);
   const [giri, setGiri] = useState(1);
-  const [ultimi, setUltimi] = useState(false);
-  const [piu, setPiu] = useState(0);
+  // Rifacendolo si parte dai pesi dell'altra volta, un gradino sopra. Se nel piano non ce n'è
+  // nemmeno uno (te l'hanno mandato senza), da quelli dell'ultima seduta.
+  const [ultimi, setUltimi] = useState(!p.piano.flat(2).some(v => v.metodo === "kg" && v.righe.some(r => Number(r.kg) > 0)));
+  const [piu, setPiu] = useState(daCapo ? (daCapo.piu || 0) + (daCapo.perGiro || 0) * ((protocolState?.giri || 1) - 1) + 2.5 : 0);
   const [perGiro, setPerGiro] = useState(0);
   const [sostituisci, setSostituisci] = useState(true);
   const n = p.piano.length, giriMax = Math.max(1, Math.floor(52 / n));
@@ -371,7 +375,7 @@ export function AvvioSettimane({ p, indietro }) {
 
   const voci = useMemo(() => p.piano.flat(2).filter(v => v.t === "es"), [p]);
   const inKg = [...new Map(voci.filter(v => v.metodo === "kg" && v.righe.some(r => Number(r.kg) > 0)).reverse().map(v => [v.nome, v])).values()].reverse();
-  const scarti = useMemo(() => (ultimi ? scartiUltimaVolta(p, sessions) : {}), [ultimi, p, sessions]);
+  const scarti = useMemo(() => (ultimi ? scartiUltimaVolta(p, sessions) : daCapo?.scarti || {}), [ultimi, p, sessions, daCapo]);
   const conKg = voci.some(v => v.metodo === "kg");
   const alzate = [...new Map(voci.filter(v => v.metodo !== "kg").map(v => ({ v, e: compilaEsercizio(v, 1) })).filter(({ e }) => e.tipo !== "standard" && e.lift)
     .map(({ v, e }) => (e.lift === "frontSquat" && v.metodo !== "pct" ? ["squat", "Squat"] : [e.lift, LIFT_NOME[e.lift] || nomeEn(v.nome)]))).entries()];
@@ -379,7 +383,7 @@ export function AvvioSettimane({ p, indietro }) {
 
   const avvia = () => {
     if (altro && !protocolState.sospeso) cancellaProtocollo();
-    pianificaSettimane(p, { lunedi, giri, pesi: { ultimi, piu, perGiro: giri > 1 ? perGiro : 0 }, sostituisci });
+    pianificaSettimane(p, { lunedi, giri, pesi: { ultimi, scarti, piu, perGiro: giri > 1 ? perGiro : 0 }, sostituisci });
     if (slot[0]) setSelectedDay(slot[0].date);
     setView("calendar");
   };
@@ -407,7 +411,7 @@ export function AvvioSettimane({ p, indietro }) {
       {conKg && <>
         <div style={{ ...sectionLabel, marginTop: 20 }}>Pesi</div>
         <div style={{ display: "flex", gap: 7, marginBottom: 8 }}>
-          {[[false, "Quelli scritti"], [true, "Dall'ultima volta"]].map(([x, t]) => <button key={t} aria-pressed={ultimi === x} onClick={() => setUltimi(x)} style={{ ...chip(ultimi === x), flex: 1, padding: "0 6px" }}>{t}</button>)}
+          {[[false, daCapo ? "Come l'altra volta" : "Quelli scritti"], [true, "Dall'ultima volta"]].map(([x, t]) => <button key={t} aria-pressed={ultimi === x} onClick={() => setUltimi(x)} style={{ ...chip(ultimi === x), flex: 1, padding: "0 6px" }}>{t}</button>)}
         </div>
         <div style={{ ...card, padding: "6px 18px 14px" }}>
           {ultimi && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, padding: "8px 0 2px" }}>Ogni esercizio riparte dal peso più alto dell'ultima seduta, poi sale come nel protocollo.</div>}

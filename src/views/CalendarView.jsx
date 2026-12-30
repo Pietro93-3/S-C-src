@@ -1,6 +1,7 @@
 // ─── CALENDAR VIEW ────────────────────────────────────────────────────────────
 import { useState, useCallback, useRef, memo } from "react";
 import { AvvisoCopia } from "../components/AvvisoCopia.jsx";
+import { AvvisoFine } from "../components/FineProtocollo.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { dayKey } from "../lib/schedule.js";
 import { DayPager } from "../components/DayPager.jsx";
@@ -182,7 +183,8 @@ export function CalendarView() {
     if (movingDay) {
       if (key === movingDay) { setMovingDay(null); return; }
       const dest = sessions[key];
-      const destHasData = dest?.sessione?.some(ex => ex.finisher?.fatti > 0 || ex.serie?.some(s => Number(s.kg) > 0));
+      // Anche un circuito o un cardio in programma è qualcosa: si chiede prima di scambiare
+      const destHasData = dest?.sessione?.length > 0;
       if (destHasData) {
         setConfirmDlg({
           message: "Il giorno di destinazione ha già un allenamento. Vuoi scambiare le due sessioni?",
@@ -369,7 +371,7 @@ export function CalendarView() {
 
           {/* ── SCHEDA GIORNO — pager nativo (scroll-snap orizzontale + scroll
               verticale nativo per pagina). Nessun Pointer Event custom. ── */}
-          {selectedDay === todayKey && !calOpen && <AvvisoCopia />}
+          {selectedDay === todayKey && !calOpen && <><AvvisoFine /><AvvisoCopia /></>}
           <DayPager selectedDay={selectedDay} onChangeDay={handleChangeDay} />
 
       </div>

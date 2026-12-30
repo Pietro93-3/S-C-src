@@ -98,6 +98,9 @@ src/
 - **Protocolli a settimane** (`lib/settimane.js`, `views/ProtocolloSettimane.jsx`): hanno `piano` al posto di `sedute`, copiato dal diario o fatto a mano;
   distinguerli con `aSettimane(p)`. In diario le sedute nascono senza `daFare` né risultati. `ex.settMetodo` = settimana del metodo di quell'esercizio e vince su
   quella del protocollo. `ex.previsto` = cardio programmato: fatto, scrive `runData` e conta come un'attività libera (luogo e dislivello compresi).
+- **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"
+  passa da `ricolloca`, che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
+  contro l'ultima, che spesso è di scarico. `setPaginaProtocolli` apre Protocolli su una pagina precisa.
 - **I nomi degli esercizi si salvano in italiano e si mostrano in inglese**: il nome è
   la chiave dello storico. A schermo passare sempre da `nomeEn()` / `testoEn()`.
 - **`* { touch-action: pan-y }`** in `styles.css` impedisce a iOS di consegnare i
@@ -184,7 +187,7 @@ src/
 - **Digiuno e obiettivo** (`lib/digiuno.js`): le calorie di un digiuno vanno nei sei giorni dopo. L'obiettivo di un giorno è
   `kcalDi(k)` in `NutritionView`; `g.kcal` è la media, ed è quella che usano stime, fasi e proiezioni.
 - **Condividere** (`lib/condividi.js`): l'allenamento sta nel link dopo `#ricevi=`. Quello che arriva è di qualcun altro: ogni campo
-  passa da `apriPacchetto`, che prende solo ciò che conosce. Aggiungendo un campo a serie o circuiti, aggiungerlo anche lì.
+  passa da `apriPacchetto`, che prende solo ciò che conosce. Aggiungendo un campo a serie, circuiti o voci di un protocollo, aggiungerlo anche lì.
   La dieta (`lib/dieta.js`) usa lo stesso link, più un testo leggibile senza app; peso e obiettivi non partono mai.
 - **Lista della spesa** (`lib/spesa.js`): somma le quantità scritte a mano per nome e misura, apre le ricette negli ingredienti,
   arrotonda in su. Quello che non ha un numero resta in lista senza quantità: non inventarne una.

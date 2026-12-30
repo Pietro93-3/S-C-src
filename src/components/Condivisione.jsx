@@ -7,6 +7,8 @@ import { riassunto, righeEsercizi, firmaProva } from "../lib/mieiCircuiti.js";
 import { oggiChiave, giorniPrima } from "../lib/dateKeys.js";
 import { pacchettoDieta, testoDieta, giorniDieta, scalaDieta, nomeGiorno } from "../lib/dieta.js";
 import { totaliVoci, r0 } from "../lib/nutrizione.js";
+import { aSettimane, nomeVoce } from "../lib/settimane.js";
+import { uid } from "./ProtocolloPezzi.jsx";
 import { nomeEn, testoEn } from "../lib/nomiEsercizi.js";
 import { CalendarioScelta } from "./CalendarioScelta.jsx";
 import { Interruttore } from "./Recupero.jsx";
@@ -15,6 +17,7 @@ import { FoglioSpesa } from "./FoglioSpesa.jsx";
 import { primario, field, testo } from "./NutriBase.jsx";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
+const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 const base = () => location.origin + location.pathname;
 const secondario = { ...primario, background: "#26282D", color: ui.t1, fontSize: 15, fontWeight: 600, marginTop: 8 };
 const iPhone = () => /iP(hone|ad|od)/.test(navigator.userAgent);
@@ -39,9 +42,9 @@ export function FoglioInvia({ titolo, prepara, seduta, haPesi, onClose }) {
       {seduta && !vuoto && (
         <>
           <input value={nome} maxLength={40} onChange={e => setNome(e.target.value)} placeholder="Dagli un nome, se vuoi" aria-label="Nome dell'allenamento" style={{ ...field, marginTop: 16, minHeight: 48 }} />
-          {haPesi && <div style={{ marginTop: 12 }}><Interruttore nome="Manda anche i miei pesi" sotto="Spento: esercizi, serie e ripetizioni" on={pesi} onClick={() => setPesi(!pesi)} /></div>}
         </>
       )}
+      {haPesi && !vuoto && <div style={{ marginTop: 12 }}><Interruttore nome="Manda anche i miei pesi" sotto={seduta ? "Spento: esercizi, serie e ripetizioni" : "Spento: tutto il resto, i kg li mette chi riceve"} on={pesi} onClick={() => setPesi(!pesi)} /></div>}
       {vuoto && <p style={{ ...testo, marginTop: 16 }}>In questo giorno non c'è niente che si possa mandare.</p>}
       {!vuoto && saltati.length > 0 && <p style={{ ...testo, marginTop: 12, fontSize: 13 }}>Non si possono mandare: {saltati.map(nomeEn).join(", ")}.</p>}
       {!vuoto && <button onClick={manda} disabled={!link} style={{ ...primario, marginTop: 18, opacity: link ? 1 : 0.5 }}>Condividi</button>}
@@ -133,7 +136,7 @@ const righeSerie = e => {
 // Montato una volta sola: guarda se l'app è stata aperta da un link. `ricevuto`:
 // null | "incolla" | { pacchetto, link } | "errore"
 export function Ricevi() {
-  const { ricevuto, setRicevuto, importaSeduta, salvaCircuito, mieiCircuiti, setSelectedDay, setView, sessions } = useAppContext();
+  const { ricevuto, setRicevuto, salvaProtocollo, setPaginaProtocolli, importaSeduta, salvaCircuito, mieiCircuiti, setSelectedDay, setView, sessions } = useAppContext();
   const [giorno, setGiorno] = useState(null);
   const [calendario, setCalendario] = useState(false);
   const [incollato, setIncollato] = useState("");
@@ -160,7 +163,7 @@ export function Ricevi() {
     const apri = async () => { const pacchetto = await leggiLink(incollato); setRicevuto(pacchetto ? { pacchetto } : "errore"); };
     return (
       <Foglio titolo="Incolla quello che hai ricevuto" sotto="Copia il messaggio che ti hanno mandato e incollalo qui" onClose={chiudi}>
-        {ricevuto === "errore" && <p role="alert" style={{ ...testo, marginTop: 14, color: "#F0883E" }}>Qui non c'è un allenamento o una dieta, oppure il link è stato tagliato. Copia tutto il messaggio e riprova.</p>}
+        {ricevuto === "errore" && <p role="alert" style={{ ...testo, marginTop: 14, color: "#F0883E" }}>Qui non c'è niente per S&C, oppure il link è stato tagliato. Copia tutto il messaggio e riprova.</p>}
         <textarea value={incollato} onChange={e => setIncollato(e.target.value)} rows={4} aria-label="Messaggio ricevuto" placeholder="https://…" style={{ ...field, marginTop: 16, resize: "none" }} />
         <button onClick={apri} disabled={!incollato.trim()} style={{ ...primario, marginTop: 14, opacity: incollato.trim() ? 1 : 0.4 }}>Apri</button>
         <button onClick={chiudi} style={{ ...secondario, background: "transparent", color: ui.t2 }}>Annulla</button>
@@ -183,6 +186,27 @@ export function Ricevi() {
   );
 
   if (p.tipo === "dieta") return <DietaRicevuta giorni={p.giorni} avviso={avviso} onChiudi={chiudi} />;
+  if (p.tipo === "protocollo") {
+    const pr = p.protocollo, lungo = aSettimane(pr);
+    const righe = lungo ? pr.piano[0].map((voci, g) => [GIORNI[g], voci.map(v => (v.t === "es" ? nomeEn(v.nome) : testoEn(nomeVoce(v))))]).filter(r => r[1].length) : pr.sedute.map(x => [x.nome, x.esercizi.map(e => nomeEn(e.nome))]);
+    const n = lungo ? pr.piano.length : pr.settimane;
+    return (
+      <Foglio titolo={pr.nome} sotto={`Ti hanno mandato un protocollo · ${n} ${n === 1 ? "settimana" : "settimane"}${p.conPesi ? ", con i pesi di chi te l'ha mandato" : ""}`} onClose={chiudi}>
+        {lungo && n > 1 && <div style={{ fontSize: 13, color: ui.t2, marginTop: 16 }}>La prima settimana</div>}
+        <div style={{ ...blocco, marginTop: lungo && n > 1 ? 6 : 16 }}>
+          {righe.map(([t, l], i) => (
+            <div key={i} style={{ padding: "11px 0", borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
+              <div style={{ fontSize: 15, fontWeight: 600, color: ui.t1 }}>{t}</div>
+              <div style={{ fontSize: 13, color: ui.t2, marginTop: 2, lineHeight: 1.5, overflowWrap: "anywhere" }}>{l.join(", ")}</div>
+            </div>
+          ))}
+        </div>
+        {avviso}
+        <button onClick={() => { const id = uid(); salvaProtocollo({ id, ...pr }); setPaginaProtocolli({ id: "modifica", pid: id }); chiudi(); setView("feedback"); }} style={{ ...primario, marginTop: 18 }}>Salva nei miei protocolli</button>
+        <button onClick={chiudi} style={{ ...secondario, background: "transparent", color: ui.t2 }}>No, grazie</button>
+      </Foglio>
+    );
+  }
   if (p.tipo === "circuito") {
     const c = p.circuito, gia = mieiCircuiti.some(x => x.nome === c.nome && firmaProva(x) === firmaProva(c));
     const righe = righeEsercizi(c);

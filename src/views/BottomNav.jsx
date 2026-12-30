@@ -26,8 +26,11 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { IconChevron, IconMove, IconTrash, IconEsporta, IconCopy } from "../components/icons.jsx";
 import { FoglioInvia } from "../components/Condivisione.jsx";
 import { pacchettoSeduta } from "../lib/condividi.js";
+import { FoglioRimanda } from "../components/FoglioRimanda.jsx";
+import { sedutaFatta } from "../lib/progressoProtocollo.js";
 import { ui } from "../lib/tokens.js";
 
+const IconAvanti = p => <span style={{ display: "inline-flex", transform: "rotate(-90deg)" }}><IconChevron {...p} /></span>;
 const GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
 const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
   "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -45,15 +48,17 @@ function etichettaData(dkey, oggiKey) {
 export function BottomNav() {
   const {
     view, selectedDay, calOpen, setCalOpen, goToday, todayKeyNow,
-    setMovingDay, removeSession, conAnnulla, sessions, setRicevuto,
+    setMovingDay, removeSession, conAnnulla, sessions, setRicevuto, protocolState,
   } = useAppContext();
   const [menu, setMenu] = useState(false);
   const [invia, setInvia] = useState(false);
+  const [rimando, setRimando] = useState(false);
   const [confermaElimina, setConfermaElimina] = useState(false);
 
   if (view !== "calendar") return null;
 
   const oggiKey = todayKeyNow();
+  const slitta = menu && protocolState && !protocolState.sospeso && sessions?.[selectedDay]?.protocolloId === protocolState.protocolloId && !sedutaFatta(sessions[selectedDay]);
   const suOggi = selectedDay === oggiKey;
   const chiudiMenu = () => { setMenu(false); setConfermaElimina(false); };
 
@@ -94,16 +99,17 @@ export function BottomNav() {
         <FoglioInvia seduta prepara={o => pacchettoSeduta(sessions[selectedDay], o)} onClose={() => setInvia(false)}
           haPesi={(sessions?.[selectedDay]?.sessione || []).some(e => e.serie?.some(s => Number(s.kg) > 0))} />
       )}
+      {rimando && <FoglioRimanda dkey={selectedDay} onClose={() => setRimando(false)} />}
       {menu && (
         <>
           <div onClick={chiudiMenu} style={{ position: "fixed", inset: 0, zIndex: 330 }} />
           <div style={{ position: "fixed", top: "calc(var(--topbar-h) + 4px)", right: "max(12px, calc((100vw - 480px) / 2 + 12px))", zIndex: 331, background: ui.card2, borderRadius: 18, padding: 7, minWidth: 216, boxShadow: "0 16px 44px rgba(0,0,0,0.6)" }}>
-            <button onClick={() => { setMovingDay(selectedDay); chiudiMenu(); }}
+            <button onClick={() => { setMovingDay(selectedDay); setCalOpen(true); chiudiMenu(); }}
               style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", background: "transparent", border: "none", borderRadius: 12, padding: "12px 13px", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <IconMove size={18} color={ui.t2} />
               <span style={{ fontSize: 15, fontWeight: 550, color: ui.t1, letterSpacing: "-0.01em" }}>Sposta allenamento</span>
             </button>
-            {[...(sessions?.[selectedDay]?.sessione?.length ? [["Condividi allenamento", IconEsporta, () => setInvia(true)]] : []), ["Incolla un allenamento", IconCopy, () => setRicevuto("incolla")]].map(([nome, Ic, fai]) => (
+            {[...(slitta ? [["Rimanda da qui in poi", IconAvanti, () => setRimando(true)]] : []), ...(sessions?.[selectedDay]?.sessione?.length ? [["Condividi allenamento", IconEsporta, () => setInvia(true)]] : []), ["Incolla un allenamento", IconCopy, () => setRicevuto("incolla")]].map(([nome, Ic, fai]) => (
               <button key={nome} onClick={() => { chiudiMenu(); fai(); }}
                 style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", background: "transparent", border: "none", borderRadius: 12, padding: "12px 13px", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <Ic size={18} color={ui.t2} />

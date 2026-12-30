@@ -14,6 +14,9 @@ import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pct
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario } from "../lib/schedule.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
+import { protocolloFinito } from "../lib/fineProtocollo.js";
+import { PaginaFine } from "../components/FineProtocollo.jsx";
+import { CondividiProtocollo } from "../components/CondividiProtocollo.jsx";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { CreaSettimane, ModificaSettimane, AvvioSettimane, LibreriaEsercizi } from "./ProtocolloSettimane.jsx";
@@ -25,8 +28,10 @@ import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Confer
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
 
 export function ProtocolliView({ backHandlerRef }) {
-  const { mieiProtocolli, salvaProtocollo } = useAppContext();
-  const [pagina, setPagina] = useState({ id: "elenco" });
+  const { mieiProtocolli, salvaProtocollo, protocolState, paginaProtocolli, setPaginaProtocolli } = useAppContext();
+  const [pagina, setPagina] = useState(paginaProtocolli || { id: "elenco" });
+  // Chi ha aperto la sezione può chiedere una pagina, ma una volta sola
+  useEffect(() => { if (paginaProtocolli) { setPagina(paginaProtocolli); setPaginaProtocolli(null); } }, [paginaProtocolli, setPaginaProtocolli]);
   const [libreria, setLibreria] = useState(null); // { sostituisci?, onConferma }: chi aspetta esercizi
 
   const indietro = () => {
@@ -59,7 +64,9 @@ export function ProtocolliView({ backHandlerRef }) {
         : <Modifica p={p} vai={setPagina} indietro={indietro} apriLibreria={i => setLibreria({
           onConferma: nomi => salvaProtocollo({ ...p, sedute: p.sedute.map((s, k) => (k !== i ? s : { ...s, esercizi: [...s.esercizi, ...nomi.map(nome => ({ nome, ...ESERCIZIO_VUOTO }))] })) }),
         })} />)}
-      {pagina.id === "avvio" && p && (aSettimane(p) ? <AvvioSettimane p={p} indietro={indietro} /> : <Avvio p={p} vai={setPagina} indietro={indietro} />)}
+      {pagina.id === "avvio" && p && (aSettimane(p) ? <AvvioSettimane p={p} daCapo={pagina.daCapo} indietro={indietro} /> : <Avvio p={p} vai={setPagina} indietro={indietro} />)}
+      {pagina.id === "fine" && protocolState && <PaginaFine indietro={indietro}
+        rifai={mieiProtocolli.some(x => x.id === protocolState.protocolloId) ? () => setPagina({ id: "avvio", pid: protocolState.protocolloId, daCapo: protocolState.pesi || {}, da: { id: "fine" } }) : null} />}
       {pagina.id === "metodo" && <SchedaMetodo id={pagina.metodo} indietro={indietro} />}
 
       {libreria && p && <LibreriaEsercizi richiesta={libreria} onChiudi={() => setLibreria(null)} />}
@@ -79,7 +86,7 @@ function Elenco({ crea, vai }) {
   return (
     <>
       <h1 style={{ fontSize: 26, fontWeight: 700, color: ui.t1, letterSpacing: "-0.015em", margin: "0 0 16px" }}>Protocolli</h1>
-      {protocolState?.protocolloId && getProtocollo(protocolState.protocolloId) && <InCorso />}
+      {protocolState?.protocolloId && getProtocollo(protocolState.protocolloId) && <InCorso vai={vai} />}
 
       {mieiProtocolli.length > 0 && <div style={{ ...sectionLabel, marginTop: 22 }}>I miei protocolli</div>}
       {mieiProtocolli.map(p => {
@@ -136,13 +143,14 @@ function Elenco({ crea, vai }) {
   );
 }
 
-function InCorso() {
+function InCorso({ vai }) {
   const { protocolState: st, sessions, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo, setView } = useAppContext();
   const p = getProtocollo(st.protocolloId);
   const settimane = p.settimane * (st.giri || 1);
   const dal = st.inizio || st.startDate || "";
   const av = progressoProtocollo(sessions, { appartiene: (s, k) => s?.protocolloId === st.protocolloId && k >= dal, startDate: st.startDate, tot: settimane });
-  const stato = statoProtocollo({ sospeso: st.sospeso, ultima: av.ultima, pct: av.pct });
+  const finito = protocolloFinito(sessions, st, oggiChiave());
+  const stato = finito ? { id: "completo", label: "Finito", colore: ui.green } : statoProtocollo({ sospeso: st.sospeso, ultima: av.ultima, pct: av.pct });
   return (
     <div style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline" }}>
@@ -157,7 +165,7 @@ function InCorso() {
       </div>
       {av.fonte === "sedute" && <div style={{ fontSize: 13, color: ui.t2 }}>{av.fatte} {av.fatte === 1 ? "seduta" : "sedute"} su {av.pianificate}{av.ultima ? ` · ultima ${quandoUltima(av.ultima)}` : ""}</div>}
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-        {st.sospeso
+        {finito ? <button onClick={() => vai({ id: "fine" })} style={{ ...secondario, flex: 1, color: ui.accent }}>Com'è andato</button> : st.sospeso
           ? p.giorni.length > 0 && <button onClick={riprendiProtocollo} style={{ ...secondario, flex: 1, color: ui.accent }}>Riprendi</button>
           : <><button onClick={() => setView("calendar")} style={{ ...secondario, flex: 1 }}>Vai al diario</button>
               <button onClick={sospendiProtocollo} style={{ ...secondario, flex: 1 }}>Metti in pausa</button></>}
@@ -201,6 +209,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
           {pronto ? "Metti in calendario" : "Aggiungi almeno un esercizio"}
         </button>
       )}
+      {pronto && <CondividiProtocollo p={p} />}
       <Conferma conferma={attivo ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ width: "100%", marginTop: 12, background: "transparent" }}
         onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina protocollo</Conferma>
     </>

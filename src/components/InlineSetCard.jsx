@@ -116,7 +116,7 @@ import { useAppContext } from "../store/AppContext.jsx";
  };
  const angolo = { position: "absolute", top: -8, width: 43, height: 40, padding: 0, background: "transparent", border: "none", cursor: "pointer", zIndex: 1 };
  return (
-   <div className={pulse ? "set-saved-pulse" : undefined} style={{ minWidth: 78, padding: futuro ? "6px" : "6px 6px 0", paddingTop: 24, borderRadius: 8, background: isAmrap ? "rgba(207,240,50,0.12)" : done ? "rgba(63,185,80,0.10)" : "#242428", border: isAmrap ? "1px solid rgba(207,240,50,0.5)" : done ? "1px solid rgba(63,185,80,0.45)" : "1px solid #222226", textAlign: "center", position: "relative", transition: "background 140ms ease, border-color 140ms ease" }}>
+   <div className={pulse ? "set-saved-pulse" : undefined} style={{ minWidth: 78, padding: futuro ? "24px 6px 6px" : "24px 6px 0", borderRadius: 8, background: isAmrap ? "rgba(207,240,50,0.12)" : done ? "rgba(63,185,80,0.10)" : "#242428", border: isAmrap ? "1px solid rgba(207,240,50,0.5)" : done ? "1px solid rgba(63,185,80,0.45)" : "1px solid #222226", textAlign: "center", position: "relative", transition: "background 140ms ease, border-color 140ms ease" }}>
      {/* pallino sforzo: tap per ciclare */}
      {/* Il cerchio è piccolo, l'area da toccare no: su iPhone il dito deve cadere
          proprio dentro, Chrome su Android invece aggancia il bersaglio più vicino. */}

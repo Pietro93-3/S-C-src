@@ -17,8 +17,9 @@ import {
 import { getProtocollo, registraProtocolli } from "../data/protocols.js";
 import { BOZZA_CARDIO } from "../data/cardio.js";
 import { liftDaNome } from "../lib/carichiRiferimento.js";
+import { applicaRimando } from "../lib/rimanda.js";
 import { circuitoInDiario } from "../lib/circuitoInDiario.js";
-import { aSettimane, compilaSettimane, slotSettimane, sedutaDelGiorno, scartiUltimaVolta, lunediDiRipresa } from "../lib/settimane.js";
+import { aSettimane, compilaSettimane, slotSettimane, sedutaDelGiorno, scartiUltimaVolta, lunediDiRipresa, ricolloca } from "../lib/settimane.js";
 import { creaCircuito, comeWorkout } from "../lib/mieiCircuiti.js";
 import { generaSlotCalendario, buildSessioneProtocollo, normalizeCardio, applySessionMove, dayKey } from "../lib/schedule.js";
 import { baseEvat, incrementoEvat, EVAT_REPS as EVAT_REPS_MIG } from "../lib/metodoEvat.js";
@@ -371,6 +372,7 @@ useEffect(() => {
   return () => window.removeEventListener("storage", arriva);
 }, []);
 const [ricevuto, setRicevuto] = useState(null);
+const [paginaProtocolli, setPaginaProtocolli] = useState(null); // quella da cui aprire Protocolli, una volta sola
 const eliminaCircuito = id => setMieiCircuiti(prev => prev.filter(x => x.id !== id));
 const salvaProtocollo = (p) => setMieiProtocolli(prev =>
   prev.some(x => x.id === p.id) ? prev.map(x => (x.id === p.id ? p : x)) : [...prev, p]);
@@ -476,28 +478,44 @@ const conTrainingMax = (stato, lift531, ripresa) => {
 // Mette in calendario un protocollo a settimane (lib/settimane.js). `pesi`: { ultimi, piu, perGiro }
 const pianificaSettimane = (p, { lunedi, giri = 1, pesi = {}, da = { settimana: 0, giorno: 0 }, sostituisci = false }) => {
   const ripresa = protocolState?.protocolloId === p.id && protocolState?.sospeso ? protocolState : null;
-  const stesso = protocolState?.protocolloId === p.id && !protocolState?.sospeso;
+  // Rifacendo quello appena finito il Training Max resta quello raggiunto
+  const prima = ripresa || (protocolState?.protocolloId === p.id ? protocolState : null);
   const oggi = oggiChiave(), slots = slotSettimane(p, { lunedi, giri, da }).filter(s => s.date >= oggi);
   // Gli scarti si fissano all'avvio: riprendendo dopo una pausa il piano resta quello
   const scarti = pesi.scarti || (pesi.ultimi ? scartiUltimaVolta(p, sessions) : {});
   setSessions(prev => {
-    const next = { ...prev }, rms = carichiMetodi(prev, ripresa || (stesso ? protocolState : null)), bw = latestBodyweight(bwLog, profile);
-    // Aggiornando un piano già in calendario, i giorni che non ci sono più se ne vanno
-    if (stesso) for (const k of Object.keys(next)) if (k >= oggi && next[k]?.protocolloId === p.id && !slots.some(s => s.date === k) && giornoLibero(next[k], p.id)) delete next[k];
+    const next = { ...prev }, rms = carichiMetodi(prev, prima), bw = latestBodyweight(bwLog, profile);
     for (const slot of slots) if (giornoLibero(next[slot.date], p.id, sostituisci)) next[slot.date] = sedutaDelGiorno(p, slot, { rms, bw, pesi: { ...pesi, scarti } });
     return next;
   });
   const lift531 = [...new Set(p.piano.flat(2).filter(v => v.metodo === "531").map(v => liftDaNome(v.nome)).filter(Boolean))];
   setProtocolState(conTrainingMax({
     protocolloId: p.id, startDate: slots[0]?.date || lunedi, sospeso: false, settimanaRipresa: da.settimana, giornoRipresa: da.giorno,
-    inizio: (stesso ? protocolState.inizio : ripresa?.inizio) || slots[0]?.date || lunedi, lunedi, da, giri, pesi: { ...pesi, scarti },
+    inizio: ripresa?.inizio || slots[0]?.date || lunedi, lunedi, da, giri, pesi: { ...pesi, scarti },
     ...(protocolState?.sixRM ? { sixRM: protocolState.sixRM } : {}),
-  }, lift531, ripresa || (stesso ? protocolState : null)));
+  }, lift531, prima));
 };
 // Dopo una modifica al piano: riscrive le sedute ancora da fare, le altre restano
 const aggiornaSettimane = p => {
-  const { lunedi, da, giri, pesi } = protocolState || {};
-  if (lunedi && protocolState.protocolloId === p.id && !protocolState.sospeso) pianificaSettimane(p, { lunedi, da, giri, pesi });
+  const { lunedi, da, giri = 1, pesi } = protocolState || {};
+  if (!lunedi || protocolState.protocolloId !== p.id || protocolState.sospeso) return;
+  setSessions(prev => ricolloca(p, prev, {
+    slots: slotSettimane(p, { lunedi, giri, da }), oggi: oggiChiave(), dal: protocolState.inizio || "", libero: g => giornoLibero(g, p.id),
+    dati: { rms: carichiMetodi(prev, protocolState), bw: latestBodyweight(bwLog, profile), pesi },
+  }));
+};
+
+// Sposta in avanti quello che resta del protocollo (lib/rimanda.js), con "Annulla"
+const rimanda = mappa => {
+  const date = [...new Set([...Object.keys(mappa), ...Object.values(mappa)])], prima = Object.fromEntries(date.map(k => [k, sessions[k]]));
+  setSessions(prev => applicaRimando(prev, mappa));
+  const riparte = Object.values(mappa).sort()[0];
+  setSelectedDay(riparte);
+  setTolto({ testo: "Protocollo rimandato", key: riparte, rimetti: () => setSessions(prev => {
+    const n = { ...prev };
+    for (const k of date) if (prima[k] === undefined) delete n[k]; else n[k] = prima[k];
+    return n;
+  }) });
 };
 
 // Piazza le sessioni future del protocollo sul calendario dal punto di ripresa.
@@ -1292,7 +1310,7 @@ const cancellaProtocollo = () => {
     resetConfirm, setResetConfirm, backupListTick, setBackupListTick, backupScrollRef,
     // Protocollo attivo
     protocolState,
-    pianificaProtocollo, pianificaSettimane, aggiornaSettimane, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
+    pianificaProtocollo, pianificaSettimane, aggiornaSettimane, rimanda, paginaProtocolli, setPaginaProtocolli, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
     // Program editing helpers (need state closure)
     SFORZO,
     // Session action handlers

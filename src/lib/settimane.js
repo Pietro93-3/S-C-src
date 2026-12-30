@@ -17,7 +17,7 @@
 import { METODI, metodiPer, metodoDi, compilaEsercizio, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "./metodi.js";
 import { buildSessioneProtocollo } from "./schedule.js";
 import { lastTimeForExercise, recalcSession } from "./calc.js";
-import { giorniPrima, lunediDi, oggiChiave } from "./dateKeys.js";
+import { giorniPrima, giorniTra, lunediDi, oggiChiave } from "./dateKeys.js";
 import { newSerieId } from "./storage.js";
 import { eAfterburner, minuti } from "./afterburner.js";
 import { tipoCardio } from "./cardioCircuito.js";
@@ -242,4 +242,24 @@ export function sedutaDelGiorno(p, slot, { rms = {}, bw = 0, pesi = {} } = {}) {
     sessione, fromProtocol: true, protocolloId: p.id, settimana: slot.settimana, giornoTipoIdx: slot.giorno, giornoNellaSettimana: slot.giorno,
     groups: recalcSession({ sessione }).groups, exs: sessione.length, sets: 0, kg: 0,
   };
+}
+
+// Riscrive in calendario un piano cambiato. Ogni giorno del piano resta dov'è adesso, anche se
+// era stato spostato o rimandato; quelli nuovi seguono lo spostamento del giorno prima di loro.
+export function ricolloca(p, sessions, { slots, oggi, dal, libero, dati }) {
+  const chi = (w, g) => `${w}-${g}`, dove = new Map(), out = { ...sessions };
+  for (const k of Object.keys(sessions)) {
+    const s = sessions[k];
+    if (k >= dal && s?.protocolloId === p.id) dove.set(chi(s.settimana, s.giornoNellaSettimana), k);
+  }
+  const restano = new Set(slots.map(s => chi(s.settimana, s.giorno)));
+  for (const [c, k] of dove) if (!restano.has(c) && k >= oggi && libero(out[k])) delete out[k];
+  let scarto = 0;
+  for (const s of slots) {
+    const ora = dove.get(chi(s.settimana, s.giorno));
+    if (ora) scarto = giorniTra(s.date, ora);
+    const k = ora || giorniPrima(s.date, -scarto);
+    if (k >= oggi && libero(out[k]) && (ora || !out[k]?.sessione?.length)) out[k] = sedutaDelGiorno(p, s, dati);
+  }
+  return out;
 }

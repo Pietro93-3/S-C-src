@@ -37,7 +37,7 @@ export function AvvisoCopia() {
   );
 }
 
-function Riga({ testo, azione, onAzione, onChiudi, chiudi }) {
+export function Riga({ testo, azione, onAzione, onChiudi, chiudi }) {
   return (
     <div role="status" style={{ display: "flex", alignItems: "center", gap: 4, background: ui.card, borderRadius: 12, padding: "4px 0 4px 14px", margin: "10px 0 0" }}>
       <span style={{ flex: 1, minWidth: 0, padding: "6px 0", fontSize: 13, lineHeight: 1.4, color: ui.t2 }}>{testo}</span>
