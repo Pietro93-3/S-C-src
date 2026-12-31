@@ -167,7 +167,7 @@ describe('Nell\'app', () => {
     fireEvent.click(document.querySelector('button[aria-expanded]'));
     const es = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].sedute[0].esercizi[0];
     tocca('Cambia settimana per settimana'); tocca('Settimana 2: 3×8 @72,5%'); tocca('Più percentuale settimana 2');
-    expect(es().perSett).toEqual([null, { serie: 3, reps: '8', pct: 75 }, null, null]);
+    expect(es().perSett).toEqual([null, { serie: 3, pct: 75 }, null, null]);
     tocca('Uguale nelle settimane dopo'); expect(es().perSett.map(x => x?.pct)).toEqual([undefined, 75, 75, 75]);
     tocca('Rimetti com\'era'); expect(es().perSett.map(x => x?.pct)).toEqual([undefined, undefined, 75, 75]);
     tocca('Settimana 3'); tocca('Rimetti'); tocca('Settimana 4'); tocca('Rimetti');
@@ -183,6 +183,37 @@ describe('Nell\'app', () => {
     expect(['Serie', 'Ripetizioni'].map(n => document.querySelector(`input[aria-label="${n}"]`).value)).toEqual(['4', '12']);
     tocca('+ Aggiungi seduta');
     expect(JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0].sedute.map(s => s.nome)).toEqual(['Seduta B', 'Seduta A']);
+  });
+  it('a corpo libero salgono le ripetizioni, e le tenute vanno a secondi', async () => {
+    const E = (nome, reps) => ({ nome, metodo: 'libero', serie: 3, reps, pct: 70, passo: 0 });
+    localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 4, sedute: [{ nome: 'A', esercizi: [E('Piegamenti', '8-10'), E('Plank', '30')] }] }]));
+    const p = () => JSON.parse(localStorage.getItem('pb_miei_protocolli'))[0], fatte = i => [0, 1, 2, 3].map(w => buildSessioneProtocollo(compilaProtocollo(p()), 0, w).sessione[i].serie.map(x => x.sec || x.reps).join());
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Protocolli'); tocca('Modifica');
+    fireEvent.click(document.querySelectorAll('button[aria-expanded]')[0]); tocca('Più aumento'); tocca('Più aumento');
+    expect(document.body.textContent).toContain('8-10 → 10-12 → 12-14 → 14-16');
+    // cambiare le serie di una settimana non ferma le ripetizioni; lo scarico scritto a mano resta
+    tocca('Cambia settimana per settimana'); tocca('Settimana 2');
+    const ser = [...document.querySelectorAll('input[aria-label="Serie"]')].at(-1); fireEvent.change(ser, { target: { value: '4' } }); fireEvent.blur(ser);
+    tocca('Stesse serie nelle settimane dopo'); tocca('Settimana 4');
+    const rip = [...document.querySelectorAll('input[aria-label="Ripetizioni"]')].at(-1); fireEvent.change(rip, { target: { value: '6' } }); fireEvent.blur(rip);
+    tocca('Meno aumento');
+    expect(fatte(0)).toEqual(['8-10,8-10,8-10', '9-11,9-11,9-11,9-11', '10-12,10-12,10-12,10-12', '6-16,6-16,6-16,6-16'.replace(/6-16/g, p().sedute[0].esercizi[0].perSett[3].reps)]);
+    fireEvent.click([...document.querySelectorAll('button[aria-expanded]')].find(b => b.textContent.startsWith('Plank'))); 
+    expect(document.querySelector('input[aria-label="Secondi"]').value).toBe('30'); tocca('Più aumento');
+    expect(fatte(1)).toEqual(['30,30,30', '35,35,35', '40,40,40', '45,45,45']);
+    expect(buildSessioneProtocollo(compilaProtocollo(p()), 0, 0).sessione[1].serie[0]).toMatchObject({ sec: '30', reps: '' });
+    // e viaggia nel link
+    const { pacchettoProtocollo, creaLink, leggiLink } = await import('./lib/condividi.js');
+    const r = (await leggiLink(await creaLink(pacchettoProtocollo(p()).dati, 'https://x/'))).protocollo;
+    expect([0, 1, 2, 3].map(w => buildSessioneProtocollo(compilaProtocollo(r), 0, w).sessione.map(e => e.serie.map(x => x.sec || x.reps).join()))).toEqual([0, 1, 2, 3].map(w => [fatte(0)[w], fatte(1)[w]]));
+  });
+  it('nei protocolli a settimane "Ogni volta" alza ripetizioni e secondi', async () => {
+    const { riportaDopo } = await import('./lib/settimane.js');
+    const sett = r => [[{ t: 'es', nome: 'X', metodo: 'kg', righe: [r] }], [], [], [], [], [], []], dopo = (r, piu) => riportaDopo([sett(r), sett(r), sett(r)], 0, 0, 0, piu).map(s => s[0][0].righe[0]);
+    expect(dopo({ kg: '', reps: '8-10' }, 1).map(r => r.reps)).toEqual(['8-10', '9-11', '10-12']);
+    expect(dopo({ kg: '', reps: '', sec: '30' }, 5).map(r => r.sec)).toEqual(['30', '35', '40']);
+    expect(dopo({ kg: '20', reps: '8' }, 2.5).map(r => `${r.kg}x${r.reps}`)).toEqual(['20x8', '22.5x8', '25x8']);
   });
   it('cambiare le serie non ferma la percentuale, e quelle già ferme si rimettono in riga', () => {
     const metti = perSett => localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ id: 'q', nome: 'Q', settimane: 3, sedute: [{ nome: 'A', esercizi: [{ nome: 'Squat', metodo: 'pct', serie: 3, reps: '8', pct: 60, passo: 0, perSett }] }] }]));

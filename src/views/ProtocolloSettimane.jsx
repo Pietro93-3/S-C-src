@@ -21,7 +21,7 @@ import { ui, radiusUi, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
 import { metodiPer, metodoDi, compilaEsercizio } from "../lib/metodi.js";
 import {
-  SETTIMANE_MAX, settimaneNelDiario, settimanaDalDiario, settimanaVuota, contaAllenamenti, voceEsercizio, cambiaMetodo, nomeVoce, riassuntoVoce,
+  SETTIMANE_MAX, settimaneNelDiario, settimanaDalDiario, settimanaVuota, contaAllenamenti, voceEsercizio, cambiaMetodo, nomeVoce, riassuntoVoce, saleIn,
   workoutDi, duplicaSettimana, riportaDopo, copiaGiornoDopo, slotSettimane, scartiUltimaVolta, kgPrevisti,
 } from "../lib/settimane.js";
 import { circuitoInDiario } from "../lib/circuitoInDiario.js";
@@ -259,10 +259,10 @@ function sostituito(v, nome) {
 function Riporta({ v, quante: n, onRiporta }) {
   const [piu, setPiu] = useState(0);
   const [fatto, setFatto] = useState(false);
-  const unita = v.t !== "es" ? null : v.metodo === "kg" ? " kg" : v.metodo === "pct" ? "%" : null;
+  const come = saleIn(v), unita = { kg: " kg", pct: "%", reps: " rip.", sec: " sec" }[come];
   return (
     <div style={{ background: ui.inset, borderRadius: 14, padding: "8px 12px 12px", marginTop: 14 }}>
-      {unita && <div style={riga}><span style={{ flex: 1 }}>Ogni volta</span><Passo v={piu} min={-20} max={20} passo={0.5} onCambia={x => { setPiu(x); setFatto(false); }} testo={`${piu > 0 ? "+" : ""}${it(piu)}${unita}`} nome="aumento" /></div>}
+      {unita && <div style={riga}><span style={{ flex: 1 }}>Ogni volta</span><Passo v={piu} min={-20} max={come === "sec" ? 30 : 20} passo={{ reps: 1, sec: 5 }[come] || 0.5} onCambia={x => { setPiu(x); setFatto(false); }} testo={`${piu > 0 ? "+" : ""}${it(piu)}${unita}`} nome="aumento" /></div>}
       <button onClick={() => { onRiporta(piu); setFatto(true); }} style={{ ...secondario, width: "100%", marginTop: unita ? 0 : 4 }}>{fatto ? "✓ Riportato" : n === 1 ? "Riporta nella prossima" : `Riporta nelle ${n} dopo`}</button>
     </div>
   );

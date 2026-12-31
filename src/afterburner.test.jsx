@@ -116,7 +116,7 @@ describe('Afterburner: nel diario', () => {
   it('in un giorno futuro si prepara ma non si registra', async () => {
     semina({ [DOMANI]: giorno(aft()) });
     render(<App />);
-    const g = screen.queryAllByLabelText(new RegExp(`^Giorno ${Number(DOMANI.slice(8))}`))[0];
+    const g = screen.queryAllByLabelText(new RegExp(`^Giorno ${Number(DOMANI.slice(8))}$`)).at(-1); // l'ultimo: il 31 c'è anche l'1 del mese che finisce
     if (!g) return;                                    // domani cade nella settimana dopo
     fireEvent.click(g);
     expect(screen.queryByRole('button', { name: 'Già fatto' })).toBeNull();

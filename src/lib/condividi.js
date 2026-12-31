@@ -108,7 +108,7 @@ export function pacchettoProtocollo(p, { pesi = false } = {}) {
   const saltati = new Set(), testa = { v: 1, t: "p", n: p.nome };
   const dati = aSettimane(p)
     ? { ...testa, w: p.piano.map(sett => sett.map(voci => voci.map(v => voceInviata(v, pesi, saltati)).filter(Boolean))) }
-    : { ...testa, q: p.settimane, ...(p.calendario?.giorni?.length ? { c: [p.calendario.giorni.map(g => GIORNI.indexOf(g)), ordineScelto(p, p.calendario.giorni.length) || 0] } : {}), e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: serieInviate(e), b: e.reps, p: e.pct, u: e.passo, ...(e.ss ? { s: 1 } : {}), ...(e.rec ? { r: e.rec } : {}), ...(settimaneCambiate(e) ? { y: e.perSett.map(x => (x ? [serieInviate(x), x.reps, x.pct, x.rec || ""] : 0)) } : {}) })) })) };
+    : { ...testa, q: p.settimane, ...(p.calendario?.giorni?.length ? { c: [p.calendario.giorni.map(g => GIORNI.indexOf(g)), ordineScelto(p, p.calendario.giorni.length) || 0] } : {}), e: p.sedute.map(s => ({ n: s.nome, e: s.esercizi.map(e => (eVoce(e) ? { ...voceInviata(e, false, saltati), ...(e.piuMin ? { u: e.piuMin } : {}) } : { n: e.nome, k: e.metodo, a: serieInviate(e), b: e.reps, p: e.pct, u: e.passo, ...(e.piuReps ? { z: e.piuReps } : {}), ...(e.ss ? { s: 1 } : {}), ...(e.rec ? { r: e.rec } : {}), ...(settimaneCambiate(e) ? { y: e.perSett.map(x => (x ? [serieInviate(x), x.reps ?? "", x.pct, x.rec || ""] : 0)) } : {}) })) })) };
   return { dati, saltati: [...saltati] };
 }
 
@@ -160,8 +160,8 @@ const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 function perSettRicevute(y) {
   const l = lista(y, SETTIMANE_MAX).map(x => {
     if (!Array.isArray(x)) return null;
-    const { metodo, pct, ...v } = parametri({ a: x[0], b: x[1], p: x[2] }), rec = testo(x[3], 20); // eslint-disable-line no-unused-vars
-    return { ...v, ...(numero(x[2], 1, 100) != null ? { pct } : {}), ...(rec ? { rec } : {}) };
+    const { metodo, pct, reps, ...v } = parametri({ a: x[0], b: x[1], p: x[2] }), rec = testo(x[3], 20); // eslint-disable-line no-unused-vars
+    return { ...v, ...(x[1] !== "" && x[1] != null ? { reps } : {}), ...(numero(x[2], 1, 100) != null ? { pct } : {}), ...(rec ? { rec } : {}) };
   });
   return l.some(Boolean) ? { perSett: l } : {};
 }
@@ -178,7 +178,7 @@ function apriProtocollo(d) {
   const voce = e => { const v = voceRicevuta(e, miei), u = numero(e.u, 1, 60); return v && u ? { ...v, piuMin: Math.round(u) } : v; };
   const sedute = lista(d.e, 7).map((s, i) => ({
     nome: testo(s?.n, 30) || `Seduta ${"ABCDEFG"[i]}`,
-    esercizi: lista(s?.e, 40).map(e => (e && (e.c || e.m || e.d) ? voce(e) : testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...(e.s ? { ss: true } : {}), ...(testo(e.r, 20) ? { rec: testo(e.r, 20) } : {}), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0, ...perSettRicevute(e.y) } : null)).filter(Boolean),
+    esercizi: lista(s?.e, 40).map(e => (e && (e.c || e.m || e.d) ? voce(e) : testo(e?.n, 80) && METODI.some(m => m.id === e.k) ? { nome: testo(e.n, 80), ...(e.s ? { ss: true } : {}), ...(testo(e.r, 20) ? { rec: testo(e.r, 20) } : {}), ...parametri(e), passo: numero(e.u, 0, 10) ?? 0, ...(numero(e.z, 1, 60) ? { piuReps: Math.round(numero(e.z, 1, 60)) } : {}), ...perSettRicevute(e.y) } : null)).filter(Boolean),
   })).filter(s => s.esercizi.length);
   if (!sedute.length) return null;
   const [quali, giro] = Array.isArray(d.c) ? d.c : [], giorni = GIORNI.filter((_, i) => lista(quali, 7).includes(i));

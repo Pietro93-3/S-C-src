@@ -10,7 +10,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { ui, radiusUi, tabularNums, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
-import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, valoriSettimana, cambiaSettimana, cambiaPct, pctFerme, seguiAumento, settimaneCambiate, testoSerie, nomeCopia, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "../lib/metodi.js";
+import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, valoriSettimana, cambiaSettimana, cambiaBase, cisonoFerme, ferma, seguiAumento, repsSettimana, aTempo, esercizioNuovo, settimaneCambiate, testoSerie, nomeCopia, SETTIMANE_MAX } from "../lib/metodi.js";
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito, ordineScelto } from "../lib/schedule.js";
 import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
@@ -267,9 +267,14 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
   const { sessions } = useAppContext();
   const qui = useRef(null);
   useEffect(() => { if (appenaFatta) qui.current?.scrollIntoView?.({ behavior: "smooth", block: "center" }); }, [appenaFatta]);
-  const onAggiungi = () => apriLibreria({ onConferma: nomi => onCambia({ esercizi: [...s.esercizi, ...nomi.map(nome => ({ nome, ...ESERCIZIO_VUOTO }))] }) });
+  const onAggiungi = () => apriLibreria({ onConferma: nomi => onCambia({ esercizi: [...s.esercizi, ...nomi.map(esercizioNuovo)] }) });
   // Restano serie, ripetizioni, percentuali e settimane; il metodo solo se vale anche per quello nuovo
-  const sostituisci = i => apriLibreria({ sostituisci: true, onConferma: ([nome]) => nome && setEs(i, { nome, ...(metodiPer(nome).some(m => m.id === s.esercizi[i].metodo) ? {} : { metodo: "libero" }) }) });
+  const sostituisci = i => apriLibreria({ sostituisci: true, onConferma: ([nome]) => {
+    if (!nome) return;
+    const e = s.esercizi[i], n = { ...e, nome, ...(metodiPer(nome).some(m => m.id === e.metodo) ? {} : { metodo: "libero" }) };
+    // Fra ripetizioni e secondi i numeri non vogliono dire la stessa cosa
+    setEs(i, aTempo(n) === aTempo(e) ? n : { ...n, reps: esercizioNuovo(nome).reps, piuReps: undefined, ...(e.perSett ? seguiAumento(e, "reps") : {}) });
+  } });
   const [aperto, setAperto] = useState(null);
   const [scegli, setScegli] = useState(null); // "cardio", "circuito", o il posto del circuito da cambiare
   const metti = v => { onCambia({ esercizi: [...s.esercizi, v] }); setAperto(s.esercizi.length); setScegli(null); };
@@ -343,7 +348,7 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
 }
 
 function Parametri({ e, settimane, set, vediMetodo }) {
-  const m = metodoDi(e.metodo);
+  const m = metodoDi(e.metodo), pct = e.metodo === "pct", tempo = aTempo(e);
   const riga = { display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2 };
   if (m.righe) {
     return (
@@ -357,10 +362,11 @@ function Parametri({ e, settimane, set, vediMetodo }) {
   }
   return (
     <>
-      <SerieRipetizioni e={e} set={set} />
-      {e.metodo === "pct" && <>
-        <div style={riga}><span style={{ flex: 1 }}>Prima settimana</span><Passo v={e.pct} min={30} max={100} passo={2.5} onCambia={pct => set(cambiaPct(e, { pct }))} testo={`${it(e.pct)}%`} nome="percentuale" /></div>
-        <div style={riga}><span style={{ flex: 1 }}>Aumento a settimana</span><Passo v={e.passo} min={0} max={10} passo={0.5} onCambia={passo => set(cambiaPct(e, { passo }))} testo={`+${it(e.passo)}`} nome="aumento" /></div>
+      <SerieRipetizioni e={e} set={patch => set("reps" in patch ? cambiaBase(e, patch) : patch)} tempo={tempo} />
+      {!pct && settimane > 1 && <div style={riga}><span style={{ flex: 1 }}>Aumento a settimana</span><Passo v={e.piuReps || 0} min={0} max={tempo ? 30 : 10} passo={tempo ? 5 : 1} onCambia={n => set(cambiaBase(e, { piuReps: n || undefined }))} testo={e.piuReps ? `+${e.piuReps} ${tempo ? "sec" : "rip."}` : "no"} nome="aumento" /></div>}
+      {pct && <>
+        <div style={riga}><span style={{ flex: 1 }}>Prima settimana</span><Passo v={e.pct} min={30} max={100} passo={2.5} onCambia={pct => set(cambiaBase(e, { pct }))} testo={`${it(e.pct)}%`} nome="percentuale" /></div>
+        <div style={riga}><span style={{ flex: 1 }}>Aumento a settimana</span><Passo v={e.passo} min={0} max={10} passo={0.5} onCambia={passo => set(cambiaBase(e, { passo }))} testo={`+${it(e.passo)}`} nome="aumento" /></div>
       </>}
       {settimane > 1 && <PerSettimana e={e} settimane={settimane} set={set} />}
     </>
@@ -371,26 +377,29 @@ function Parametri({ e, settimane, set, vediMetodo }) {
 function PerSettimana({ e, settimane, set }) {
   const [vista, setVista] = useState(settimaneCambiate(e, settimane) > 0);
   const [aperta, setAperta] = useState(null);
-  const pct = e.metodo === "pct";
-  const scritto = v => `${testoSerie(v)}×${v.reps}${pct ? ` @${it(v.pct)}%` : ""}${v.rec ? ` · ${v.rec}` : ""}`;
+  const pct = e.metodo === "pct", tempo = aTempo(e);
+  // Quello che sale da solo di settimana in settimana, se c'è
+  const sale = pct ? "pct" : Number(e.piuReps) ? "reps" : null;
+  const salita = sale && Array.from({ length: settimane }, (_, w) => (pct ? `${it(pctSettimana(e, w))}%` : repsSettimana(e, w))).join(" → ") + (tempo ? " sec" : "");
+  const scritto = v => `${testoSerie(v)}×${v.reps}${tempo ? " sec" : ""}${pct ? ` @${it(v.pct)}%` : ""}${v.rec ? ` · ${v.rec}` : ""}`;
   // null in fondo non serve a niente, e senza nessuna cambiata il campo sparisce
   const salva = f => {
     const l = Array.from({ length: Math.max(settimane, e.perSett?.length || 0) }, (_, w) => f(w, e.perSett?.[w] || null));
     set({ perSett: l.some(Boolean) ? l : undefined });
   };
   if (!vista) return <>
-    {pct && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{Array.from({ length: settimane }, (_, w) => `${it(pctSettimana(e, w))}%`).join(" → ")}</div>}
+    {sale && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{salita}</div>}
     <button onClick={() => setVista(true)} style={{ ...btnGhost, display: "block", color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Cambia settimana per settimana</button>
   </>;
   return (
     <div style={{ borderTop: `1px solid ${ui.hairline}`, marginTop: 8 }}>
-      {pct && pctFerme(e, settimane) && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, padding: "10px 0 4px" }}>
-        Alcune settimane hanno una percentuale loro, che non segue l'aumento.
-        <button onClick={() => set(seguiAumento(e))} style={{ ...btnGhost, display: "block", color: ui.accent, padding: 0, minHeight: TAP_MIN, textAlign: "left" }}>Fai salire: {Array.from({ length: settimane }, (_, w) => `${it(pctSettimana(e, w))}%`).join(" → ")}</button>
+      {sale && cisonoFerme(e, settimane, sale) && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, padding: "10px 0 4px" }}>
+        Alcune settimane hanno {pct ? "una percentuale loro, che non segue" : `${tempo ? "secondi" : "ripetizioni"} loro, che non seguono`} l'aumento.
+        <button onClick={() => set(seguiAumento(e, sale))} style={{ ...btnGhost, display: "block", color: ui.accent, padding: 0, minHeight: TAP_MIN, textAlign: "left" }}>Fai salire: {salita}</button>
       </div>}
       {Array.from({ length: settimane }, (_, w) => {
         const v = valoriSettimana(e, w), sua = !!e.perSett?.[w], on = aperta === w, dopo = settimane - 1 - w;
-        const cambia = patch => salva((k, x) => (k === w ? cambiaSettimana(e, w, patch) : x)), ferma = pct && v.pct !== pctSettimana(e, w);
+        const cambia = patch => salva((k, x) => (k === w ? cambiaSettimana(e, w, patch) : x)), segue = sale && !ferma(e, w, sale);
         return (
           <div key={w} style={{ borderTop: w ? `1px solid ${ui.hairline}` : "none" }}>
             <button onClick={() => setAperta(on ? null : w)} aria-expanded={on} aria-label={`Settimana ${w + 1}: ${scritto(v)}`}
@@ -401,10 +410,10 @@ function PerSettimana({ e, settimane, set }) {
             </button>
             {on && (
               <div style={{ paddingBottom: 8 }}>
-                <SerieRipetizioni e={v} set={cambia} breve />
+                <SerieRipetizioni e={v} set={cambia} breve tempo={tempo} />
                 {pct && <div style={{ display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2 }}><span style={{ flex: 1 }}>Del massimale</span><Passo v={v.pct} min={30} max={100} passo={2.5} onCambia={x => cambia({ pct: x })} testo={`${it(v.pct)}%`} nome={`percentuale settimana ${w + 1}`} /></div>}
                 {sua && <div style={{ display: "flex", flexWrap: "wrap", gap: "0 18px" }}>
-                  {dopo > 0 && <button onClick={() => salva((k, x) => (k > w ? cambiaSettimana(e, k, { ...v, pct: ferma ? v.pct : x?.pct }) : x))} style={{ ...btnGhost, color: ui.accent, padding: 0, minHeight: TAP_MIN }}>{pct && !ferma ? "Stesse serie nelle settimane dopo" : "Uguale nelle settimane dopo"}</button>}
+                  {dopo > 0 && <button onClick={() => salva((k, x) => (k > w ? cambiaSettimana(e, k, { ...v, pct: ferma(e, w, "pct") ? v.pct : x?.pct, reps: sale === "reps" && segue ? x?.reps : ferma(e, w, "reps") ? v.reps : null }) : x))} style={{ ...btnGhost, color: ui.accent, padding: 0, minHeight: TAP_MIN }}>{segue ? "Stesse serie nelle settimane dopo" : "Uguale nelle settimane dopo"}</button>}
                   <button onClick={() => { salva((k, x) => (k === w ? null : x)); setAperta(null); }} style={{ ...btnGhost, padding: 0, minHeight: TAP_MIN }}>Rimetti com'era</button>
                 </div>}
               </div>

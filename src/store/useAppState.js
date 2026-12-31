@@ -792,8 +792,8 @@ const cancellaProtocollo = () => {
       }
       // In un protocollo con "8-10" anche la serie in più è da 8-10, non da quante ne sono uscite prima
       const x = sess.sessione[ei], previste = x.fromProtocol && (x.settimaneData?.[0]?.reps ?? x.settimaneData?.reps);
-      if (/^\d+-\d+$/.test(previste || "")) reps = previste;
-      serie.push({ _id: newSerieId(), kg, reps, sforzo: null, daFare: true });
+      if (x.settimaneData?.[0]?.tempo) reps = ""; else if (/^\d+-\d+$/.test(previste || "")) reps = previste;
+      serie.push({ _id: newSerieId(), kg, reps, ...(x.settimaneData?.[0]?.tempo && last?.sec ? { sec: last.sec } : {}), sforzo: null, daFare: true });
       return { ...prev, [key]: recalcSession(sess) };
     });
   };

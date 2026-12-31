@@ -14,7 +14,7 @@
 //         { t: "altro", ex }                  WOD e simili: si riportano come sono
 //
 // In calendario le voci nascono "da fare": niente risultati, battiti o tempi vecchi.
-import { testoSerie, METODI, metodiPer, metodoDi, compilaEsercizio, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "./metodi.js";
+import { testoSerie, alzaReps, METODI, metodiPer, metodoDi, compilaEsercizio, ESERCIZIO_VUOTO, SETTIMANE_MAX } from "./metodi.js";
 import { buildSessioneProtocollo } from "./schedule.js";
 import { lastTimeForExercise, recalcSession } from "./calc.js";
 import { giorniPrima, giorniTra, lunediDi, oggiChiave } from "./dateKeys.js";
@@ -121,14 +121,19 @@ export function duplicaSettimana(piano, w) {
 }
 
 // Porta una voce nello stesso giorno delle settimane dopo: al posto di quella con lo
-// stesso nome, o in fondo. `piu` = quanto sale ogni settimana, in kg o in punti di %.
+// stesso nome, o in fondo. `piu` = quanto sale ogni settimana: in punti di % o in kg; senza kg
+// (a corpo libero) in ripetizioni, o in secondi per le tenute.
+export const saleIn = v => (v.t !== "es" ? null : v.metodo === "pct" ? "pct" : v.metodo !== "kg" ? null : v.righe.some(r => numero(r.kg) > 0) ? "kg" : v.righe.some(r => numero(r.sec) > 0) ? "sec" : "reps");
 export function riportaDopo(piano, w, g, i, piu = 0) {
-  const v = piano[w][g][i], nome = nomeVoce(v);
+  const v = piano[w][g][i], nome = nomeVoce(v), come = saleIn(v);
   return piano.map((sett, k) => {
     if (k <= w) return sett;
     const n = avanza(copia(v), k - w);
-    if (n.metodo === "kg") n.righe = n.righe.map(r => (numero(r.kg) > 0 ? { ...r, kg: String(tondo(Math.max(0, numero(r.kg) + piu * (k - w)))) } : r));
-    if (n.metodo === "pct") n.pct = Math.min(100, tondo(numero(n.pct) + piu * (k - w)));
+    const su = piu * (k - w);
+    if (come === "reps") n.righe = n.righe.map(r => ({ ...r, reps: alzaReps(r.reps, Math.round(su)) }));
+    if (come === "sec") n.righe = n.righe.map(r => (numero(r.sec) > 0 ? { ...r, sec: String(Math.max(1, Math.round(numero(r.sec) + su))) } : r));
+    if (come === "kg") n.righe = n.righe.map(r => (numero(r.kg) > 0 ? { ...r, kg: String(tondo(Math.max(0, numero(r.kg) + su))) } : r));
+    if (n.metodo === "pct") n.pct = Math.min(100, tondo(numero(n.pct) + su));
     return sett.map((voci, j) => {
       if (j !== g) return voci;
       const dove = voci.findIndex(x => x.t === v.t && nomeVoce(x) === nome);

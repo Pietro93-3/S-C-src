@@ -15,6 +15,7 @@ import { RUSSIAN_BEAR_TABLE, RB_REPS } from "./metodoRussianBear.js";
 import { TSBO_TABLE, TSBO_TOP_REPS, TSBO_BACKOFF_SETS, TSBO_BACKOFF_REPS } from "./metodoTSBO.js";
 import { VARIANTI_605, RECUPERO_605 } from "./metodo605.js";
 import { EVAT_NUM_SERIE, EVAT_REPS } from "./metodoEvat.js";
+import { isTimedExercise } from "../data/exercises.jsx";
 import { liftDaNome, chiaveCarico } from "./carichiRiferimento.js";
 
 const FONDAMENTALI = ["squat", "bench", "dead", "military", "pullupZav", "dipZav"];
@@ -122,27 +123,40 @@ const intero = (v, min, max, def) => { const n = Math.round(Number(v)); return N
 // % della settimana w (da 0) per "Percentuale a scelta", mai oltre il 100.
 export const pctSettimana = (e, w) => Math.min(100, Math.round(((Number(e.pct) || 0) + (Number(e.passo) || 0) * w) * 10) / 10);
 
-// I numeri di un esercizio nella settimana w. `perSett[w]` = { serie, serieMax, reps, pct, rec }
-// cambiati a mano: valgono tutti insieme, il resto segue l'esercizio. `pct` c'è solo se è
-// stata scritta a mano: altrimenti segue "Prima settimana" e "Aumento".
+// Plank e tenute: `reps` sono secondi. Vale solo per "Serie × ripetizioni".
+export const aTempo = e => e.metodo === "libero" && isTimedExercise(e.nome);
+export const esercizioNuovo = nome => ({ nome, ...ESERCIZIO_VUOTO, ...(isTimedExercise(nome) ? { reps: "30" } : {}) });
+// "8" o "8-10" con `piu` ripetizioni (o secondi) in più
+export const alzaReps = (reps, piu) => (piu && /^\d+(-\d+)?$/.test(String(reps ?? "")) ? String(reps).replace(/\d+/g, n => Math.max(1, Number(n) + piu)) : reps);
+// Le ripetizioni della settimana w: `piuReps` = quante se ne aggiungono ogni settimana
+export const repsSettimana = (e, w) => (e.metodo === "libero" ? alzaReps(e.reps, (Number(e.piuReps) || 0) * w) : e.reps);
+
+// I numeri di un esercizio nella settimana w. `perSett[w]` = { serie, serieMax, rec, reps?, pct? }
+// cambiati a mano: valgono insieme. `reps` e `pct` ci sono solo se scritte a mano: altrimenti
+// seguono l'esercizio e il suo aumento.
+const CONTO = { pct: pctSettimana, reps: repsSettimana };
+const senza = (x, campo) => { const y = { ...x }; delete y[campo]; return y; };
 export function valoriSettimana(e, w) {
-  const { serie, serieMax, reps, rec } = e, suoi = e.perSett?.[w];
-  return { ...(suoi || { serie, serieMax, reps, rec }), pct: suoi?.pct ?? pctSettimana(e, w) };
+  const { serie, serieMax, rec } = e, suoi = e.perSett?.[w];
+  return { ...(suoi || { serie, serieMax, rec }), reps: suoi?.reps ?? repsSettimana(e, w), pct: suoi?.pct ?? pctSettimana(e, w) };
 }
-// Cambia i numeri della settimana w senza fermare la percentuale, se non è lei a cambiare
+// Scritto a mano, e diverso da quello che verrebbe dal conto
+export const ferma = (e, w, campo) => e.perSett?.[w]?.[campo] != null && e.perSett[w][campo] !== CONTO[campo](e, w);
+// Cambia i numeri della settimana w senza fermare percentuale e ripetizioni, se non sono loro a cambiare
 export function cambiaSettimana(e, w, patch) {
-  const { pct: _, ...v } = valoriSettimana(e, w), prima = e.perSett?.[w]?.pct; // eslint-disable-line no-unused-vars
-  const pct = "pct" in patch ? patch.pct : prima === pctSettimana(e, w) ? null : prima;
-  const { pct: __, ...resto } = patch; // eslint-disable-line no-unused-vars
-  return { ...v, ...resto, ...(pct != null ? { pct } : {}) };
+  const out = { ...valoriSettimana(e, w), ...patch };
+  for (const c of Object.keys(CONTO)) {
+    const v = c in patch ? patch[c] : ferma(e, w, c) ? e.perSett[w][c] : null;
+    if (v == null) delete out[c]; else out[c] = v;
+  }
+  return out;
 }
-const senzaPct = (e, quali) => ({ perSett: e.perSett.map((x, w) => { if (!x || !quali(x, w)) return x; const { pct: _, ...y } = x; return y; }) }); // eslint-disable-line no-unused-vars
-// Le percentuali ferme, che non seguono l'aumento, e come rimetterle in riga
-export const pctFerme = (e, settimane = SETTIMANE_MAX) => (e.perSett || []).slice(0, settimane).some((x, w) => x?.pct != null && x.pct !== pctSettimana(e, w));
-export const seguiAumento = e => senzaPct(e, () => true);
-// Prima della v150 ogni settimana cambiata si portava dietro la percentuale di quel momento:
-// se è ancora quella del conto non l'ha scritta nessuno, e deve muoversi col resto.
-export const cambiaPct = (e, patch) => ({ ...patch, ...(e.perSett ? senzaPct(e, (x, w) => x.pct === pctSettimana(e, w)) : {}) });
+export const cisonoFerme = (e, settimane, campo) => (e.perSett || []).slice(0, settimane).some((_, w) => ferma(e, w, campo));
+export const seguiAumento = (e, campo) => ({ perSett: e.perSett.map(x => x && senza(x, campo)) });
+// Cambiando i numeri di partenza o l'aumento. Prima della v153 (la percentuale: v150) ogni settimana
+// cambiata si portava dietro anche i numeri di quel momento: se sono ancora quelli del conto non
+// li ha scritti nessuno, e devono muoversi col resto.
+export const cambiaBase = (e, patch) => ({ ...patch, ...(e.perSett ? { perSett: e.perSett.map((x, w) => x && Object.keys(CONTO).reduce((y, c) => (ferma(e, w, c) ? y : senza(y, c)), x)) } : {}) });
 export const settimaneCambiate = (e, settimane = SETTIMANE_MAX) => (e.perSett || []).slice(0, settimane).filter(Boolean).length;
 
 export function compilaEsercizio(e, settimane) {
@@ -155,7 +169,7 @@ export function compilaEsercizio(e, settimane) {
   // Ogni settimana i suoi numeri: quelli dell'esercizio, o quelli cambiati a mano
   const gruppo = w => {
     const x = valoriSettimana(e, w), serie = intero(x.serie, 1, 20, 3), max = intero(x.serieMax, 1, 20, 0);
-    return { serie, reps: String(x.reps || "").trim() || "8", ...(max > serie ? { serieMax: max } : {}), ...(x.rec ? { recScritto: x.rec } : {}) };
+    return { serie, reps: String(x.reps || "").trim() || "8", ...(aTempo({ ...e, metodo: m.id }) ? { tempo: true } : {}), ...(max > serie ? { serieMax: max } : {}), ...(x.rec ? { recScritto: x.rec } : {}) };
   };
   if (m.id === "libero") {
     return { ...comune, lift: null, tipo: "standard", settimane: Array.from({ length: settimane }, (_, w) => [gruppo(w)]) };
@@ -182,7 +196,7 @@ export const testoSerie = e => (Number(e.serieMax) > Number(e.serie) ? `${e.seri
 
 export function riassuntoEsercizio(e) {
   const m = metodoDi(e.metodo), rec = `${e.rec ? ` · rec ${e.rec}` : ""}${settimaneCambiate(e) ? " · cambia nelle settimane" : ""}`;
-  if (m.id === "libero") return `${testoSerie(e)}×${e.reps}${rec}`;
+  if (m.id === "libero") return `${testoSerie(e)}×${e.reps}${aTempo(e) ? " sec" : ""}${Number(e.piuReps) ? ` · +${e.piuReps} a settimana` : ""}${rec}`;
   if (m.id === "pct") return `${testoSerie(e)}×${e.reps} @${String(e.pct).replace(".", ",")}%${Number(e.passo) ? ` · +${String(e.passo).replace(".", ",")} a settimana` : ""}${rec}`;
   return m.nome;
 }

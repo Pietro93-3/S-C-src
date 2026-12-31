@@ -103,7 +103,8 @@ src/
 - **Intervalli nei protocolli**: `reps: "8-10"` è un testo, `serieMax` un numero facoltativo accanto a `serie`, `rec: "2'-4'"` il recupero (`scriviRecupero`); il timer prende il più corto. In diario nascono le serie minime; le altre si aggiungono
   dal riquadro tratteggiato "fino a 5", e non contano finché non ci sono.
 - **Settimana per settimana** nei protocolli a sedute: `e.perSett[w]` = i numeri di quella settimana, tutti insieme. Leggerli sempre con `valoriSettimana(e, w)`, scriverli con `cambiaSettimana`:
-  `pct` c'è solo se scritta a mano, altrimenti segue "Prima settimana" e "Aumento".
+  `pct` e `reps` ci sono solo se scritte a mano, altrimenti seguono l'aumento (`passo` in punti di %, `piuReps` in ripetizioni). I numeri di partenza si cambiano con `cambiaBase`.
+- **Plank e tenute** nei protocolli a sedute (`aTempo(e)`): `reps` sono secondi, e in diario diventano `sec` con le ripetizioni vuote.
 - **Stima di un protocollo** (`lib/stimaProtocollo.js`): costruisce le sedute vere e le conta con `serieSettimanaliPerGruppo`, la funzione di Progressi. Non rifare il conto a parte.
   Forza, massa e resistenza: le fasce di Progressi (1-5, 6-12, 13+) corrette dalla percentuale. Il cardio passa da `riepilogoCardio`; un circuito senza durata resta fuori dai minuti e si dice.
 - **Protocollo non ancora cominciato** (`lib/carichiInAttesa.js`): i massimali usati stanno in `protocolState.carichi`; fino alla prima serie svolta, se salgono, si alzano i kg

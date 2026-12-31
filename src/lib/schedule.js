@@ -112,7 +112,7 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
   const conMax = g => (g.serieMax ? `${g.serie}-${g.serieMax}` : g.serie);
   function formatGruppi(gruppi) {
     if (!Array.isArray(gruppi)) return '';
-    return gruppi.map(g => `${conMax(g)}x${g.reps}`).join(';');
+    return gruppi.map(g => `${conMax(g)}x${g.reps}${g.tempo ? ' sec' : ''}`).join(';');
   }
 
   // ── helper: kg suggerito da RM e percentuale ─────────────────────────────
@@ -423,7 +423,8 @@ export function buildSessioneProtocollo(protocollo, giornoTipoIdx, settimana, rm
             // Segnaposto: l'info è nel commento. Nei protocolli personali invece
             // le ripetizioni si vedono già (8, o 8-10 da completare), così resta da scrivere solo il kg.
             ...(protocollo.mio ? { _id: newSerieId() } : {}),
-            reps: protocollo.mio && /^\d+(-\d+)?$/.test(String(gruppo.reps)) ? String(gruppo.reps) : '-',
+            ...(gruppo.tempo ? { sec: String(parseInt(gruppo.reps, 10) || '') } : {}),
+            reps: gruppo.tempo ? '' : protocollo.mio && /^\d+(-\d+)?$/.test(String(gruppo.reps)) ? String(gruppo.reps) : '-',
             kg: '',
             nota: gruppo.nota || '',
           });
