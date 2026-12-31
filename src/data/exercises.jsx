@@ -206,6 +206,13 @@ const TIMED_EXERCISES = new Set([
   "Planche lean", "Planche tuck", "Planche advanced tuck", "Planche straddle", "Planche full",
   "Handstand", "Handstand al muro", "V-sit", "Human flag", "Support hold agli anelli",
 ]);
+const CORPO_LIBERO = new Set([...EXERCISE_CATEGORIES["Corpo libero"], ...EXERCISE_CATEGORIES["Calisthenics"]].map(n => n.toLowerCase()));
+const pulito = nome => String(nome || "").trim().toLowerCase();
+export const aCorpoLibero = nome => CORPO_LIBERO.has(pulito(nome));
+// Senza un peso scritto non dice niente. Un nome che non è in libreria non si sa: vale no.
+const ANCHE_SENZA = new Set(["trazioni", "dip", "trazioni o tirata con elastico", "iperestensioni", "reverse hyperextension", "glute ham raise", "bicycle crunch", "crunch su panca declinata"]);
+const LIBRERIA = new Set(EXERCISE_LIBRARY.map(pulito));
+export const vuoleIlPeso = nome => LIBRERIA.has(pulito(nome)) && !aCorpoLibero(nome) && !ANCHE_SENZA.has(pulito(nome));
 export const isTimedExercise = (name) => TIMED_EXERCISES.has(name);
 
 // Derivazione gruppo da nome esercizio (con fallback regex per nomi liberi e WOD).

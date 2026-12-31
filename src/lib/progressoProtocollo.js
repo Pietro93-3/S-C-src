@@ -12,6 +12,7 @@
 //
 // Il calendario torna utile solo come riserva: se il protocollo non ha (ancora)
 // sessioni piazzate, si ripiega sui giorni trascorsi sulla durata prevista.
+import { serieSvolta, segnata } from "./serieSvolta.js";
 import { oggiChiave, giorniTra } from "./dateKeys.js";
 
 // Quando una giornata conta come allenata.
@@ -30,24 +31,18 @@ export function sedutaFatta(sess) {
   if (sess.logE?.km || sess.logE?.minuti) return true;
   if (sess.condLog?.length || sess.serieLog?.length) return true;
 
-  const generata = !!(sess.fromProtocol || sess.fromHybrid || sess.tipoHybrid);
   return (sess.sessione || []).some(ex => {
     if (ex.finisher?.fatti > 0 || ex.fatto) return true; // `fatto`: circuito con un risultato
     if (ex.runData?.sec || ex.runData?.minuti || ex.enduranceData?.minuti) return true;
-    return (ex.serie || []).some(s => {
-      if (s.daFare) return false;
-      if (s.ts || s.eseguita) return true;
-      if (s.sforzo || (s.rir !== "" && s.rir != null)) return true;
-      if (generata) return false;
-      return Number(s.kg) > 0 || Number(s.reps) > 0 || Number(s.sec) > 0;
-    });
+    return (ex.serie || []).some(s => serieSvolta(s, ex, sess) && (segnata(s) || Number(s.kg) > 0 || Number(s.reps) > 0 || Number(s.sec) > 0));
   });
 }
 
 // Una seduta su cui l'utente ha messo mano, anche solo preparandola per un giorno
 // futuro (`daFare`, vedi updateSet): non si cancella né si riscrive da soli.
 export function sedutaToccata(sess) {
-  return sedutaFatta(sess) || !!sess?.sessione?.some(ex => (ex.serie || []).some(s => s.daFare));
+  const libera = !(sess?.fromProtocol || sess?.fromHybrid || sess?.tipoHybrid); // scritta a mano: è dell'utente anche se non svolta
+  return sedutaFatta(sess) || !!sess?.sessione?.some(ex => (ex.serie || []).some(s => s.daFare || (libera && !ex.fromProtocol && !ex.fromHybrid)));
 }
 
 // → { fatte, pianificate, pct, ultima, fonte }

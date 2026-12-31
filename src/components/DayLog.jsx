@@ -488,11 +488,11 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
      })()}
 
      {/* Statistiche di riepilogo: secondarie, da rivedere a fine sessione (non il focus durante l'allenamento) */}
-     <div style={{ display: "flex", gap: 7, color: "#8B9199", fontSize: 13, fontWeight: 600, flexWrap: "wrap", marginBottom: 10, padding: "0 4px", justifyContent: "center" }}>
-       {(t => <><span>{t.exs} {t.exs === 1 ? "esercizio" : "esercizi"}</span><span>·</span><span>{t.sets} serie</span><span>·</span><span>{t.kg.toLocaleString("it-IT")} kg</span></>)(totaliSeduta(sess, dkey > oggiChiave()))}
-      </div>
-     <div style={{ display: "flex", justifyContent: "center", gap: 14, marginBottom: 14 }}>
-       {(sess.groups || []).map(g => <span key={g} style={{ fontSize: 13, fontWeight: 700, color: GROUP_COLORS[g] || "#A3A9B1" }}>{groupLabel(g)}</span>)}
+     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 12px", color: "#8B9199", fontSize: 13, fontWeight: 500, margin: "-6px 4px 10px" }}>
+       {(t => <span>{t.sets > 0 ? `${t.sets} serie` : `${t.exs} ${t.exs === 1 ? "esercizio" : "esercizi"}`}{t.kg > 0 ? ` · ${t.kg.toLocaleString("it-IT", { useGrouping: "always" })} kg` : ""}</span>)(totaliSeduta(sess, dkey > oggiChiave()))}
+       <span style={{ display: "flex", flexWrap: "wrap", gap: "0 9px" }}>
+         {(sess.groups || []).map(g => <span key={g} style={{ color: GROUP_COLORS[g] || "#A3A9B1" }}>{groupLabel(g)}</span>)}
+       </span>
      </div>
 
      {/* Esercizi con serie e pallini di sforzo */}
@@ -616,7 +616,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          {(() => {
            const peso = latestBodyweight(bwLog, profile);
            const carichi = pannelloCarichi(ex, { riferimenti, indice: indiceCarichi, pesoCorporeo: peso });
-           const risc = dkey >= oggiChiave() ? riscaldamento(ex, sess) : null;
+           const risc = dkey >= oggiChiave() ? riscaldamento(ex, sess, lastTimeForExercise(sessions, ex.nome, dkey)?.serie) : null;
            const gira = set => () => set(m => ({ ...m, [ei]: !m[ei] }));
            const tasti = (carichi && !carichi.manca) || risc || mostraRecupero(ex, dkey);
            return <>

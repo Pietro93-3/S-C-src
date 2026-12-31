@@ -55,3 +55,18 @@ describe('Nel calendario', () => {
     expect(container.querySelector(`[aria-label="Giorno ${n}"]`)).toBeTruthy();
   });
 });
+
+it('serie preparate col peso vuoto: niente è fatto finché non si tocca', async () => {
+  const { sedutaFatta, sedutaToccata } = await import('./lib/progressoProtocollo.js');
+  const { alleggerisci } = await import('./lib/alleggerisci.js');
+  const g = nome => ({ sessione: [{ nome, serie: [{ _id: 'a', kg: '', reps: '5' }, { _id: 'b', kg: '', reps: '5' }] }] });
+  expect(anelliGiorno({ sess: g('Squat'), quando: 'oggi' }).pesi).toBe(0);
+  expect(sedutaFatta(g('Squat'))).toBe(false);
+  expect(sedutaToccata(g('Squat'))).toBe(true);   // ma non si cancella da sola
+  const fatta = g('Squat'); fatta.sessione[0].serie[0].ts = 1;
+  expect(anelliGiorno({ sess: fatta, quando: 'oggi' }).pesi).toBe(0.5);
+  // A corpo libero il peso non si scrive: lo storico resta, da oggi in poi si segna "da fare"
+  const d = alleggerisci({ '2026-01-01': g('Trazioni'), '2026-02-01': g('Trazioni') }, '2026-02-01');
+  expect(sedutaFatta(d['2026-01-01'])).toBe(true);
+  expect(sedutaFatta(d['2026-02-01'])).toBe(false);
+});

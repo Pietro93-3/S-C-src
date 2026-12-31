@@ -49,6 +49,9 @@ describe('Riscaldamento e dischi', () => {
     expect(riscaldamento(ex(s(100, 5, { ts: 1 }), s(100, 5)), {})).toBeNull();
     expect(riscaldamento(ex(s(60, 5, { ts: 1, sforzo: 'warmup' }), s(100, 5)), {}).obiettivo).toBe(100);
     expect(riscaldamento(ex(s('', 8)), {})).toBeNull();
+    // Peso non ancora scritto: vale quello in grigio, dell'ultima volta
+    expect(riscaldamento(ex(s('', 5, {}), s('', 5, {})), {}, [s(80, 5, { ts: 1 })]).obiettivo).toBe(80);
+    expect(riscaldamento(ex(s('', 5, { ts: 1 }), s('', 5)), {}, [s(80, 5)])).toBeNull();
     expect(riscaldamento({ nome: 'Curl ai cavi', serie: [s(20, 10)] }, {})).toBeNull();
   });
 });

@@ -88,7 +88,7 @@ src/
 - **Verde = fatto, ovunque** (riquadro della serie, pallini del calendario): si decide solo con
   `serieSvolta` / `sedutaFatta`. Le serie aggiunte o copiate dall'app nascono con `daFare: true`,
   che vince sugli altri segni e lo toglie `updateSet`. Per sapere se una seduta si può
-  riscrivere o cancellare usare `sedutaToccata`.
+  riscrivere o cancellare usare `sedutaToccata`. Peso vuoto e nessun segno = non compilata, mai fatta (solo per chi un peso ce l'ha: `vuoleIlPeso`).
 - **I carichi dei metodi vengono dai *carichi di riferimento***
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
@@ -154,7 +154,7 @@ src/
 - **Scheda dell'esercizio compatta** (`Tasto.jsx`, `InlineSetCard.jsx`): sotto il nome una riga sola di tasti ("Max", "Riscalda", recupero ▶), che aprono i pannelli sotto. Quattro serie per fila (`QUARTO`),
   in flex perché fra le serie passano i riquadri dei metodi. I kg senza unità, e a 17 da cinque cifre in su: a 320 px "102,5" deve leggersi intero. `ex.rec` si scrive solo se è un intervallo o se il tasto non c'è.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
-  suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie.
+  suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie. Col peso non scritto parte da quello dell'ultima volta.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni
   sono un'altra cosa e vanno chiamati così.
 - **Risultato a mano** (`RisultatoCircuito.jsx`): va in `timerWodLog` con `aMano: true`, stesso formato del timer.

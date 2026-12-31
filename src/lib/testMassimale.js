@@ -4,17 +4,16 @@
 // quanto si credeva e lo si vuole usare, l'esercizio porta `riparti: true`: per quel
 // nome contano solo le serie da quel giorno in poi (`ripartenze`).
 import { epley } from "./calc.js";
-import { isTimedExercise, groupOf, EXERCISE_CATEGORIES } from "../data/exercises.jsx";
+import { aCorpoLibero, isTimedExercise, groupOf, EXERCISE_CATEGORIES } from "../data/exercises.jsx";
 import { chiaveEsercizio, eZavorrato, carichiRiferimento, indiceEsercizi, REPS_MAX_STIMA, REPS_MAX_INDICATIVA, CAMPO_PROFILO } from "./carichiRiferimento.js";
 import { corrisponde, nomeEn } from "./nomiEsercizi.js";
 
 // Gli stessi nomi di Progressi, così il test finisce nella stessa storia
 export const BASE = ["Squat", "Panca Piana", "Stacco da terra", "Trazioni Zavorrate", "Dip Zavorrati", "Military Press"];
 export const RECUPERO_TEST = 180;
-const CORPO_LIBERO = new Set([...EXERCISE_CATEGORIES["Corpo libero"], ...EXERCISE_CATEGORIES["Calisthenics"]].map(n => n.toLowerCase()));
 
 // Serve un peso da scrivere: a tempo, circuiti e corpo libero non hanno un massimale
-export const misurabile = nome => !!nome && !isTimedExercise(nome) && groupOf(nome) !== "Conditioning" && (eZavorrato(nome) || !CORPO_LIBERO.has(nome.trim().toLowerCase()));
+export const misurabile = nome => !!nome && !isTimedExercise(nome) && groupOf(nome) !== "Conditioning" && (eZavorrato(nome) || !aCorpoLibero(nome));
 
 // Libreria, esercizi creati e quelli del diario, una volta sola per chiave
 export function cercaTestabili(testo, { sessions = {}, miei = [] } = {}) {

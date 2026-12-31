@@ -48,12 +48,15 @@ export function serieAvvicinamento(kg, reps, { zavorra = false, daTerra = false,
 }
 
 // Tutto quello che serve alla riga nella scheda, o null se non c'è niente da dire:
-// esercizio senza bilanciere né zavorra, carico non scritto, lavoro già iniziato.
-export function riscaldamento(ex, sess) {
+// esercizio senza bilanciere né zavorra, nessun carico, lavoro già iniziato.
+// `scorse` = le serie dell'ultima volta: col peso non ancora scritto vale quello, che nel
+// riquadro si legge in grigio.
+export function riscaldamento(ex, sess, scorse) {
   const zavorra = eZavorrato(ex?.nome);
   if (!zavorra && !colBilanciere(ex?.nome)) return null;
-  const lavoro = (ex.serie || []).filter(s => s.sforzo !== "warmup");
-  if (lavoro.some(s => serieSvolta(s, ex, sess))) return null;
+  const lavoro = (ex.serie || []).map((s, i) => (Number(s.kg) > 0 || !scorse?.length ? s : { ...s, kg: (scorse[i] || scorse.at(-1)).kg }))
+    .filter(s => s.sforzo !== "warmup");
+  if ((ex.serie || []).some(s => s.sforzo !== "warmup" && serieSvolta(s, ex, sess))) return null;
   const caricate = lavoro.filter(s => Number(s.kg) > 0);
   if (!caricate.length) return null;
   const obiettivo = Number(caricate[0].kg), reps = Number(caricate[0].reps) || 5;
