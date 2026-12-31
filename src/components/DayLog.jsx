@@ -809,8 +809,6 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                return <InlineSetCard key={s._id ?? si} s={s} si={si} dkey={dkey} ei={ei} isAmrap={isAmrap} prev={prev} timed={isTimedExercise(ex.nome)}
                  fatta={serieDaMostrareFatta(s, ex, sess)} futuro={dkey > oggiChiave()} record={recordOggi[`${ei}-${si}`]} />;
              });
-             if (dkey <= oggiChiave() && lastSerie && serie.some((s, si) => (s.kg === "" || s.kg == null) && Number((lastSerie[si] || lastSerie.at(-1)).kg) > 0))
-               cards.push(<div key="prec" style={{ width: "100%", order: 1, fontSize: 13, color: "#8B9199" }}>In grigio: l'ultima volta</div>);
              // "3-5 serie": fatte le prime tre, le altre sono a scelta
              if (ex.serieMax > serie.length) cards.push(
                <button key="altra" onClick={() => addSetToEx(dkey, ei)} aria-label={`Aggiungi la serie ${serie.length + 1}, facoltativa`}
