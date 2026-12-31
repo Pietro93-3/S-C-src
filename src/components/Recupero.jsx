@@ -76,7 +76,7 @@ export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
   return createPortal(
     <>
       <div onClick={onChiudi} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 340 }} />
-      <div role="dialog" aria-label="Recupero" style={{ position: "fixed", left: 0, right: 0, bottom: "calc(78px + env(safe-area-inset-bottom, 0px))", maxWidth: 480, margin: "0 auto", zIndex: 341, padding: "0 12px", boxSizing: "border-box" }}>
+      <div role="dialog" aria-label="Recupero" style={{ position: "fixed", left: 0, right: 0, bottom: "calc(12px + var(--navbar-h))", maxWidth: 480, margin: "0 auto", zIndex: 341, padding: "0 12px", boxSizing: "border-box" }}>
         <div style={{ background: ui.card2, borderRadius: 22, padding: "20px 16px 8px", textAlign: "center", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}>
           <div style={{ fontSize: 15, color: ui.t2 }}>Recupero, {nomeEn(recupero.nome)}</div>
           <div role="timer" style={{ fontSize: 88, lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.04em", color: ui.t1, ...tabularNums }}>{recupero.tempo}</div>

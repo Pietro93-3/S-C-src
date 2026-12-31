@@ -21,7 +21,7 @@
   /* Barra delle sezioni in basso. Il tasto centrale del timer sporge di 27px
      sopra il bordo: quello NON entra nel calcolo: e: un cerchio che galleggia
      sopra il contenuto, non altezza che gli viene tolta. */
-  --navbar-h: calc(64px + env(safe-area-inset-bottom, 0px));
+  --navbar-h: calc(50px + env(safe-area-inset-bottom, 0px));
   --font-display: "Oswald", "Segoe UI", system-ui, sans-serif;
 }
 

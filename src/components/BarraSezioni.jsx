@@ -23,13 +23,13 @@ import { IconCalendar, IconAndamento, IconTimer, IconFlame, IconDots, IconPulse,
 // Dove sei: icona e nome del colore dell'app, senza sfondo. La pillola tenue resta solo per
 // un tempo che corre (o il foglio Altro aperto) mentre sei in un'altra sezione.
 const pillola = stato => ({
-  display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: 28, minWidth: 44, padding: "0 9px", borderRadius: 999,
+  display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: 24, minWidth: 44, padding: "0 9px", borderRadius: 999,
   background: stato === "acceso" ? "rgba(207,239,50,0.16)" : stato === "fermo" ? ui.card2 : "transparent",
   color: stato === "qui" || stato === "acceso" ? ui.accent : stato === "fermo" ? ui.t1 : ui.t3,
   fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums", transition: "color 180ms ease-out",
 });
-const nomeVoce = attivo => ({ fontSize: 11, fontWeight: attivo ? 650 : 500, color: attivo ? ui.accent : ui.t3, whiteSpace: "nowrap" });
-const tastoVoce = { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", minWidth: 0 };
+const nomeVoce = attivo => ({ fontSize: 11, lineHeight: "14px", fontWeight: attivo ? 650 : 500, color: attivo ? ui.accent : ui.t3, whiteSpace: "nowrap" });
+const tastoVoce = { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", minWidth: 0 };
 
 export function BarraSezioni({ menuAltro, setMenuAltro }) {
   const { view, setView, goToday, selectedDay, setTimerDkey, todayKeyNow, apriImpostazioni } = useAppContext();
@@ -81,7 +81,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
 
   const Voce = ({ Icon, label, attivo, acceso, onClick }) => (
     <button onClick={onClick} aria-current={attivo ? "page" : undefined} style={tastoVoce}>
-      <span style={pillola(attivo ? "qui" : acceso ? "acceso" : null)}><Icon size={21} color="currentColor" strokeWidth={1.9} /></span>
+      <span style={pillola(attivo ? "qui" : acceso ? "acceso" : null)}><Icon size={20} color="currentColor" strokeWidth={1.9} /></span>
       <span style={nomeVoce(attivo)}>{label}</span>
     </button>
   );
@@ -91,7 +91,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
     <>
       <nav aria-label="Sezioni"
         style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 300, maxWidth: 480, margin: "0 auto" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", background: ui.card, borderTop: `1px solid ${ui.hairline}`, height: "var(--navbar-h)", boxSizing: "border-box", padding: `7px 4px calc(8px + env(safe-area-inset-bottom, 0px))` }}>
+        <div style={{ display: "flex", alignItems: "stretch", background: ui.card, borderTop: `1px solid ${ui.hairline}`, height: "var(--navbar-h)", boxSizing: "border-box", padding: "0 4px env(safe-area-inset-bottom, 0px)" }}>
           {voci.slice(0, 2).map(v => (
             <Voce key={v.id} Icon={v.Icon} label={v.label} attivo={(view === v.id || (view === "blocco" && v.id === "dashboard")) && !inAltro} onClick={v.vai} />
           ))}
@@ -100,7 +100,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
               e lo mostra da qualunque schermata. */}
           <button onClick={apriTimer} aria-label={recupero ? `Recupero, ${recupero.tempo}` : inCorso ? `Timer in corso, ${tempo}` : "Timer"} aria-current={inTimer ? "page" : undefined} style={tastoVoce}>
             <span style={pillola(inTimer ? "qui" : corre ? "acceso" : conTempo ? "fermo" : null)}>
-              {conTempo ? (recupero ? recupero.tempo : tempo) : <IconTimer size={21} color="currentColor" strokeWidth={1.9} />}
+              {conTempo ? (recupero ? recupero.tempo : tempo) : <IconTimer size={20} color="currentColor" strokeWidth={1.9} />}
             </span>
             <span style={nomeVoce(inTimer)}>{recupero ? "Recupero" : "Timer"}</span>
           </button>
@@ -118,7 +118,7 @@ export function BarraSezioni({ menuAltro, setMenuAltro }) {
         <>
           <div onClick={() => setMenuAltro(false)}
             style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 340 }} />
-          <div data-foglio-altro="true" style={{ position: "fixed", left: 0, right: 0, bottom: "calc(78px + env(safe-area-inset-bottom, 0px))", maxWidth: 480, margin: "0 auto", zIndex: 341, padding: "0 12px", boxSizing: "border-box" }}>
+          <div data-foglio-altro="true" style={{ position: "fixed", left: 0, right: 0, bottom: "calc(12px + var(--navbar-h))", maxWidth: 480, margin: "0 auto", zIndex: 341, padding: "0 12px", boxSizing: "border-box" }}>
             <div style={{ background: ui.card2, borderRadius: 22, padding: 8, boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}>
               {altre.map(a => (
                 <button key={a.id} onClick={() => { setMenuAltro(false); a.vai(); }}
