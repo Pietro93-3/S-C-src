@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { ui, tabularNums } from "../lib/tokens.js";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
-import { eAfterburner } from "../lib/afterburner.js";
+import { eAfterburner, testoSprint } from "../lib/afterburner.js";
 import { eFinisher, leggiFinisher, totaliFinisher } from "../lib/finisher.js";
 import { tipoCardio } from "../lib/cardioCircuito.js";
 import { recordCircuiti, valoreRisultato, testoValore } from "../lib/recordCardio.js";
@@ -25,7 +25,7 @@ export function etichettaRisultato(r) {
 // Oggi un finisher segnato a mano è finito solo ai giri minimi: a metà lavoro, tornando
 // dal timer o da un'altra sezione, deve restare aperto.
 export function circuitoFinito(ex, dkey) {
-  if (!ex?.condData || eAfterburner(ex)) return false;
+  if (!ex?.condData) return false;
   if (ex.fatto || ex.runData?.sec > 0) return true;
   const fatti = eFinisher(ex) ? ex.finisher?.fatti || 0 : 0;
   return fatti > 0 && (dkey < oggiChiave() || fatti >= (leggiFinisher(ex.condData)?.giriMin || 1));
@@ -42,7 +42,8 @@ export function CircuitoChiuso({ ex, dkey, onApri }) {
   const intensita = rd && CARDIO_INTENSITIES.find(i => i.id === rd.intensita)?.label.toLowerCase();
   const resto = [
     r && durata,
-    rd && [CARDIO_TYPES.find(t => t.id === tipoCardio(rd))?.label || rd.tipo, intensita].filter(Boolean).join(" "),
+    rd && [CARDIO_TYPES.find(t => t.id === tipoCardio(rd))?.label || rd.tipo, !eAfterburner(ex) && intensita].filter(Boolean).join(" "),
+    eAfterburner(ex) && rd?.sprint?.n > 0 && testoSprint(rd.sprint),
     rd?.km > 0 && `${String(rd.km).replace(".", ",")} km`,
     rd?.bpm > 0 && `${rd.bpm} battiti`,
     fatti > 0 && `${totaliFinisher(ex).serie} serie`,

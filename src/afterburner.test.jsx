@@ -70,7 +70,9 @@ describe('Afterburner: nel diario', () => {
     tocca('Vai al diario');
     avanti(2);
     expect(leggi().runData).toMatchObject({ tipo: 'cyclette', sec: 2400, intensita: 'facile', sprint: { n: 3, sec: 30 } });
-    expect(document.body.textContent).toMatch(/Cyclette, 40 mine 3 sprint da 30 s, 2 min di riposoCome l'ultima volta/);
+    expect(document.body.textContent).toMatch(/40 min · Cyclette · 3 × 30 s/);
+    fireEvent.click(screen.getByLabelText(/^Apri la scheda/));
+    expect(document.body.textContent).toMatch(/Cyclette, 40 min3 sprint da 30 s, 2 min di riposoCome l'ultima volta/);
   });
 
   it('Già fatto salva, si corregge e si toglie', async () => {
@@ -131,7 +133,7 @@ describe('Afterburner: nel diario', () => {
     const b = re => [...document.body.querySelectorAll('button')].filter(x => re.test(x.textContent.trim())).at(-1);
     fireEvent.click(b(/AFTERBURNER/i)); fireEvent.click(b(/Aggiungi al diario/)); fireEvent.click(b(/^Base/));
     expect(document.body.textContent).not.toMatch(/come cardio/);
-    expect(b(/^Avvia$/)).toBeTruthy();
+    expect(screen.getAllByLabelText('Avvia').length).toBeGreaterThan(0);
   });
 
   it('si aggiunge da Aggiungi → Aerobica, insieme agli esercizi già scelti', async () => {

@@ -39,7 +39,7 @@ import { useAppContext } from "../store/AppContext.jsx";
        <div style={{ width: 32, height: 4, borderRadius: 2, background: "#3A3A40", margin: "0 auto 12px" }} />
        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
          <div>
-           <div style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, marginBottom: 1 }}>Serie N°{si + 1}</div>
+           <div style={{ color: "#F2F3F5", fontSize: 17, fontWeight: 700, marginBottom: 1 }}>Serie {si + 1}</div>
            <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: prevKg != null ? 8 : 12 }}>{nomeEn(sessions[di]?.sessione[ei]?.nome)}</div>
          </div>
        </div>
@@ -47,15 +47,15 @@ import { useAppContext } from "../store/AppContext.jsx";
        {prevKg != null && (
          <div onClick={() => set({ kg: String(prevKg), reps: String(prevReps ?? reps) })}
            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(207,240,50,0.08)", border: "1px solid rgba(207,240,50,0.3)", borderRadius: 8, padding: "6px 10px", marginBottom: 12, cursor: "pointer" }}>
-           <span style={{ color: "#A3A9B1", fontSize: 13 }}>Ultima volta: <b style={{ color: "#CFEF32" }}>{prevKg} kg × {prevReps ?? "?"}</b></span>
+           <span style={{ color: "#A3A9B1", fontSize: 13 }}>Ultima volta: <b style={{ color: "#CFEF32" }}>{String(prevKg).replace(/\.0+$/, "").replace(".", ",")} kg × {prevReps ?? "?"}</b></span>
            <span style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700 }}>Usa →</span>
          </div>
        )}
 
-       {/* KG / REP / RIR — label a sinistra, − input + a destra */}
+       {/* Kg / Rip. / RIR — label a sinistra, − input + a destra */}
        {[
-         { lbl: "KG", val: kg, key: "kg", step: 2.5, extra: null },
-         { lbl: "REP", val: reps, key: "reps", step: 1, extra: null },
+         { lbl: "Kg", val: kg, key: "kg", step: 2.5, extra: null },
+         { lbl: "Rip.", val: reps, key: "reps", step: 1, extra: null },
          { lbl: "RIR", val: rir, key: "rir", step: 1, extra: "ripetizioni in riserva", ph: "—", max: 10 },
        ].map(f => (
          <div key={f.key} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, width: "100%", boxSizing: "border-box" }}>
@@ -72,14 +72,15 @@ import { useAppContext } from "../store/AppContext.jsx";
 
        {/* Selettore sforzo */}
        <div style={{ display: "flex", gap: 5, marginBottom: 10 }}>
-         {[["warmup","RISC."],["easy","FACILE"],["normal","MEDIO"],["hard","DIFFICILE"]].map(([k, lbl]) => (
-           <button key={k} onClick={() => set({ sforzo: k })}
+         {["warmup", "easy", "normal", "hard"].map(k => (
+           <button key={k} onClick={() => set({ sforzo: k })} aria-pressed={sforzo === k}
              style={{
                flex: 1, minHeight: 44, padding: "8px 2px", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: "inherit",
                fontWeight: 700, fontSize: 13,
                background: sforzo === k ? SFORZO[k].color : "#2A2A2E",
-               color: sforzo === k ? "#FFFFFF" : "#8B9199",
-             }}>{lbl}</button>
+               // In hsl perché i temi non lo traducano: su questi colori il bianco non si legge
+               color: sforzo === k ? "hsl(0 0% 7%)" : "#A3A9B1",
+             }}>{SFORZO[k].label}</button>
          ))}
        </div>
 

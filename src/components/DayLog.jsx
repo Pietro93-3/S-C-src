@@ -7,11 +7,10 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
 import { GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
-import { AfterburnerCard } from "./Afterburner.jsx";
+import { AfterburnerCard, AvviaAfterburner } from "./Afterburner.jsx";
 import { eAfterburner } from "../lib/afterburner.js";
 import { CardioCircuito } from "./CardioCircuito.jsx";
 import { siRegistraComeCardio, bozzaCardio } from "../lib/cardioCircuito.js";
-import { incrementoEvat, recuperoEvat } from "../lib/metodoEvat.js";
 import { tabellaMetodo } from "../lib/tabelleMetodi.js";
 import { getTimerSession, setTimerSession } from "../lib/timerStore.js";
 import { timerDelCircuito, GIRI_CIRCUITO_MAX } from "../lib/fasiCatalogo.js";
@@ -532,7 +531,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          <div style={{ padding: "3px 6px 0 12px" }}>
            {inSS && <div style={{ fontSize: 13, fontWeight: 600, color: "#A3A9B1", padding: "5px 0 0" }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-             {(eAfterburner(ex) || ex.previsto) && ex.runData?.sec > 0 && (
+             {ex.previsto && ex.runData?.sec > 0 && (
                <svg width="24" height="24" viewBox="0 0 22 22" role="img" aria-label="Fatto" style={{ flexShrink: 0, marginRight: 10 }}><circle cx="11" cy="11" r="10" fill="#3FB950" /><path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke="#08200E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
              )}
              <span style={{ flex: 1, color: "#F2F3F5", fontSize: 17, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
@@ -541,6 +540,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, background: "transparent", border: "none", color: "#A3A9B1", cursor: "pointer" }}>
                  <span style={{ display: "inline-flex", transform: "rotate(180deg)" }}><IconChevron size={13} /></span>
                </button>}
+               {eAfterburner(ex) && !finito && <AvviaAfterburner ex={ex} dkey={dkey} ei={ei} />}
                {ex.condData && !eAfterburner(ex) && !chiuso && <TastoCronometro onClick={() => apriTimerCond(ex)} testo={etichettaTimer(timerDi(ex))} />}
                {!ex.condData && !ex.previsto && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
@@ -611,16 +611,12 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              if (!ex.commento) return null;
              // Per l'EMOM il banner dice già tutto: il commento sarebbe un doppione.
              if (ex.serie?.some(s => s.tipo === "emom")) return null;
-             // Per il 605 i carichi si ricalcolano dal 6RM corrente: le righe salvate
-             // alla generazione possono essere vecchie, e banner e tabella le
-             // sostituiscono con i valori aggiornati.
-             const testo = ex.tipo === "605"
-               ? ex.commento.split("\n").filter(r => !/^(Allenamento \d+:|6RM (di partenza|stimato):|Recupero:|−?\d)/.test(r.trim())).join("\n")
-               : testoEsercizio(ex).commento;
+             const testo = testoEsercizio(ex).commento;
              if (!testo.trim()) return null;
              return <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 6, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
            })()}
          </div>
+         {testoEsercizio(ex).istruzioni.length > 0 && <div style={{ padding: "0 12px" }}><Descrizione righe={["Come si fa", ...testoEsercizio(ex).istruzioni]} /></div>}
          {/* ── Una riga di tasti: carichi (100–65%), come arrivarci, recupero. Aperti, si leggono sotto ── */}
          {(() => {
            const peso = latestBodyweight(bwLog, profile);
@@ -799,188 +795,66 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                  <span style={{ display: "block", color: "#CFEF32", fontSize: 17 }}>+</span>fino a {ex.serieMax}
                </button>);
 
-             // ── Banner Test AMRAP (Titano 2/4): ricalcolo del 1RM dal risultato ──
+             // Di ogni metodo si scrive solo quello che non si legge già nella tabella qui sopra o nelle serie
+             const riga = (key, contenuto) => cards.unshift(<div key={key} style={{ width: "100%", fontSize: 13, lineHeight: 1.45, color: "#A3A9B1", padding: "0 0 2px" }}>{contenuto}</div>);
+             const forte = t => <b style={{ color: "#F2F3F5", fontWeight: 600 }}>{t}</b>;
+             const num = n => String(n).replace(".", ",");
+             // ── Test AMRAP: il massimale nuovo dal risultato ──
              if (ex.testAmrap) {
-               // La serie AMRAP è l'ultima (le prime sono 2-3 reps di lavoro @85%)
-               const sAmrap = serie[serie.length - 1];
+               const sAmrap = serie[serie.length - 1]; // le prime sono 2-3 ripetizioni di lavoro all'85%
                const kgT = Number(sAmrap?.kg), repsT = Number(sAmrap?.reps);
                const est = kgT > 0 && repsT > 0 ? Math.round(epley(kgT, repsT) * 2) / 2 : null;
                const ref = ex.testAmrap.ref;
                const delta = est != null && ref ? Math.round((est - ref) * 2) / 2 : null;
-               cards.unshift(
-                 <div key="bannerAmrap" style={{ width: "100%", background: "rgba(207,239,50,0.08)", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 3 }}>
-                     Test AMRAP @85% — più reps possibili
-                   </div>
-                   {est != null ? (
-                     <>
-                       <div style={{ fontSize: 13, color: "#F2F3F5" }}>
-                         Nuovo 1RM stimato: <strong style={{ color: "#F2F3F5" }}>{est} kg</strong>
-                         {ref ? <span style={{ fontSize: 13, color: delta >= 0 ? "#3FB950" : "#F85149" }}> ({delta >= 0 ? "+" : ""}{delta} kg vs {ref} kg)</span> : null}
-                       </div>
-                       <div style={{ fontSize: 13, color: "#8B9199", marginTop: 3 }}>
-                         Usalo come 1RM di riferimento per il prossimo blocco; per il massimale reale, testa un singolo con questo carico.
-                       </div>
-                     </>
-                   ) : (
-                     <div style={{ fontSize: 13, color: "#A3A9B1" }}>Nell'ultima serie fai più reps possibili (AMRAP) con {kgT > 0 ? `${kgT} kg` : "il carico @85%"} e inseriscile: il nuovo 1RM viene stimato automaticamente.</div>
-                   )}
-                 </div>
-               );
+               riga("amrap", est != null
+                 ? <>Nuovo massimale stimato: {forte(`${num(est)} kg`)}{delta != null && <span style={{ color: delta >= 0 ? "#3FB950" : "#F0625A" }}> ({delta >= 0 ? "+" : "−"}{num(Math.abs(delta))} kg)</span>}</>
+                 : <>Test: nell&apos;ultima serie fai {forte("più ripetizioni che puoi")}, da lì esce il nuovo massimale.</>);
              }
-             // ── Banner 5/3/1: Training Max + evidenziazione AMRAP ──
              if (ex.tipo === "531" || ex.tipo === "percentuale_531") {
-               const tm = protocolState?.trainingMax?.[ex.lift];
-               const amrapS = serie.find(s => s.amrap);
-               cards.unshift(
-                 <div key="banner531" style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", marginBottom: 3 }}>
-                     5/3/1 · carichi sul Training Max
-                   </div>
-                   {tm
-                     ? <div style={{ fontSize: 13, color: "#F2F3F5" }}>TM: <strong style={{ color: "#F2F3F5" }}>{tm} kg</strong> <span style={{ fontSize: 13, color: "#8B9199" }}>(90% del 1RM)</span></div>
-                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Avvia il protocollo per calcolare il Training Max dal 1RM.</div>
-                   }
-                   {amrapS && <div style={{ fontSize: 13, color: "#F2F3F5", marginTop: 3, fontWeight: 700 }}>⚡ Ultima serie AMRAP: spingi al massimo — aggiorna il TM.</div>}
-                 </div>
-               );
+               if (serie.some(x => x.amrap)) riga("531", <>Ultima serie: {forte("più ripetizioni che puoi")}, alzano il Training Max.</>);
              }
-             // ── Banner EVAt: base 70% del carico di riferimento ──
-             if (ex.tipo === "evat") {
-               const rm = Number(rmsRiferimento[ex.lift]) || 0;
-               const base = rm > 0 ? Math.round((rm * 0.70) * 2) / 2 : null;
-               // Incremento e recupero si leggono sulla fascia del carico di lavoro
-               const incE = rm > 0 ? incrementoEvat(rm) : null;
-               const recE = rm > 0 ? recuperoEvat(rm) : (ex.recupero || null);
-               cards.unshift(
-                 <div key="bannerEvat" style={{ width: "100%", background: "rgba(207,239,50,0.08)", border: "1px solid rgba(207,239,50,0.35)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 3 }}>
-                     EVAt · 6×6 progressivo
-                   </div>
-                   {base
-                     ? <>
-                         <div style={{ fontSize: 13, color: "#F2F3F5" }}>Base 70% del riferimento ({rm} kg): <strong style={{ color: "#F2F3F5" }}>{base} kg</strong>. <span style={{ fontSize: 13, color: "#8B9199" }}>Se non chiudi le 6×6, scala al 67%.</span></div>
-                         <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 4 }}>
-                           Recupero <strong style={{ color: "#F2F3F5" }}>{recE}</strong> · incremento <strong style={{ color: "#F2F3F5" }}>+{incE} kg</strong>
-                           <span style={{ color: "#8B9199" }}> (fascia {base} kg)</span>
-                         </div>
-                       </>
-                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Logga una serie pesante — o inserisci il massimale nel profilo — per calcolare la base al 70%.</div>
-                   }
-                 </div>
-               );
-             }
-             // ── Banner EMOM: spiegazione + avvio del timer già configurato ──
+             // ── EMOM: spiegazione e timer già configurato ──
              if (ex.serie?.some(s => s.tipo === "emom")) {
                const minuti = ex.serie.filter(s => s.tipo === "emom").length;
                const repsMin = Number(ex.serie.find(s => s.tipo === "emom")?.reps) || 0;
-               cards.unshift(
-                 <div key="bannerEmom" style={{ width: "100%", background: "rgba(207,239,50,0.09)", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 4 }}>
-                     EMOM {minuti}' · {repsMin} reps ogni minuto
-                   </div>
-                   <div style={{ fontSize: 13, color: "#F2F3F5", lineHeight: 1.5 }}>
-                     Allo scoccare di ogni minuto esegui <strong style={{ color: "#F2F3F5" }}>{repsMin} ripetizioni</strong>; il tempo che avanza è il recupero.
-                     <span style={{ color: "#8B9199" }}> Totale {minuti * repsMin} reps in {minuti} minuti.</span>
-                   </div>
-                   <button
-                     onClick={() => {
-                       setTimerSession({
-                         mode: "emom",
-                         cfg: { prepSec: 10, emomRounds: minuti, emomIntSec: 60, emomSets: 1, emomSetRest: 60 },
-                         esercizi: [{ nome: ex.nome, reps: repsMin }],
-                         dkey,
-                         startTs: null, pausedAt: null, marks: [], fermato: null,
-                       });
-                       setTimerDkey(dkey);
-                       setView("timer");
-                     }}
-                     style={{ marginTop: 9, background: "transparent", border: "1px solid #CFEF32", borderRadius: 9, color: "#CFEF32", padding: "8px 14px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-                     ▶ Avvia col timer
-                   </button>
-                 </div>
-               );
+               riga("emom", (
+                 <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                   <span>{forte(`${repsMin} ripetizioni ogni minuto`)} per {minuti} minuti: il tempo che avanza è il recupero.</span>
+                   <TastoCronometro testo="Avvia l'EMOM" onClick={() => {
+                     setTimerSession({
+                       mode: "emom",
+                       cfg: { prepSec: 10, emomRounds: minuti, emomIntSec: 60, emomSets: 1, emomSetRest: 60 },
+                       esercizi: [{ nome: ex.nome, reps: repsMin }],
+                       dkey,
+                       startTs: null, pausedAt: null, marks: [], fermato: null,
+                     });
+                     setTimerDkey(dkey);
+                     setView("timer");
+                   }} />
+                 </span>
+               ));
              }
-             // ── Banner 605: input inline del 6RM + progressione ──
+             // ── 605: il 6RM, da cui nascono tutti i carichi ──
              if (ex.tipo === "605") {
                const six = protocolState?.sixRM?.[ex.lift] || "";
-               cards.unshift(
-                 // Serve solo a inserire il 6RM, da cui dipendono tutti i carichi:
-                 // la progressione e i parametri del metodo li mostra la tabella.
-                 <div key="banner605" style={{ width: "100%", background: "rgba(240,136,62,0.1)", border: "1px solid rgba(240,136,62,0.4)", borderRadius: 10, padding: "9px 14px", marginBottom: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                   {(() => {
-                     // Il 6RM misurato è più affidabile di qualsiasi stima, ma il campo
-                     // non resta vuoto: si precompila dal carico di riferimento, così
-                     // basta confermarlo o correggerlo dopo la prima seduta.
-                     const rm1_605 = Number(rmsRiferimento[ex.lift]) || 0;
-                     const stimato = stima6RM(rm1_605);
-                     const misurato = Number(six) > 0;
-                     return (
-                       <>
-                         <span style={{ fontSize: 13, fontWeight: 700, color: "#F0883E" }}>6RM</span>
-                         <input
-                           type="text" inputMode="decimal" defaultValue={String(misurato ? six : (stimato || "")).replace(".", ",")} placeholder="kg"
-                           onBlur={(e) => setSixRM(ex.lift, e.target.value.replace(",", "."))}
-                           style={{ width: 80, background: "#1A1A1D", color: misurato ? "#F2F3F5" : "#A3A9B1", border: `1px solid ${misurato ? "#3A3A3E" : "#F0883E66"}`, borderRadius: 8, padding: "6px 10px", fontSize: 15, fontFamily: "inherit" }}
-                         />
-                         <span style={{ fontSize: 13, color: "#8B9199", flex: 1, minWidth: 150, lineHeight: 1.45 }}>
-                           {misurato
-                             ? "il carico che chiudi per 6 ripetizioni: da qui nascono tutte le serie"
-                             : stimato
-                               ? `stimato dal riferimento di ${rm1_605} kg — correggilo col valore reale dopo la prima seduta`
-                               : "inserisci il carico che chiudi per 6 ripetizioni"}
-                         </span>
-                       </>
-                     );
-                   })()}
-                 </div>
-               );
+               // Il 6RM misurato è più affidabile di qualsiasi stima, ma il campo non resta
+               // vuoto: basta confermarlo o correggerlo dopo la prima seduta.
+               const stimato = stima6RM(Number(rmsRiferimento[ex.lift]) || 0);
+               const misurato = Number(six) > 0;
+               riga("605", (
+                 <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                   {forte("6RM")}
+                   <input
+                     type="text" inputMode="decimal" defaultValue={num(misurato ? six : (stimato || ""))} placeholder="kg" aria-label="6RM in kg"
+                     onBlur={(e) => setSixRM(ex.lift, e.target.value.replace(",", "."))}
+                     style={{ width: 64, height: 36, boxSizing: "border-box", background: "#242428", color: misurato ? "#F2F3F5" : "#A3A9B1", border: misurato ? "none" : "1px solid #F0883E", borderRadius: 9, padding: 0, textAlign: "center", fontSize: 15, fontWeight: 600, fontFamily: "inherit" }}
+                   />
+                   <span>{misurato ? "il peso che chiudi per 6 ripetizioni" : stimato ? "stimato: correggilo dopo la prima seduta" : "scrivi il peso che chiudi per 6 ripetizioni"}</span>
+                 </label>
+               ));
              }
-             // ── Banner Pyr7 / Wave6: metodo + front squat derivato ──
-             if (ex.tipo === "pyr7" || ex.tipo === "wave6") {
-               const isPyr = ex.tipo === "pyr7";
-               const isFront = ex.lift === "frontSquat";
-               const rmSquatRif = Number(rmsRiferimento.squat) || 0;
-               const rmFront = isFront && rmSquatRif > 0 ? Math.round((rmSquatRif * 0.75) * 2) / 2 : null;
-               cards.unshift(
-                 <div key="bannerPW" style={{ width: "100%", background: isPyr ? "rgba(155,89,182,0.12)" : "rgba(52,152,219,0.12)", border: `1px solid ${isPyr ? "rgba(155,89,182,0.4)" : "rgba(52,152,219,0.4)"}`, borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: isPyr ? "#F2F3F5" : "#F2F3F5", marginBottom: 3 }}>
-                     {isPyr ? "Pyr7 · piramide 7 serie" : "Wave6 · wave loading 7 serie"}
-                   </div>
-                   {isFront
-                     ? (rmFront
-                         ? <div style={{ fontSize: 13, color: "#F2F3F5" }}>Riferimento front squat: <strong style={{ color: "#F2F3F5" }}>{rmFront} kg</strong> <span style={{ fontSize: 13, color: "#8B9199" }}>(≈75% dello squat)</span></div>
-                         : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Logga una serie pesante di squat — o inserisci il massimale nel profilo — per derivare il front squat.</div>)
-                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Carichi sul riferimento degli ultimi 30 giorni. Nello scarico si passa a 2×6-8.</div>
-                   }
-                 </div>
-               );
-             }
-             // ── Banner Russian Bear: money set + serie dinamiche ──
-             if (ex.tipo === "russianBear") {
-               cards.unshift(
-                 <div key="bannerRB" style={{ width: "100%", background: "rgba(240,136,62,0.1)", border: "1px solid rgba(240,136,62,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F0883E", marginBottom: 3 }}>
-                     Russian Bear · money set + back-off
-                   </div>
-                   <div style={{ fontSize: 13, color: "#A3A9B1" }}>Money set a RIR 2-3. Dopo il back-off −20%, continua con serie da 5 allo stesso carico finché non caleresti a 4 reps — aggiungile con “+”.</div>
-                 </div>
-               );
-             }
-             // ── Banner TS-BO: top set + back-off ──
-             if (ex.tipo === "tsbo") {
-               const rmB = Number(rmsRiferimento.bench) || 0;
-               cards.unshift(
-                 <div key="bannerTSBO" style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", marginBottom: 3 }}>
-                     TS-BO · top set + 4×5 back-off
-                   </div>
-                   <div style={{ fontSize: 13, color: "#A3A9B1" }}>
-                     {rmB > 0 ? `Una serie pesante, poi quattro più leggere. Percentuali su ${String(rmB).replace(".", ",")} kg di bench press.` : "Inserisci il massimale di bench press per calcolare i carichi."}
-                   </div>
-                 </div>
-               );
-             }
+             if ((ex.tipo === "pyr7" || ex.tipo === "wave6") && ex.lift === "frontSquat" && !(Number(rmsRiferimento.squat) > 0)) riga("front", "I carichi del front squat vengono dallo squat: fai una serie pesante, o scrivi il massimale nei tuoi dati.");
+             if (ex.tipo === "russianBear") riga("bear", <>Dopo il −20% continua con serie da 5 finché non caleresti a 4: le aggiungi col {forte("+")}.</>);
              // ── A.P.R.E.E. (percentuale): autoregolazione dopo la serie top ──
              // quando l'utente ha loggato le reps di quella serie.
              if (ex.tipo === "percentuale") {
@@ -1033,28 +907,12 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                  const blocco = ex.settimaneData?.blocco || "6RM";
                  const adj = calcolaAutoregolazione(Number(topA.reps), blocco);
                  if (adj) {
-                   const colBg = adj.colore === "green" ? "rgba(39,174,96,0.15)" : adj.colore === "red" ? "rgba(231,76,60,0.15)" : "rgba(245,166,35,0.15)";
-                   const colBorder = adj.colore === "green" ? "#3FB950" : adj.colore === "red" ? "#F85149" : "#F0883E";
                    const colText = adj.colore === "green" ? "#3FB950" : adj.colore === "red" ? "#F85149" : "#F0883E";
                    const kgTopA = topA.kg !== "" && topA.kg != null ? Number(topA.kg) : null;
                    cards.splice(topAIdx + 1, 0,
-                     <div key="autoreg" style={{ width: "100%", background: colBg, border: `1px solid ${colBorder}`, borderRadius: 10, padding: "10px 14px", marginTop: 4 }}>
-                       <div style={{ fontSize: 13, fontWeight: 700, color: colText, marginBottom: 4 }}>
-                         {adj.colore === "green" ? "↑" : adj.colore === "red" ? "↓" : "→"} Autoregolazione
-                       </div>
-                       <div style={{ fontSize: 13, color: "#F2F3F5" }}>
-                         {Number(topA.reps)} reps → <strong style={{ color: colText }}>{adj.label}</strong>
-                       </div>
-                       {kgTopA && (
-                         <div style={{ fontSize: 13, color: "#A3A9B1", marginTop: 3 }}>
-                           Prossima serie suggerita:{" "}
-                           <strong style={{ color: "#F2F3F5" }}>
-                             {adj.adj[0] !== adj.adj[1]
-                               ? `${(kgTopA + adj.adj[0]).toFixed(1)} – ${(kgTopA + adj.adj[1]).toFixed(1)} kg`
-                               : adj.adj[0] === 0 ? `${kgTopA} kg` : `${(kgTopA + adj.adj[0]).toFixed(1)} kg`}
-                           </strong>
-                         </div>
-                       )}
+                     <div key="autoreg" style={{ width: "100%", fontSize: 13, lineHeight: 1.45, color: "#A3A9B1", padding: "2px 0" }}>
+                       {adj.colore === "green" ? "↑" : adj.colore === "red" ? "↓" : "→"} {Number(topA.reps)} ripetizioni: <b style={{ color: colText }}>{adj.label}</b>
+                       {kgTopA && <>. Prossima serie {forte(adj.adj[0] !== adj.adj[1] ? `${num(kgTopA + adj.adj[0])}–${num(kgTopA + adj.adj[1])} kg` : `${num(kgTopA + adj.adj[0])} kg`)}</>}
                      </div>
                    );
                  }

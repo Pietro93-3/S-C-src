@@ -36,7 +36,7 @@ it('un AMRAP o un intervallo di ripetizioni chiede quante ne hai fatte', () => {
   semina([{ _id: 'a', kg: '100', reps: '8-10' }], { fromProtocol: true });
   render(<App />);
   fireEvent.click(screen.getAllByLabelText('Segna fatta la serie 1')[0]);
-  expect(screen.getByText('Serie N°1')).toBeTruthy();
+  expect(screen.getByText('Serie 1')).toBeTruthy();
 });
 
 it('daFare vince sugli altri segni, i dati vecchi restano validi', () => {

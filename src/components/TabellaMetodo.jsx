@@ -4,22 +4,18 @@
 import { IconChevron } from "./icons.jsx";
 
 const LIME = "#CFEF32";
+const virgole = t => String(t).replace(/(\d)\.(\d)/g, "$1,$2");
 
 export function TabellaMetodo({ dati, aperta, onToggle }) {
   if (!dati) return null;
   const { titolo, sottotitolo, intestazioni, righe, rigaCorrente, nota } = dati;
 
   return (
-    <div style={{ borderBottom: "1px solid #1e1e22" }}>
-      <button onClick={onToggle}
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "7px 14px", background: "#0d0d0f", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: LIME, display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
-          {titolo}
-          {sottotitolo && (
-            <span style={{ fontWeight: 400, color: "#8B9199", fontSize: 13, textTransform: "none", letterSpacing: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              · {sottotitolo}
-            </span>
-          )}
+    <div style={{ padding: "0 12px 4px" }}>
+      <button onClick={onToggle} aria-expanded={aperta}
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, width: "100%", minHeight: 40, padding: 0, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", fontSize: 13, lineHeight: 1.4, color: "#A3A9B1", fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ minWidth: 0 }}>
+          <span style={{ fontWeight: 600, color: "#F2F3F5" }}>{titolo.split(" · ")[0]}</span>{sottotitolo && ` · ${virgole(sottotitolo)}`}
         </span>
         <span style={{ color: "#8B9199", transform: aperta ? "rotate(180deg)" : "none", display: "inline-flex", transition: "transform 0.15s", flexShrink: 0 }}>
           <IconChevron size={13} />
@@ -27,7 +23,7 @@ export function TabellaMetodo({ dati, aperta, onToggle }) {
       </button>
 
       {aperta && (
-        <div style={{ background: "#0d0d0f", padding: "0 0 10px" }}>
+        <div style={{ background: "#0d0d0f", borderRadius: 10, padding: "4px 0 10px", marginBottom: 6 }}>
           <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <table style={{ borderCollapse: "collapse", width: "100%", minWidth: intestazioni.length > 5 ? 340 : "auto" }}>
               <thead>
@@ -48,7 +44,7 @@ export function TabellaMetodo({ dati, aperta, onToggle }) {
                       </td>
                       {r.celle.map((c, j) => (
                         <td key={j} style={{ fontSize: 13, color: corrente ? "#F2F3F5" : "#A3A9B1", fontWeight: corrente ? 700 : 400, textAlign: "center", padding: "5px 6px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-                          {c}
+                          {virgole(c)}
                         </td>
                       ))}
                     </tr>
@@ -58,7 +54,7 @@ export function TabellaMetodo({ dati, aperta, onToggle }) {
             </table>
           </div>
           {nota && (
-            <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.5, padding: "7px 14px 0" }}>{nota}</div>
+            <div style={{ fontSize: 13, color: "#8B9199", lineHeight: 1.5, padding: "7px 14px 0" }}>{virgole(nota)}</div>
           )}
         </div>
       )}

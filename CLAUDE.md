@@ -125,7 +125,7 @@ src/
   "la pagina non scrolla".
 - **Afterburner ha una scheda sua** (`lib/afterburner.js`, `Afterburner.jsx`, `TimerTappe.jsx`): profilo,
   cronometro a tappe (`mode: "tappe"`) che a fine lavoro scrive da solo `runData` + `sprint`. In
-  `runData.sec` ci va solo la Zona 2. Le modifiche al piano del giorno stanno in `ex.aft`.
+  `runData.sec` ci va solo la Zona 2. In diario ▶ sta accanto al nome (`AvviaAfterburner`) e fatto si chiude come gli altri circuiti. Le modifiche al piano del giorno stanno in `ex.aft`.
 - **Recupero fra le serie** (`lib/recupero.js`, `Recupero.jsx`): lo avvia `updateSet` quando una serie
   di oggi passa da "da fare" a "fatta", non i componenti. Si vede nella voce Timer della barra e cede
   a un cronometro vero (`timerOccupato`). La durata: scelta per l'esercizio, poi quella scritta, poi `base`.
@@ -137,7 +137,7 @@ src/
 - **Schermo a colore pieno** (`components/SchermoFase.jsx`, colori in `FASI` di `lib/tema.js`): mentre un cronometro corre la pagina prende il colore della fase. I testi fuori dai riquadri
   si colorano con `su(…)`; quello che sta sul colore e ha uno sfondo suo usa `ui.card`. Zona 2, riscaldamento e ritmo costante restano scuri; pausa e fine pure.
 - **Anelli del calendario** (`lib/anelliGiorno.js`, `components/AnelloGiorno.jsx`): fuori i pesi, che si chiudono serie dopo serie; dentro cardio (rosso) o circuiti (viola); lime spento = in programma.
-  Un giorno futuro non è mai verde. Mese e striscia usano lo stesso componente: disco pieno = giorno aperto, numero acceso = oggi.
+  Quello che scrive il cronometro sta dove sta il suo circuito (finisher coi pesi, CBI e CAI nel cardio): viola solo il resto. Un giorno futuro non è mai verde. Mese e striscia usano lo stesso componente: disco pieno = giorno aperto, numero acceso = oggi.
 - **Barra in basso** (`BarraSezioni.jsx`): pillola piena = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
 - **Schermata Timer**: "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
   Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.
@@ -157,6 +157,7 @@ src/
   (`StoricoCircuito`); con un record la stellina, non anche "Meglio di ieri". Della descrizione si vede la prima riga dello `schema` che non sia il riscaldamento, il resto si apre toccandola (`Descrizione.jsx`).
   Chi è già finito quando si apre il giorno (`circuitoFinito`) si vede chiuso (`CircuitoChiuso.jsx`); chi finisce mentre si è lì resta aperto.
 - **Sotto il nome di un esercizio** (`lib/testoEsercizio.js`): una riga sola ("4-5×8 @ 70% · rec 2'-5'"). Il commento salvato dai protocolli la ripete: a schermo se ne mostra solo quello che non c'è già altrove.
+  I metodi non hanno riquadri: una riga di testo grigio, solo per quello che la tabella del metodo non dice.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
   suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie. Col peso non scritto parte da quello dell'ultima volta.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni

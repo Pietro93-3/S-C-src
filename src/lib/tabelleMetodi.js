@@ -34,7 +34,7 @@ export function tabellaMetodo({ ex, rms = {}, profile = {}, settimanaIdx = 0, pr
         intestazioni: Array.from({ length: EVAT_NUM_SERIE }, (_, i) => `S${i + 1}`),
         righe,
         rigaCorrente: settimanaIdx,
-        nota: "Ogni settimana una serie in più riceve l'incremento. La sesta resta sempre al carico base.",
+        nota: "Ogni settimana una serie in più riceve l'incremento. La sesta resta sempre al carico base. Se non chiudi le 6×6, scendi al 67%.",
       };
     }
 

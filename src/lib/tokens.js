@@ -16,7 +16,7 @@ export const font = {
   // Oswald (definito in styles.css): per numeri chiave, titoli e wordmark
   displayFamily: "'Oswald', 'Segoe UI', system-ui, sans-serif",
   body:       { fontSize: 15, fontWeight: 400, lineHeight: 1.5 },
-  label:      { fontSize: 13, fontWeight: 600, lineHeight: 1.2, letterSpacing: "0.04em", textTransform: "uppercase" },
+  label:      { fontSize: 13, fontWeight: 600, lineHeight: 1.2 },
 };
 
 // Cifre a larghezza fissa: da applicare a QUALSIASI numero che vive in colonna o

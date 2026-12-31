@@ -18,7 +18,7 @@ export function TimerTappe({ session }) {
   const { tappe, piano, dkey, ei, esito } = session;
   const { i, resta, finito, inPausa, pausa, riprendi, salta, allunga } = useCronometroTappe(session, { eventi: { riposo: "riposo" } });
   const largo = schermoPieno();
-  const pieno = useSchermoFase(finito || inPausa ? null : i < 0 ? "preparati" : { sprint: "sforzo", riposo: "riposo" }[tappe[i].tipo]);
+  useSchermoFase(finito || inPausa ? null : i < 0 ? "preparati" : { sprint: "sforzo", riposo: "riposo" }[tappe[i].tipo]);
 
   // Alla fine si registra da solo, una volta. L'esercizio può essere stato spostato.
   useEffect(() => {

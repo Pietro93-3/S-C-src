@@ -7,7 +7,7 @@ const scheda = e => buildSessioneProtocollo(compilaProtocollo({ id: 'x', nome: '
 
 it('percentuale: una riga sola, niente commento che la ripete', () => {
   const ex = scheda({ nome: 'Squat', metodo: 'pct', serie: 4, serieMax: 5, reps: '8', pct: 70, passo: 0, rec: "2'-5'" });
-  expect(testoEsercizio(ex)).toEqual({ riga: '4-5×8 @ 70%', rec: "2'-5'", commento: '' });
+  expect(testoEsercizio(ex)).toEqual({ riga: '4-5×8 @ 70%', rec: "2'-5'", commento: '', istruzioni: [] });
   expect(testoEsercizio({ ...ex, commento: `${ex.commento}\nSchiena ferma` }).commento).toBe('Schiena ferma');
 });
 
@@ -16,11 +16,13 @@ it('serie libere: la riga viene dalle serie del protocollo', () => {
 });
 
 it('i metodi col loro riquadro non lasciano niente in corsivo, gli altri tengono le istruzioni', () => {
-  for (const metodo of ['531', 'evat', 'pyr7', 'wave6', 'russianBear', 'tsbo']) {
+  for (const metodo of ['531', 'evat', 'pyr7', 'wave6', 'russianBear', 'tsbo', '605']) {
     const nome = metodo === 'tsbo' ? 'Panca Piana' : 'Squat';
     expect(testoEsercizio(scheda({ nome, metodo })).commento, metodo).not.toMatch(/Metodo|Recupero|Allenamento/);
   }
-  expect(testoEsercizio(scheda({ nome: 'Squat', metodo: 'apree' })).commento).toContain('3ª serie');
+  const a = testoEsercizio(scheda({ nome: 'Squat', metodo: 'apree' }));
+  expect(a.commento).not.toMatch(/ª serie|•|__|──/);
+  expect(a.istruzioni[0]).toMatch(/^1ª serie/);
 });
 
 it('fuori dai protocolli il commento è dell\'utente e non si tocca', () => {

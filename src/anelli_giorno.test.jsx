@@ -34,6 +34,16 @@ describe('Anelli di un giorno', () => {
     const aft = { sessione: [{ nome: 'AFT', condData: { categoria: 'cbi' } }] };
     expect(anelliGiorno({ sess: aft })).toEqual({ ...vuoto, cardio: 0 }); expect(anelliGiorno({ sess: aft, quando: 'oggi' })).toEqual({ ...vuoto, cardio: 'previsto' });
   });
+  it('il cronometro non cambia posto a quello che si è fatto: il viola è solo dei circuiti', () => {
+    const log = (id, categoria) => [{ mode: 'fortime', cond: { id, categoria } }];
+    const sess = prot(fatta); sess.sessione.push({ nome: 'F', fatto: true, condData: { condId: 'f1', categoria: 'finisher' }, finisher: { fatti: 2 } });
+    expect(anelliGiorno({ sess, timerWodLog: log('f1', 'finisher') })).toEqual({ ...vuoto, pesi: 1 });
+    expect(anelliGiorno({ timerWodLog: log('f1', 'finisher') })).toEqual({ ...vuoto, pesi: 1 });
+    expect(anelliGiorno({ timerWodLog: log('c1', 'cai') })).toEqual({ ...vuoto, cardio: 1 });
+    expect(anelliGiorno({ timerWodLog: log('w1', 'wc') })).toEqual({ ...vuoto, circuito: 1 });
+    const s2 = { sessione: [{ nome: 'Corsa', fatto: true, condData: { condId: 'c1', categoria: 'cbi' }, runData: { sec: 60 } }] };
+    expect(anelliGiorno({ sess: s2, timerWodLog: [{ cond: { id: 'c1' } }] })).toEqual({ ...vuoto, cardio: 1 });
+  });
   it('solo cardio non è verde; niente è niente; un test o una nota contano', () => {
     expect(anelliGiorno({ cardioLog: [{}] })).toEqual({ ...vuoto, cardio: 1 });
     expect(anelliGiorno({ sess: { sessione: [{ nome: 'AFT', condData: { categoria: 'CBI' }, runData: { sec: 60 } }] } })).toEqual({ ...vuoto, cardio: 1 });

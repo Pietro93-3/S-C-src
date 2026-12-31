@@ -1,6 +1,6 @@
 // ─── AFTERBURNER NEL DIARIO ───────────────────────────────────────────────────
-// Il profilo (un blocco lungo e basso, poi le barre degli sprint), i numeri e due
-// comandi. A lavoro finito resta una riga con quello che si è fatto.
+// Il profilo (un blocco lungo e basso, poi le barre degli sprint) e i numeri; toccandoli
+// si cambiano. A lavoro finito resta una riga con quello che si è fatto (CircuitoChiuso).
 import { useState, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CARDIO_TYPES, MEZZI_CIRCUITO } from "../data/cardio.js";
@@ -14,13 +14,11 @@ import { CampoNumero } from "./CampoNumero.jsx";
 import { RigaBattiti } from "./Battiti.jsx";
 import { bpmValido } from "../lib/misureCorpo.js";
 import { cardioIconMap } from "./icons.jsx";
+import { TastoCronometro } from "./Tasto.jsx";
 import { RunningAnalysis } from "./RunningAnalysis.jsx";
 import { tabularNums, ui } from "../lib/tokens.js";
 
 const LIME = "#CFEF32", LIME_SCURO = "#66751F", ARANCIO = "#F0883E", TESTO = "#A3A9B1";
-const grande = { fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, ...tabularNums };
-const piccolo = { fontSize: 13, color: TESTO, marginTop: 2 };
-
 // `attiva` è la tappa in corso: quelle prima sono spente ma piene, quelle dopo grigie.
 export function ProfiloAfterburner({ tappe, attiva = null, altezza = 84 }) {
   const n = tappe.filter(t => t.tipo === "sprint").length;
@@ -45,43 +43,15 @@ export function ProfiloAfterburner({ tappe, attiva = null, altezza = 84 }) {
 
 const bottone = pieno => ({ flex: 1, minHeight: 48, borderRadius: 10, border: pieno ? "none" : "1px solid #7F9128", background: pieno ? LIME : "transparent", color: pieno ? "#1A1A00" : LIME, fontSize: 15, fontWeight: pieno ? 700 : 600, cursor: "pointer", fontFamily: "inherit" });
 
-export function AfterburnerCard({ ex, dkey, ei }) {
-  const { sessions, setCardioModal, setView, setTimerDkey } = useAppContext();
+// ▶ accanto al nome, come negli altri circuiti. In un giorno che deve arrivare si prepara e basta
+export function AvviaAfterburner({ ex, dkey, ei }) {
+  const { sessions, setView, setTimerDkey } = useAppContext();
   const cronometro = useSyncExternalStore(subscribeTimerSession, getTimerSession);
-  const riquadro = { border: "1px solid rgba(207,239,50,0.3)", background: "#12140C", borderRadius: 10, padding: 14 };
-  const ultimo = ultimoAfterburner(sessions, dkey);
-  const rd = ex.runData;
-
-  if (rd?.sec > 0) {
-    const confronto = confrontoAfterburner(rd, ultimo);
-    return (
-      <div style={{ padding: "0 12px 14px" }}>
-        <button onClick={() => setCardioModal({ dkey, ei, aft: "fatto" })} aria-label="Modifica Afterburner"
-          style={{ ...riquadro, display: "block", width: "100%", textAlign: "left", color: ui.t1, cursor: "pointer", fontFamily: "inherit" }}>
-          <span style={{ display: "block", fontSize: 17, fontWeight: 700, ...tabularNums }}>
-            {nomeMezzo(tipoCardio(rd))}, {Math.max(1, minuti(rd.sec))} min{rd.km > 0 && ` · ${String(rd.km).replace(".", ",")} km`}
-          </span>
-          {rd.sprint?.n > 0 && <span style={{ display: "block", fontSize: 15, color: "#F2F3F5", marginTop: 4 }}>e {fraseSprint(rd.sprint)}{!rd.sprint.pause && testoPause(rd.sprint) ? `, ${testoPause(rd.sprint)}` : ""}</span>}
-          {(rd.sprint?.secs || rd.sprint?.pause) && (
-            <span style={{ display: "block", fontSize: 13, lineHeight: 1.5, color: TESTO, marginTop: 4, ...tabularNums }}>
-              {rd.sprint.secs && <span style={{ display: "block" }}>Sprint: {rd.sprint.secs.map(testoRiposo).join(" · ")}</span>}
-              {rd.sprint.pause && <span style={{ display: "block" }}>Pause: {rd.sprint.pause.map(testoRiposo).join(" · ")}</span>}
-            </span>
-          )}
-          {rd.bpm > 0 && <span style={{ display: "block", fontSize: 13, color: TESTO, marginTop: 4 }}>{rd.bpm} battiti in media</span>}
-          {rd.nota && <span style={{ display: "block", fontSize: 13, color: TESTO, marginTop: 4 }}>{rd.nota}</span>}
-          {confronto && <span style={{ display: "block", fontSize: 15, color: LIME, marginTop: 10 }}>{confronto}</span>}
-        </button>
-        {tipoCardio(rd) === "corsa" && rd.km > 0 && <RunningAnalysis km={rd.km} totalSec={rd.sec} cbi />}
-      </div>
-    );
-  }
-
-  const piano = pianoAfterburner(ex, sessions, dkey);
-  const oggi = oggiChiave();
   const inCorso = cronometro?.mode === "tappe" && !cronometro.cond && cronometro.dkey === dkey && !cronometro.esito;
+  if (dkey !== oggiChiave() && !inCorso) return null;
   const avvia = () => {
     if (!inCorso) {
+      const piano = pianoAfterburner(ex, sessions, dkey);
       setTimerSession({
         mode: "tappe", cfg: { prepSec: 10 }, tappe: tappeAfterburner(piano), piano, dkey, ei,
         startTs: Date.now() + 10000, pausedAt: null, marks: [], fermato: null,
@@ -91,37 +61,57 @@ export function AfterburnerCard({ ex, dkey, ei }) {
     setView("timer");
     sbloccaAudio();
   };
+  return <TastoCronometro onClick={avvia} testo={inCorso ? "Torna al cronometro" : "Avvia"} />;
+}
 
-  return (
-    <div style={{ padding: "0 12px 14px" }}>
-      <div style={riquadro}>
-        <button onClick={() => setCardioModal({ dkey, ei, aft: "piano" })} aria-label="Cambia minuti, sprint e mezzo"
-          style={{ display: "block", width: "100%", padding: 0, border: "none", background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
-          <ProfiloAfterburner tappe={tappeAfterburner(piano)} />
-          <span style={{ display: "flex", gap: 12, marginTop: 12 }}>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", ...grande }}>{piano.min} min</span>
-              <span style={{ display: "block", ...piccolo }}>Zona 2, {nomeMezzo(piano.tipo).toLowerCase()}</span>
-            </span>
-            <span style={{ textAlign: "right" }}>
-              <span style={{ display: "block", ...grande, color: "#F5A268" }}>{testoSprint(piano)}</span>
-              <span style={{ display: "block", ...piccolo }}>{new Set(sprintDi(piano)).size > 1 ? "" : "sprint"}{testoPause(piano) ? `${new Set(sprintDi(piano)).size > 1 ? "" : ", "}${testoPause(piano)}` : ""}</span>
-            </span>
+const pausaCorta = s => (s % 60 ? testoRiposo(s) : `${s / 60} min`);
+const link = { minHeight: 40, padding: 0, border: "none", background: "transparent", color: LIME, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 };
+
+export function AfterburnerCard({ ex, dkey, ei }) {
+  const { sessions, setCardioModal } = useAppContext();
+  const ultimo = ultimoAfterburner(sessions, dkey);
+  const rd = ex.runData;
+  const riga = { display: "block", fontSize: 13, lineHeight: 1.5, color: TESTO, ...tabularNums };
+
+  if (rd?.sec > 0) {
+    const confronto = confrontoAfterburner(rd, ultimo);
+    return (
+      <div style={{ padding: "0 12px 10px" }}>
+        <button onClick={() => setCardioModal({ dkey, ei, aft: "fatto" })} aria-label="Modifica Afterburner"
+          style={{ display: "block", width: "100%", minHeight: 44, padding: 0, border: "none", background: "transparent", textAlign: "left", color: ui.t1, cursor: "pointer", fontFamily: "inherit" }}>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 700, ...tabularNums }}>
+            {nomeMezzo(tipoCardio(rd))}, {Math.max(1, minuti(rd.sec))} min{rd.km > 0 && ` · ${String(rd.km).replace(".", ",")} km`}
           </span>
+          {rd.sprint?.n > 0 && <span style={riga}>{fraseSprint(rd.sprint)}{!rd.sprint.pause && testoPause(rd.sprint) ? `, ${testoPause(rd.sprint)}` : ""}</span>}
+          {rd.sprint?.secs && <span style={riga}>Sprint: {rd.sprint.secs.map(testoRiposo).join(" · ")}</span>}
+          {rd.sprint?.pause && <span style={riga}>Pause: {rd.sprint.pause.map(testoRiposo).join(" · ")}</span>}
+          {rd.bpm > 0 && <span style={riga}>{rd.bpm} battiti in media</span>}
+          {rd.nota && <span style={riga}>{rd.nota}</span>}
+          {confronto && <span style={{ ...riga, color: LIME }}>{confronto}</span>}
         </button>
-        {ultimo && (
-          <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #2A2D1C", fontSize: 13, color: TESTO }}>
-            L'ultima volta: {nomeMezzo(ultimo.tipo).toLowerCase()}, {Math.max(1, minuti(ultimo.sec))} min
-          </div>
-        )}
-        {/* In un giorno che deve arrivare si prepara e basta */}
-        {dkey <= oggi && (
-          <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-            {(dkey === oggi || inCorso) && <button onClick={avvia} style={bottone(true)}>{inCorso ? "Torna al cronometro" : "Avvia"}</button>}
-            {!inCorso && <button onClick={() => setCardioModal({ dkey, ei, aft: "fatto" })} style={bottone(false)}>Già fatto</button>}
-          </div>
-        )}
+        {tipoCardio(rd) === "corsa" && rd.km > 0 && <RunningAnalysis km={rd.km} totalSec={rd.sec} cbi />}
       </div>
+    );
+  }
+
+  const piano = pianoAfterburner(ex, sessions, dkey);
+  const pause = [...new Set(pauseDi(piano))];
+  return (
+    <div style={{ padding: "0 12px 4px" }}>
+      <button onClick={() => setCardioModal({ dkey, ei, aft: "piano" })} aria-label="Cambia minuti, sprint e mezzo"
+        style={{ display: "block", width: "100%", padding: "4px 0", border: "none", background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+        <ProfiloAfterburner tappe={tappeAfterburner(piano)} altezza={34} />
+        <span style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 12px", marginTop: 8, fontSize: 13, color: TESTO, ...tabularNums }}>
+          <span><b style={{ fontSize: 15, color: ui.t1 }}>{piano.min} min</b> {nomeMezzo(piano.tipo).toLowerCase()}</span>
+          <span><b style={{ fontSize: 15, color: "#F5A268" }}>{testoSprint(piano)}</b>{pause.length === 1 && pause[0] > 0 ? ` pausa ${pausaCorta(pause[0])}` : ""}</span>
+        </span>
+      </button>
+      {(ultimo || dkey <= oggiChiave()) && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 40, fontSize: 13, color: TESTO }}>
+          <span>{ultimo ? `L'ultima volta: ${nomeMezzo(ultimo.tipo).toLowerCase()}, ${Math.max(1, minuti(ultimo.sec))} min` : ""}</span>
+          {dkey <= oggiChiave() && <button onClick={() => setCardioModal({ dkey, ei, aft: "fatto" })} style={link}>Già fatto</button>}
+        </div>
+      )}
     </div>
   );
 }

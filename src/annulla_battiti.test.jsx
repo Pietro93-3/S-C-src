@@ -93,7 +93,7 @@ describe('Battiti', () => {
     fireEvent.change(campo, { target: { value: '138' } });
     expect(leggi('pb_sessions')[OGGI].sessione[0].runData).toMatchObject({ sec: 2400, bpm: 138 });
     tocca('Vai al diario');
-    expect(document.body.textContent).toContain('138 battiti in media');
+    expect(document.body.textContent).toContain('138 battiti');
     vaiA(container, 'Progressi'); tocca('Cardio');
     fireEvent.click([...document.body.querySelectorAll('button')].find(b => b.textContent.startsWith('Battiti a confronto')));
     expect(document.body.textContent).toContain('Da 146 a 138: il cuore batte meno.');

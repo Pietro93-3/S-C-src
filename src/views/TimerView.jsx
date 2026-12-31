@@ -945,7 +945,7 @@ export function TimerView() {
         </>
       ) : (
         <>
-          <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: bozza ? "none" : "uppercase", marginBottom: bozza ? 6 : 16, overflowWrap: "anywhere" }}>{!bozza ? "Timer" : bozza.id ? "Modifica" : "Nuovo circuito"}</div>
+          <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: bozza ? 6 : 16, overflowWrap: "anywhere" }}>{!bozza ? "Timer" : bozza.id ? "Modifica" : "Nuovo circuito"}</div>
           {bozza && <div style={{ fontSize: 15, color: ui.t2, marginBottom: 18 }}>{bozza.id ? bozza.nome : "Scegli il formato e aggiungi gli esercizi."}</div>}
           {!bozza && mieiCircuiti.length > 0 && (
             <button onClick={() => setFoglio("scegli")}
