@@ -40,6 +40,14 @@ describe('Massimali nel tempo', () => {
     expect(di({ [fa(60)]: ses('Trazioni Zavorrate', [10, 5]), [fa(50)]: ses('Trazioni Zavorrate', [12, 5]) }, 'pullupZav').stato).toBe('assente');
   });
 
+  it('chi risale dopo un calo non è fermo dal vecchio record', () => {
+    const s = { [fa(190)]: ses('Squat', [110, 5]), [fa(85)]: ses('Squat', [70, 5]), [fa(40)]: ses('Squat', [75, 5]), [fa(4)]: ses('Squat', [80, 5]) };
+    expect(di(s, 'squat').stato).toBe('cresce');
+    // risalito, ma da sei settimane non migliora: fermo da sei, non da ventisette
+    const t = { [fa(190)]: ses('Squat', [110, 5]), [fa(85)]: ses('Squat', [70, 5]), [fa(42)]: ses('Squat', [80, 5]), [fa(4)]: ses('Squat', [80, 5]) };
+    expect(di(t, 'squat')).toMatchObject({ stato: 'ferma', settimaneFerma: 6 });
+  });
+
   it('le serie programmate e non svolte non entrano', () => {
     const s = { [fa(3)]: { fromProtocol: true, sessione: [{ nome: 'Squat', fromProtocol: true, serie: [{ kg: '200', reps: '5' }] }] } };
     expect(di(s, 'squat').valore).toBe(0);

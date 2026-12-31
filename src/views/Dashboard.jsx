@@ -17,6 +17,8 @@ import { ui } from "../lib/tokens.js";
 // "ipertrofia" resta l'identificativo salvato in localStorage; a schermo è Muscoli
 const SCHEDE = [["forza", "Forza"], ["ipertrofia", "Muscoli"], ["cardio", "Cardio"]];
 
+const riquadro = { flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, minHeight: 44, padding: "0 14px", border: "none", borderRadius: 12, fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" };
+
 export function Dashboard() {
   const { timerWodLog, profile, sessions, bwLog, cardioLog, setView, todayKeyNow } = useAppContext();
   const oggi = todayKeyNow();
@@ -44,7 +46,7 @@ export function Dashboard() {
   const anno = annoDaRaccontare(oggi);
   return (
     <div style={{ padding: "10px 0 28px" }}>
-      <div role="tablist" aria-label="Progressi" style={{ display: "flex", gap: 4, marginBottom: 20 }}>
+      <div role="tablist" aria-label="Progressi" style={{ display: "flex", gap: 4, marginBottom: 12 }}>
         {SCHEDE.map(([id, label]) => {
           const sel = scheda === id;
           return (
@@ -53,15 +55,10 @@ export function Dashboard() {
           );
         })}
       </div>
-      {anno && (
-        <button onClick={() => setView("anno")} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, marginBottom: 20, padding: "10px 18px", border: "none", borderRadius: 16, background: ui.accent, color: "#1A1A00", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
-          <span style={{ flex: 1 }}><span style={{ display: "block", fontSize: 17, fontWeight: 700 }}>Il tuo {anno}</span><span style={{ display: "block", fontSize: 13, marginTop: 1 }}>I numeri di tutto l'anno, da sfogliare</span></span>
-          <span aria-hidden="true" style={{ fontSize: 20 }}>›</span>
-        </button>
-      )}
-      <button onClick={() => setView("blocco")} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 52, marginBottom: 22, padding: "8px 18px", border: "none", borderRadius: 16, background: ui.card, color: ui.t1, fontSize: 15, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
-        <span style={{ flex: 1, fontWeight: 600 }}>Le tue settimane</span><span style={{ color: ui.t2 }}>tutti i grafici</span><span aria-hidden="true" style={{ color: ui.t2, fontSize: 20 }}>›</span>
-      </button>
+      <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+        {anno && <button onClick={() => setView("anno")} style={{ ...riquadro, background: ui.accent, color: "#1A1A00" }}>Il tuo {anno}<span aria-hidden="true">›</span></button>}
+        <button onClick={() => setView("blocco")} style={{ ...riquadro, background: ui.card, color: ui.t1 }}>Le tue settimane<span aria-hidden="true" style={{ color: ui.t2 }}>›</span></button>
+      </div>
       {scheda === "forza" ? <ProgForza alzate={alzate} oggi={oggi} />
         : scheda === "ipertrofia" ? <ProgMuscoli sessArr={sessArr} oggi={oggi} settimana={settimana} />
         : <ProgCardio sessArr={sessArr} sessions={sessions} cardioLog={cardioLog} timerWodLog={timerWodLog} oggi={oggi} />}

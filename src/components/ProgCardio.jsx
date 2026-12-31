@@ -119,19 +119,19 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
   const attivita = Object.entries(r.perTipo).sort((a, b) => b[1].minuti - a[1].minuti);
   return (
     <>
-      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+      <h1 style={{ margin: 0, fontSize: 17, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
         {niente ? "Nessun cardio nelle ultime 4 settimane" : fatti >= minimo ? "Il cardio di questa settimana è fatto" : `Ti mancano ${minimo - fatti} minuti questa settimana`}
       </h1>
-      <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>
+      <p style={{ ...testo, fontSize: 13, marginTop: 4 }}>
         {niente ? `L'obiettivo è ${minimo} minuti a settimana.` : `Da lunedì ne hai fatti ${fatti} su ${minimo}.`} Il cardio intenso vale doppio, le camminate facili non contano.
       </p>
-      <div role="img" aria-label={`${fatti} minuti su ${minimo}`} style={{ marginTop: 16, height: 12, borderRadius: 6, background: "#1F2126", overflow: "hidden" }}><div style={{ width: `${Math.min(100, fatti / minimo * 100)}%`, height: 12, borderRadius: 6, background: ui.accent }} /></div>
-      {ora.minuti > 0 && fatti === 0 && <p style={{ ...testo, marginTop: 10 }}>Hai fatto {ora.minuti} minuti, ma di camminata facile o senza intensità segnata.</p>}
-      {!niente && <p style={{ ...testo, marginTop: 10 }}>Nelle 4 settimane prima: {ora.media} minuti in media.</p>}
+      <div role="img" aria-label={`${fatti} minuti su ${minimo}`} style={{ marginTop: 12, height: 10, borderRadius: 5, background: "#1F2126", overflow: "hidden" }}><div style={{ width: `${Math.min(100, fatti / minimo * 100)}%`, height: 12, borderRadius: 6, background: ui.accent }} /></div>
+      {ora.minuti > 0 && fatti === 0 && <p style={{ ...testo, fontSize: 13, marginTop: 8 }}>Hai fatto {ora.minuti} minuti, ma di camminata facile o senza intensità segnata.</p>}
+      {!niente && <p style={{ ...testo, fontSize: 13, marginTop: 8 }}>Nelle 4 settimane prima: {ora.media} minuti in media.</p>}
 
       {sett.some(s => s.minuti > 0) && (
         <>
-          <h2 style={{ ...titolo, margin: "28px 0 14px" }}>{unita === "km" && kmOra ? "Chilometri per settimana" : "Minuti per settimana, tutti"}</h2>
+          <h2 style={{ ...titolo, margin: "22px 0 12px" }}>{unita === "km" && kmOra ? "Chilometri per settimana" : "Minuti per settimana, tutti"}</h2>
           {kmOra && <div style={{ marginBottom: 14 }}><Segmento valore={unita} onChange={setUnita} opzioni={[["min", "Minuti"], ["km", "Chilometri"]]} etichetta="Unità" /></div>}
           {unita === "km" && km.length > 1 && <Scelta etichetta="Tipo di cardio" valore={kmOra.tipo} onChange={setTipoKm} voci={km.slice(0, 4).map(t => [t.tipo, t.label])} />}
           <BarreSettimane dati={unita === "km" && kmOra ? kmOra.sett : sett.map(s => ({ inizio: s.inizio, v: s.minuti }))} />
@@ -139,7 +139,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
       )}
       {attivita.length > 0 && (
         <>
-          <h2 style={{ ...titolo, margin: "28px 0 6px" }}>Cosa hai fatto, ultime 4 settimane</h2>
+          <h2 style={{ ...titolo, margin: "22px 0 6px" }}>Cosa hai fatto, ultime 4 settimane</h2>
           {attivita.map(([id, t]) => <Riga key={id} label={t.label} centro={[volte(t.sessioni), t.km > 0 && `${virgola(t.km)} km`, t.dislivello > 0 && `+${t.dislivello.toLocaleString("it-IT")} m`].filter(Boolean).join(", ")} valore={`${t.minuti} min`} />)}
         </>
       )}

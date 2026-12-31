@@ -254,6 +254,8 @@ src/
 - **Un massimale solo per esercizio**: in Progressi viene da `lib/statsAlzate.js` ed è lo stesso
   dei carichi di riferimento (30 giorni, solo serie svolte, trazioni e dip col peso di quel
   giorno). Non tornare a mostrare accanto il valore del profilo o il record come se fossero lui.
+- **Progressi compatto**: frase in cima a 17, il resto a 13, una riga per alzata; niente elenchi che ripetono le righe sotto. "Ferma da" conta dal record, ma se nei 3 mesi si risale
+  (2% o più) dal meglio di quei mesi: mai "ferma da 26 settimane" accanto a "+12 kg".
 - **Progressi, muscoli**: "Questa settimana" e le 8 settimane del dettaglio vengono da `settimaneMuscoli`, che usa lo stesso conteggio
   della media di 4 settimane (`serieSettimanaliPerGruppo`). Non contare le serie in un altro modo.
 - **Le tue settimane** (`lib/blocco.js`, vista `blocco`): 4, 6 o 12 settimane del calendario. I confronti sono fra prove uguali: stessa

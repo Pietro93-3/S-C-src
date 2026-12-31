@@ -44,15 +44,15 @@ function QuestaSettimana({ s, oggi, onApri }) {
   const fatti = righe.filter(([, g]) => g.serie >= min).length, giorni = 6 - giorniTra(s.inizio, oggi);
   return (
     <>
-      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+      <h1 style={{ margin: 0, fontSize: 17, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
         {fatti === righe.length ? "Questa settimana è completa" : fatti ? `${fatti} ${fatti === 1 ? "muscolo" : "muscoli"} su ${righe.length} a posto` : righe[0][1].serie ? "Nessun muscolo è ancora a posto" : "La settimana è appena da iniziare"}
       </h1>
-      <p style={{ ...testo, marginTop: 6 }}>Servono almeno {min} serie per muscolo. {giorni ? `${giorni === 1 ? "Resta" : "Restano"} ${giorni} ${giorni === 1 ? "giorno" : "giorni"} dopo oggi.` : "Oggi è l'ultimo giorno."}</p>
+      <p style={{ ...testo, fontSize: 13, marginTop: 4 }}>Servono almeno {min} serie per muscolo. {giorni ? `${giorni === 1 ? "Resta" : "Restano"} ${giorni} ${giorni === 1 ? "giorno" : "giorni"} dopo oggi.` : "Oggi è l'ultimo giorno."}</p>
       <div style={{ marginTop: 14 }}>
         {righe.map(([id, g]) => {
           const manca = Math.ceil(min - g.serie);
           return (
-            <button key={id} onClick={() => onApri(id)} style={{ width: "100%", minHeight: 62, border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", padding: "10px 0", textAlign: "left", fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+            <button key={id} onClick={() => onApri(id)} style={{ width: "100%", minHeight: 54, border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", padding: "8px 0", textAlign: "left", fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
               <span style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
                 <span style={{ fontWeight: 600, color: ui.t1 }}>{GRUPPI_LABEL[id]}</span>
                 <span style={{ color: ui.t2 }}><b style={{ fontWeight: 600, color: ui.t1 }}>{virgola(g.serie)} serie</b>{manca > 0 ? `, ${manca === 1 ? "ne manca" : "ne mancano"} ${manca}` : ", a posto"}</span>
@@ -140,14 +140,14 @@ export function ProgMuscoli({ sessArr, oggi, settimana }) {
   const righe = Object.entries(gruppi).sort((a, b) => b[1].serieSettimana - a[1].serieSettimana);
   const serieFin = finisher.reduce((t, m) => t + m.serie, 0);
   const da = SOGLIE_SERIE.minimo / SCALA * 100, larga = (SOGLIE_SERIE.massimo - SOGLIE_SERIE.minimo) / SCALA * 100;
-  const scelta = <div style={{ marginBottom: 20 }}><Segmento valore={vista} onChange={setVista} opzioni={[["media", "Ultime 4 settimane"], ["ora", "Questa settimana"]]} etichetta="Periodo" /></div>;
+  const scelta = <div style={{ marginBottom: 16 }}><Segmento valore={vista} onChange={setVista} opzioni={[["media", "Ultime 4 settimane"], ["ora", "Questa settimana"]]} etichetta="Periodo" /></div>;
   if (vista === "ora") return <>{scelta}<QuestaSettimana s={storia.at(-1)} oggi={oggi} onApri={setPagina} /></>;
   return (
     <>
       {scelta}
-      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto || "Nessuna serie nelle ultime 4 settimane"}</h1>
-      <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>Per crescere servono da {SOGLIE_SERIE.minimo} a {SOGLIE_SERIE.massimo} serie a settimana.</p>
-      <div style={{ margin: "18px 0 12px", display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}>
+      <h1 style={{ margin: 0, fontSize: 17, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto || "Nessuna serie nelle ultime 4 settimane"}</h1>
+      <p style={{ ...testo, fontSize: 13, marginTop: 4 }}>Per crescere servono da {SOGLIE_SERIE.minimo} a {SOGLIE_SERIE.massimo} serie a settimana.</p>
+      <div style={{ margin: "12px 0 8px", display: "flex", justifyContent: "space-between", fontSize: 13, color: ui.t2 }}>
         <TermineTecnico termine="Serie allenanti">Serie a settimana</TermineTecnico><span>media di 4 settimane</span>
       </div>
       <div style={{ position: "relative" }}>
@@ -158,10 +158,10 @@ export function ProgMuscoli({ sessArr, oggi, settimana }) {
           const n = g.serieSettimana, bene = n >= SOGLIE_SERIE.minimo && n <= SOGLIE_SERIE.massimo;
           return (
             <button key={id} onClick={() => setPagina(id)} aria-label={`${GRUPPI_LABEL[id]}, ${virgola(n)} serie a settimana`}
-              style={{ position: "relative", width: "100%", height: 54, display: "flex", alignItems: "center", border: "none", background: "transparent", padding: 0, color: ui.t1, fontSize: 15, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ position: "relative", width: "100%", height: 44, display: "flex", alignItems: "center", border: "none", background: "transparent", padding: 0, color: ui.t1, fontSize: 15, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
               <span style={{ width: 88, flexShrink: 0 }}>{GRUPPI_LABEL[id]}</span>
               <span style={{ flex: 1, marginRight: 34, display: "flex", alignItems: "center" }}>
-                <span style={{ width: `${Math.min(100, n / SCALA * 100)}%`, height: 14, borderRadius: 7, background: bene ? ui.accent : ARANCIO, flexShrink: 0 }} />
+                <span style={{ width: `${Math.min(100, n / SCALA * 100)}%`, height: 12, borderRadius: 6, background: bene ? ui.accent : ARANCIO, flexShrink: 0 }} />
                 <span style={{ marginLeft: 10, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{virgola(n)}</span>
               </span>
             </button>

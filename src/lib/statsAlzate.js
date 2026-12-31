@@ -98,7 +98,15 @@ export function schedaAlzata(voce, { riferimento = null, peso = 0, todayKey, gio
     const base = valoreAl(utili, inizio, metrica) || punti.find(p => p.data > inizio)?.v || 0;
     if (base > 0 && utili[0].data < oggi) delta = Math.round((valore - base) * 2) / 2;
   }
-  const settimaneFerma = record ? Math.floor(giorniTra(record.data, oggi) / 7) : 0;
+  // Ferma da quando? Dal record di sempre, ma non se nel periodo si sta risalendo dopo un calo:
+  // allora dal meglio di questo periodo, o "ferma da 26 settimane" stava accanto a "+12 kg".
+  let daAllora = record;
+  if (delta != null && delta >= valore * 0.02) {
+    daAllora = null;
+    const inizio = giorniPrima(oggi, giorni);
+    for (const x of utili) if (x.data >= inizio && (!daAllora || campo(x) > daAllora.valore)) daAllora = { valore: campo(x), data: x.data };
+  }
+  const settimaneFerma = daAllora ? Math.floor(giorniTra(daAllora.data, oggi) / 7) : 0;
   const stato = !utili.length || daProfilo ? "senza"
     : giorniDaUltima > GIORNI_RIFERIMENTO ? "assente"
     : utili.length < 2 ? "senza"

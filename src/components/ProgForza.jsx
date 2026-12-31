@@ -46,7 +46,7 @@ function Andamento({ punti, colore }) {
   const v = punti.map(p => p.v), min = Math.min(...v), max = Math.max(...v), span = max - min || 1;
   const t0 = punti[0].data, tot = Math.max(1, giorniTra(t0, punti.at(-1).data));
   const pts = punti.map(p => `${(2 + giorniTra(t0, p.data) / tot * 68).toFixed(1)},${(max === min ? 15 : 26 - (p.v - min) / span * 21).toFixed(1)}`).join(" ");
-  return <svg width="72" height="30" viewBox="0 0 72 30" aria-hidden="true"><polyline points={pts} fill="none" stroke={colore} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  return <svg width="60" height="25" viewBox="0 0 72 30" aria-hidden="true"><polyline points={pts} fill="none" stroke={colore} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
 // "110 kg × 5, 5, 5": le serie di una seduta, raccolte finché il carico non cambia
@@ -73,16 +73,16 @@ function RigaAlzata({ a, sotto, oggi, onApri }) {
   const apribile = a.punti.length > 0, Riga = apribile ? "button" : "div";
   return (
     <Riga {...(apribile ? { onClick: onApri } : null)}
-      style={{ width: "100%", minHeight: 72, boxSizing: "border-box", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 72px auto", alignItems: "center", gap: 12, border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", padding: "8px 0", textAlign: "left", color: ui.t1, cursor: apribile ? "pointer" : "default", fontFamily: "inherit" }}>
+      style={{ width: "100%", minHeight: 54, boxSizing: "border-box", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 60px auto", alignItems: "center", gap: 12, border: "none", borderTop: `1px solid ${ui.hairline}`, background: "transparent", padding: "6px 0", textAlign: "left", color: ui.t1, cursor: apribile ? "pointer" : "default", fontFamily: "inherit" }}>
       <span style={{ minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: vuota ? ui.t2 : ui.t1 }}>{nomeEn(a.nome)}</span>
-        {(stato || sotto) && <span style={{ display: "block", marginTop: 3, fontSize: 15, color: arancio ? ARANCIO : ui.t2 }}>{stato || sotto}</span>}
+        {(stato || sotto) && <span style={{ display: "block", marginTop: 1, fontSize: 13, color: arancio ? ARANCIO : ui.t2 }}>{stato || sotto}</span>}
       </span>
       <Andamento punti={puntiDal(a, oggi, 90)} colore={arancio ? ARANCIO : a.stato === "assente" ? ui.t2 : ui.accent} />
-      <span style={{ textAlign: "right", minWidth: 78 }}>
-        <span style={{ display: "block", fontSize: a.zavorra && valoreTesto(a) === "corpo libero" ? 15 : 20, fontWeight: 700, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: vuota ? ui.t2 : ui.t1 }}>{valoreTesto(a)}</span>
+      <span style={{ textAlign: "right", minWidth: 70 }}>
+        <span style={{ display: "block", fontSize: a.zavorra && valoreTesto(a) === "corpo libero" ? 15 : 17, fontWeight: 700, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: vuota ? ui.t2 : ui.t1 }}>{valoreTesto(a)}</span>
         {a.delta != null && a.stato !== "assente" && (
-          <span style={{ display: "block", marginTop: 2, fontSize: 15, color: arancio ? ARANCIO : a.delta > 0 ? ui.accent : ui.t2 }}>
+          <span style={{ display: "block", marginTop: 1, fontSize: 13, color: a.delta > 0 ? ui.accent : a.stato === "calo" ? ARANCIO : ui.t2 }}>
             {a.delta === 0 ? "come prima" : `${conSegno(a.delta)} ${unita(a)}`}
           </span>
         )}
@@ -274,12 +274,9 @@ export function ProgForza({ alzate, oggi }) {
   return (
     <>
       <BilancioTitano />
-      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto?.testo || "I tuoi massimali"}</h1>
-      <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>
-        {!verdetto ? "Dopo due sedute della stessa alzata ti dico se stai salendo."
-          : verdetto.daSmuovere.length ? `Da smuovere: ${verdetto.daSmuovere.join(", ")}.` : "Continua così."}
-      </p>
-      <div style={{ margin: "16px 0 6px", display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}>
+      <h1 style={{ margin: 0, fontSize: 17, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto?.testo || "I tuoi massimali"}</h1>
+      {!verdetto && <p style={{ ...testo, fontSize: 13, marginTop: 4 }}>Dopo due sedute della stessa alzata ti dico se stai salendo.</p>}
+      <div style={{ margin: "10px 0 4px", display: "flex", justifyContent: "space-between", fontSize: 13, color: ui.t2 }}>
         <TermineTecnico termine="1RM">Massimale stimato</TermineTecnico><span>ultimi 3 mesi</span>
       </div>
       {principali.map(a => <RigaAlzata key={a.chiave} a={a} sotto={sotto(a)} oggi={oggi} onApri={() => setPagina({ chiave: a.chiave })} />)}
