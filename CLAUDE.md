@@ -136,6 +136,8 @@ src/
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
 - **Schermo a colore pieno** (`components/SchermoFase.jsx`, colori in `FASI` di `lib/tema.js`): mentre un cronometro corre la pagina prende il colore della fase. I testi fuori dai riquadri
   si colorano con `su(…)`; quello che sta sul colore e ha uno sfondo suo usa `ui.card`. Zona 2, riscaldamento e ritmo costante restano scuri; pausa e fine pure.
+- **Anelli del calendario** (`lib/anelliGiorno.js`, `components/AnelloGiorno.jsx`): fuori i pesi, che si chiudono serie dopo serie; dentro cardio (rosso) o circuiti (verde acqua); lime spento = in programma.
+  Un giorno futuro non è mai verde. Mese e striscia usano lo stesso componente: disco pieno = giorno aperto, numero acceso = oggi.
 - **Barra in basso** (`BarraSezioni.jsx`): pillola piena = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
 - **Schermata Timer**: "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
   Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.

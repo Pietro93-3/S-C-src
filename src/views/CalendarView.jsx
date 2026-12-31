@@ -5,55 +5,33 @@ import { AvvisoFine } from "../components/FineProtocollo.jsx";
 import { useAppContext } from "../store/AppContext.jsx";
 import { dayKey } from "../lib/schedule.js";
 import { DayPager } from "../components/DayPager.jsx";
-import { settimanaCorrente, sedutaFatta } from "../lib/progressoProtocollo.js";
+import { AnelloGiorno, LegendaAnelli, comeTesto } from "../components/AnelloGiorno.jsx";
+import { anelliGiorno } from "../lib/anelliGiorno.js";
+import { settimanaCorrente } from "../lib/progressoProtocollo.js";
 import { getProtocollo } from "../data/protocols.js";
 import { StorageWarningBanner } from "../components/StorageWarningBanner.jsx";
-import { color, ui } from "../lib/tokens.js";
+import { color, ui, TAP_MIN } from "../lib/tokens.js";
 import { IconActivity } from "../components/icons.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 
 // Cella giorno memoizzata: quando cambia il giorno selezionato si ri-renderizzano
 // solo le 2 celle interessate (vecchia e nuova selezione), mai l'intera griglia.
 // Tutte le props sono primitive così il confronto shallow di memo è affidabile.
-// Linguaggio dei segni sotto il numero: verde = fatto, lime smorzato = in
-// programma, teal = circuito a tempo, rosso = corsa. Erano ANELLO contro PIENO:
-// a 5 px, a braccio teso, l'anello si legge come un pallino un po' più scuro e
-// la distinzione non arriva. Ora la fa il riempimento, che si vede sempre.
-// dotsStr codifica un colore per segno, separati da "|".
-const DayCell = memo(function DayCell({ dkey, d, circleBg, circleBorder, numColor, numWeight, hasDots, dotsStr, onCellClick }) {
+// Alta 44 px: il minimo comodo per il dito, e il mese intero resta basso.
+const DayCell = memo(function DayCell({ dkey, d, fondo, colore, peso, anelli, sel, onCellClick }) {
   return (
     <div onClick={() => onCellClick(dkey)}
-      role="button" tabIndex={0} aria-label={`Giorno ${d}`}
+      role="button" tabIndex={0} aria-label={`Giorno ${d}`} aria-current={sel ? "date" : undefined}
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCellClick(dkey); } }}
-      style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start",
-        paddingTop: 4, paddingBottom: 8, cursor: "pointer", position: "relative" }}>
-      <div style={{
-        width: 36, height: 36, borderRadius: "50%",
-        background: circleBg,
-        border: circleBorder ? `1.5px solid ${circleBorder}` : "none",
-        boxSizing: "border-box",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        transition: "background 100ms ease-out",
-      }}>
-        <span style={{ fontSize: 17, fontWeight: numWeight, color: numColor, letterSpacing: -0.3 }}>{d}</span>
-      </div>
-      {hasDots && (
-        <div style={{ display: "flex", gap: 3, marginTop: 4 }}>
-          {dotsStr.split("|").map((c, di) => (
-            <span key={di} style={{ width: 6, height: 6, borderRadius: "50%", background: c, display: "block", flexShrink: 0 }} />
-          ))}
-        </div>
-      )}
+      style={{ display: "flex", alignItems: "center", justifyContent: "center", height: TAP_MIN, cursor: "pointer" }}>
+      <AnelloGiorno n={d} anelli={anelli} fondo={fondo} colore={colore} peso={peso} />
     </div>
   );
 });
 
 // Striscia settimanale mostrata a calendario chiuso: è quello che si guarda il
-// 95% del tempo, ed era la cosa più stretta di tutta l'app — etichette a 9 px,
-// bersagli da 26 (il minimo comodo è 44), pallini da 5 in cui un ANELLO doveva
-// distinguersi da un PIENO. Quella distinzione a braccio teso non sopravvive:
-// l'anello si legge come un pallino un po' più scuro. Ora la differenza la fa
-// il riempimento — lime al 55% = in programma, verde pieno = fatto.
+// 95% del tempo. Il giorno aperto è il disco pieno, oggi il numero acceso; attorno
+// gli anelli (components/AnelloGiorno.jsx), gli stessi del mese.
 //
 // Il mese non c'è più: lo dice la data in testata, che è anche il tasto che
 // apre il calendario. Prima era l'unico posto in cui leggerlo a pannello chiuso.
@@ -69,37 +47,18 @@ function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, on
   });
   return (
     <div style={{ borderBottom: `1px solid ${ui.hairline}`, marginBottom: 4 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", padding: "12px 4px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", padding: "10px 4px" }}>
         {days.map(({ key, n, label }) => {
           const sess = sessions[key];
           const isSel = key === selectedDay;
           const isToday = key === todayKey;
-          // Giorni futuri sempre "in programma", mai verdi: i protocolli
-          // precompilano i kg, ma una seduta non ancora arrivata non è svolta.
-          const done = key <= todayKey && sedutaFatta(sess);
+          const anelli = comeTesto(anelliGiorno({ sess, cardioLog: cardioLog?.[key], timerWodLog: timerWodLog?.[key], quando: key > todayKey ? "futuro" : key === todayKey ? "oggi" : "passato" }));
           return (
             <button key={key} onClick={() => onSelect(key)} aria-label={`Giorno ${n}`} aria-current={isSel ? "date" : undefined}
               style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
               <span style={{ fontSize: 13, fontWeight: isSel ? 600 : 450, color: isSel ? ui.accent : ui.t3, letterSpacing: "-0.01em" }}>{label}</span>
-              <span style={{
-                width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 15, fontWeight: isSel || isToday ? 600 : 400, letterSpacing: "-0.02em",
-                background: isSel ? ui.accent : "transparent",
-                color: isSel ? "#1a1a00" : isToday ? ui.accent : sess ? ui.t1 : ui.t4,
-              }}>{n}</span>
-              {/* Stesso linguaggio della griglia del mese: verde = fatto, lime
-                  smorzato = in programma, teal = circuito a tempo, rosso = corsa. */}
-              <span style={{ display: "flex", gap: 3, height: 6 }}>
-                {sess && (
-                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: done ? ui.green : "rgba(207,239,50,0.55)", display: "block", flexShrink: 0 }} />
-                )}
-                {(timerWodLog?.[key] || []).length > 0 && (
-                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#2DD4BF", display: "block", flexShrink: 0 }} />
-                )}
-                {((cardioLog?.[key] || []).length > 0 || sess?.sessione?.some(e => e.enduranceData || e.runData?.sec)) && (
-                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: ui.red, display: "block", flexShrink: 0 }} />
-                )}
-              </span>
+              <AnelloGiorno n={n} anelli={anelli}
+                fondo={isSel ? ui.accent : undefined} colore={isSel ? "#1a1a00" : isToday ? ui.accent : anelli !== "||" ? ui.t1 : ui.t3} peso={isSel || isToday ? 700 : 400} />
             </button>
           );
         })}
@@ -206,10 +165,8 @@ export function CalendarView() {
     if (otherMonth) {
       return (
         <div key={`om-${i}`}
-          style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", paddingTop: 4, paddingBottom: 8 }}>
-          <div style={{ width: 36, height: 36, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ fontSize: 17, fontWeight: 400, color: "#3A3A3C", letterSpacing: -0.3 }}>{d}</span>
-          </div>
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", height: TAP_MIN }}>
+          <span style={{ fontSize: 15, color: "#3A3A3C", letterSpacing: "-0.02em" }}>{d}</span>
         </div>
       );
     }
@@ -221,61 +178,16 @@ export function CalendarView() {
     const isMoveSrc = key === movingDay;
     const isMoveTarget = movingDay && key !== movingDay;
 
-    const isProtocolSess = sess?.fromProtocol && !sess.sessione?.some(e => e.serie?.length > 0);
-    // I giorni futuri sono sempre "in programma" (anello), mai verdi: i protocolli
-    // precompilano i kg, ma un allenamento non ancora arrivato non è eseguito
-    const isCompleted = key <= todayKey && sedutaFatta(sess);
+    const anelli = comeTesto(anelliGiorno({ sess, cardioLog: cardioLog?.[key], timerWodLog: timerWodLog?.[key], quando: key > todayKey ? "futuro" : key === todayKey ? "oggi" : "passato" }));
 
-    // ── Stile Apple Calendar ──────────────────────────────────────────────────
-    // Oggi = cerchio lime pieno. Selezionato = anello lime (non compete con oggi).
-    let circleBg = "transparent";
-    let circleBorder = null;
-    let numColor = "#A3A9B1";
-    let numWeight = 400;
+    // Come nella striscia: disco pieno = giorno aperto, numero acceso = oggi
+    let fondo, colore = anelli === "||" ? "#A3A9B1" : "#F2F3F5", peso = 400;
+    if (isMoveSrc) { fondo = "rgba(207,239,50,0.3)"; colore = color.accent; peso = 700; }
+    else if (isSel) { fondo = "#CFEF32"; colore = "#1a1a00"; peso = 700; }
+    else if (isToday) { colore = color.accent; peso = 700; }
+    else if (isMoveTarget) fondo = "rgba(255,255,255,0.07)";
 
-    if (isMoveSrc) {
-      circleBg = "rgba(207,239,50,0.3)";
-      numColor = color.accent; numWeight = 600;
-    } else if (isSel && isToday) {
-      circleBg = "#CFEF32";
-      numColor = "#1a1a00"; numWeight = 700;
-    } else if (isSel) {
-      circleBorder = "#CFEF32";
-      numColor = "#F2F3F5"; numWeight = 600;
-    } else if (isToday) {
-      circleBg = "#CFEF32";
-      numColor = "#1a1a00"; numWeight = 700;
-    } else if (isCompleted) {
-      numColor = "#F2F3F5"; numWeight = 400;
-    } else if (isProtocolSess) {
-      numColor = "#F2F3F5"; numWeight = 400;
-    } else if (isMoveTarget) {
-      circleBg = "rgba(255,255,255,0.07)";
-      numColor = "#A3A9B1";
-    }
-
-    // Segni per giorno: verde = pesi fatti; lime smorzato = allenamento in
-    // programma; teal = circuito a tempo; rosso = corsa. Pesi e corsa convivono:
-    // due pallini affiancati.
-    const isPlanned = isProtocolSess || (sess?.groups?.length > 0 && !isCompleted);
-    // Rosso anche per le sessioni aerobiche aggiunte alla scheda (enduranceData):
-    // sono giornate di allenamento pur senza serie coi pesi
-    const hasCardio = (cardioLog?.[key] || []).length > 0 || !!sess?.sessione?.some(e => e.enduranceData || e.runData?.sec);
-    const hasTimerWod = (timerWodLog?.[key] || []).length > 0;
-    const dots = [];
-    if (isCompleted) dots.push(ui.green);
-    else if (sess && (isPlanned || sess.sessione?.length > 0)) dots.push("rgba(207,239,50,0.55)");
-    if (hasTimerWod) dots.push("#2DD4BF");
-    if (hasCardio) dots.push(ui.red);
-    const hasDots = dots.length > 0;
-    const dotsStr = dots.join("|");
-
-    return (
-      <DayCell key={key} dkey={key} d={d}
-        circleBg={circleBg} circleBorder={circleBorder} numColor={numColor} numWeight={numWeight}
-        hasDots={hasDots} dotsStr={dotsStr}
-        onCellClick={handleCellClick} />
-    );
+    return <DayCell key={key} dkey={key} d={d} fondo={fondo} colore={colore} peso={peso} anelli={anelli} sel={isSel} onCellClick={handleCellClick} />;
   };
 
 
@@ -359,6 +271,7 @@ export function CalendarView() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", rowGap: 0, padding: "0 4px" }}>
                 {weeks.flat().map((cell, ci) => renderCell(cell, ci))}
               </div>
+              <LegendaAnelli />
             </div>
           </div>
           </div>
