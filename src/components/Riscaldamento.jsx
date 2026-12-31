@@ -1,8 +1,8 @@
 // ─── RISCALDAMENTO E DISCHI (a scomparsa) ─────────────────────────────────────
-// Una riga sotto i carichi di riferimento, finché non si comincia. I calcoli
+// Un tasto accanto ai carichi di riferimento, finché non si comincia. I calcoli
 // stanno in lib/riscaldamento.js.
-import { ui, tabularNums, TAP_MIN } from "../lib/tokens.js";
-import { IconChevron } from "./icons.jsx";
+import { ui, tabularNums } from "../lib/tokens.js";
+import { Tasto } from "./Tasto.jsx";
 
 const kgIt = n => String(n).replace(".", ",");
 // Colori e proporzioni dei dischi da gara: si riconoscono prima di leggere
@@ -42,23 +42,25 @@ function Riga({ r, zavorra }) {
   );
 }
 
-export function Riscaldamento({ dati, aperto, onToggle }) {
+export function TastoRiscaldamento({ dati, aperto, onToggle }) {
   if (!dati) return null;
+  return (
+    <Tasto stretto aperto={aperto} onClick={onToggle} etichetta={dati.zavorra ? "Riscaldamento" : "Riscaldamento e dischi"}>
+      <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>Riscalda</span>
+    </Tasto>
+  );
+}
+
+export function Riscaldamento({ dati, aperto }) {
+  if (!dati || !aperto) return null;
   const { zavorra, obiettivo, quante, righe } = dati;
   const arrivo = `${zavorra ? "+" : ""}${kgIt(obiettivo)} kg`;
   return (
-    <div style={{ padding: "0 12px 12px" }}>
-      <button onClick={onToggle} aria-expanded={aperto}
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, width: "100%", minHeight: TAP_MIN, padding: 4, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-        <span style={{ minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: ui.t1 }}>{zavorra ? "Riscaldamento" : "Riscaldamento e dischi"}</span>
-          <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>
-            {quante ? `${quante} serie prima di ${arrivo}` : arrivo}{aperto && !zavorra ? " · dischi per lato" : ""}
-          </span>
-        </span>
-        <span style={{ display: "inline-flex", flexShrink: 0, color: ui.t2, transform: aperto ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
-      </button>
-      {aperto && <div style={{ padding: "4px 4px 0" }}>{righe.map((r, i) => <Riga key={i} r={r} zavorra={zavorra} />)}</div>}
+    <div style={{ padding: "0 16px 12px" }}>
+      <div style={{ fontSize: 13, color: ui.t2, marginBottom: 4 }}>
+        {quante ? `${quante} serie prima di ${arrivo}` : arrivo}{!zavorra ? " · dischi per lato" : ""}
+      </div>
+      {righe.map((r, i) => <Riga key={i} r={r} zavorra={zavorra} />)}
     </div>
   );
 }

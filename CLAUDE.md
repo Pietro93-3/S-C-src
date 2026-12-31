@@ -151,6 +151,8 @@ src/
   si moltiplica per centinaia. `note` = scritta dai metodi, non si mostra; `nota` = dell'utente, non si tocca.
 - **Calcoli su tutto il diario**: nel DayLog passano da `ricorda()` (`lib/memoria.js`), perché la vista si rimonta a ogni ritorno. Lo stato
   è immutabile: chi riceve quei risultati non li modifica.
+- **Scheda dell'esercizio compatta** (`Tasto.jsx`, `InlineSetCard.jsx`): sotto il nome una riga sola di tasti ("Max", "Riscalda", recupero ▶), che aprono i pannelli sotto. Quattro serie per fila (`QUARTO`),
+  in flex perché fra le serie passano i riquadri dei metodi. I kg senza unità, e a 17 da cinque cifre in su: a 320 px "102,5" deve leggersi intero. `ex.rec` si scrive solo se è un intervallo o se il tasto non c'è.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
   suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni

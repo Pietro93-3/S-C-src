@@ -24,10 +24,9 @@ import { stima6RM } from "../lib/metodo605.js";
 import { TabellaMetodo } from "./TabellaMetodo.jsx";
 import { FinisherCard, StrisciaFinisher } from "./FinisherCard.jsx";
 import { eFinisher, FINISHER_FONDO } from "../lib/finisher.js";
-import { PannelloCarichi } from "./PannelloCarichi.jsx";
-import { Riscaldamento } from "./Riscaldamento.jsx";
-import { RigaRecupero } from "./Recupero.jsx";
-import { conSerie } from "../lib/recupero.js";
+import { PannelloCarichi, TastoCarichi } from "./PannelloCarichi.jsx";
+import { Riscaldamento, TastoRiscaldamento } from "./Riscaldamento.jsx";
+import { TastoRecupero, mostraRecupero } from "./Recupero.jsx";
 import { recordDelGiorno } from "../lib/recordSerie.js";
 import { sbloccaAudio } from "../lib/suonoTimer.js";
 import { condDelMio, sessioneTimer } from "../lib/mieiCircuiti.js";
@@ -147,7 +146,7 @@ function SwipeHint() {
   );
 }
 import { testoSerie } from "../lib/metodi.js";
-import { InlineSetCard } from "../components/InlineSetCard.jsx";
+import { InlineSetCard, QUARTO } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
 import { RigaRecord } from "../components/RigaRecord.jsx";
 import { IconTrash } from "../components/icons.jsx";
@@ -535,7 +534,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            touchAction: 'auto',
          }}>
          {eFinisher(ex) && <StrisciaFinisher />}
-         <div style={{ padding: "12px 16px 8px" }}>
+         <div style={{ padding: "8px 8px 1px 16px" }}>
            {inSS && <div style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
              {(eAfterburner(ex) || ex.previsto) && ex.runData?.sec > 0 && (
@@ -585,7 +584,8 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              // Se c'è un commento generato (schemi Titano), serie/reps/recupero sono già lì:
              // la riga info mostra solo il carico (kg · %) per non ripetere le stesse cose due volte.
              const hasCommento = !!ex.commento && ex.fromHybrid;
-             const hasRec = !hasCommento && ex.rec != null && ex.rec !== "";
+             // Il recupero sta già nel tasto; un intervallo (2'-4') no, lì c'è solo il più corto
+             const hasRec = !hasCommento && ex.rec != null && ex.rec !== "" && (!mostraRecupero(ex, dkey) || String(ex.rec).includes("-"));
              const hasRir = ex.rir != null && ex.rir !== "";
              const serieNote = ex.serie?.[0]?.note || "";
              const hasNote = serieNote && ex.fromHybrid;
@@ -612,19 +612,23 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              return <div style={{ color: "#9aa", fontSize: 13, marginTop: 3, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
            })()}
          </div>
-         {/* ── Carichi di riferimento: 100–65% per ogni esercizio con un carico ── */}
-         <PannelloCarichi
-           dati={pannelloCarichi(ex, { riferimenti, indice: indiceCarichi, pesoCorporeo: latestBodyweight(bwLog, profile) })}
-           pesoCorporeo={latestBodyweight(bwLog, profile)}
-           aperto={!!rmOpenMap[ei]}
-           onToggle={() => setRmOpenMap(m => ({ ...m, [ei]: !m[ei] }))}
-         />
-         {/* ── Come arrivare al carico: solo se è ancora da fare ── */}
-         {dkey >= oggiChiave() && (
-           <Riscaldamento dati={riscaldamento(ex, sess)} aperto={!!riscOpenMap[ei]}
-             onToggle={() => setRiscOpenMap(m => ({ ...m, [ei]: !m[ei] }))} />
-         )}
-         {dkey >= oggiChiave() && conSerie(ex) && <RigaRecupero sess={sess} ei={ei} dkey={dkey} />}
+         {/* ── Una riga di tasti: carichi (100–65%), come arrivarci, recupero. Aperti, si leggono sotto ── */}
+         {(() => {
+           const peso = latestBodyweight(bwLog, profile);
+           const carichi = pannelloCarichi(ex, { riferimenti, indice: indiceCarichi, pesoCorporeo: peso });
+           const risc = dkey >= oggiChiave() ? riscaldamento(ex, sess) : null;
+           const gira = set => () => set(m => ({ ...m, [ei]: !m[ei] }));
+           const tasti = (carichi && !carichi.manca) || risc || mostraRecupero(ex, dkey);
+           return <>
+             {tasti && <div style={{ display: "flex", gap: 6, padding: "0 16px 4px" }}>
+               <TastoCarichi dati={carichi} aperto={!!rmOpenMap[ei]} onToggle={gira(setRmOpenMap)} />
+               <TastoRiscaldamento dati={risc} aperto={!!riscOpenMap[ei]} onToggle={gira(setRiscOpenMap)} />
+               <TastoRecupero sess={sess} ei={ei} dkey={dkey} />
+             </div>}
+             <PannelloCarichi dati={carichi} pesoCorporeo={peso} aperto={!!rmOpenMap[ei]} />
+             <Riscaldamento dati={risc} aperto={!!riscOpenMap[ei]} />
+           </>;
+         })()}
          {/* ── Tabella del metodo: progressione completa, riga corrente evidenziata ── */}
          {(() => {
            const dati = tabellaMetodo({
@@ -794,7 +798,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              </div>
            </div>
          ) : (
-         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 16px 14px" }}>
+         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 7px", padding: "0 16px 14px" }}>
            {(() => {
              const lastEx = lastTimeForExercise(sessions, ex.nome, dkey);
              const lastSerie = lastEx?.serie || null;
@@ -805,10 +809,12 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                return <InlineSetCard key={s._id ?? si} s={s} si={si} dkey={dkey} ei={ei} isAmrap={isAmrap} prev={prev} timed={isTimedExercise(ex.nome)}
                  fatta={serieDaMostrareFatta(s, ex, sess)} futuro={dkey > oggiChiave()} record={recordOggi[`${ei}-${si}`]} />;
              });
+             if (dkey <= oggiChiave() && lastSerie && serie.some((s, si) => (s.kg === "" || s.kg == null) && Number((lastSerie[si] || lastSerie.at(-1)).kg) > 0))
+               cards.push(<div key="prec" style={{ width: "100%", order: 1, fontSize: 13, color: "#8B9199" }}>In grigio: l'ultima volta</div>);
              // "3-5 serie": fatte le prime tre, le altre sono a scelta
              if (ex.serieMax > serie.length) cards.push(
                <button key="altra" onClick={() => addSetToEx(dkey, ei)} aria-label={`Aggiungi la serie ${serie.length + 1}, facoltativa`}
-                 style={{ minWidth: 78, minHeight: 78, padding: 6, borderRadius: 8, background: "transparent", border: "1.5px dashed #3A3D42", color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, cursor: "pointer", fontFamily: "inherit" }}>
+                 style={{ ...QUARTO, minHeight: 78, padding: 0, borderRadius: 8, background: "transparent", border: "1.5px dashed #3A3D42", color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, cursor: "pointer", fontFamily: "inherit" }}>
                  <span style={{ display: "block", color: "#CFEF32", fontSize: 17 }}>+</span>fino a {ex.serieMax}
                </button>);
 

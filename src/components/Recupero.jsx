@@ -5,13 +5,13 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { fraseSerie } from "../lib/voceGuida.js";
 import { segnala, dici, sbloccaAudio } from "../lib/suonoTimer.js";
-import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, cambiaPrefRecupero, durataRecupero, impostaRecupero, gruppoSuperset, avviaRecuperoAMano, PASSO } from "../lib/recupero.js";
+import { getRecupero, subscribeRecupero, restaRecupero, fermaRecupero, cambiaRecupero, prossimaSerie, prefRecupero, accendiRecupero, cambiaPrefRecupero, durataRecupero, impostaRecupero, gruppoSuperset, avviaRecuperoAMano, conSerie, PASSO } from "../lib/recupero.js";
 import { useSchermoAcceso } from "./useSchermoAcceso.js";
 import { getTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
 import { timerOccupato } from "../lib/etichettaTimer.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { Foglio } from "./Foglio.jsx";
-import { IconChevron } from "./icons.jsx";
+import { nudo, pillola } from "./Tasto.jsx";
 import { testoDurata } from "../lib/fasi.js";
 import { tabularNums, ui, TAP_MIN } from "../lib/tokens.js";
 
@@ -102,28 +102,28 @@ const PRONTI = [0, 60, 90, 120, 150, 180, 240, 300];
 const testo = sec => (sec > 0 ? testoDurata(sec) : "nessuno");
 const tondo = { width: 52, height: 52, borderRadius: 14, border: "none", background: "#26282D", color: ui.t1, fontSize: 20, cursor: "pointer", fontFamily: "inherit" };
 
-export function RigaRecupero({ sess, ei, dkey }) {
+export const mostraRecupero = (ex, dkey) => dkey >= oggiChiave() && conSerie(ex) && !(prefRecupero().off && dkey !== oggiChiave());
+
+export function TastoRecupero({ sess, ei, dkey }) {
   const [aperto, setAperto] = useState(false);
   const r = useSyncExternalStore(subscribeRecupero, getRecupero);   // ±30 s dal pannello cambia anche questo
   const occupato = timerOccupato(useSyncExternalStore(subscribeTimerSession, getTimerSession));
   const ex = sess.sessione[ei], oggi = dkey === oggiChiave(), nome = nomeEn(ex.nome);
   const corre = oggi && !occupato && r?.dkey === dkey && r.ei === ei;
-  if (prefRecupero().off && !oggi) return null;
+  if (!mostraRecupero(ex, dkey)) return null;
+  const avviabile = oggi && !occupato;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 2, padding: "0 13px 8px 12px" }}>
-      <button onClick={() => setAperto(true)} aria-label={`Recupero di ${nome}: ${testo(durataRecupero(ex))}`}
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flex: 1, minWidth: 0, minHeight: TAP_MIN, padding: 4, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left", fontSize: 13 }}>
-        <span style={{ fontWeight: 600, color: ui.t1 }}>Recupero</span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: ui.t1, fontWeight: 600, ...tabularNums }}>
-          {testo(durataRecupero(ex))}<span style={{ display: "inline-flex", color: ui.t2, transform: "rotate(-90deg)" }}><IconChevron size={13} /></span>
+    <div style={{ display: "flex", flexShrink: 0, marginLeft: "auto" }}>
+      <button onClick={() => setAperto(true)} aria-label={`Recupero di ${nome}: ${testo(durataRecupero(ex))}`} style={nudo}>
+        <span style={{ ...pillola, minWidth: avviabile ? 34 : TAP_MIN, boxSizing: "border-box", justifyContent: "center", padding: avviabile ? "0 2px 0 11px" : "0 12px", borderRadius: avviabile ? "17px 0 0 17px" : 17 }}>
+          {!(avviabile && durataRecupero(ex)) && <span style={{ color: ui.t2 }}>rec</span>}{durataRecupero(ex) ? testo(durataRecupero(ex)) : "no"}
         </span>
       </button>
-      {oggi && !occupato && (
+      {avviabile && (
         <button onClick={() => { if (corre) { fermaRecupero(); return; } sbloccaAudio(); avviaRecuperoAMano(ex, dkey, ei); }}
-          aria-label={corre ? `Ferma il recupero di ${nome}` : `Avvia il recupero di ${nome}`}
-          style={{ width: TAP_MIN, height: TAP_MIN, flexShrink: 0, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", cursor: "pointer" }}>
+          aria-label={corre ? `Ferma il recupero di ${nome}` : `Avvia il recupero di ${nome}`} style={nudo}>
           {/* Il tempo sta già nella barra in basso: qui solo parti e ferma */}
-          <span style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(207,239,50,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ ...pillola, width: 36, borderRadius: "0 17px 17px 0", justifyContent: "center" }}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill={ui.accent} aria-hidden="true">{corre ? <rect x="1.5" y="1.5" width="9" height="9" rx="1.5" /> : <path d="M2.5 1.2v9.6L10.8 6z" />}</svg>
           </span>
         </button>
