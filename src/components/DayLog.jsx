@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { isWeightedLift, zavorraSuggerita, zavorraFromTotal, latestBodyweight } from "../lib/weightedLifts.js";
 import { useAppContext } from "../store/AppContext.jsx";
-import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron } from "../components/icons.jsx";
+import { IconCopy, IconDots, IconPlus, IconChevron } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
 import { GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
 import { AfterburnerCard, AvviaAfterburner } from "./Afterburner.jsx";
@@ -133,6 +133,7 @@ function SwipeHint() {
 }
 import { TastoCronometro } from "../components/Tasto.jsx";
 import { testoEsercizio } from "../lib/testoEsercizio.js";
+import { GiornoVuoto } from "./GiornoVuoto.jsx";
 import { Descrizione } from "../components/Descrizione.jsx";
 import { InlineSetCard, QUARTO } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
@@ -414,16 +415,11 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
      <div>
        {dayTimerWods.length > 0 && <TimerWodList dkey={dkey} />}
        {dayCardio.length > 0 && <CardioList dkey={dkey} />}
-       <div style={{ background: "#141416", borderRadius: 12, padding: "20px 14px", border: `1px ${hasExtra ? "solid #2A2A2E" : "dashed #2A2A2E"}`, textAlign: "center" }}>
-         {hasExtra ? (
-           <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 14 }}>Aggiungi altro a questa giornata</div>
-         ) : (
-           <div style={{ marginBottom: 14 }}>
-             <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}><IconMoon size={22} color="#3A3A40" /></div>
-             <div style={{ fontSize: 13, color: "#A3A9B1", fontWeight: 600 }}>Giorno di riposo</div>
-             <div style={{ fontSize: 13, color: "#8B9199", marginTop: 2 }}>Nessun allenamento in programma</div>
-           </div>
-         )}
+       {!hasExtra ? (
+         <GiornoVuoto dkey={dkey} onAggiungi={() => setExPicker({ mode: "add", dkey })} onCopia={() => setCopyFrom({ toKey: dkey })} />
+       ) : (
+       <div style={{ background: "#141416", borderRadius: 12, padding: "20px 14px", border: "1px solid #2A2A2E", textAlign: "center" }}>
+         <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 14 }}>Aggiungi altro a questa giornata</div>
          <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
            <button onClick={() => setExPicker({ mode: "add", dkey })}
              style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 48, gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "0 16px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
@@ -435,6 +431,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            <IconCopy size={14} /> Copia da un altro giorno
          </button>
        </div>
+       )}
        <SwipeHint />
      </div>
    );
