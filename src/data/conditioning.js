@@ -634,10 +634,10 @@ export const COND_WORKOUTS = [
     nome: "Dip, piegamenti, trazioni",
     categoria: "wc",
     schema: [
-      "PARTE A — 3 round:",
+      "Parte A — 3 round:",
       "Dip × max reps in 1 min → Riposo 90 sec",
       "Piegamenti × max reps in 1 min → Riposo 90 sec",
-      "PARTE B — 3 round:",
+      "Parte B — 3 round:",
       "5 Trazioni + 10 Burpees",
     ],
     corpo: [
@@ -682,10 +682,10 @@ export const COND_WORKOUTS = [
     nome: "Circuito e verticale",
     categoria: "wc",
     schema: [
-      "PARTE A — 4 round a tempo:",
+      "Parte A — 4 round a tempo:",
       "KB Snatch × 10/braccio + Box Jump × 25",
       "Hanging Knees to Elbow × 25 + Dip × 25 + Burpees × 5",
-      "PARTE B — 3 round:",
+      "Parte B — 3 round:",
       "Handstand 60 sec — Riposo 2–3 min",
     ],
     corpo: [
@@ -700,7 +700,7 @@ export const COND_WORKOUTS = [
     nome: "Giri brevi e dieci sprint",
     categoria: "wc",
     schema: [
-      "PARTE A — AMRAP 10 min:",
+      "Parte A — AMRAP 10 min:",
       "3 Trazioni + 5 Burpees + 10 Squat",
       "Parte B:",
       "Sprint 100m × 10 — ritorno camminando",
@@ -717,9 +717,9 @@ export const COND_WORKOUTS = [
     nome: "Jogging, burpees e core",
     categoria: "wc",
     schema: [
-      "PARTE A — 4 round:",
+      "Parte A — 4 round:",
       "Jogging 2 min + Burpees × 30",
-      "PARTE B (Tabata 30s/10s):",
+      "Parte B (Tabata 30s/10s):",
       "Sit-up, Plank laterale SX, Plank laterale DX, Sit-up",
     ],
     corpo: [
@@ -734,9 +734,9 @@ export const COND_WORKOUTS = [
     nome: "Sprint, bear crawl e cento",
     categoria: "wc",
     schema: [
-      "PARTE A — 3–5 round a tempo:",
+      "Parte A — 3–5 round a tempo:",
       "Sprint 100m → Bear Crawl 50m",
-      "PARTE B — a tempo:",
+      "Parte B — a tempo:",
       "100 Burpees oppure 100 Trazioni",
     ],
     corpo: [
@@ -751,9 +751,9 @@ export const COND_WORKOUTS = [
     nome: "2,5 km e spinta",
     categoria: "wc",
     schema: [
-      "PARTE A — a tempo:",
+      "Parte A — a tempo:",
       "Corsa 2,5 km",
-      "PARTE B — 3–5 round a tempo:",
+      "Parte B — 3–5 round a tempo:",
       "Push Press × 20 (15–30% 1RM)",
       "Iperestensioni × 20 + Trazioni × 20",
     ],
@@ -788,11 +788,11 @@ export const COND_WORKOUTS = [
     nome: "Salti e spinte esplosive",
     categoria: "power",
     schema: [
-      "PARTE A — 3–5 round:",
+      "Parte A — 3–5 round:",
       "Piegamenti pliometrici × 10 + Jump Squat × 10",
       "Trazioni pliometriche × 5",
       "Riposo: 1–2 min tra gli esercizi",
-      "PARTE B — 5 round:",
+      "Parte B — 5 round:",
       "Sprint 50m — Riposo 3–5 min",
     ],
     corpo: [
@@ -824,10 +824,10 @@ export const COND_WORKOUTS = [
     nome: "Sprint e balzi",
     categoria: "power",
     schema: [
-      "PARTE A — 5 round:",
+      "Parte A — 5 round:",
       "Sprint 50m + Piegamenti pliometrici × 5",
       "Riposo: 3–5 min",
-      "PARTE B — 3 round:",
+      "Parte B — 3 round:",
       "Sprint 50m + Jump Squat × 5",
       "Riposo: 3–5 min",
     ],
@@ -1570,9 +1570,9 @@ export const COND_WORKOUTS = [
     nome: "400, burpees e core",
     categoria: "wc",
     schema: [
-      "PARTE A — 4 round a tempo, senza recupero:",
+      "Parte A — 4 round a tempo, senza recupero:",
       "Corsa 400 m + 15 Burpees",
-      "PARTE B — 3 round:",
+      "Parte B — 3 round:",
       "1' Plank + 20 Crunch inversi + 30\" Hollow · riposo 60\"",
     ],
     corpo: [
@@ -1617,9 +1617,9 @@ export const COND_WORKOUTS = [
     nome: "800, trazioni e burpees",
     categoria: "wc",
     schema: [
-      "PARTE A — 3 round a tempo:",
+      "Parte A — 3 round a tempo:",
       "Corsa 800 m, 20 Trazioni, 30 Piegamenti",
-      "PARTE B — AMRAP 3 min di Burpees",
+      "Parte B — AMRAP 3 min di Burpees",
     ],
     corpo: [
       "Tre giri a tempo di corsa, trazioni e piegamenti.",
@@ -2205,9 +2205,9 @@ export const COND_WORKOUTS = [
     nome: "Clean e salti in lungo",
     categoria: "power",
     schema: [
-      "PARTE A — 3-5 round:",
+      "Parte A — 3-5 round:",
       "5 Power Clean @70% 1RM + 5 Broad Jump · riposo 3'",
-      "PARTE B — 5× sprint in salita 30 m · riposo 3-5'",
+      "Parte B — 5× sprint in salita 30 m · riposo 3-5'",
     ],
     corpo: [
       "Cinque girate al petto e cinque balzi in avanti a piedi uniti, cercando ogni volta di arrivare più lontano.",
@@ -2251,9 +2251,9 @@ export const COND_WORKOUTS = [
     nome: "Palla medica e sprint",
     categoria: "power",
     schema: [
-      "PARTE A — 4 round:",
+      "Parte A — 4 round:",
       "8 Lanci palla medica sopra la testa + 50 m sprint · riposo 3'",
-      "PARTE B — 3 round:",
+      "Parte B — 3 round:",
       "8 Chest Pass al muro + 5 Piegamenti pliometrici · riposo 2'",
     ],
     corpo: [

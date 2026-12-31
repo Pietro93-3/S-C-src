@@ -15,7 +15,7 @@ export function timerDaCondizionamento(workout) {
   if (!workout) return null;
   const conf = leggi(workout);
   // Circuiti in due parti: il formato è di una sola, e il pulsante lo dice
-  const riga = (workout.schema || []).find(r => /^PARTE [AB]\b/.test(r) && /amrap|emom|tabata/i.test(r));
+  const riga = (workout.schema || []).find(r => /^parte [AB]\b/i.test(r) && /amrap|emom|tabata/i.test(r));
   return riga && conf.mode !== "fortime" ? { ...conf, parte: riga[6] } : conf;
 }
 
@@ -69,7 +69,7 @@ function leggi(workout) {
     const tempi = testo.match(/(\d+)\s*(?:s|sec|["'])?\s*\/\s*(\d+)\s*(?:s|sec|["'])/i);
     const base = { tabWorkSec: num(tempi) || 20, tabRestSec: num(tempi, 2) || 10 };
     // Se sotto c'è l'elenco delle stazioni, un giro è una stazione dopo l'altra e
-    // "× 2 round" dice quante volte ripeterlo. Il "4 round" di una PARTE A non c'entra.
+    // "× 2 round" dice quante volte ripeterlo. Il "4 round" di una Parte A non c'entra.
     const righe = workout.schema || [];
     const i = righe.findIndex(r => /tabata|\d+\s*["'s]?\s*\/\s*\d+/i.test(r));
     const elenco = String(righe[i + 1] || "").split(/[·,]/).map(x => x.trim()), stazioni = elenco.length;

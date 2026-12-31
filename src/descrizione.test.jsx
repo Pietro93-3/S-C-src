@@ -1,0 +1,16 @@
+import { it, expect } from 'vitest';
+import { render, fireEvent } from '@testing-library/react';
+import { Descrizione } from './components/Descrizione.jsx';
+
+it('chiusa mostra il lavoro, non il riscaldamento; aperta mostra tutto in ordine', () => {
+  const { container, getByText, queryByText } = render(<Descrizione righe={['Riscaldamento: 10 min', 'Sprint 30 sec', 'Riposo: 2 min']} versione="Base" />);
+  getByText('Sprint 30 sec');
+  expect(queryByText('Riscaldamento: 10 min')).toBeNull();
+  fireEvent.click(getByText('Come si fa'));
+  expect(container.textContent).toBe('Sprint 30 secCome si faRiscaldamento: 10 minSprint 30 secRiposo: 2 minBase');
+});
+
+it('una riga sola non ha niente da aprire', () => {
+  const { queryByText } = render(<Descrizione righe={['5 km, 80–85% FCmax']} />);
+  expect(queryByText('Come si fa')).toBeNull();
+});

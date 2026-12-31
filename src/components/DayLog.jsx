@@ -6,7 +6,7 @@ import { isWeightedLift, zavorraSuggerita, zavorraFromTotal, latestBodyweight } 
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
-import { COND_CATEGORIE, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
+import { GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
 import { AfterburnerCard } from "./Afterburner.jsx";
 import { eAfterburner } from "../lib/afterburner.js";
 import { CardioCircuito } from "./CardioCircuito.jsx";
@@ -147,6 +147,7 @@ function SwipeHint() {
 }
 import { testoSerie } from "../lib/metodi.js";
 import { TastoCronometro } from "../components/Tasto.jsx";
+import { Descrizione } from "../components/Descrizione.jsx";
 import { InlineSetCard, QUARTO } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
 import { RigaRecord } from "../components/RigaRecord.jsx";
@@ -687,20 +688,8 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
          ) : ex.condData ? (
            <div style={{ padding: "0 16px 12px" }}>
-             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-               <span style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 600 }}>
-                 {ex.condData.mio ? ex.condData.mio.timer.cfg.tipo || "Mio" : COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
-               </span>
-               <TastoCronometro onClick={() => apriTimerCond(ex)} testo={etichettaTimer(timerDi(ex))} />
-             </div>
-             {schemaDi(ex.condData).map((r, ri) => (
-               <div key={ri} style={{ fontSize: 13, color: ri === 0 ? "#F2F3F5" : "#A3A9B1", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.45, marginBottom: 2 }}>{testoEn(r)}</div>
-             ))}
-             {ex.condData.versioneTesto && (
-               <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                 {testoEn(ex.condData.versioneTesto)}
-               </div>
-             )}
+             <Descrizione righe={schemaDi(ex.condData)} versione={ex.condData.versioneTesto}
+               tasto={<TastoCronometro onClick={() => apriTimerCond(ex)} testo={etichettaTimer(timerDi(ex))} />} />
              {timerDi(ex).giri > 0 && !ex.fatto && <GiriCircuito giri={timerDi(ex).giri} onCambia={n => cambiaGiri(ei, n)} />}
              {ex.commento ? (
                <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
