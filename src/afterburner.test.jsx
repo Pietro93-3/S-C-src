@@ -135,7 +135,7 @@ describe('Afterburner: nel diario', () => {
   });
 
   it('si aggiunge da Aggiungi → Aerobica, insieme agli esercizi già scelti', async () => {
-    localStorage.setItem('pb_ex_tab', 'aerobica');
+    localStorage.setItem('sc_scheda_esercizi', 'aerobica');
     render(<App />);
     tocca('Aggiungi');
     const cerca = screen.getByPlaceholderText(/Cerca/);
@@ -156,7 +156,7 @@ describe('Afterburner: nel diario', () => {
   });
 
   it('gli altri CBI stanno in Aerobica: si aggiungono, e i minuti non si chiedono prima di farli', async () => {
-    localStorage.setItem('pb_ex_tab', 'aerobica');
+    localStorage.setItem('sc_scheda_esercizi', 'aerobica');
     render(<App />);
     tocca('Aggiungi');
     for (const n of ['Afterburner', 'Cardio LSS', 'Corsa variabile', 'Trail run', 'Loaded carry', 'Ruck']) expect(screen.getByRole('button', { name: new RegExp(`^${n}`) })).toBeTruthy();

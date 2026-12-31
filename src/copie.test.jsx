@@ -91,7 +91,7 @@ it('una ricetta si può eliminare; i giorni passati restano', async () => {
 });
 
 it('un esercizio scritto in inglese non diventa un doppione, e la ricerca trova anche i miei', () => {
-  localStorage.setItem('pb_ex_tab', 'mine');
+  localStorage.setItem('sc_scheda_esercizi', 'mine');
   render(<App />);
   fireEvent.click([...document.querySelector('[data-current-panel="true"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Aggiungi'));
   const campo = screen.getByPlaceholderText('Nome esercizio…');

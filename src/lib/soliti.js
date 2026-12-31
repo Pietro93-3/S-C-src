@@ -3,7 +3,7 @@
 // così la libreria lunga non si scorre ogni volta. Contano i giorni in cui
 // l'esercizio è stato svolto davvero, non le serie né le sedute programmate.
 import { EXERCISE_LIBRARY, groupOf } from "../data/exercises.jsx";
-import { chiaveEsercizio, serieSvolta } from "./carichiRiferimento.js";
+import { chiaveEsercizio, eZavorrato, serieSvolta } from "./carichiRiferimento.js";
 import { giorniPrima } from "./dateKeys.js";
 
 const SOLITI_GIORNI = 90;
@@ -41,4 +41,23 @@ export function soliti(sessions = {}, miei = [], oggi) {
     if (g && (out[g] ||= []).length < SOLITI_MAX) out[g].push(v.nome);
   }
   return out;
+}
+
+// → nome => { data, kg, reps, sec, zavorra } della serie migliore dell'ultima volta, o null.
+// Per chiave e non per nome: "Stacco da terra" in diario è il "Deadlift" della libreria.
+export function ultimeVolte(sessions = {}, oggi) {
+  const out = new Map(), peso = s => [Number(s.kg) || 0, Number(s.sec) || Number(s.reps) || 0];
+  for (const data of Object.keys(sessions || {}).filter(k => k <= oggi).sort().reverse()) {
+    for (const ex of sessions[data]?.sessione || []) {
+      if (!ex?.nome || ex.condData) continue;
+      const k = chiaveEsercizio(ex.nome.replace(METODO, "").trim());
+      if (out.has(k) && out.get(k).data !== data) continue;
+      for (const s of ex.serie || []) {
+        if (s.sforzo === "warmup" || !serieSvolta(s, ex, sessions[data]) || !(peso(s)[0] || peso(s)[1])) continue;
+        const p = out.get(k), [a, b] = peso(s), [c, d] = p ? peso(p) : [-1, -1];
+        if (a > c || (a === c && b > d)) out.set(k, { data, kg: s.kg, reps: s.reps, sec: s.sec, zavorra: eZavorrato(ex.nome) });
+      }
+    }
+  }
+  return nome => out.get(chiaveEsercizio(nome)) || null;
 }

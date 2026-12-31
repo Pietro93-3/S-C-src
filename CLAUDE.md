@@ -225,7 +225,8 @@ src/
   "Mangiato": così non contano in nessun calcolo. Non metterli mai in `foodLog` con un segno da filtrare.
 - **Traguardi** (`lib/traguardi.js`, `pb_traguardi`): si salva cosa si vuole, a che punto si è lo dicono i dati. **Il tuo anno**
   (`lib/anno.js`, vista `anno`) in evidenza a dicembre e gennaio. **Voce** (`lib/voceGuida.js` → `dici`): in coda al suono, mai al suo posto.
-- **I tuoi soliti** (`lib/soliti.js`): in cima a ogni gruppo nella scelta esercizi. Si calcolano dai giorni svolti degli ultimi 90, non si salvano.
+- **Scelta esercizi** (`views/ExercisesView.jsx`): si apre sui soliti (`lib/soliti.js`: giorni svolti degli ultimi 90, non si salvano), con l'ultima volta accanto (`ultimeVolte`, per chiave e non per nome). Poi l'ultima scheda usata, in
+  `sc_scheda_esercizi`. I gruppi sono a sezioni chiuse, senza i soliti che stanno già sopra; i numeri accanto ai nomi sono l'ordine in cui entrano nel diario. Quello che non c'è si crea dalla ricerca.
 - **L'app resta aperta per giorni, e anche in due finestre** (`useAppState.js`): dopo un'ora di pausa in un giorno nuovo si torna su oggi
   (non subito a mezzanotte: c'è chi si allena). L'evento `storage` prende quello che ha salvato l'altra finestra: una nuova chiave `pb_`
   tenuta nello stato va aggiunta a quell'elenco, o l'altra la cancella.

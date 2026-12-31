@@ -49,13 +49,7 @@ describe('CRITICO — newSerieId mancante in useAppState.js (ReferenceError su 3
     fireEvent.change(input, { target: { value: 'Panca Piana' } });
     noCrash(document.body.innerHTML);
 
-    // In selezione le righe sono bottoni che iniziano con la casella 19×19
-    const riga = [...document.body.querySelectorAll('button')].find(b => {
-      const sp = b.firstElementChild;
-      return sp?.tagName === 'SPAN'
-        && (sp.getAttribute('style') || '').includes('width: 19px')
-        && b.textContent.trim() === 'Bench press';
-    });
+    const riga = [...document.body.querySelectorAll('button')].find(b => b.textContent.trim() === 'Bench press+');
     expect(riga).toBeTruthy();
     fireEvent.click(riga);
 

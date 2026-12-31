@@ -90,7 +90,7 @@ describe('Nell\'app', () => {
     vaiA(container, 'Protocolli');
     fireEvent.click(bottone('Crea protocollo'));
     fireEvent.click(bottone('Esercizi'));
-    fireEvent.click([...document.body.querySelectorAll('button')].find(b => b.textContent.replace('✓', '').trim() === 'Squat'));
+    fireEvent.click([...document.body.querySelectorAll('button')].find(b => b.textContent.replace('+', '').trim() === 'Squat'));
     fireEvent.click(bottone('Aggiungi 1 esercizio'));
     fireEvent.click([...document.body.querySelectorAll('button[aria-expanded]')].find(b => b.textContent.includes('Squat')));
     fireEvent.click(bottone('5/3/1'));

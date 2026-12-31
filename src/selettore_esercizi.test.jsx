@@ -4,15 +4,12 @@ import { ExercisesView } from "./views/ExercisesView.jsx";
 import { AppContext } from "./store/AppContext.jsx";
 
 // ExercisesView legge setView dal contesto: basta uno stub.
-const wrap = (ui) => render(
-  <AppContext.Provider value={{ setView: () => {} }}>{ui}</AppContext.Provider>
+const wrap = (ui, sessions = {}) => render(
+  <AppContext.Provider value={{ setView: () => {}, sessions }}>{ui}</AppContext.Provider>
 );
 
-// Le righe selezionabili sono i bottoni che iniziano con la casella 19×19.
-const righe = (container) => [...container.querySelectorAll("button")].filter(b => {
-  const sp = b.firstElementChild;
-  return sp?.tagName === "SPAN" && (sp.getAttribute("style") || "").includes("width: 19px");
-});
+// Una riga: il nome dell'esercizio e, in scelta multipla, il + o il suo posto
+const righe = (container) => [...container.querySelectorAll("button")].filter(b => b.style.minHeight === "44px" && b.firstElementChild?.firstElementChild?.style.fontSize === "15px");
 
 beforeEach(() => { cleanup(); localStorage.clear(); });
 
@@ -50,16 +47,33 @@ describe("selettore esercizi", () => {
     expect(getByText("Aggiungi 1 esercizio")).toBeTruthy();
   });
 
-  it("senza selezione il pulsante non conferma nulla", () => {
-    const onConferma = vi.fn();
-    const { getByText } = wrap(<ExercisesView selezione="multi" onConferma={onConferma} onChiudi={() => {}} />);
-    fireEvent.click(getByText("Seleziona gli esercizi"));
-    expect(onConferma).not.toHaveBeenCalled();
+  it("senza niente di scelto non c'è un pulsante da premere", () => {
+    const { container, queryByText } = wrap(<ExercisesView onConferma={() => {}} onChiudi={() => {}} />);
+    expect(queryByText(/^Aggiungi/)).toBeNull();
+    fireEvent.click(righe(container)[1]); fireEvent.click(righe(container)[0]);
+    // I numeri dicono in che ordine entrano nel diario
+    expect(righe(container).slice(0, 2).map(b => b.textContent.at(-1))).toEqual(["2", "1"]);
   });
 
-  it("fuori dalla selezione le righe non sono selezionabili", () => {
-    const { container } = wrap(<ExercisesView />);
-    expect(righe(container)).toHaveLength(0);
+  it("si apre sui soliti, con l'ultima volta accanto; senza diario sulle gambe", () => {
+    const g = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const s = (kg, reps) => ({ kg, reps, ts: 1 }), sess = serie => ({ sessione: [{ nome: "Stacco da terra", serie }] });
+    const { container } = wrap(<ExercisesView onConferma={() => {}} onChiudi={() => {}} />, { [g(1)]: sess([s("100", "8"), s("102.5", "5")]), [g(6)]: sess([s("120", "3")]) });
+    expect(righe(container).map(b => b.textContent)).toEqual(["Deadlift102,5 kg × 5 · ieri+"]);
+    cleanup();
+    const v = wrap(<ExercisesView onConferma={() => {}} onChiudi={() => {}} />);
+    expect(v.queryByText("Soliti")).toBeNull();
+    expect(v.getByText("Fondamentali")).toBeTruthy();
+  });
+
+  it("quello che non c'è si crea dalla ricerca, ed è già scelto", () => {
+    const { getByLabelText, getByText, queryByText } = wrap(<ExercisesView onConferma={() => {}} onChiudi={() => {}} />);
+    const cerca = t => fireEvent.change(getByLabelText("Cerca un esercizio"), { target: { value: t } });
+    cerca("bench press"); expect(queryByText(/^Crea/)).toBeNull();
+    cerca("Macchina di Gigi");
+    fireEvent.click(getByText("Crea «Macchina di Gigi»")); fireEvent.click(getByLabelText("Crea in Schiena"));
+    expect(JSON.parse(localStorage.getItem("pb_custom_exercises"))).toEqual([{ name: "Macchina di Gigi", group: "Back" }]);
+    getByText("Aggiungi 1 esercizio");
   });
 
   it("la sezione «I miei» resta raggiungibile anche in selezione", () => {
