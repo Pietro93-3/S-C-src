@@ -20,15 +20,15 @@ import { tempoTimer, timerInCorso, timerOccupato } from "../lib/etichettaTimer.j
 import { ui } from "../lib/tokens.js";
 import { IconCalendar, IconAndamento, IconTimer, IconFlame, IconDots, IconPulse, IconScheda, IconIngranaggio } from "./icons.jsx";
 
-// La pillola dietro l'icona: piena = sei qui, una sola alla volta. Tenue = c'è un tempo
-// che corre (o il foglio Altro è aperto) mentre sei in un'altra sezione.
+// Dove sei: icona e nome del colore dell'app, senza sfondo. La pillola tenue resta solo per
+// un tempo che corre (o il foglio Altro aperto) mentre sei in un'altra sezione.
 const pillola = stato => ({
-  display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: 28, minWidth: 52, padding: "0 9px", borderRadius: 999,
-  background: stato === "qui" ? ui.accent : stato === "acceso" ? "rgba(207,239,50,0.16)" : stato === "fermo" ? ui.card2 : "transparent",
-  color: stato === "qui" ? "#14160A" : stato === "acceso" ? ui.accent : stato === "fermo" ? ui.t1 : ui.t3,
-  fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums", transition: "background 180ms ease-out",
+  display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: 28, minWidth: 44, padding: "0 9px", borderRadius: 999,
+  background: stato === "acceso" ? "rgba(207,239,50,0.16)" : stato === "fermo" ? ui.card2 : "transparent",
+  color: stato === "qui" || stato === "acceso" ? ui.accent : stato === "fermo" ? ui.t1 : ui.t3,
+  fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums", transition: "color 180ms ease-out",
 });
-const nomeVoce = attivo => ({ fontSize: 13, fontWeight: attivo ? 650 : 450, color: attivo ? ui.t1 : ui.t3, letterSpacing: "-0.01em", whiteSpace: "nowrap" });
+const nomeVoce = attivo => ({ fontSize: 11, fontWeight: attivo ? 650 : 500, color: attivo ? ui.accent : ui.t3, whiteSpace: "nowrap" });
 const tastoVoce = { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", minWidth: 0 };
 
 export function BarraSezioni({ menuAltro, setMenuAltro }) {

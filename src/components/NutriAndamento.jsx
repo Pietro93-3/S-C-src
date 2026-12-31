@@ -34,7 +34,7 @@ export function NutriAndamento({ stima, direzione, kgSettPiano, consiglio, onApp
 
   return (
     <>
-      <h1 style={{ margin: "8px 0 0", fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+      <h1 style={{ margin: "8px 0 0", fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
         {verdetto ? verdetto.testo : "Servono ancora un po' di dati"}
       </h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 8 }}>

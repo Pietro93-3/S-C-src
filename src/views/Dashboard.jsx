@@ -34,7 +34,7 @@ export function Dashboard() {
   if (vuoto) {
     return (
       <div style={{ padding: "18vh 0 24px", textAlign: "center" }}>
-        <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Qui vedrai se stai migliorando</h1>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Qui vedrai se stai migliorando</h1>
         <p style={{ ...testo, fontSize: 15, margin: "10px 0 24px" }}>Crea un protocollo e registra i tuoi allenamenti: massimali, serie per muscolo e cardio compaiono da soli.</p>
         <button onClick={() => setView("feedback")} style={primario}>Inizia qui</button>
       </div>

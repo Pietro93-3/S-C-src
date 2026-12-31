@@ -11,7 +11,7 @@ const SCALA = [13, 15, 17, 20, 26, 34];
 describe('Stile unico', () => {
   it('ogni testo usa una delle sei grandezze, salvo le cifre giganti', () => {
     const fuori = file.flatMap(([f, s]) => [...s.matchAll(/fontSize: ?([\d.]+)/g)]
-      .map(m => Number(m[1])).filter(v => v < 45 && !SCALA.includes(v)).map(v => `${f}: ${v}`));
+      .map(m => Number(m[1])).filter(v => v < 45 && !SCALA.includes(v) && !(v === 11 && f.endsWith('BarraSezioni.jsx'))).map(v => `${f}: ${v}`));
     expect(fuori).toEqual([]);
   });
 

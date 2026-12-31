@@ -44,7 +44,7 @@ function QuestaSettimana({ s, oggi, onApri }) {
   const fatti = righe.filter(([, g]) => g.serie >= min).length, giorni = 6 - giorniTra(s.inizio, oggi);
   return (
     <>
-      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
         {fatti === righe.length ? "Questa settimana è completa" : fatti ? `${fatti} ${fatti === 1 ? "muscolo" : "muscoli"} su ${righe.length} a posto` : righe[0][1].serie ? "Nessun muscolo è ancora a posto" : "La settimana è appena da iniziare"}
       </h1>
       <p style={{ ...testo, marginTop: 6 }}>Servono almeno {min} serie per muscolo. {giorni ? `${giorni === 1 ? "Resta" : "Restano"} ${giorni} ${giorni === 1 ? "giorno" : "giorni"} dopo oggi.` : "Oggi è l'ultimo giorno."}</p>
@@ -145,7 +145,7 @@ export function ProgMuscoli({ sessArr, oggi, settimana }) {
   return (
     <>
       {scelta}
-      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto || "Nessuna serie nelle ultime 4 settimane"}</h1>
+      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto || "Nessuna serie nelle ultime 4 settimane"}</h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>Per crescere servono da {SOGLIE_SERIE.minimo} a {SOGLIE_SERIE.massimo} serie a settimana.</p>
       <div style={{ margin: "18px 0 12px", display: "flex", justifyContent: "space-between", fontSize: 15, color: ui.t2 }}>
         <TermineTecnico termine="Serie allenanti">Serie a settimana</TermineTecnico><span>media di 4 settimane</span>

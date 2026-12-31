@@ -119,7 +119,7 @@ export function ProgCardio({ sessArr, sessions, cardioLog, timerWodLog, oggi }) 
   const attivita = Object.entries(r.perTipo).sort((a, b) => b[1].minuti - a[1].minuti);
   return (
     <>
-      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
+      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>
         {niente ? "Nessun cardio nelle ultime 4 settimane" : fatti >= minimo ? "Il cardio di questa settimana è fatto" : `Ti mancano ${minimo - fatti} minuti questa settimana`}
       </h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>

@@ -94,7 +94,7 @@ function Elenco({ crea, vai }) {
 
   return (
     <>
-      <h1 style={{ fontSize: 26, fontWeight: 700, color: ui.t1, letterSpacing: "-0.015em", margin: "0 0 16px" }}>Protocolli</h1>
+      <h1 style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.015em", margin: "0 0 16px" }}>Protocolli</h1>
       {protocolState?.protocolloId && getProtocollo(protocolState.protocolloId) && <InCorso vai={vai} />}
 
       {mieiProtocolli.length > 0 && <div style={{ ...sectionLabel, marginTop: 22 }}>I miei protocolli</div>}

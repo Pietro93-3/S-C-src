@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { isWeightedLift, zavorraSuggerita, zavorraFromTotal, latestBodyweight } from "../lib/weightedLifts.js";
 import { useAppContext } from "../store/AppContext.jsx";
-import { IconCopy, IconDots, IconPlus, IconChevron } from "../components/icons.jsx";
+import { IconDots, IconPlus, IconChevron } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
 import { GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
 import { AfterburnerCard, AvviaAfterburner } from "./Afterburner.jsx";
@@ -133,6 +133,7 @@ function SwipeHint() {
 }
 import { TastoCronometro } from "../components/Tasto.jsx";
 import { testoEsercizio } from "../lib/testoEsercizio.js";
+import { TastiGiorno } from "./TastiGiorno.jsx";
 import { GiornoVuoto } from "./GiornoVuoto.jsx";
 import { Descrizione } from "../components/Descrizione.jsx";
 import { InlineSetCard, QUARTO } from "../components/InlineSetCard.jsx";
@@ -415,23 +416,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
      <div>
        {dayTimerWods.length > 0 && <TimerWodList dkey={dkey} />}
        {dayCardio.length > 0 && <CardioList dkey={dkey} />}
-       {!hasExtra ? (
-         <GiornoVuoto dkey={dkey} onAggiungi={() => setExPicker({ mode: "add", dkey })} onCopia={() => setCopyFrom({ toKey: dkey })} />
-       ) : (
-       <div style={{ background: "#141416", borderRadius: 12, padding: "20px 14px", border: "1px solid #2A2A2E", textAlign: "center" }}>
-         <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 14 }}>Aggiungi altro a questa giornata</div>
-         <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-           <button onClick={() => setExPicker({ mode: "add", dkey })}
-             style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 48, gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "0 16px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
-             <IconPlus size={14} /> Aggiungi
-           </button>
-         </div>
-         <button className="tocco" onClick={() => setCopyFrom({ toKey: dkey })}
-           style={{ display: "inline-flex", alignItems: "center", gap: 5, margin: "12px auto 0", background: "transparent", color: "#A3A9B1", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-           <IconCopy size={14} /> Copia da un altro giorno
-         </button>
-       </div>
-       )}
+       {hasExtra ? <TastiGiorno dkey={dkey} style={{ margin: "16px 0" }} /> : <GiornoVuoto dkey={dkey} />}
        <SwipeHint />
      </div>
    );
@@ -927,21 +912,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
      <TimerWodList dkey={dkey} />
      <CardioList dkey={dkey} />
 
-     {/* Azioni a livello di giornata. Un solo accento pieno: "Aggiungi" è quello
-         che si tocca a ogni esercizio, e deve trovarsi senza leggere. Il verbo al
-         posto del sostantivo perché un pulsante promette un esito, non un posto.
-         "Copia" scende a link: si usa quando si ripete una scheda, non durante
-         l'allenamento, ed è utile che dica da dove copia. */}
-     <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-       <button onClick={() => setExPicker({ mode: "add", dkey })}
-         style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "#CFEF32", color: "#1A1A1E", border: "none", borderRadius: 10, padding: "13px 8px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-         <IconPlus size={16} /> Aggiungi
-       </button>
-     </div>
-     <button className="tocco" onClick={() => setCopyFrom({ toKey: dkey })}
-       style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 10, background: "transparent", color: "#A3A9B1", border: "none", padding: "4px 8px", fontWeight: 500, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-       <IconCopy size={14} /> Copia da un altro giorno
-     </button>
+     <TastiGiorno dkey={dkey} style={{ margin: "16px 0 8px" }} />
 
    </div>
  );

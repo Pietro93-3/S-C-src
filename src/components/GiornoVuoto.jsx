@@ -7,9 +7,7 @@ import { groupLabel, GROUP_COLORS } from "../data/exercises.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { oggiChiave } from "../lib/dateKeys.js";
 import { prossimaSeduta } from "../lib/prossimaSeduta.js";
-import { IconCopy, IconPlus } from "./icons.jsx";
-
-const tasto = { flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 46, padding: "0 6px", borderRadius: 12, border: "none", background: "#1F2024", color: "#F2F3F5", fontSize: 15, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" };
+import { TastiGiorno } from "./TastiGiorno.jsx";
 
 function Luna() {
   return (
@@ -24,7 +22,7 @@ function Luna() {
   );
 }
 
-export function GiornoVuoto({ dkey, onAggiungi, onCopia }) {
+export function GiornoVuoto({ dkey }) {
   const { sessions, setSelectedDay } = useAppContext();
   const poi = prossimaSeduta(sessions, dkey, undefined, testoEn);
   const gruppi = poi ? sessions[poi.chiave].groups || [] : [];
@@ -45,10 +43,7 @@ export function GiornoVuoto({ dkey, onAggiungi, onCopia }) {
           )}
         </button>
       )}
-      <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
-        <button onClick={onAggiungi} style={tasto}><span style={{ display: "inline-flex", color: ui.accent }}><IconPlus size={16} /></span>Aggiungi</button>
-        <button onClick={onCopia} style={tasto}><span style={{ display: "inline-flex", color: ui.t2 }}><IconCopy size={15} /></span>Copia un giorno</button>
-      </div>
+      <TastiGiorno dkey={dkey} style={{ marginTop: 18 }} />
     </div>
   );
 }

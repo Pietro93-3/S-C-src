@@ -135,7 +135,7 @@ export function ImpostazioniView() {
   const dati = [profile?.age > 0 && `${profile.age} anni`, profile?.weight > 0 && `${it(profile.weight)} kg`].filter(Boolean).join(", ");
   return (
     <>
-      <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, margin: "12px 0 14px" }}>Impostazioni</h1>
+      <h1 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, margin: "12px 0 14px" }}>Impostazioni</h1>
       <RigaPagina label={PAGINE.aspetto} valore="colore, testo" onClick={() => apriImpostazioni("aspetto")} />
       <RigaPagina label={PAGINE.dati} valore={dati || "da completare"} onClick={() => apriImpostazioni("dati")} />
       <RigaPagina label={PAGINE.allenamento} valore="serie, nomi, dischi" onClick={() => apriImpostazioni("allenamento")} />

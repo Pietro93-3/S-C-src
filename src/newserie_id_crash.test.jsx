@@ -74,7 +74,7 @@ describe('CRITICO — newSerieId mancante in useAppState.js (ReferenceError su 3
     noCrash(container.innerHTML);
 
     const currentPanel2 = container.querySelector('[data-current-panel="true"]');
-    const copyBtn = currentPanel2 && [...currentPanel2.querySelectorAll('button')].find(b => /copia da un altro giorno/i.test(b.textContent));
+    const copyBtn = currentPanel2 && [...currentPanel2.querySelectorAll('button')].find(b => /copia un giorno/i.test(b.textContent));
     expect(copyBtn).toBeTruthy();
     fireEvent.click(copyBtn);
     noCrash(container.innerHTML);
@@ -86,7 +86,7 @@ describe('CRITICO — newSerieId mancante in useAppState.js (ReferenceError su 3
     fireEvent.click(dayRow);
     noCrash(container.innerHTML);
     // Destinazione popolata → ConfirmDialog in-app al posto di window.confirm
-    const aggiungi = [...document.body.querySelectorAll('button')].find(b => b.textContent === 'Aggiungi');
+    const aggiungi = [...document.body.querySelectorAll('button')].filter(b => b.textContent === 'Aggiungi').pop(); // l'ultimo: gli altri sono del diario
     expect(aggiungi).toBeTruthy();
     fireEvent.click(aggiungi);
 

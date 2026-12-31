@@ -159,7 +159,7 @@ function ResocontoGiri({ giri, colore }) {
 function ValueRow({ label, display, onTap, colore, piccolo }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, margin: piccolo ? "6px 0" : "12px 0" }}>
-      <span style={{ fontSize: piccolo ? 15 : 26, fontWeight: 600, color: piccolo ? ui.t2 : ui.t1, letterSpacing: "-0.02em", minWidth: 105, textAlign: "right" }}>{label}</span>
+      <span style={{ fontSize: piccolo ? 15 : 17, fontWeight: 600, color: piccolo ? ui.t2 : ui.t1, letterSpacing: "-0.02em", minWidth: 105, textAlign: "right" }}>{label}</span>
       <button onClick={onTap}
         style={{ minWidth: piccolo ? 82 : 122, padding: piccolo ? "10px 15px" : "14px 20px", background: `${colore}1F`, border: "none", borderRadius: 16, color: ui.t1, fontSize: piccolo ? 17 : 34, fontWeight: 700, fontVariantNumeric: "tabular-nums", cursor: "pointer", fontFamily: "inherit", lineHeight: 1.1 }}>
         {display}
@@ -940,12 +940,12 @@ export function TimerView() {
     <div style={{ padding: "16px 0 24px" }}>
       {session && !bozza ? (
         <>
-          {session.startTs == null && <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: 18 }}>Timer</div>}
+          {session.startTs == null && <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: 18 }}>Timer</div>}
           {session.mode === "tappe" ? (session.cond ? <TimerFasi session={session} /> : <TimerTappe session={session} />) : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} onSalvaCircuito={() => setFoglio("salva")} />}
         </>
       ) : (
         <>
-          <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: bozza ? 6 : 16, overflowWrap: "anywhere" }}>{!bozza ? "Timer" : bozza.id ? "Modifica" : "Nuovo circuito"}</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: bozza ? 6 : 16, overflowWrap: "anywhere" }}>{!bozza ? "Timer" : bozza.id ? "Modifica" : "Nuovo circuito"}</div>
           {bozza && <div style={{ fontSize: 15, color: ui.t2, marginBottom: 18 }}>{bozza.id ? bozza.nome : "Scegli il formato e aggiungi gli esercizi."}</div>}
           {!bozza && mieiCircuiti.length > 0 && (
             <button onClick={() => setFoglio("scegli")}
@@ -969,7 +969,7 @@ export function TimerView() {
 
           {/* Titolo grande + frase descrittiva */}
           <div style={{ textAlign: "center", marginBottom: 20 }}>
-            <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.035em", lineHeight: 1 }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.035em", lineHeight: 1 }}>
               {mode === "amrap" && (cfg.amrapExtra || []).length > 0 ? `${(cfg.amrapExtra || []).length + 1} x ${def.label}` : def.label}
             </div>
             <div style={{ fontSize: 15, color: ui.t2, marginTop: 10, lineHeight: 1.5, padding: "0 20px" }}>{frase}</div>

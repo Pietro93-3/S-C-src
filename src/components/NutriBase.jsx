@@ -53,7 +53,7 @@ export function PaginaInterna({ indietro, onIndietro, nome, children }) {
     <>
       <button onClick={onIndietro} ref={cima}
         style={{ scrollMarginTop: "calc(env(safe-area-inset-top, 0px) + 12px)", minHeight: TAP_MIN, background: "transparent", border: "none", padding: 0, color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>‹ {indietro}</button>
-      <h1 style={{ ...typeUi.section, fontSize: 26, fontWeight: 700, color: ui.t1, margin: "4px 0 18px" }}>{nome}</h1>
+      <h1 style={{ ...typeUi.section, fontSize: 20, fontWeight: 700, color: ui.t1, margin: "4px 0 18px" }}>{nome}</h1>
       {children}
     </>
   );

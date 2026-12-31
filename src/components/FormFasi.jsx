@@ -130,7 +130,7 @@ export function FormFasi({ iniziale, onSalva, onAnnulla }) {
   return (
     <div>
       <button onClick={onAnnulla} style={{ ...testuale, color: ui.accent, fontSize: 15 }}>‹ Annulla</button>
-      <h1 style={{ ...typeUi.title, color: ui.t1, margin: "4px 0 18px" }}>{iniziale.id ? "Modifica" : "Nuovo cardio"}</h1>
+      <h1 style={{ ...typeUi.title, fontSize: 20, color: ui.t1, margin: "4px 0 18px" }}>{iniziale.id ? "Modifica" : "Nuovo cardio"}</h1>
 
       <Scelta titolo="Tipo">
         <Chip on={cfg.tipo === "cbi"} onClick={() => tipo("cbi")}>CBI · facile</Chip>

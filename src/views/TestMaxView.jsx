@@ -54,7 +54,7 @@ function Scelta({ scelti, setScelti, peso, sessions, miei, onInizia, onEsci }) {
   return (
     <>
       <button onClick={onEsci} style={{ minHeight: TAP_MIN, padding: 0, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>‹ Indietro</button>
-      <h1 style={{ margin: "4px 0 8px", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Test dei massimali</h1>
+      <h1 style={{ margin: "4px 0 8px", fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Test dei massimali</h1>
       <p style={testo}>Fai triple sempre più pesanti finché non ne chiudi più una. Da lì ricavo quanto alzeresti una volta sola, senza provarla davvero.</p>
       <h2 style={{ ...titolo, margin: "26px 0 8px" }}>Cosa vuoi testare</h2>
       {[...BASE, ...scelti.filter(n => !BASE.includes(n))].map(n => <Riga key={n} n={n} />)}
@@ -101,7 +101,7 @@ function Prova({ nome, corpo, serie, setSerie, adesso, conta, onAvanti, onIndiet
     <>
       <button onClick={onIndietro} style={{ minHeight: TAP_MIN, padding: 0, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>‹ {conta.i ? nomeEn(conta.prima) : "Scelta esercizi"}</button>
       <div style={{ ...testo, marginTop: 4 }}>{conta.i + 1} di {conta.n}</div>
-      <h1 style={{ margin: "2px 0 8px", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{nomeEn(nome)}</h1>
+      <h1 style={{ margin: "2px 0 8px", fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{nomeEn(nome)}</h1>
       <p style={testo}>{adesso ? `Adesso l'app usa ${kgTesto(adesso.valore, corpo)}. ` : ""}Serie da 3, ogni volta più peso. Fermati quando ne chiudi solo una o due, o se la terza era proprio l'ultima possibile.</p>
 
       {serie.length > 0 && (
@@ -191,7 +191,7 @@ export function TestMaxView() {
     return (
       <div style={{ padding: "8px 0 24px" }}>
         <button onClick={() => up({ passo: "prova", i: t.scelti.length - 1 })} style={{ minHeight: TAP_MIN, padding: 0, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>‹ Torna alle serie</button>
-        <h1 style={{ margin: "4px 0 16px", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{esiti.length ? "I tuoi massimali" : "Nessuna serie segnata"}</h1>
+        <h1 style={{ margin: "4px 0 16px", fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{esiti.length ? "I tuoi massimali" : "Nessuna serie segnata"}</h1>
         {esiti.map(r => {
           const d = r.prima ? Math.round((r.st.valore - r.prima.valore) * 2) / 2 : null;
           return (

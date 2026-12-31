@@ -274,7 +274,7 @@ export function ProgForza({ alzate, oggi }) {
   return (
     <>
       <BilancioTitano />
-      <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto?.testo || "I tuoi massimali"}</h1>
+      <h1 style={{ margin: 0, fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{verdetto?.testo || "I tuoi massimali"}</h1>
       <p style={{ ...testo, fontSize: 15, marginTop: 6 }}>
         {!verdetto ? "Dopo due sedute della stessa alzata ti dico se stai salendo."
           : verdetto.daSmuovere.length ? `Da smuovere: ${verdetto.daSmuovere.join(", ")}.` : "Continua così."}

@@ -131,15 +131,16 @@ src/
   a un cronometro vero (`timerOccupato`). La durata: scelta per l'esercizio, poi quella scritta, poi `base`.
   Il tasto "Avvia" della scheda (`avviaRecuperoAMano`) parte sempre, anche con l'automatico spento; se la serie si spunta entro 30 s il conto non riparte.
 - **Stile unico** (`stile_unico.test.js` lo controlla): testi solo a 13·15·17·20·26·34 (oltre, le cifre
-  giganti); due grigi, `ui.t2` e `ui.t3`. Un colore, un significato: lime = si tocca, è selezionato o è
+  giganti; 11 solo i nomi della barra in basso); i titoli delle schermate a 20; due grigi, `ui.t2` e `ui.t3`. Un colore, un significato: lime = si tocca, è selezionato o è
   un progresso; verde = fatto; arancione = attenzione; blu nel timer = riposo. Altri colori solo per
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
 - **Schermo a colore pieno** (`components/SchermoFase.jsx`, colori in `FASI` di `lib/tema.js`): mentre un cronometro corre la pagina prende il colore della fase. I testi fuori dai riquadri
   si colorano con `su(…)`; quello che sta sul colore e ha uno sfondo suo usa `ui.card`. Zona 2, riscaldamento e ritmo costante restano scuri; pausa e fine pure.
 - **Anelli del calendario** (`lib/anelliGiorno.js`, `components/AnelloGiorno.jsx`): fuori i pesi, che si chiudono serie dopo serie; dentro cardio (rosso) o circuiti (viola); lime spento = in programma.
   Quello che scrive il cronometro sta dove sta il suo circuito (finisher coi pesi, CBI e CAI nel cardio): viola solo il resto. Un giorno futuro non è mai verde. Mese e striscia usano lo stesso componente: disco pieno = giorno aperto, numero acceso = oggi.
-- **Giorno senza allenamento** (`GiornoVuoto.jsx`, `lib/prossimaSeduta.js`): luna, "Oggi riposi" e una riga sulla prossima seduta; i tasti restano piccoli e grigi, il riposo non è una pagina da riempire.
-- **Barra in basso** (`BarraSezioni.jsx`): pillola piena = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
+- **Giorno senza allenamento** (`GiornoVuoto.jsx`, `lib/prossimaSeduta.js`): luna, "Oggi riposi" e una riga sulla prossima seduta; il riposo non è una pagina da riempire.
+  "Aggiungi" e "Copia un giorno" (`TastiGiorno.jsx`) sono gli stessi in fondo a ogni giorno.
+- **Barra in basso** (`BarraSezioni.jsx`): icona e nome accesi = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
 - **Schermata Timer**: "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
   Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.
 - **Copia fuori dal telefono** (`lib/salvataggio.js`): `sc_copia_fuori` non ha il prefisso `pb_` di

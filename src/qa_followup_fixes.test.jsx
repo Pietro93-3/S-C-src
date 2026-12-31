@@ -27,7 +27,7 @@ describe('Fix di follow-up QA — accessibilità e copia esercizi', () => {
     }));
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     const cpPanel = container.querySelector('[data-current-panel="true"]');
-    const cpBtn = cpPanel && [...cpPanel.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copia da un altro giorno');
+    const cpBtn = cpPanel && [...cpPanel.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copia un giorno');
     fireEvent.click(cpBtn);
     fireEvent.click(getByText(/Chest/));                       // sceglie il giorno sorgente
     expect(document.body.textContent).toContain('ha già 1 esercizi');   // dialog in-app, non window.confirm
