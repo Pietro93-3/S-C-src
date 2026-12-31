@@ -1,7 +1,14 @@
 // ─── COPYFROMMODAL ───────────────────────────────────────────────────────────
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
+import { Foglio } from "./Foglio.jsx";
+import { giorniDaCopiare } from "../lib/copiaGiorno.js";
+import { GROUP_COLORS, groupLabel } from "../data/exercises.jsx";
+import { testoEn } from "../lib/nomiEsercizi.js";
+import { ui } from "../lib/tokens.js";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
+
+const data = k => new Date(`${k}T12:00`).toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
 
   export function CopyFromModal() {
   const {
@@ -10,43 +17,43 @@ import { ConfirmDialog } from "./ConfirmDialog.jsx";
     sessions,
     setCopyFrom,
   } = useAppContext();
+  const [tutti, setTutti] = useState(false);
   const [confirmCopy, setConfirmCopy] = useState(null);
 
  if (!copyFrom) return null;
- const days = Object.keys(sessions).filter(k => k !== copyFrom.toKey && sessions[k] && sessions[k].sessione && sessions[k].sessione.length).sort().reverse();
+ const { fatti, altri } = giorniDaCopiare(sessions, copyFrom.toKey);
  const destExistingCount = sessions[copyFrom.toKey]?.sessione?.length || 0;
  const doCopy = (k) => { copyExercisesFromDay(k, copyFrom.toKey); setCopyFrom(null); };
  const handlePick = (k) => {
    if (destExistingCount > 0) { setConfirmCopy(k); return; }
    doCopy(k);
  };
+ const riga = ({ chiave, volte }) => {
+   const sess = sessions[chiave];
+   return (
+     <button key={chiave} onClick={() => handlePick(chiave)}
+       style={{ display: "block", width: "100%", padding: "11px 14px", marginBottom: 8, borderRadius: 14, border: "none", background: ui.inset, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+       <span style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, color: ui.t2 }}>
+         <span style={{ display: "flex", flexWrap: "wrap", gap: "0 9px", fontWeight: 600 }}>{(sess.groups || []).map(g => <span key={g} style={{ color: GROUP_COLORS[g] || ui.t2 }}>{groupLabel(g)}</span>)}</span>
+         <span style={{ whiteSpace: "nowrap" }}>{data(chiave)}</span>
+       </span>
+       <span style={{ display: "block", fontSize: 15, lineHeight: 1.4, color: ui.t1, marginTop: 3 }}>{sess.sessione.map(ex => testoEn(ex.nome.replace(/^Finisher — /, ""))).join(", ")}</span>
+       {volte > 1 && <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>Fatto {volte} volte</span>}
+     </button>
+   );
+ };
+ const sezione = { fontSize: 13, fontWeight: 600, color: ui.t2, margin: "16px 2px 8px" };
  return (
-   <div onClick={() => setCopyFrom(null)}
-     style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }}>
-     <div onClick={e => e.stopPropagation()}
-       style={{ background: "#1C1C1F", borderRadius: 16, padding: 20, width: "100%", maxWidth: 360, border: "1px solid #3A3A40", maxHeight: "80vh", display: "flex", flexDirection: "column" }}>
-       <div style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, marginBottom: 4 }}>Copia esercizi da…</div>
-       <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 14 }}>Gli esercizi vengono aggiunti al giorno (i carichi vengono azzerati).</div>
-       <div style={{ overflowY: "auto", flex: 1 }}>
-         {days.length ? days.map(k => {
-           const [y, m, d] = k.split("-");
-           const s = sessions[k];
-           return (
-             <div key={k} onClick={() => handlePick(k)}
-               style={{ padding: "11px 10px", borderRadius: 8, cursor: "pointer", borderBottom: "1px solid #222226", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-               <span style={{ color: "#F2F3F5", fontSize: 13, fontWeight: 600 }}>{d}/{m}/{y}</span>
-               <span style={{ color: "#A3A9B1", fontSize: 13 }}>{s.sessione.length} esercizi · {s.groups.join(" ")}</span>
-             </div>
-           );
-         }) : <div style={{ color: "#A3A9B1", fontSize: 13 }}>Nessun altro giorno con esercizi registrati.</div>}
-       </div>
-       <button onClick={() => setCopyFrom(null)}
-         style={{ background: "#2A2A2E", color: "#A3A9B1", border: "none", borderRadius: 8, padding: "11px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", marginTop: 10 }}>Chiudi</button>
-     </div>
+   <>
+     <Foglio titolo="Copia un giorno" sotto="Serie e ripetizioni sono già scritte, i kg li metti tu." onClose={() => setCopyFrom(null)}>
+       {fatti.length > 0 && <><div style={sezione}>Già fatti</div>{(tutti ? fatti : fatti.slice(0, 8)).map(riga)}{!tutti && fatti.length > 8 && <button onClick={() => setTutti(true)} style={{ width: "100%", minHeight: 44, background: "transparent", border: "none", color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Mostra gli altri {fatti.length - 8}</button>}</>}
+       {altri.length > 0 && <><div style={sezione}>Non ancora fatti</div>{altri.map(riga)}</>}
+       {!fatti.length && !altri.length && <div style={{ ...sezione, fontWeight: 400 }}>Nessun altro giorno con esercizi.</div>}
+     </Foglio>
      <ConfirmDialog open={!!confirmCopy}
        message={`Il giorno di destinazione ha già ${destExistingCount} esercizi. Aggiungere anche quelli copiati?`}
        confirmLabel="Aggiungi" onConfirm={() => doCopy(confirmCopy)} onClose={() => setConfirmCopy(null)} />
-   </div>
+   </>
  );
   };
 

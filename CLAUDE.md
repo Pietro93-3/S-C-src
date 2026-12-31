@@ -140,6 +140,8 @@ src/
   Quello che scrive il cronometro sta dove sta il suo circuito (finisher coi pesi, CBI e CAI nel cardio): viola solo il resto. Un giorno futuro non è mai verde. Mese e striscia usano lo stesso componente: disco pieno = giorno aperto, numero acceso = oggi.
 - **Giorno senza allenamento** (`GiornoVuoto.jsx`, `lib/prossimaSeduta.js`): luna, "Oggi riposi" e una riga sulla prossima seduta; il riposo non è una pagina da riempire.
   "Aggiungi" e "Copia un giorno" (`TastiGiorno.jsx`) sono gli stessi in fondo a ogni giorno.
+  La luna (`lib/luna.js`, `Luna.jsx`) ha la fase vera del giorno e si ridisegna solo mentre si muove. Sempre grigia, mai del colore dell'app.
+- **Copia un giorno** (`lib/copiaGiorno.js`): gli allenamenti diversi fra loro, una volta sola; prima i fatti, poi quelli mai fatti.
 - **Barra in basso** (`BarraSezioni.jsx`): icona e nome accesi = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
 - **Schermata Timer**: "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
   Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.

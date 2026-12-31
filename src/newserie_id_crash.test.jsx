@@ -78,10 +78,8 @@ describe('CRITICO — newSerieId mancante in useAppState.js (ReferenceError su 3
     expect(copyBtn).toBeTruthy();
     fireEvent.click(copyBtn);
     noCrash(container.innerHTML);
-    expect(container.innerHTML).toContain('Copia esercizi da');
-
-    const dayRow = [...container.querySelectorAll('div')]
-      .find(d => d.children.length === 2 && /esercizi · Legs/.test(d.textContent));
+    const foglio = document.body.querySelector('[role="dialog"][aria-label="Copia un giorno"]');
+    const dayRow = [...foglio.querySelectorAll('button')].find(b => /Gambe/.test(b.textContent));
     expect(dayRow).toBeTruthy();
     fireEvent.click(dayRow);
     noCrash(container.innerHTML);

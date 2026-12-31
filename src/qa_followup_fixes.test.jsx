@@ -25,11 +25,11 @@ describe('Fix di follow-up QA — accessibilità e copia esercizi', () => {
       [today]: { sessione: [{ nome: 'Squat', serie: [{ kg: '100', reps: '5' }] }], groups: ['Legs'] },
       [yesterday]: { sessione: [{ nome: 'Panca Piana', serie: [{ kg: '80', reps: '5' }] }], groups: ['Chest'] },
     }));
-    const { container, getByText } = render(<PowerbuildingAppRoot />);
+    const { container } = render(<PowerbuildingAppRoot />);
     const cpPanel = container.querySelector('[data-current-panel="true"]');
     const cpBtn = cpPanel && [...cpPanel.querySelectorAll('button')].find(b => b.textContent.trim() === 'Copia un giorno');
     fireEvent.click(cpBtn);
-    fireEvent.click(getByText(/Chest/));                       // sceglie il giorno sorgente
+    fireEvent.click([...document.body.querySelectorAll('[role="dialog"] button')].find(b => /Petto/.test(b.textContent)));                       // sceglie il giorno sorgente
     expect(document.body.textContent).toContain('ha già 1 esercizi');   // dialog in-app, non window.confirm
     // "Aggiungi" è anche l'azione primaria del diario: qui serve quella del dialog,
     // che è l'ultima montata nel DOM (sta nell'overlay sopra la pagina).
