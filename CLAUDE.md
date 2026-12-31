@@ -153,6 +153,8 @@ src/
   è immutabile: chi riceve quei risultati non li modifica.
 - **Scheda dell'esercizio compatta** (`Tasto.jsx`, `InlineSetCard.jsx`): sotto il nome una riga sola di tasti ("Max", "Warm up", recupero ▶), che aprono i pannelli sotto. Quattro serie per fila (`QUARTO`),
   in flex perché fra le serie passano i riquadri dei metodi. I kg senza unità, e a 17 da cinque cifre in su: a 320 px "102,5" deve leggersi intero. `ex.rec` si scrive solo se è un intervallo o se il tasto non c'è.
+- **Finisher e circuiti in diario**: ▶ è `TastoCronometro`; "Sostituisci" sta solo nei tre puntini; niente + (non hanno serie di pesi). Con un record si mostra la stellina e non anche "Meglio di ieri";
+  le volte precedenti sono chiuse (`StoricoCircuito`).
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
   suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie. Col peso non scritto parte da quello dell'ultima volta.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni

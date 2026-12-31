@@ -73,7 +73,7 @@ describe('Circuito mio: nell\'app', () => {
     fireEvent.click(getByText('EMOM garage'));
     fireEvent.click(getByText('+ Aggiungi al diario'));
     expect(ls('pb_sessions')[O].sessione[0]).toMatchObject({ nome: 'EMOM garage', condData: { categoria: 'mio', mio: { timer: { mode: 'amrap' } } } });
-    getByText("▶ AMRAP 12'"); getByText('Segna il risultato');
+    expect(getAllByText("AMRAP 12'").length).toBeGreaterThan(1); getByText('Segna il risultato');
 
     vaiA(container, 'Condizionamento');
     fireEvent.click(getAllByText('EMOM garage').at(-1));

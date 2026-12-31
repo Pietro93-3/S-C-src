@@ -87,7 +87,7 @@ describe('Nell\'app', () => {
     fireEvent.click(getByText(c.nome));               // sta nella scheda CAI
     fireEvent.click(getAllByText('+ Aggiungi al diario')[0]);
     expect(queryByText('Segna il risultato')).toBeNull();
-    fireEvent.click(getByText('▶ Avvia'));
+    fireEvent.click(getByText('Avvia'));
     getByText('Preparati');
     act(() => { vi.advanceTimersByTime(11000); });
     getByText('Riscaldamento');
@@ -133,7 +133,7 @@ describe('Nell\'app', () => {
     expect(c).toMatchObject({ nome: "Corsa 2 × 800 m/2'", cardio: 'moderata', cfg: { riscaldamento: null, blocchi: [{ volte: 2, senzaFine: true, fasi: [{ tipo: 'forte', nome: 'Pista', m: 800 }, { tipo: 'fermo', sec: 120 }] }] } });
     fireEvent.click(getByText(c.nome));
     fireEvent.click(getAllByText('+ Aggiungi al diario')[0]);
-    fireEvent.click(getByText('▶ Avvia'));
+    fireEvent.click(getByText('Avvia'));
     const passano = s => act(() => { vi.advanceTimersByTime(s * 1000); });
     passano(10 + 100); getByText('Pista 1 di 2');
     fireEvent.click(getByText('Fatto')); getByText('Riposo');

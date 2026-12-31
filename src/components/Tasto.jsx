@@ -13,3 +13,14 @@ export function Tasto({ aperto, etichetta, onClick, children, stretto = false })
     </button>
   );
 }
+
+// Finisher e circuiti: lo stesso ▶ del recupero
+export function TastoCronometro({ onClick, testo = "Cronometro", fondo = "#242428" }) {
+  return (
+    <button onClick={onClick} style={{ ...nudo, flexShrink: 0 }}>
+      <span style={{ ...pillola, padding: "0 13px", gap: 7, background: fondo }}>
+        {testo}<svg width="11" height="11" viewBox="0 0 12 12" fill={ui.accent} aria-hidden="true"><path d="M2.5 1.2v9.6L10.8 6z" /></svg>
+      </span>
+    </button>
+  );
+}

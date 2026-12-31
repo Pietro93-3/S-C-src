@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { isWeightedLift, zavorraSuggerita, zavorraFromTotal, latestBodyweight } from "../lib/weightedLifts.js";
 import { useAppContext } from "../store/AppContext.jsx";
-import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron, IconSwap } from "../components/icons.jsx";
+import { IconCopy, IconDots, IconPlus, IconMoon, IconChevron } from "../components/icons.jsx";
 import { ui } from "../lib/tokens.js";
 import { COND_CATEGORIE, GRUPPO_PER_CATEGORIA, schemaDi } from "../data/conditioning.js";
 import { AfterburnerCard } from "./Afterburner.jsx";
@@ -68,6 +68,7 @@ function GiriCircuito({ giri, onCambia }) {
 
 function StoricoCircuito({ condId, dkey }) {
   const { timerWodLog, removeTimerWod, conAnnulla } = useAppContext();
+  const [aperte, setAperte] = useState(false);
   const tutti = useMemo(() => risultatiDiCircuito(timerWodLog, condId).filter(r => r.data <= dkey), [timerWodLog, condId, dkey]);
   const record = useMemo(() => recordCircuiti(timerWodLog, dkey), [timerWodLog, dkey]);
   if (!tutti.length) return null;
@@ -86,45 +87,44 @@ function StoricoCircuito({ condId, dkey }) {
     return `${testoValore(v)}${giri ? ` · ${giri} ${giri === 1 ? "giro" : "giri"}` : ""}`;
   };
   const dataBreve = (d) => { const [, m, g] = d.split("-"); return `${Number(g)}/${Number(m)}`; };
-  const titolo = { fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, whiteSpace: "nowrap" };
-  const riga = (r, i, oggi) => {
-    const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data;
-    const giri = r.giri?.filter(g => g.completo).length || 0;
-    return (
-      <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: oggi ? 0 : "3px 0" }}>
-        {!oggi && <span style={{ fontSize: 13, color: "#8B9199", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>}
-        <span style={{ fontSize: oggi ? 17 : 13, color: oggi ? "#3FB950" : eIlMigliore ? "#CFEF32" : "#F2F3F5", fontWeight: oggi || eIlMigliore ? 700 : 400, fontVariantNumeric: "tabular-nums" }}>
-          {oggi ? "✓ " : eIlMigliore ? "★ " : ""}{etichetta(r)}
-          {oggi && <RigaRecord testo={record[r.id]} />}
-        </span>
-        {giri > 1 && (
-          <span style={{ fontSize: 13, color: "#8B9199", marginLeft: "auto", textAlign: "right" }}>
-            giro medio {fmtGiro(statisticheGiri(r.giri).media)}
-          </span>
-        )}
-        {oggi && (
-          <button onClick={() => conAnnulla("Risultato tolto", dkey, () => removeTimerWod(dkey, r.id))} aria-label="Rimuovi il risultato"
-            style={{ width: 44, height: 44, flexShrink: 0, marginLeft: giri > 1 ? 0 : "auto", marginRight: -12, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#8B9199", cursor: "pointer" }}><IconTrash size={17} /></button>
-        )}
-      </div>
-    );
-  };
+  const giriDi = r => r.giri?.filter(g => g.completo).length || 0;
+  const quando = n => (n <= 0 ? "di prima" : n === 1 ? "di ieri" : `di ${n} giorni fa`);
+  const medio = r => giriDi(r) > 1 && <span style={{ fontSize: 13, color: "#8B9199", marginLeft: "auto", textAlign: "right" }}>giro medio {fmtGiro(statisticheGiri(r.giri).media)}</span>;
 
   return (
-    <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-      {(delGiorno.length > 0 || confronto?.migliorato != null) && (
-        <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10 }}>
-          <span style={titolo}>{delGiorno.length ? (dkey === oggiChiave() ? "Oggi" : dataBreve(dkey)) : ""}</span>
-          {confronto?.migliorato != null && (
-            <span style={{ fontSize: 13, whiteSpace: "nowrap", color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>
-              {confronto.migliorato ? "meglio" : "sotto"} della volta scorsa · {confronto.giorniDaAllora} giorni fa
-            </span>
-          )}
+    <div style={{ marginTop: 6, paddingTop: delGiorno.length ? 8 : 0, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+      {delGiorno.map(r => (
+        <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ fontSize: 17, color: "#3FB950", fontWeight: 700, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>✓ {etichetta(r)}</span>
+          <button onClick={() => conAnnulla("Risultato tolto", dkey, () => removeTimerWod(dkey, r.id))} aria-label="Rimuovi il risultato"
+            style={{ width: 44, height: 36, flexShrink: 0, marginLeft: "auto", marginRight: -12, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#8B9199", cursor: "pointer" }}><IconTrash size={17} /></button>
         </div>
+      ))}
+      {/* Un record dice già tutto: "meglio di ieri" accanto sarebbe la stessa cosa due volte */}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 10 }}>
+        {delGiorno.some(r => record[r.id]) ? delGiorno.map(r => <RigaRecord key={r.id} testo={record[r.id]} />)
+          : confronto?.migliorato != null && (
+            <span style={{ fontSize: 13, color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>{confronto.migliorato ? "Meglio" : "Sotto quello"} {quando(confronto.giorniDaAllora)}</span>
+          )}
+        {delGiorno.length === 1 && medio(delGiorno[0])}
+      </div>
+      {prima.length > 0 && (
+        <button onClick={() => setAperte(a => !a)} aria-expanded={aperte}
+          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 44, padding: 0, background: "transparent", border: "none", color: "#A3A9B1", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+          Le volte precedenti
+          <span style={{ display: "inline-flex", transform: aperte ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
+        </button>
       )}
-      {delGiorno.map((r, i) => riga(r, i, true))}
-      {prima.length > 0 && <div style={{ ...titolo, margin: `${delGiorno.length ? 8 : 0}px 0 6px` }}>Le volte precedenti</div>}
-      {prima.slice(0, 4).map((r, i) => riga(r, i, false))}
+      {aperte && prima.slice(0, 4).map((r, i) => {
+        const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data;
+        return (
+          <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
+            <span style={{ fontSize: 13, color: "#8B9199", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>
+            <span style={{ fontSize: 13, color: eIlMigliore ? "#CFEF32" : "#F2F3F5", fontWeight: eIlMigliore ? 700 : 400, fontVariantNumeric: "tabular-nums" }}>{eIlMigliore ? "★ " : ""}{etichetta(r)}</span>
+            {medio(r)}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -146,6 +146,7 @@ function SwipeHint() {
   );
 }
 import { testoSerie } from "../lib/metodi.js";
+import { TastoCronometro } from "../components/Tasto.jsx";
 import { InlineSetCard, QUARTO } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
 import { RigaRecord } from "../components/RigaRecord.jsx";
@@ -542,7 +543,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              )}
              <span style={{ flex: 1, color: "#F2F3F5", fontSize: 20, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
-               {!eFinisher(ex) && !eAfterburner(ex) && !ex.previsto && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
+               {!ex.condData && !ex.previsto && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
                  <IconPlus size={20} />
                </button>}
@@ -566,7 +567,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                        ...(eAfterburner(ex) || ex.previsto ? [] : [{ lbl: "Ultima volta", fn: () => { setLastTimeView({ name: ex.nome, beforeKey: dkey }); setExMenu(null); } }]),
                        { lbl: "Commento", fn: () => { setExNote({ dkey, ei, text: ex.commento || "" }); setExMenu(null); } },
                        ...(ei < sess.sessione.length - 1 ? [{ lbl: ex.superset ? "Togli superset" : "Superset col successivo", fn: () => { toggleSuperset(dkey, ei); setExMenu(null); } }] : []),
-                       ...(ex.previsto ? [] : [{ lbl: "Sostituisci", fn: () => { eAfterburner(ex) ? setSwapCond(ei) : setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } }]),
+                       ...(ex.previsto ? [] : [{ lbl: "Sostituisci", fn: () => { ex.condData ? setSwapCond(ei) : setExPicker({ mode: "replace", dkey, ei }); setExMenu(null); } }]),
                        { lbl: "Rimuovi", danger: true, fn: () => { conAnnulla(`Tolto: ${nomeEn(ex.nome)}`, dkey, () => removeDayExercise(dkey, ei)); setExMenu(null); } },
                      ].map(it => (
                        <div key={it.lbl} onClick={it.fn}
@@ -674,7 +675,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              </div>
            </div>
          ) : eFinisher(ex) ? (
-           <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)} onTimer={() => apriTimerCond(ex)} onSostituisci={() => setSwapCond(ei)}>
+           <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)} onTimer={() => apriTimerCond(ex)}>
              <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
            </FinisherCard>
          ) : ex.previsto ? (
@@ -685,44 +686,28 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          ) : eAfterburner(ex) ? (
            <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
          ) : ex.condData ? (
-           <div style={{ padding: "0 16px 14px" }}>
-             <div style={{ background: "#12140C", border: "1px solid rgba(207,239,50,0.25)", borderRadius: 8, padding: 12 }}>
-               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
-                   {ex.condData.mio ? ex.condData.mio.timer.cfg.tipo || "Mio" : COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
-                 </div>
-                 <div style={{ display: "flex", gap: 6 }}>
-                   {(() => {
-                     const conf = timerDi(ex);
-                     return (
-                       <button className="tocco" onClick={() => apriTimerCond(ex)}
-                         style={{ background: "rgba(207,239,50,0.14)", border: "1px solid rgba(207,239,50,0.5)", borderRadius: 6, color: "#CFEF32", fontSize: 13, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                         ▶ {etichettaTimer(conf)}
-                       </button>
-                     );
-                   })()}
-                   <button className="tocco" onClick={() => setSwapCond(ei)}
-                     style={{ background: "transparent", border: "1px solid rgba(207,239,50,0.4)", borderRadius: 6, color: "#CFEF32", fontSize: 13, fontWeight: 700, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                     <IconSwap size={13} /> Sostituisci
-                   </button>
-                 </div>
-               </div>
-               {schemaDi(ex.condData).map((r, ri) => (
-                 <div key={ri} style={{ fontSize: 13, color: ri === 0 ? "#F2F3F5" : "#A3A9B1", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.7 }}>{testoEn(r)}</div>
-               ))}
-               {ex.condData.versioneTesto && (
-                 <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                   {testoEn(ex.condData.versioneTesto)}
-                 </div>
-               )}
-               {timerDi(ex).giri > 0 && !ex.fatto && <GiriCircuito giri={timerDi(ex).giri} onCambia={n => cambiaGiri(ei, n)} />}
-               {ex.commento ? (
-                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
-               ) : null}
-               <RisultatoCircuito ex={ex} dkey={dkey} conf={timerDi(ex)} />
-               {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
-               <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
+           <div style={{ padding: "0 16px 12px" }}>
+             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+               <span style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 600 }}>
+                 {ex.condData.mio ? ex.condData.mio.timer.cfg.tipo || "Mio" : COND_CATEGORIE[ex.condData.categoria]?.sigla || "Work Capacity"}
+               </span>
+               <TastoCronometro onClick={() => apriTimerCond(ex)} testo={etichettaTimer(timerDi(ex))} />
              </div>
+             {schemaDi(ex.condData).map((r, ri) => (
+               <div key={ri} style={{ fontSize: 13, color: ri === 0 ? "#F2F3F5" : "#A3A9B1", fontWeight: ri === 0 ? 700 : 400, lineHeight: 1.45, marginBottom: 2 }}>{testoEn(r)}</div>
+             ))}
+             {ex.condData.versioneTesto && (
+               <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                 {testoEn(ex.condData.versioneTesto)}
+               </div>
+             )}
+             {timerDi(ex).giri > 0 && !ex.fatto && <GiriCircuito giri={timerDi(ex).giri} onCambia={n => cambiaGiri(ei, n)} />}
+             {ex.commento ? (
+               <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
+             ) : null}
+             <RisultatoCircuito ex={ex} dkey={dkey} conf={timerDi(ex)} />
+             {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
+             <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
            </div>
          ) : ex.enduranceData ? (
            <div style={{ padding: "0 16px 14px" }}>
