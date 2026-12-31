@@ -82,6 +82,8 @@ describe('Nell\'app', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Protocolli');
     expect(document.body.textContent).not.toMatch(/Titano|Kratos|Gladiator|Zeus|Definizione 5A|Blocco Base/);
+    expect(document.body.textContent).not.toContain('Russian Bear');                 // i metodi stanno chiusi
+    fireEvent.click(document.querySelector('button[aria-expanded="false"]'));
     expect(document.body.textContent).toContain('Russian Bear');
   });
 
@@ -119,7 +121,7 @@ describe('Nell\'app', () => {
     semina(proto([es('Squat', 'libero')], 2), { '2026-12-28': vecchia, '2027-01-04': mia });
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Protocolli');
-    fireEvent.click(bottone('Metti in calendario'));
+    fireEvent.click(bottone('Avvia'));
     fireEvent.click([...document.body.querySelectorAll('button')].find(b => /^Avvia: 1 sedut/.test(b.textContent)));
     const s = leggi('pb_sessions');
     expect(s['2026-12-28'].protocolloId).toBe('mio_1');

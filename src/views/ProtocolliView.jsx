@@ -13,9 +13,9 @@ import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sott
 import { METODI, metodiPer, metodoDi, compilaProtocollo, riassuntoEsercizio, pctSettimana, valoriSettimana, cambiaSettimana, cambiaBase, cisonoFerme, ferma, seguiAumento, repsSettimana, aTempo, esercizioNuovo, settimaneCambiate, testoSerie, nomeCopia, SETTIMANE_MAX } from "../lib/metodi.js";
 import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito, ordineScelto } from "../lib/schedule.js";
-import { progressoProtocollo, statoProtocollo, quandoUltima, settimanaCorrente, sedutaToccata } from "../lib/progressoProtocollo.js";
-import { inAttesa } from "../lib/carichiInAttesa.js";
+import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { protocolloFinito, protocolliFatti } from "../lib/fineProtocollo.js";
+import { ProtocolloInCorso } from "../components/ProtocolloInCorso.jsx";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { PaginaFine, nomeProtocollo, periodo } from "../components/FineProtocollo.jsx";
 import { AzioniProtocollo } from "../components/AzioniProtocollo.jsx";
@@ -25,8 +25,8 @@ import { CreaSettimane, ModificaSettimane, AvvioSettimane, LibreriaEsercizi, Sce
 import { CondSwapModal } from "../components/CondSwapModal.jsx";
 import { aSettimane, contaAllenamenti, eVoce, nomeVoce, riassuntoVoce } from "../lib/settimane.js";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
-import { IconTrash, IconCopy } from "../components/icons.jsx";
-import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
+import { IconTrash, IconCopy, IconPlus } from "../components/icons.jsx";
+import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, pastiglia, icona, Conferma, Indietro, Passo, SerieRipetizioni, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
 const LUN = ["Lun"];
@@ -77,12 +77,16 @@ export function ProtocolliView({ backHandlerRef }) {
   );
 }
 
+const rigaElenco = { display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 50, padding: "6px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" };
+
 // ── Elenco ───────────────────────────────────────────────────────────────────
 
 function Elenco({ crea, vai }) {
   const { mieiProtocolli, protocolState, sessions, togliSeduteFuture, setView } = useAppContext();
   const oggi = oggiChiave();
   const [tutti, setTutti] = useState(false);
+  const [metodi, setMetodi] = useState(false);
+  const altri = mieiProtocolli.filter(p => p.id !== protocolState?.protocolloId);
   // Quello in corso non c'è finché non è finito
   const fatti = useMemo(() => {
     const l = protocolliFatti(sessions), ora = protocolState?.protocolloId && !protocolloFinito(sessions, protocolState, oggi) ? l.filter(r => r.id === protocolState.protocolloId && r.a >= (protocolState.inizio || protocolState.startDate || "")).at(-1) : null;
@@ -95,34 +99,39 @@ function Elenco({ crea, vai }) {
   return (
     <>
       <h1 style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.015em", margin: "0 0 16px" }}>Protocolli</h1>
-      {protocolState?.protocolloId && getProtocollo(protocolState.protocolloId) && <InCorso vai={vai} />}
+      {protocolState?.protocolloId && getProtocollo(protocolState.protocolloId) && <ProtocolloInCorso vai={vai} />}
 
-      {mieiProtocolli.length > 0 && <div style={{ ...sectionLabel, marginTop: 22 }}>I miei protocolli</div>}
-      {mieiProtocolli.map(p => {
-        const lungo = aSettimane(p), n = lungo ? p.piano.length : p.settimane;
-        const esercizi = lungo ? p.piano.reduce((t, s) => t + contaAllenamenti(s), 0) : p.sedute.reduce((t, s) => t + s.esercizi.length, 0);
-        return (
-          <div key={p.id} style={{ ...card, marginBottom: 10 }}>
-            <div style={{ fontSize: 17, fontWeight: 650, color: ui.t1 }}>{p.nome || "Protocollo"}</div>
-            <div style={{ fontSize: 13, color: ui.t2, margin: "3px 0 13px" }}>
-              {n} {n === 1 ? "settimana" : "settimane"} · {lungo ? `${esercizi} ${esercizi === 1 ? "allenamento" : "allenamenti"}` : <>{p.sedute.length} {p.sedute.length === 1 ? "seduta" : "sedute"} · {esercizi} {esercizi === 1 ? "esercizio" : "esercizi"}</>}
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => vai({ id: "modifica", pid: p.id })} style={{ ...secondario, flex: 1 }}>Modifica</button>
-              {esercizi > 0 && protocolState?.protocolloId !== p.id && (
-                <button onClick={() => vai({ id: "avvio", pid: p.id })} style={{ ...secondario, flex: 1, color: ui.accent }}>Metti in calendario</button>
-              )}
-            </div>
-          </div>
-        );
-      })}
+      {altri.length > 0 && <>
+        <div style={{ ...sectionLabel, marginTop: 20 }}>{altri.length < mieiProtocolli.length ? "Gli altri" : "I miei protocolli"}</div>
+        <div style={{ ...card, padding: "2px 16px" }}>
+          {altri.map((p, i) => {
+            const lungo = aSettimane(p), n = lungo ? p.piano.length : p.settimane;
+            const esercizi = lungo ? p.piano.reduce((t, s) => t + contaAllenamenti(s), 0) : p.sedute.reduce((t, s) => t + s.esercizi.length, 0);
+            return (
+              <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
+                <button aria-label={`Modifica ${p.nome || "Protocollo"}`} onClick={() => vai({ id: "modifica", pid: p.id })} style={{ ...rigaElenco, flex: 1, minWidth: 0 }}>
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1, overflowWrap: "anywhere" }}>{p.nome || "Protocollo"}</span>
+                    <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>
+                      {n} {n === 1 ? "settimana" : "settimane"} · {lungo ? `${esercizi} ${esercizi === 1 ? "allenamento" : "allenamenti"}` : `${p.sedute.length} ${p.sedute.length === 1 ? "seduta" : "sedute"}`}
+                    </span>
+                  </span>
+                </button>
+                {esercizi > 0 && <button className="tocco" aria-label={`Metti in calendario ${p.nome}`} onClick={() => vai({ id: "avvio", pid: p.id })} style={{ ...pastiglia, color: ui.accent }}>Avvia</button>}
+              </div>
+            );
+          })}
+        </div>
+      </>}
       {!mieiProtocolli.length && (
         <div style={{ ...card, fontSize: 15, color: ui.t2, lineHeight: 1.55 }}>
           Componi il tuo: scegli le sedute, gli esercizi con il loro metodo, i circuiti e il cardio. L'app calcola i carichi e mette tutto in calendario.
         </div>
       )}
-      <button onClick={crea} style={btnPrimary}>Crea protocollo</button>
-      <button onClick={() => vai({ id: "settimane" })} style={{ ...secondario, width: "100%", minHeight: 50, marginTop: 8 }}>Crea dalle settimane fatte</button>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, margin: "4px 0" }}>
+        <button className="tocco" onClick={crea} style={{ ...pastiglia, display: "inline-flex", alignItems: "center", gap: 6, ...(mieiProtocolli.length ? {} : { background: ui.accent, color: "#1A1A00" }) }}><IconPlus size={14} />Crea protocollo</button>
+        <button className="tocco" onClick={() => vai({ id: "settimane" })} style={pastiglia}>Dalle settimane fatte</button>
+      </div>
 
       {vecchie.length > 0 && (
         <div style={{ ...card, marginTop: 22 }}>
@@ -135,11 +144,11 @@ function Elenco({ crea, vai }) {
       )}
 
       {fatti.length > 0 && <>
-        <div style={{ ...sectionLabel, marginTop: 26 }}>Protocolli fatti</div>
-        <div style={{ ...card, padding: "4px 18px" }}>
+        <div style={{ ...sectionLabel, marginTop: 20 }}>Protocolli fatti</div>
+        <div style={{ ...card, padding: "2px 16px" }}>
           {fatti.slice(0, tutti ? undefined : 4).map((r, i) => (
             <button key={r.id + r.inizio} onClick={() => vai({ id: "fine", run: r })}
-              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 58, padding: "8px 0", background: "transparent", border: "none", borderTop: i ? `1px solid ${ui.hairline}` : "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 50, padding: "6px 0", background: "transparent", border: "none", borderTop: i ? `1px solid ${ui.hairline}` : "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1 }}>{nomeProtocollo(r.id)}</span>
                 <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>{periodo(r)} · {r.fatte} allenamenti</span>
@@ -151,11 +160,12 @@ function Elenco({ crea, vai }) {
         </div>
       </>}
 
-      <div style={{ ...sectionLabel, marginTop: 26 }}>Metodi in memoria</div>
-      <div style={{ ...card, padding: "4px 18px" }}>
-        {METODI.filter(m => m.righe).map((m, i) => (
+      <div style={{ ...card, padding: "2px 16px", marginTop: 20 }}>
+        <button onClick={() => setView("testmax")} style={rigaElenco}><span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>Test dei massimali</span><span style={{ color: ui.t2, fontSize: 17 }}>›</span></button>
+        <button onClick={() => setMetodi(!metodi)} aria-expanded={metodi} style={{ ...rigaElenco, borderTop: `1px solid ${ui.hairline}` }}><span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>Metodi in memoria</span><span style={{ fontSize: 13, color: ui.t2 }}>{METODI.filter(m => m.righe).length}</span><span style={{ color: ui.t2, fontSize: 17, transform: metodi ? "rotate(90deg)" : "none" }}>›</span></button>
+        {metodi && METODI.filter(m => m.righe).map(m => (
           <button key={m.id} onClick={() => vai({ id: "metodo", metodo: m.id })}
-            style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 58, padding: "8px 0", background: "transparent", border: "none", borderTop: i ? `1px solid ${ui.hairline}` : "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+            style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 50, padding: "6px 0", background: "transparent", border: "none", borderTop: `1px solid ${ui.hairline}`, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
             <span style={{ flex: 1 }}>
               <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1 }}>{m.nome}</span>
               <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>{m.breve}</span>
@@ -164,42 +174,7 @@ function Elenco({ crea, vai }) {
           </button>
         ))}
       </div>
-      <button onClick={() => setView("testmax")} style={{ ...secondario, width: "100%" }}>Test dei massimali</button>
     </>
-  );
-}
-
-function InCorso({ vai }) {
-  const { protocolState: st, sessions, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo, setView } = useAppContext();
-  const p = getProtocollo(st.protocolloId);
-  const settimane = p.settimane * (st.giri || 1);
-  const dal = st.inizio || st.startDate || "";
-  const av = progressoProtocollo(sessions, { appartiene: (s, k) => s?.protocolloId === st.protocolloId && k >= dal, startDate: st.startDate, tot: settimane });
-  const finito = protocolloFinito(sessions, st, oggiChiave());
-  const prima = st.carichi && inAttesa(sessions, st) ? Object.keys(sessions).filter(k => k >= dal && sessions[k]?.protocolloId === st.protocolloId).sort()[0] : null;
-  const stato = finito ? { id: "completo", label: "Finito", colore: ui.green } : statoProtocollo({ sospeso: st.sospeso, ultima: av.ultima, pct: av.pct });
-  return (
-    <div style={card}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline" }}>
-        <span style={{ fontSize: 13, color: ui.t2 }}>Protocollo in corso</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: stato.id === "fermo" ? ui.t2 : stato.colore }}>{stato.label}</span>
-      </div>
-      <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, margin: "4px 0 2px", letterSpacing: "-0.02em" }}>{p.nome}</div>
-      <div style={{ fontSize: 13, color: ui.t2 }}>Settimana {Math.min(settimanaCorrente(sessions, st), settimane)} di {settimane}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 0 5px" }}>
-        <div style={{ flex: 1, height: 6, background: ui.inset, borderRadius: 3, overflow: "hidden" }}><div style={{ width: `${av.pct}%`, height: "100%", background: stato.colore }} /></div>
-        <span style={{ fontSize: 13, fontWeight: 700, color: ui.t1, ...tabularNums }}>{av.pct}%</span>
-      </div>
-      {prima > oggiChiave() && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginTop: 6 }}>Comincia {dataIt(prima)}. Se intanto i massimali salgono, i kg si alzano da soli.</div>}
-      {av.fonte === "sedute" && <div style={{ fontSize: 13, color: ui.t2 }}>{av.fatte} {av.fatte === 1 ? "seduta" : "sedute"} su {av.pianificate}{av.ultima ? ` · ultima ${quandoUltima(av.ultima)}` : ""}</div>}
-      <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-        {finito ? <button onClick={() => vai({ id: "fine" })} style={{ ...secondario, flex: 1, color: ui.accent }}>Com'è andato</button> : st.sospeso
-          ? p.giorni.length > 0 && <button onClick={riprendiProtocollo} style={{ ...secondario, flex: 1, color: ui.accent }}>Riprendi</button>
-          : <><button onClick={() => setView("calendar")} style={{ ...secondario, flex: 1 }}>Vai al diario</button>
-              <button onClick={sospendiProtocollo} style={{ ...secondario, flex: 1 }}>Metti in pausa</button></>}
-        <Conferma conferma="Tolgo le sedute future?" onConferma={cancellaProtocollo} stile={{ flex: "1 1 100%" }}>Termina</Conferma>
-      </div>
-    </div>
   );
 }
 

@@ -108,7 +108,7 @@ describe('Nell\'app', () => {
     localStorage.setItem('pb_cardio_log', JSON.stringify({}));
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Protocolli');
-    tocca('Crea dalle settimane fatte');
+    tocca('Dalle settimane fatte');
     fireEvent.click(document.querySelector('input[type=checkbox]'));
     tocca('Crea con 1 settimana');
     tocca('Aggiungi a Martedì'); tocca('Cardio'); tocca('Cyclette');

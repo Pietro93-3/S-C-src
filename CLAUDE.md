@@ -92,6 +92,7 @@ src/
 - **I carichi dei metodi vengono dai *carichi di riferimento***
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
+- **Schermata Protocolli**: in cima quello in corso (`ProtocolloInCorso.jsx`: anello, prossima seduta, tasti piccoli), che non si ripete nell'elenco; gli altri sono righe, i metodi stanno chiusi.
 - **I protocolli li crea l'utente** (`pb_miei_protocolli`), componendo i metodi di
   `lib/metodi.js`; le tabelle sono solo numeri. I programmi pronti di una volta sono stati tolti (v130): in
   `data/protocols.js` ne restano nome e durata, perché le sedute in diario ne citano l'id. Non rimetterli.

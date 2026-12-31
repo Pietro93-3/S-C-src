@@ -95,7 +95,7 @@ describe('Nell\'app', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     const tocca = t => fireEvent.click([...document.querySelectorAll('button')].find(b => b.textContent.trim() === t));
     const apri = () => fireEvent.click([...document.querySelectorAll('button[aria-expanded]')].find(b => b.textContent.includes('70%Poche')));
-    vaiA(container, 'Protocolli'); tocca('Modifica');
+    vaiA(container, 'Protocolli'); fireEvent.click(document.querySelector('button[aria-label^="Modifica"]'));
     expect(document.body.textContent).toContain('Massa · 70%Poche serie per');
     apri();
     expect(document.querySelector('[aria-label="Petto: 5 serie a settimana"]')).toBeTruthy();
@@ -106,7 +106,7 @@ describe('Nell\'app', () => {
   it('la riga in breve dice anche dove le serie sono troppe', () => {
     localStorage.setItem('pb_miei_protocolli', JSON.stringify([{ ...p([[es('Panca Piana', { serie: 8 })]]), calendario: { giorni: tre, ordine: null, n: 1 } }]));
     const { container } = render(<PowerbuildingAppRoot />);
-    vaiA(container, 'Protocolli'); fireEvent.click([...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Modifica'));
+    vaiA(container, 'Protocolli'); fireEvent.click(document.querySelector('button[aria-label^="Modifica"]'));
     expect(document.body.textContent).toContain('Poche serie per gambe, schiena, addome; tante per petto');
   });
 });

@@ -39,7 +39,7 @@ describe('Schermata dei protocolli in corso', () => {
     apriProtocolli(container);
 
     const testo = document.body.textContent;
-    expect(testo).toContain('Protocollo in corso');
+    expect(testo).toContain('Attivo');
     expect(testo).toContain('25%');                 // 3 sedute su 12
     expect(testo).toContain('3 sedute su 12');
     expect(testo).toContain('Settimana 2 di 2');

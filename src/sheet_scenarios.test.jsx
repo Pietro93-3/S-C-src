@@ -175,7 +175,7 @@ describe('Rimozione protocollo — conferma al secondo tap in Protocolli', () =>
     const riga = [...container.querySelectorAll('button')].find(b => b.textContent.includes('Sett. 1/2'));
     fireEvent.click(riga);
     // Schermata Protocolli: gestione del programma attivo
-    expect(document.body.textContent).toContain('Protocollo in corso');
+    expect(document.body.textContent).toContain('Attivo');
     const rimuovi = [...document.body.querySelectorAll('button')].find(b => b.textContent === 'Termina');
     fireEvent.click(rimuovi);
     // Primo tap: conferma richiesta, protocollo ancora presente

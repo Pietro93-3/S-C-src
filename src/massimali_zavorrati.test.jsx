@@ -58,7 +58,7 @@ describe('Test dei massimali', () => {
     localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80 }));
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Protocolli');
-    fireEvent.click(bottone(/^Test dei massimali$/));
+    fireEvent.click(bottone(/^Test dei massimali/));
     fireEvent.click(bottone(/^✓?Weighted pull-up/));
     fireEvent.click(bottone(/^Inizia/));
     fireEvent.change(document.body.querySelector('input[inputmode=decimal]'), { target: { value: '20' } });

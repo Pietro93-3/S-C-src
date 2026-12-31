@@ -18,6 +18,7 @@ export const uid = () => `mio_${Date.now().toString(36)}${Math.random().toString
 export const generata = s => !!(s?.fromProtocol || s?.fromHybrid || s?.tipoHybrid);
 
 export const secondario = { minHeight: TAP_MIN, background: ui.card2, color: ui.t1, border: "none", borderRadius: 12, padding: "0 14px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
+export const pastiglia = { minHeight: 36, background: ui.card2, color: ui.t1, border: "none", borderRadius: 999, padding: "0 14px", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" };
 export const icona = { width: TAP_MIN, height: TAP_MIN, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 17, flexShrink: 0 };
 
 // Un'azione che non si annulla chiede un secondo tocco, nello stesso posto.
