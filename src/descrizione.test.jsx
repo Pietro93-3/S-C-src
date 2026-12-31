@@ -1,6 +1,8 @@
-import { it, expect } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
+import { it, expect, afterEach } from 'vitest';
+import { render, fireEvent, cleanup } from '@testing-library/react';
 import { Descrizione } from './components/Descrizione.jsx';
+
+afterEach(cleanup);
 
 it('chiusa mostra il lavoro, non il riscaldamento; aperta mostra tutto in ordine', () => {
   const { container, getByText, queryByText } = render(<Descrizione righe={['Riscaldamento: 10 min', 'Sprint 30 sec', 'Riposo: 2 min']} versione="Base" />);
