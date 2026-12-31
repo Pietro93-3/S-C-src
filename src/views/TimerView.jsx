@@ -18,6 +18,8 @@ import { SalvaCircuito, ScegliCircuito } from "../components/MieiCircuiti.jsx";
 import { riassunto, comeWorkout, condDelMio, sessioneTimer, soloDelModo } from "../lib/mieiCircuiti.js";
 import { nomeAmrap, nomeDeathby } from "../lib/timerDaCondizionamento.js";
 import { TimerFasi } from "../components/TimerFasi.jsx";
+import { su, pista, useSchermoFase } from "../components/SchermoFase.jsx";
+import { schermoPieno } from "../lib/preferenze.js";
 import { OpzioniTimer } from "../components/OpzioniTimer.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { EditorEsercizi, EditorMinuti, ListaEsercizi } from "../components/EserciziTimer.jsx";
@@ -169,7 +171,8 @@ function ValueRow({ label, display, onTap, colore, piccolo }) {
 // ── Quadrante circolare ───────────────────────────────────────────────────────
 // Un anello pieno, scuro, che si colora da ore 12 in senso orario.
 // Largo quanto la scheda: col telefono a terra deve leggersi da due metri.
-const LATO = "min(100vw - 68px, 340px)";
+const LATO = "var(--lato, min(100vw - 68px, 340px))"; // `--lato`: più grande a schermo pieno, che non ha la scheda intorno
+const BLU = "#58A6FF";
 const cifre = testo => `calc(${LATO} * ${testo.length <= 2 ? 0.42 : testo.length <= 4 ? 0.38 : testo.length === 5 ? 0.325 : 0.26})`;
 function Dial({ frac, colore, children }) {
   const R_ARC = 92;
@@ -178,11 +181,11 @@ function Dial({ frac, colore, children }) {
   return (
     <div style={{ position: "relative", width: LATO, height: LATO, margin: "0 auto" }}>
       <svg viewBox="0 0 200 200" style={{ width: "100%", height: "100%", display: "block" }}>
-        <circle cx="100" cy="100" r={R_ARC} fill="none" stroke="#1D1F24" strokeWidth="14" />
-        <circle cx="100" cy="100" r={R_ARC} fill="none" stroke={colore} strokeWidth="14"
+        <circle cx="100" cy="100" r={R_ARC} fill="none" style={{ stroke: pista("#1D1F24") }} strokeWidth="14" />
+        <circle cx="100" cy="100" r={R_ARC} fill="none" strokeWidth="14"
           strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - f)}
           transform="rotate(-90 100 100)"
-          style={{ transition: "stroke-dashoffset 200ms linear" }} />
+          style={{ stroke: su(colore), transition: "stroke-dashoffset 200ms linear" }} />
       </svg>
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 6%" }}>
         {children}
@@ -310,7 +313,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       display = fmt(Math.ceil(ph.dur - ph.inFase));
       label = `Riposo — prossimo: AMRAP ${amBlocks[ph.idx].min}'`;
       sub = `AMRAP · riposo prima del ${ph.idx + 1}°`;
-      colore = "#58A6FF";
+      colore = BLU;
       dial = { top: `Riposo`, topPiccolo: true, frac: ph.inFase / ph.dur, riposo: true, centerSub: "prossimo AMRAP" };
     } else {
       display = fmt(Math.ceil(ph.dur - ph.inFase));
@@ -341,7 +344,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         display = fmt(Math.ceil(restRem));
         label = `Riposo — set ${setIdx + 1}/${ftSets} completato`;
         sub = `FOR TIME · set ${setIdx + 1} di ${ftSets}`;
-        colore = "#58A6FF";
+        colore = BLU;
         dial = { top: `Riposo · set ${setIdx + 1}/${ftSets}`, topPiccolo: true, frac: (inMacro - ftOne) / ftSetRest, riposo: true, centerSub: "prossimo set" };
       } else {
         const inSet = Math.min(inMacro, ftOne);
@@ -368,7 +371,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       display = fmt(Math.ceil(restRem));
       label = `Riposo — set ${setIdx + 1}/${emSets} completato`;
       sub = `EMOM · set ${setIdx + 1} di ${emSets}`;
-      colore = "#58A6FF";
+      colore = BLU;
       dial = { top: `Riposo · set ${setIdx + 1}/${emSets}`, topPiccolo: true, frac: (inMacro - emOneSec) / emSetRest, riposo: true, centerSub: "prossimo set", setIdx };
     } else {
       const round = Math.min(cfg.emomRounds, Math.floor(inMacro / cfg.emomIntSec) + 1);
@@ -393,7 +396,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       display = fmt(Math.ceil(restRem));
       label = `Riposo — set ${macroIdx + 1}/${tabSets} completato`;
       sub = `Tabata · set ${macroIdx + 1} di ${tabSets}`;
-      colore = "#58A6FF";
+      colore = BLU;
       dial = { top: `Riposo · set ${macroIdx + 1}/${tabSets}`, topPiccolo: true, frac: (inMacro - tabOneSec) / tabSetRest, riposo: true, centerSub: "prossimo set" };
     } else {
       const round = Math.min(cfg.tabRounds, Math.floor(inMacro / ciclo) + 1);
@@ -404,7 +407,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       const setTag = tabSets > 1 ? ` · set ${macroIdx + 1}/${tabSets}` : "";
       label = done ? "Finito" : inWork ? `LAVORO — round ${round}/${cfg.tabRounds}${setTag}` : `riposo — round ${round}/${cfg.tabRounds}${setTag}`;
       sub = `Tabata ${fmtSecLbl(cfg.tabWorkSec)}/${fmtSecLbl(cfg.tabRestSec)} × ${cfg.tabRounds}${tabSets > 1 ? ` × ${tabSets} set` : ""}`;
-      colore = done ? def.colore : inWork ? def.colore : "#58A6FF";
+      colore = done ? def.colore : inWork ? def.colore : BLU;
       // L'arco segue il segmento in corso (lavoro o riposo), non il ciclo intero
       const segDur = inWork ? cfg.tabWorkSec : cfg.tabRestSec;
       const segIn  = inWork ? inCiclo : inCiclo - cfg.tabWorkSec;
@@ -440,6 +443,11 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       riposo: false,
     };
   }
+
+  // Il colore della fase su tutto lo schermo
+  const minutoLibero = mode === "emom" && minuti.length > 1 && t >= 0 && !minuti[Math.floor((emSets > 1 ? t % (emOneSec + emSetRest) : t) / cfg.emomIntSec) % minuti.length].length;
+  const largo = schermoPieno() && !done && fermato == null; // le misure restano le stesse anche in pausa: i tasti non si spostano
+  const pieno = useSchermoFase(!running || done ? null : t < 0 ? "preparati" : colore === BLU || minutoLibero ? "riposo" : "lavoro");
 
   // ── Beep ──
   useEffect(() => {
@@ -609,52 +617,52 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
   const showPauseResume = !done && fermato == null;
 
   return (
-    <div style={{ background: ui.card, border: "none", borderRadius: 24, padding: "22px 18px", textAlign: "center", boxShadow: running ? `0 0 0 1px ${colore}33, 0 10px 40px ${colore}14` : "none", transition: "box-shadow 300ms ease" }}>
+    <div style={{ ...(largo ? { "--lato": "min(100vw - 40px, 400px)" } : null), background: largo ? "transparent" : ui.card, border: "none", borderRadius: 24, padding: largo ? "6px 4px 22px" : "22px 18px", textAlign: "center", boxShadow: running && !largo ? `0 0 0 1px ${colore}33, 0 10px 40px ${colore}14` : "none", transition: "box-shadow 300ms ease" }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 4 }}>
-        <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: colore, letterSpacing: 0, minWidth: 0, overflowWrap: "anywhere" }}>{cond?.mio && <span style={{ display: "block", color: ui.t1, fontSize: 15 }}>{cond.nome}</span>}{sub}</span>
+        <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 650, color: su(colore), letterSpacing: 0, minWidth: 0, overflowWrap: "anywhere" }}>{cond?.mio && <span style={{ display: "block", color: su(ui.t1), fontSize: 15 }}>{cond.nome}</span>}{sub}</span>
         <button onClick={() => chiedi("esci", onExit)} aria-label="Chiudi timer"
-          style={{ width: 44, height: 44, margin: "-10px -12px -10px 0", flexShrink: 0, background: "none", border: "none", color: "#8B9199", fontSize: 15, cursor: "pointer", padding: 0 }}>✕</button>
+          style={{ width: 44, height: 44, margin: "-10px -12px -10px 0", flexShrink: 0, background: "none", border: "none", color: su("#8B9199"), fontSize: 15, cursor: "pointer", padding: 0 }}>✕</button>
       </div>
 
       {dial ? (
         // Quadrante circolare: l'arco segue la fase in corso (intervallo, blocco o set),
         // il contatore sopra e il tempo totale sotto.
         <>
-          <div style={{ fontSize: (done && dial.topDone) || dial.topPiccolo ? 26 : 34, fontWeight: 700, color: inPrep ? "#F0883E" : done ? "#3FB950" : dial.riposo ? "#58A6FF" : "#F2F3F5", letterSpacing: -1, lineHeight: 1.1, margin: "10px 0 2px", fontVariantNumeric: "tabular-nums", minHeight: 44 }}>
+          <div style={{ fontSize: (done && dial.topDone) || dial.topPiccolo ? 26 : 34, fontWeight: 700, color: su(inPrep ? "#F0883E" : done ? "#3FB950" : dial.riposo ? BLU : "#F2F3F5"), letterSpacing: -1, lineHeight: 1.1, margin: "10px 0 2px", fontVariantNumeric: "tabular-nums", minHeight: 44 }}>
             {inPrep ? "Preparati" : done ? (dial.topDone || "Finito") : dial.top || dial.topSub}
           </div>
           {(mode === "amrap" ? amBlocks.length > 1 : mode !== "fortime" || ftSets > 1) && (
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#A3A9B1", marginBottom: 8, minHeight: 19 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: su("#A3A9B1"), marginBottom: 8, minHeight: 19 }}>
               {!inPrep && dial.top ? dial.topSub : ""}
             </div>
           )}
           <Dial frac={inPrep ? frac : dial.frac} colore={inPrep ? "#F0883E" : done ? "#3FB950" : colore}>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: cifre(display), whiteSpace: "nowrap", fontWeight: 600, color: done ? "#3FB950" : running ? colore : "#F2F3F5", fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: cifre(display), whiteSpace: "nowrap", fontWeight: 600, color: su(done ? "#3FB950" : running ? colore : "#F2F3F5"), fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
               {display}
             </div>
             {dial.centerSub && (
-              <div style={{ fontSize: 13, color: "#8B9199", marginTop: 6 }}>{dial.centerSub}</div>
+              <div style={{ fontSize: 13, color: su("#8B9199"), marginTop: 6 }}>{dial.centerSub}</div>
             )}
             {!running && !done && !inPrep && !dial.centerSub && (
               <div style={{ fontSize: 13, color: "#8B9199", marginTop: 6 }}>in pausa</div>
             )}
           </Dial>
           {conTotale && (
-            <div style={{ fontSize: 15, color: "#A3A9B1", marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
-              Tempo totale: <span style={{ color: "#F2F3F5", fontWeight: 700 }}>{fmt(Math.max(0, Math.min(t, totalSec)))}</span>
+            <div style={{ fontSize: 15, color: su("#A3A9B1"), marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
+              Tempo totale: <span style={{ color: su("#F2F3F5"), fontWeight: 700 }}>{fmt(Math.max(0, Math.min(t, totalSec)))}</span>
             </div>
           )}
         </>
       ) : (
         <>
-          <div style={{ fontSize: 15, fontWeight: 650, color: inPrep ? "#F0883E" : done ? "#3FB950" : ui.t2, letterSpacing: "-0.01em", margin: "14px 0 6px" }}>{label}</div>
-          <div style={{ fontFamily: "var(--font-display)", whiteSpace: "nowrap", fontSize: `calc(${LATO} * ${display.length > 5 ? 0.32 : 0.4})`, fontWeight: 600, color: done ? "#3FB950" : running ? colore : "#F2F3F5", fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
+          <div style={{ fontSize: 15, fontWeight: 650, color: su(inPrep ? "#F0883E" : done ? "#3FB950" : ui.t2), letterSpacing: "-0.01em", margin: "14px 0 6px" }}>{label}</div>
+          <div style={{ fontFamily: "var(--font-display)", whiteSpace: "nowrap", fontSize: `calc(${LATO} * ${display.length > 5 ? 0.32 : 0.4})`, fontWeight: 600, color: su(done ? "#3FB950" : running ? colore : "#F2F3F5"), fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: 0, transition: "color 300ms ease" }}>
             {display}
           </div>
 
           {frac !== null && (
-            <div style={{ height: 5, background: "rgba(255,255,255,0.07)", borderRadius: 3, marginTop: 18, overflow: "clip" }}>
-              <div style={{ height: "100%", width: `${frac * 100}%`, background: inPrep ? "#F0883E" : done ? "#3FB950" : colore, borderRadius: 3, transition: "width 300ms linear" }} />
+            <div style={{ height: 5, background: pista("rgba(255,255,255,0.07)"), borderRadius: 3, marginTop: 18, overflow: "clip" }}>
+              <div style={{ height: "100%", width: `${frac * 100}%`, background: su(inPrep ? "#F0883E" : done ? "#3FB950" : colore), borderRadius: 3, transition: "width 300ms linear" }} />
             </div>
           )}
         </>
@@ -669,7 +677,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         const cur = minuti[idx], next = minuti[(idx + 1) % minuti.length];
         const uno = e => `${e.reps ? `${e.reps} × ` : ""}${testoEn(e.nome)}`;
         return (
-          <div style={{ marginTop: 16, background: cur.length ? `${def.colore}14` : "rgba(88,166,255,0.12)", border: "none", borderRadius: 14, padding: "14px 12px" }}>
+          <div style={{ marginTop: 16, background: pieno ? ui.card : cur.length ? `${def.colore}14` : "rgba(88,166,255,0.12)", border: "none", borderRadius: 14, padding: "14px 12px" }}>
             {cur.length ? cur.map((e, i) => <div key={i} style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.35, color: def.colore, overflowWrap: "anywhere" }}>{uno(e)}</div>)
               : <div style={{ fontSize: 20, fontWeight: 700, color: "#58A6FF" }}>Riposo</div>}
             {minuti.length > 1 && (
@@ -688,7 +696,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         const fineSet = pausa && r + 1 >= cfg.tabRounds;
         if (fineSet && set >= tabSets - 1) return null;
         const e = esercizioTabata(esercizi, fineSet ? 0 : pausa ? r + 1 : r, set + (fineSet ? 1 : 0), cfg);
-        return <div style={{ marginTop: 12, fontSize: 17, fontWeight: 700, color: pausa ? "#58A6FF" : def.colore }}>{pausa ? "Poi " : ""}{testoEn(e.nome)}</div>;
+        return <div style={{ marginTop: 12, fontSize: 17, fontWeight: 700, color: su(pausa ? BLU : def.colore) }}>{pausa ? "Poi " : ""}{testoEn(e.nome)}</div>;
       })()}
 
       {/* La scheda resta sotto gli occhi anche a cronometro avviato: e' li'
@@ -698,7 +706,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       {/* Tap round per AMRAP / FOR TIME */}
       {(mode === "amrap" || mode === "fortime") && !inPrep && (
         <button onClick={() => conRound && running && setTimerSession(s => ({ ...s, marks: [...s.marks, t] }))} disabled={!conRound || !running}
-          style={{ width: "100%", marginTop: 16, padding: "16px 10px", background: conRound && running ? `${def.colore}1F` : ui.inset, border: `1px dashed ${conRound && running ? def.colore + "88" : "#2A2A2E"}`, borderRadius: 14, cursor: conRound && running ? "pointer" : "default", fontFamily: "inherit" }}>
+          style={{ width: "100%", marginTop: 16, padding: "16px 10px", background: pieno ? ui.card : conRound && running ? `${def.colore}1F` : ui.inset, border: `1px dashed ${conRound && running ? def.colore + "88" : "#2A2A2E"}`, borderRadius: 14, cursor: conRound && running ? "pointer" : "default", fontFamily: "inherit" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
             <span style={{ fontSize: 34, fontWeight: 700, color: conRound && running ? def.colore : "#8B9199", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{marks.length}</span>
             <span style={{ textAlign: "left" }}>
@@ -932,7 +940,7 @@ export function TimerView() {
     <div style={{ padding: "16px 0 24px" }}>
       {session && !bozza ? (
         <>
-          <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 18 }}>Timer</div>
+          {session.startTs == null && <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 18 }}>Timer</div>}
           {session.mode === "tappe" ? (session.cond ? <TimerFasi session={session} /> : <TimerTappe session={session} />) : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} onSalvaCircuito={() => setFoglio("salva")} />}
         </>
       ) : (

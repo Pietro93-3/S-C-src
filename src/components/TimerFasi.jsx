@@ -12,6 +12,8 @@ import { useCronometroTappe, tasto, fmtTappa } from "./useCronometroTappe.js";
 import { BattitiAFine } from "./Battiti.jsx";
 import { ProfiloFasi } from "./FormFasi.jsx";
 import { TrattiSegnati } from "./TrattiSegnati.jsx";
+import { su, useSchermoFase } from "./SchermoFase.jsx";
+import { schermoPieno } from "../lib/preferenze.js";
 import { tabularNums, ui } from "../lib/tokens.js";
 
 const EVENTI = { forte: "veloce", medio: "medio", lento: "lento", fermo: "riposo", defaticamento: "lento" };
@@ -21,6 +23,8 @@ export function TimerFasi({ session }) {
   const { sessions, logTimerWod, setView, setTimerDkey, setSelectedDay, setCardioDraft, setCardioModal } = useAppContext();
   const { tappe, dkey, cond, esito, pausedAt } = session;
   const { i, inFase, resta, finito, inPausa, pausa, riprendi, salta, segna, riapri, allunga } = useCronometroTappe(session, { eventi: EVENTI });
+  const largo = schermoPieno();
+  const pieno = useSchermoFase(finito || inPausa ? null : i < 0 ? "preparati" : { forte: "sforzo", medio: "lavoro", lento: "riposo", fermo: "riposo" }[tappe[i].tipo]);
   const { timer, ...suo } = cond;   // il catalogo porta le fasi in `timer`, che nel diario non serve
   const cfg = (cond.mio?.timer || timer).cfg;
   const fatti = Math.round(tappe.reduce((s, x) => s + (x.sec || 0), 0));
@@ -64,19 +68,19 @@ export function TimerFasi({ session }) {
   const forte = tappa?.tipo === "forte";
   const cifre = fmtTappa(libera ? Math.floor(inFase) : resta);
   return (
-    <div style={scatola}>
-      <div style={{ fontSize: 15, color: ui.t2, overflowWrap: "anywhere" }}>{cond.nome}</div>
-      <h1 style={{ margin: "16px 0 0", fontSize: 26, fontWeight: 700, color: i < 0 || forte ? "#F5A268" : ui.accent }}>{i < 0 ? "Preparati" : nome(tappa)}</h1>
-      {libera && tappa.m && <div style={{ marginTop: 4, fontSize: 20, fontWeight: 650, color: ui.t1, ...tabularNums }}>{testoMetri(tappa.m)}</div>}
-      <div role="timer" style={{ fontSize: cifre.length > 5 ? "min(24vw, 96px)" : "min(29vw, 118px)", lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.05em", color: inPausa ? ui.t2 : ui.t1, ...tabularNums }}>{cifre}</div>
-      <div style={{ marginTop: 4, marginBottom: 32, fontSize: 15, color: ui.t2 }}>
+    <div style={{ ...scatola, ...(largo ? { background: "transparent", padding: "10px 6px 20px" } : null) }}>
+      <div style={{ fontSize: 15, color: su(ui.t2), overflowWrap: "anywhere" }}>{cond.nome}</div>
+      <h1 style={{ margin: "16px 0 0", fontSize: 26, fontWeight: 700, color: su(i < 0 || forte ? "#F5A268" : ui.accent) }}>{i < 0 ? "Preparati" : nome(tappa)}</h1>
+      {libera && tappa.m && <div style={{ marginTop: 4, fontSize: 20, fontWeight: 650, color: su(ui.t1), ...tabularNums }}>{testoMetri(tappa.m)}</div>}
+      <div role="timer" style={{ fontSize: cifre.length > 5 ? "min(24vw, 96px)" : largo ? "min(35vw, 150px)" : "min(29vw, 118px)", lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.05em", color: su(inPausa ? ui.t2 : ui.t1), ...tabularNums }}>{cifre}</div>
+      <div style={{ marginTop: 4, marginBottom: 32, fontSize: largo ? 17 : 15, color: su(ui.t2) }}>
         {inPausa ? "In pausa" : i < 0 ? `Si parte: ${nome(tappe[0]).toLowerCase()}, ${misura(tappe[0])}` : poi ? `Poi ${nome(poi).toLowerCase()}, ${misura(poi)}` : "È l'ultima fase"}
       </div>
-      <ProfiloFasi tappe={tappe} mezzo={cfg.mezzo} attiva={i} altezza={48} />
-      {tratti.length > 0 && <div style={{ marginTop: 14, fontSize: 13, lineHeight: 1.5, color: ui.t2, ...tabularNums }}>Segnati: {tratti.slice(-6).map(x => testoDurata(x.sec)).join(" · ")}</div>}
+      <div style={largo ? { background: ui.card, borderRadius: 14, padding: "16px 14px" } : null}><ProfiloFasi tappe={tappe} mezzo={cfg.mezzo} attiva={i} altezza={48} /></div>
+      {tratti.length > 0 && <div style={{ marginTop: 14, fontSize: 13, lineHeight: 1.5, color: su(ui.t2), ...tabularNums }}>Segnati: {tratti.slice(-6).map(x => testoDurata(x.sec)).join(" · ")}</div>}
       {/* Il primo secondo non conta: un doppio tocco chiuderebbe anche la fase dopo */}
-      {libera && !inPausa && <button onClick={() => { if (inFase >= 1) segna(); }} style={{ ...tasto(ui.accent, "#1A1A00"), width: "100%", minHeight: 76, marginTop: 26, fontSize: 20, fontWeight: 700 }}>Fatto</button>}
-      {prima?.fatta && !inPausa && inFase < RIPENSARCI && <button onClick={riapri} style={{ ...tasto("transparent", ui.t2), width: "100%", minHeight: 44, marginTop: 8, fontSize: 13 }}>Annulla l'ultimo Fatto</button>}
+      {libera && !inPausa && <button onClick={() => { if (inFase >= 1) segna(); }} style={{ ...tasto(pieno ? ui.card : ui.accent, pieno ? ui.t1 : "#1A1A00"), width: "100%", minHeight: 76, marginTop: 26, fontSize: 20, fontWeight: 700 }}>Fatto</button>}
+      {prima?.fatta && !inPausa && inFase < RIPENSARCI && <button onClick={riapri} style={{ ...tasto("transparent", su(ui.t2)), width: "100%", minHeight: 44, marginTop: 8, fontSize: 13 }}>Annulla l'ultimo Fatto</button>}
       <div style={{ display: "flex", gap: 8, marginTop: libera && !inPausa ? 8 : 26 }}>
         {inPausa
           ? <button onClick={riprendi} style={{ ...tasto(ui.accent, "#1A1A00"), fontWeight: 700 }}>Riprendi</button>

@@ -117,6 +117,16 @@ function leggi() {
   try { const id = JSON.parse(localStorage.getItem(CHIAVE)); return TEMI.find(t => t.id === id) || TEMI[0]; } catch { return TEMI[0]; }
 }
 export const temaAttivo = leggi();
+// Lo schermo del timer a colore pieno (components/SchermoFase.jsx). Il riposo è scuro dove il lavoro
+// è acceso, e chiaro su Carta, dove l'accento è scuro: si distinguono anche con un tema blu o
+// senza vedere bene i colori.
+const fase = (fondo, testo) => ({ fondo, testo, pista: `rgba(${daHex(testo.slice(1)).join(",")},0.2)` });
+export const FASI = {
+  lavoro: fase(temaAttivo.accento, temaAttivo.inchiostro || "#1A1A00"),
+  riposo: temaAttivo.chiaro ? fase("#BCD8F4", "#0E2A47") : fase("#12407A", "#FFFFFF"),
+  preparati: fase("#F0883E", "#201005"),
+  sforzo: fase("#F0883E", "#201005"),
+};
 const fatti = new Map();
 export function tinta(testo) {
   if (temaAttivo.id === "lime") return testo;

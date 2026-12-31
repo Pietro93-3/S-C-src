@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { volumeTimer, impostaVolumeTimer, provaSuono, STILI, stileSuono, impostaStileSuono, voceGuida, impostaVoceGuida, cePerParlare, dici, sbloccaAudio } from "../lib/suonoTimer.js";
 import { Interruttore } from "./Recupero.jsx";
+import { InterruttoreSchermo } from "./SchermoFase.jsx";
 import { Foglio } from "./Foglio.jsx";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
@@ -37,6 +38,7 @@ export function SuonoTimer() {
         <Interruttore nome="Dimmi cosa viene dopo" sotto="Una voce annuncia il prossimo esercizio" on={voce}
           onClick={() => { sbloccaAudio(); if (impostaVoceGuida(!voce)) dici([["Poi, 5", "it"], ["Pull-up", "en"]]); setVoce(!voce); }} />
       )}
+      <InterruttoreSchermo />
       {aperto && (
         <Foglio titolo="Suono dei timer" sotto="Tocca per sentire la partenza e il riposo" onClose={() => setAperto(false)}>
           <div role="radiogroup" aria-label="Suono dei timer" style={{ marginTop: 10 }}>

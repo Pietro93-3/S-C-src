@@ -219,7 +219,7 @@ function PowerbuildingApp({ storagePrefix }) {
       // border-box non e" cosmetico: senza, minHeight 100vh NON comprende il
       // padding in alto, il contenitore diventa 100vh + altezza della testata e
       // il documento scorre di 44px sotto la barra delle sezioni.
-      minHeight: "100vh", boxSizing: "border-box", background: "#08090A", color: "#F2F3F5",
+      minHeight: "100vh", boxSizing: "border-box", background: "var(--fase, #08090A)", transition: "background-color 250ms ease", color: "#F2F3F5",
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
       maxWidth: 480, margin: "0 auto",
       // La vista calendario è a tutto schermo (100dvh) con scroll interno: il

@@ -9,12 +9,16 @@ import { eAfterburner, finisciQui, risultatoTappe, testoRiposo, fraseSprint, tes
 import { useCronometroTappe, tasto, fmtTappa } from "./useCronometroTappe.js";
 import { BattitiAFine } from "./Battiti.jsx";
 import { ProfiloAfterburner } from "./Afterburner.jsx";
+import { su, useSchermoFase } from "./SchermoFase.jsx";
+import { schermoPieno } from "../lib/preferenze.js";
 import { tabularNums, ui } from "../lib/tokens.js";
 
 export function TimerTappe({ session }) {
   const { sessions, salvaCardioEsercizio, setView, setTimerDkey, setSelectedDay } = useAppContext();
   const { tappe, piano, dkey, ei, esito } = session;
   const { i, resta, finito, inPausa, pausa, riprendi, salta, allunga } = useCronometroTappe(session, { eventi: { riposo: "riposo" } });
+  const largo = schermoPieno();
+  const pieno = useSchermoFase(finito || inPausa ? null : i < 0 ? "preparati" : { sprint: "sforzo", riposo: "riposo" }[tappe[i].tipo]);
 
   // Alla fine si registra da solo, una volta. L'esercizio può essere stato spostato.
   useEffect(() => {
@@ -58,12 +62,12 @@ export function TimerTappe({ session }) {
   const cifre = fmtTappa(resta);
 
   return (
-    <div style={scatola}>
-      <div style={{ fontSize: 15, color: ui.t2 }}>Afterburner</div>
-      <h1 style={{ margin: "16px 0 0", fontSize: 26, fontWeight: 700, color: colore }}>{titolo}</h1>
-      <div role="timer" style={{ fontSize: cifre.length > 5 ? "min(24vw, 96px)" : "min(29vw, 118px)", lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.05em", color: inPausa ? ui.t2 : ui.t1, ...tabularNums }}>{cifre}</div>
-      <div style={{ marginTop: 4, marginBottom: 32, fontSize: 15, color: ui.t2 }}>{inPausa ? "In pausa" : dopo}</div>
-      <ProfiloAfterburner tappe={tappe} attiva={i} altezza={44} />
+    <div style={{ ...scatola, ...(largo ? { background: "transparent", padding: "10px 6px 20px" } : null) }}>
+      <div style={{ fontSize: 15, color: su(ui.t2) }}>Afterburner</div>
+      <h1 style={{ margin: "16px 0 0", fontSize: 26, fontWeight: 700, color: su(colore) }}>{titolo}</h1>
+      <div role="timer" style={{ fontSize: cifre.length > 5 ? "min(24vw, 96px)" : largo ? "min(35vw, 150px)" : "min(29vw, 118px)", lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.05em", color: su(inPausa ? ui.t2 : ui.t1), ...tabularNums }}>{cifre}</div>
+      <div style={{ marginTop: 4, marginBottom: 32, fontSize: largo ? 17 : 15, color: su(ui.t2) }}>{inPausa ? "In pausa" : dopo}</div>
+      <div style={largo ? { background: ui.card, borderRadius: 14, padding: "16px 14px" } : null}><ProfiloAfterburner tappe={tappe} attiva={i} altezza={44} /></div>
       <div style={{ display: "flex", gap: 8, marginTop: 26 }}>
         {inPausa
           ? <button onClick={riprendi} style={{ ...tasto("#CFEF32", "#1A1A00"), fontWeight: 700 }}>Riprendi</button>

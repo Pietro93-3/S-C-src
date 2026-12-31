@@ -134,6 +134,8 @@ src/
   giganti); due grigi, `ui.t2` e `ui.t3`. Un colore, un significato: lime = si tocca, è selezionato o è
   un progresso; verde = fatto; arancione = attenzione; blu nel timer = riposo. Altri colori solo per
   distinguere dati (macro, gruppi muscolari, sforzo), mai per decorare una sezione.
+- **Schermo a colore pieno** (`components/SchermoFase.jsx`, colori in `FASI` di `lib/tema.js`): mentre un cronometro corre la pagina prende il colore della fase. I testi fuori dai riquadri
+  si colorano con `su(…)`; quello che sta sul colore e ha uno sfondo suo usa `ui.card`. Zona 2, riscaldamento e ritmo costante restano scuri; pausa e fine pure.
 - **Barra in basso** (`BarraSezioni.jsx`): pillola piena = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
 - **Schermata Timer**: "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
   Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.
