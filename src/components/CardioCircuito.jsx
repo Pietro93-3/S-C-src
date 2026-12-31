@@ -52,9 +52,9 @@ export function CardioCircuito({ ex, dkey, ei }) {
   ].filter(Boolean).join(" · ");
   return (
     <div style={{ flex: "1 0 100%", minWidth: 0 }}>
-      <div style={{ marginTop: 8, display: "flex", alignItems: "center", background: "rgba(207,239,50,0.10)", borderRadius: 10 }}>
+      <div style={{ marginTop: 2, display: "flex", alignItems: "center", background: "rgba(207,239,50,0.10)", borderRadius: 10 }}>
         <button onClick={apri} aria-label={`Modifica cardio: ${tipo.label}`}
-          style={{ flex: 1, minWidth: 0, minHeight: 50, display: "flex", alignItems: "center", gap: 12, padding: "6px 0 6px 12px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+          style={{ flex: 1, minWidth: 0, minHeight: 44, display: "flex", alignItems: "center", gap: 12, padding: "4px 0 4px 12px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
           {Ic && <Ic size={20} color={LIME} />}
           <span style={{ minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#F2F3F5" }}>

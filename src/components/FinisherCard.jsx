@@ -4,9 +4,9 @@
 // ricava lib/finisher.js. La dose si corregge solo se è andata diversamente.
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
-import { ui, font, tabularNums, TAP_MIN } from "../lib/tokens.js";
+import { ui, tabularNums } from "../lib/tokens.js";
 import { leggiFinisher, giriMostrati, doseNelGiro, doseVariabile, totaliFinisher, fmtDurata, FINISHER_COLORE, GIRI_MAX } from "../lib/finisher.js";
-import { nudo, pillola, TastoCronometro } from "./Tasto.jsx";
+import { nudo, pillola } from "./Tasto.jsx";
 import { COND_WORKOUTS } from "../data/conditioning.js";
 import { testoEn } from "../lib/nomiEsercizi.js";
 
@@ -46,15 +46,15 @@ function Dose({ e, corretta, onCorreggi }) {
   }
   const val = corretta ?? e.dosi[0];
   return (
-    <button onClick={() => setModifica(String(val ?? ""))} aria-label={`Correggi ${nome}`} style={{ ...nudo, height: 40 }}>
-      <span style={{ ...pillola, boxSizing: "border-box", minWidth: 52, height: 30, padding: "0 8px", gap: 0, justifyContent: "center", borderRadius: 9, background: TONO, color: corretta != null ? FINISHER_COLORE : ui.t1, fontSize: 15 }}>
+    <button onClick={() => setModifica(String(val ?? ""))} aria-label={`Correggi ${nome}`} style={{ ...nudo, height: 35 }}>
+      <span style={{ ...pillola, boxSizing: "border-box", minWidth: 48, height: 26, padding: "0 8px", gap: 0, justifyContent: "center", borderRadius: 9, background: TONO, color: corretta != null ? FINISHER_COLORE : ui.t1, fontSize: 15 }}>
         {conUnita(val, e.tipo)}{lato && <span style={{ fontSize: 13, fontWeight: 500, color: TENUE }}>{lato}</span>}
       </span>
     </button>
   );
 }
 
-export function FinisherCard({ ex, onSalva, onTimer, children }) {
+export function FinisherCard({ ex, onSalva, children }) {
   const [istruzioni, setIstruzioni] = useState(false);
   const letto = leggiFinisher(ex.condData);
   if (!letto) return null;
@@ -74,37 +74,35 @@ export function FinisherCard({ ex, onSalva, onTimer, children }) {
     if (n == null) delete dosi[i]; else dosi[i] = n;
     onSalva({ ...fin, dosi });
   };
-  const secondario = { minHeight: TAP_MIN, padding: 0, flexShrink: 0, background: "transparent", border: "none", color: TENUE, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
+  const giro = { display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: 32, borderRadius: 10, fontSize: 15, fontWeight: 600, ...tabularNums };
+  const secondario = { minHeight: 38, padding: 0, flexShrink: 0, background: "transparent", border: "none", color: TENUE, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 
   return (
     <div style={{ padding: "0 12px 8px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
-        <span style={{ fontSize: 13, color: TENUE }}>{previsti}</span>
-        <TastoCronometro onClick={onTimer} fondo={TONO} />
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 7, marginBottom: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 6, marginBottom: 3 }}>
         {Array.from({ length: caselle }, (_, i) => {
           const fatto = i < fatti;
           return (
             // Toccare l'ultimo giro fatto lo toglie: è così che si rimedia a un tocco di troppo
             <button key={i} aria-pressed={fatto} aria-label={`Giro ${i + 1}`}
               onClick={() => onSalva({ ...fin, fatti: i + 1 === fatti ? i : i + 1 })}
-              style={{ height: TAP_MIN, border: "none", borderRadius: 12, background: fatto ? FINISHER_COLORE : TONO, color: fatto ? SCURO : TENUE, fontFamily: font.displayFamily, fontSize: 20, fontWeight: 600, cursor: "pointer", padding: 0 }}>
-              {fatto ? "✓" : i + 1}
+              style={{ ...nudo, width: "100%" }}>
+              <span style={{ ...giro, background: fatto ? FINISHER_COLORE : TONO, color: fatto ? SCURO : TENUE }}>
+                {fatto ? <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.4l3.3 3.3L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}
+              </span>
             </button>
           );
         })}
         {allungabile && (
           <button aria-label="Aggiungi un giro" onClick={() => onSalva({ ...fin, tot: caselle + 1 })}
-            style={{ height: TAP_MIN, border: "1px dashed #59661F", borderRadius: 12, background: "transparent", color: TENUE, fontSize: 20, cursor: "pointer", padding: 0, fontFamily: "inherit" }}>+</button>
+            style={{ ...nudo, width: "100%" }}><span style={{ ...giro, boxSizing: "border-box", border: "1px dashed #59661F", color: TENUE }}>+</span></button>
         )}
       </div>
 
       {letto.esercizi.map((e, i) => {
         const somma = Array.from({ length: fatti }, (_, g) => doseNelGiro(e, g, fin.dosi?.[i]) || 0).reduce((a, b) => a + b, 0);
         return (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 41, borderTop: `1px solid ${TONO}` }}>
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 35, borderTop: `1px solid ${TONO}` }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: ui.t1 }}>{testoEn(e.nome)}</span>
             <Dose e={e} corretta={fin.dosi?.[i]} onCorreggi={n => correggi(i, n)} />
             <span style={{ width: 58, textAlign: "right", fontSize: 13, color: TENUE, ...tabularNums }}>{somma ? `${conUnita(somma, e.tipo)} tot` : "—"}</span>
@@ -112,8 +110,8 @@ export function FinisherCard({ ex, onSalva, onTimer, children }) {
         );
       })}
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, minHeight: TAP_MIN, borderTop: `1px solid ${TONO}` }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: fatti ? FINISHER_COLORE : TENUE, ...tabularNums }}>{fatti ? riepilogo : "Segna i giri fatti"}</span>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, minHeight: 38, borderTop: `1px solid ${TONO}` }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: fatti ? FINISHER_COLORE : TENUE, ...tabularNums }}>{fatti ? riepilogo : previsti}</span>
         {corpo.length > 0 && <button onClick={() => setIstruzioni(a => !a)} aria-expanded={istruzioni} style={secondario}>{istruzioni ? "Nascondi" : "Istruzioni"}</button>}
       </div>
       {istruzioni && corpo.map((r, i) => <div key={i} style={{ fontSize: 13, color: TENUE, lineHeight: 1.5, marginBottom: 5 }}>{testoEn(r)}</div>)}

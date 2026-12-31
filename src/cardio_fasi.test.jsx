@@ -87,7 +87,7 @@ describe('Nell\'app', () => {
     fireEvent.click(getByText(c.nome));               // sta nella scheda CAI
     fireEvent.click(getAllByText('+ Aggiungi al diario')[0]);
     expect(queryByText('Segna il risultato')).toBeNull();
-    fireEvent.click(getByText('Avvia'));
+    fireEvent.click(getByLabelText('Avvia'));
     getByText('Preparati');
     act(() => { vi.advanceTimersByTime(11000); });
     getByText('Riscaldamento');
@@ -103,6 +103,7 @@ describe('Nell\'app', () => {
     expect(ex[0].runData).toMatchObject({ tipo: 'bici', intensita: 'intensa', sec: 600 + 5 * 125 + 300 });
     expect(riepilogoCardio({}, { todayKey: O, sessions: ls('pb_sessions') }).perTipo.bici.sessioni).toBe(1);
     fireEvent.click(getByText('Vai al diario'));
+    fireEvent.click(getByLabelText(/^Apri la scheda/));
     fireEvent.click(getByLabelText('Rimuovi cardio dal circuito'));
     expect(ls('pb_timerwod_log')[O]).toBeUndefined();
     expect(ls('pb_sessions')[O].sessione[0].fatto).toBeUndefined();
@@ -133,7 +134,7 @@ describe('Nell\'app', () => {
     expect(c).toMatchObject({ nome: "Corsa 2 × 800 m/2'", cardio: 'moderata', cfg: { riscaldamento: null, blocchi: [{ volte: 2, senzaFine: true, fasi: [{ tipo: 'forte', nome: 'Pista', m: 800 }, { tipo: 'fermo', sec: 120 }] }] } });
     fireEvent.click(getByText(c.nome));
     fireEvent.click(getAllByText('+ Aggiungi al diario')[0]);
-    fireEvent.click(getByText('Avvia'));
+    fireEvent.click(getByLabelText('Avvia'));
     const passano = s => act(() => { vi.advanceTimersByTime(s * 1000); });
     passano(10 + 100); getByText('Pista 1 di 2');
     fireEvent.click(getByText('Fatto')); getByText('Riposo');
@@ -147,6 +148,7 @@ describe('Nell\'app', () => {
     const rd = ls('pb_sessions')[O].sessione[0].runData;
     expect(rd).toMatchObject({ tipo: 'corsa', km: 1.6, sec: 510, intensita: 'moderata', tratti: [{ nome: 'Pista', m: 800, sec: 200 }, { nome: 'Pista', m: 800, sec: 190 }] });
     fireEvent.click(getByText('Vai al diario'));
+    fireEvent.click(getByLabelText(/^Apri la scheda/));
     getByText(`3'20" · 3'10"`);
   });
 

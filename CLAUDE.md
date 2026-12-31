@@ -153,8 +153,10 @@ src/
   è immutabile: chi riceve quei risultati non li modifica.
 - **Scheda dell'esercizio compatta** (`Tasto.jsx`, `InlineSetCard.jsx`): sotto il nome una riga sola di tasti ("Max", "Warm up", recupero ▶), che aprono i pannelli sotto. Quattro serie per fila (`QUARTO`),
   in flex perché fra le serie passano i riquadri dei metodi. Nome e kg a 17, ripetizioni a 13, i kg senza unità: a 320 px "102,5" deve leggersi intero. Più piccolo di così no. `ex.rec` si scrive solo se è un intervallo o se il tasto non c'è.
-- **Finisher e circuiti in diario**: ▶ è `TastoCronometro`; "Sostituisci" sta solo nei tre puntini; niente + (non hanno serie di pesi). Con un record si mostra la stellina e non anche "Meglio di ieri";
-  le volte precedenti sono chiuse (`StoricoCircuito`). La descrizione è chiusa in "Come si fa" (`Descrizione.jsx`): in vista solo la prima riga dello `schema` che non sia il riscaldamento.
+- **Finisher e circuiti in diario**: ▶ tondo accanto al nome (`TastoCronometro`); "Sostituisci" sta solo nei tre puntini; niente + (non hanno serie di pesi). Il risultato è una riga: toccandola, volte precedenti e cestino
+  (`StoricoCircuito`); con un record la stellina, non anche "Meglio di ieri". Della descrizione si vede la prima riga dello `schema` che non sia il riscaldamento, il resto si apre toccandola (`Descrizione.jsx`).
+  Chi è già finito quando si apre il giorno (`circuitoFinito`) si vede chiuso (`CircuitoChiuso.jsx`); chi finisce mentre si è lì resta aperto.
+- **Sotto il nome di un esercizio** (`lib/testoEsercizio.js`): una riga sola ("4-5×8 @ 70% · rec 2'-5'"). Il commento salvato dai protocolli la ripete: a schermo se ne mostra solo quello che non c'è già altrove.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
   suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie. Col peso non scritto parte da quello dell'ultima volta.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni

@@ -10,6 +10,7 @@ import { sessionsToArray } from './lib/progressStats.js';
 import { serieSettimanaliPerGruppo } from './lib/statsIpertrofia.js';
 import { sedutaFatta } from './lib/progressoProtocollo.js';
 import { giorniPrima, oggiChiave } from './lib/dateKeys.js';
+import { circuitoFinito } from './components/CircuitoChiuso.jsx';
 
 const FIN = COND_WORKOUTS.filter(w => w.categoria === 'finisher');
 const id = nome => FIN.find(w => w.nome === nome).id;
@@ -88,6 +89,17 @@ describe('Finisher — nei progressi', () => {
   });
 });
 
+describe('Circuito finito', () => {
+  it('a metà di un finisher di oggi non si chiude; ai giri minimi, col timer o in un giorno passato sì', () => {
+    const O = oggiChiave(), f = fatti => ex('Tripla alla sbarra', { fatti });
+    expect([0, 1, 2, 3, 5].map(n => circuitoFinito(f(n), O))).toEqual([false, false, false, true, true]);
+    expect(circuitoFinito(f(1), '2020-01-01')).toBe(true);
+    expect(circuitoFinito({ ...f(1), fatto: true }, O)).toBe(true);
+    expect(circuitoFinito({ nome: 'x', condData: { condId: 'cbi-3', categoria: 'cbi' }, runData: { sec: 1800 } }, O)).toBe(true);
+    expect(circuitoFinito({ nome: 'Squat', serie: [{ kg: 1, reps: 1 }] }, O)).toBe(false);
+  });
+});
+
 describe('Finisher — scheda', () => {
   beforeEach(() => { cleanup(); localStorage.clear(); });
   it('tocco i giri, correggo una dose, resta salvato', async () => {
@@ -122,7 +134,7 @@ describe('Finisher — scheda', () => {
     localStorage.setItem('pb_profile', JSON.stringify({ sex: 'M', age: 30, weight: 80 }));
     localStorage.setItem('pb_sessions', JSON.stringify({ [k]: { groups: ['Core'], exs: 1, sets: 0, kg: 0, sessione: [ex('Tripla alla sbarra')] } }));
     const { container, getByText, getByLabelText, queryByLabelText, queryByText } = render(<PowerbuildingAppRoot />);
-    fireEvent.click(getByText('Cronometro'));
+    fireEvent.click(getByLabelText('Cronometro'));
     act(() => { setTimerSession(s => ({ ...s, startTs: Date.now() - 152000, marks: [74, 150] })); });
     fireEvent.click(getByText(/TRAGUARDO|Traguardo/)); fireEvent.click(getByText('Salva nel diario'));
     attuale.s = JSON.parse(localStorage.getItem('pb_sessions'))[k];
@@ -130,7 +142,10 @@ describe('Finisher — scheda', () => {
     expect(attuale.s.sets).toBe(6);
     vaiA(container, 'Diario');
     expect(queryByLabelText('Rimuovi workout')).toBeNull();
-    expect(queryByText('Le volte precedenti')).toBeNull();
+    // Finito: tornando in Diario la scheda è chiusa, e un tocco la riapre
+    expect(queryByLabelText('Giro 1')).toBeNull();
+    fireEvent.click(getByLabelText(/^Apri la scheda: 2:3/)); getByLabelText('Giro 1');
+    fireEvent.click(getByLabelText('Le volte precedenti'));
     fireEvent.click(getByLabelText('Rimuovi il risultato'));
     expect(JSON.parse(localStorage.getItem('pb_sessions'))[k].sessione[0].finisher.fatti).toBe(0);
   });

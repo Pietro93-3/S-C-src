@@ -16,9 +16,9 @@ import { tabellaMetodo } from "../lib/tabelleMetodi.js";
 import { getTimerSession, setTimerSession } from "../lib/timerStore.js";
 import { timerDelCircuito, GIRI_CIRCUITO_MAX } from "../lib/fasiCatalogo.js";
 import { etichettaTimer } from "../lib/timerDaCondizionamento.js";
-import { risultatiDiCircuito, miglioreConfrontabile, confrontoUltimo, valoreRisultato } from "../lib/storicoCondizionamento.js";
+import { risultatiDiCircuito, miglioreConfrontabile, confrontoUltimo } from "../lib/storicoCondizionamento.js";
 import { RisultatoCircuito } from "../components/RisultatoCircuito.jsx";
-import { confrontabile, stessaProva, testoValore } from "../lib/recordCardio.js";
+import { confrontabile, stessaProva } from "../lib/recordCardio.js";
 import { statisticheGiri, fmtGiro } from "../lib/giri.js";
 import { stima6RM } from "../lib/metodo605.js";
 import { TabellaMetodo } from "./TabellaMetodo.jsx";
@@ -80,48 +80,35 @@ function StoricoCircuito({ condId, dkey }) {
   const migliore = miglioreConfrontabile(tutti);
   // Meglio o peggio solo rispetto alla stessa prova
   const confronto = confrontabile(tutti[0]) ? confrontoUltimo(tutti.filter(r => stessaProva(r, tutti[0]))) : null;
-  const etichetta = (r) => {
-    const v = valoreRisultato(r);
-    if (!v) return r.mode === "fasi" ? r.risultato : "fatto"; // EMOM e Tabata: finiti, senza un numero
-    const giri = r.mode === "fortime" ? (r.giri || []).filter(g => g.completo).length : 0;
-    return `${testoValore(v)}${giri ? ` · ${giri} ${giri === 1 ? "giro" : "giri"}` : ""}`;
-  };
+  const etichetta = etichettaRisultato;
   const dataBreve = (d) => { const [, m, g] = d.split("-"); return `${Number(g)}/${Number(m)}`; };
   const giriDi = r => r.giri?.filter(g => g.completo).length || 0;
   const quando = n => (n <= 0 ? "di prima" : n === 1 ? "di ieri" : `di ${n} giorni fa`);
   const medio = r => giriDi(r) > 1 && <span style={{ fontSize: 13, color: "#8B9199", marginLeft: "auto", textAlign: "right" }}>giro medio {fmtGiro(statisticheGiri(r.giri).media)}</span>;
 
+  const r0 = delGiorno.at(-1), ultima = prima[0];
+  if (!r0 && !ultima) return null;
+  const rec = r0 && record[r0.id];
   return (
-    <div style={{ marginTop: 6, paddingTop: delGiorno.length ? 8 : 0, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-      {delGiorno.map(r => (
-        <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 17, color: "#3FB950", fontWeight: 700, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>✓ {etichetta(r)}</span>
-          <button onClick={() => conAnnulla("Risultato tolto", dkey, () => removeTimerWod(dkey, r.id))} aria-label="Rimuovi il risultato"
-            style={{ width: 44, height: 36, flexShrink: 0, marginLeft: "auto", marginRight: -12, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#8B9199", cursor: "pointer" }}><IconTrash size={17} /></button>
-        </div>
-      ))}
-      {/* Un record dice già tutto: "meglio di ieri" accanto sarebbe la stessa cosa due volte */}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 10 }}>
-        {delGiorno.some(r => record[r.id]) ? delGiorno.map(r => <RigaRecord key={r.id} testo={record[r.id]} />)
-          : confronto?.migliorato != null && (
-            <span style={{ fontSize: 13, color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>{confronto.migliorato ? "Meglio" : "Sotto quello"} {quando(confronto.giorniDaAllora)}</span>
-          )}
-        {delGiorno.length === 1 && medio(delGiorno[0])}
-      </div>
-      {prima.length > 0 && (
-        <button onClick={() => setAperte(a => !a)} aria-expanded={aperte}
-          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 44, padding: 0, background: "transparent", border: "none", color: "#A3A9B1", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-          Le volte precedenti
-          <span style={{ display: "inline-flex", transform: aperte ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
-        </button>
-      )}
-      {aperte && prima.slice(0, 4).map((r, i) => {
-        const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data;
+    <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+      {/* Una riga sola: il risultato di oggi (o l'ultimo). Toccandola, gli altri e il cestino */}
+      <button onClick={() => setAperte(a => !a)} aria-expanded={aperte} aria-label="Le volte precedenti"
+        style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0 8px", width: "100%", minHeight: 40, padding: 0, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "inherit", fontSize: 13, color: "#A3A9B1", fontVariantNumeric: "tabular-nums" }}>
+        {r0 ? <span style={{ fontSize: 15, color: "#3FB950", fontWeight: 700 }}>{etichetta(r0)}</span> : <span>Ultima volta <span style={{ color: "#F2F3F5", fontWeight: 600 }}>{etichetta(ultima)}</span></span>}
+        {/* Un record dice già tutto: "meglio di ieri" accanto sarebbe la stessa cosa due volte */}
+        {rec ? <span role="note" aria-label={`Nuovo record: ${rec}`} style={{ color: "#CFEF32", fontWeight: 700 }}>★ {rec.replace(/^[^,]*, /, "")}</span>
+          : r0 && confronto?.migliorato != null && <span style={{ color: confronto.migliorato ? "#3FB950" : "#F0883E" }}>{confronto.migliorato ? "Meglio" : "Sotto quello"} {quando(confronto.giorniDaAllora)}</span>}
+        <span style={{ display: "inline-flex", marginLeft: "auto", transform: aperte ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
+      </button>
+      {aperte && [...delGiorno, ...prima.slice(0, 4)].map((r, i) => {
+        const eIlMigliore = migliore && r.ts === migliore.ts && r.data === migliore.data, oggi = r.data === dkey;
         return (
-          <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
+          <div key={r.id || i} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: oggi ? 40 : 26 }}>
             <span style={{ fontSize: 13, color: "#8B9199", width: 40, flexShrink: 0 }}>{dataBreve(r.data)}</span>
-            <span style={{ fontSize: 13, color: eIlMigliore ? "#CFEF32" : "#F2F3F5", fontWeight: eIlMigliore ? 700 : 400, fontVariantNumeric: "tabular-nums" }}>{eIlMigliore ? "★ " : ""}{etichetta(r)}</span>
+            <span style={{ fontSize: 13, color: eIlMigliore ? "#CFEF32" : "#F2F3F5", fontWeight: eIlMigliore ? 700 : 400, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{eIlMigliore ? "★ " : ""}{etichetta(r)}</span>
             {medio(r)}
+            {oggi && <button onClick={() => conAnnulla("Risultato tolto", dkey, () => removeTimerWod(dkey, r.id))} aria-label="Rimuovi il risultato"
+              style={{ width: 40, height: 40, flexShrink: 0, marginLeft: giriDi(r) > 1 ? 0 : "auto", marginRight: -12, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#8B9199", cursor: "pointer" }}><IconTrash size={16} /></button>}
           </div>
         );
       })}
@@ -145,12 +132,12 @@ function SwipeHint() {
     </div>
   );
 }
-import { testoSerie } from "../lib/metodi.js";
 import { TastoCronometro } from "../components/Tasto.jsx";
+import { testoEsercizio } from "../lib/testoEsercizio.js";
 import { Descrizione } from "../components/Descrizione.jsx";
 import { InlineSetCard, QUARTO } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
-import { RigaRecord } from "../components/RigaRecord.jsx";
+import { CircuitoChiuso, circuitoFinito, etichettaRisultato } from "../components/CircuitoChiuso.jsx";
 import { IconTrash } from "../components/icons.jsx";
 import { recordCircuiti } from "../lib/recordCardio.js";
 import { TimerWodList } from "../components/TimerWodList.jsx";
@@ -310,6 +297,11 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
   const recordOggi = useMemo(() => recordDi(sessions, dkey, profile, bwLog), [sessions, dkey, profile, bwLog]);
 
   const [rmOpenMap, setRmOpenMap] = useState({});
+  // I circuiti già finiti quando si apre il giorno: si vedono chiusi. Chi finisce adesso resta aperto
+  const finitiDi = k => Object.fromEntries((sessions?.[k]?.sessione || []).map((ex, i) => [i, circuitoFinito(ex, k)]));
+  const [{ giorno: giornoChiusi, chiusi }, setChiusiDi] = useState(() => ({ giorno: dkey, chiusi: finitiDi(dkey) }));
+  if (giornoChiusi !== dkey) setChiusiDi({ giorno: dkey, chiusi: finitiDi(dkey) });
+  const chiudi = (i, si) => setChiusiDi(v => ({ ...v, chiusi: { ...v.chiusi, [i]: si } }));
   const [riscOpenMap, setRiscOpenMap] = useState({});
   const [tabOpenMap, setTabOpenMap] = useState({});
   // Esecuzione della sessione: aperta la 1ª settimana (la leggi), poi collassata di default
@@ -502,6 +494,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
        const linkedNext = !!ex.superset && ei < sess.sessione.length - 1;
        const linkedPrev = ei > 0 && !!sess.sessione[ei - 1].superset;
        const inSS = linkedNext || linkedPrev;
+       const finito = circuitoFinito(ex, dkey), chiuso = finito && !!chiusi[ei];
 
        const isDragging = drag?.activeIdx === ei;
        const dragDy = isDragging ? (drag.currentY - drag.startY) : 0;
@@ -544,6 +537,11 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              )}
              <span style={{ flex: 1, color: "#F2F3F5", fontSize: 17, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
+               {finito && !chiuso && <button onClick={() => chiudi(ei, true)} aria-label="Chiudi la scheda"
+                 style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, background: "transparent", border: "none", color: "#A3A9B1", cursor: "pointer" }}>
+                 <span style={{ display: "inline-flex", transform: "rotate(180deg)" }}><IconChevron size={13} /></span>
+               </button>}
+               {ex.condData && !eAfterburner(ex) && !chiuso && <TastoCronometro onClick={() => apriTimerCond(ex)} testo={etichettaTimer(timerDi(ex))} />}
                {!ex.condData && !ex.previsto && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
                  <IconPlus size={20} />
@@ -587,14 +585,23 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              // la riga info mostra solo il carico (kg · %) per non ripetere le stesse cose due volte.
              const hasCommento = !!ex.commento && ex.fromHybrid;
              // Il recupero sta già nel tasto; un intervallo (2'-4') no, lì c'è solo il più corto
-             const hasRec = !hasCommento && ex.rec != null && ex.rec !== "" && (!mostraRecupero(ex, dkey) || String(ex.rec).includes("-"));
+             const { riga, rec } = testoEsercizio(ex);
+             const hasRec = !hasCommento && !!rec && (!mostraRecupero(ex, dkey) || String(rec).includes("-"));
              const hasRir = ex.rir != null && ex.rir !== "";
              const serieNote = ex.serie?.[0]?.note || "";
              const hasNote = serieNote && ex.fromHybrid;
              const parts = [];
              if (ex.serieRange && !hasCommento) parts.push(`${ex.serieRange}×${ex.serie?.[0]?.reps || "?"}`);
              if (hasNote) parts.push(serieNote);
-             if (hasRec) parts.push(`rec ${ex.rec}`);
+             if (riga && !hasCommento) parts.push(riga);
+             if (hasRec) parts.push(`rec ${rec}`);
+             // I kg sono scritti da quando è nata la seduta: se nel frattempo il massimale è cambiato si dice
+             const rm = ex.tipo === "percentuale_p3" && dkey >= oggiChiave() ? Number(rmsRiferimento[ex.lift]) || 0 : 0;
+             if (rm && ex.settimaneData?.pct != null) {
+               const tot = calcolaCaricoKg(rm, ex.settimaneData.pct);
+               const kg = isWeightedLift(ex.lift) ? zavorraFromTotal(tot, latestBodyweight(bwLog, profile)) : tot;
+               if ((ex.serie || []).length && ex.serie.every(s => !s.ts && Number(s.kg) !== Number(kg))) parts.push(`oggi sarebbero ${String(kg).replace(".", ",")} kg`);
+             }
              if (hasRir) parts.push("RIR " + ex.rir);
              if (ex.isComplementare && !hasCommento) parts.push("complementare");
              if (!parts.length) return null;
@@ -609,7 +616,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              // sostituiscono con i valori aggiornati.
              const testo = ex.tipo === "605"
                ? ex.commento.split("\n").filter(r => !/^(Allenamento \d+:|6RM (di partenza|stimato):|Recupero:|−?\d)/.test(r.trim())).join("\n")
-               : ex.commento;
+               : testoEsercizio(ex).commento;
              if (!testo.trim()) return null;
              return <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 6, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
            })()}
@@ -643,7 +650,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            if (!dati) return null;
            return <TabellaMetodo dati={dati} aperta={!!tabOpenMap[ei]} onToggle={() => setTabOpenMap(m => ({ ...m, [ei]: !m[ei] }))} />;
          })()}
-         {ex.hicData ? (
+         {chiuso ? <CircuitoChiuso ex={ex} dkey={dkey} onApri={() => chiudi(ei, false)} /> : ex.hicData ? (
            <div style={{ padding: "0 12px 10px" }}>
              <div style={{ background: "#12140C", border: "1px solid rgba(240,136,62,0.25)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
@@ -676,7 +683,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              </div>
            </div>
          ) : eFinisher(ex) ? (
-           <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)} onTimer={() => apriTimerCond(ex)}>
+           <FinisherCard ex={ex} onSalva={fin => salvaFinisher(ei, fin)}>
              <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
            </FinisherCard>
          ) : ex.previsto ? (
@@ -688,8 +695,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
          ) : ex.condData ? (
            <div style={{ padding: "0 12px 10px" }}>
-             <Descrizione righe={schemaDi(ex.condData)} versione={ex.condData.versioneTesto}
-               tasto={<TastoCronometro onClick={() => apriTimerCond(ex)} testo={etichettaTimer(timerDi(ex))} />} />
+             <Descrizione righe={schemaDi(ex.condData)} versione={ex.condData.versioneTesto} />
              {timerDi(ex).giri > 0 && !ex.fatto && <GiriCircuito giri={timerDi(ex).giri} onCambia={n => cambiaGiri(ei, n)} />}
              {ex.commento ? (
                <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
@@ -789,7 +795,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              // "3-5 serie": fatte le prime tre, le altre sono a scelta
              if (ex.serieMax > serie.length) cards.push(
                <button key="altra" onClick={() => addSetToEx(dkey, ei)} aria-label={`Aggiungi la serie ${serie.length + 1}, facoltativa`}
-                 style={{ ...QUARTO, minHeight: 78, padding: 0, borderRadius: 8, background: "transparent", border: "1.5px dashed #3A3D42", color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, cursor: "pointer", fontFamily: "inherit" }}>
+                 style={{ ...QUARTO, minHeight: dkey > oggiChiave() ? 60 : 78, padding: 0, borderRadius: 8, background: "transparent", border: "1.5px dashed #3A3D42", color: "#A3A9B1", fontSize: 13, lineHeight: 1.5, cursor: "pointer", fontFamily: "inherit" }}>
                  <span style={{ display: "block", color: "#CFEF32", fontSize: 17 }}>+</span>fino a {ex.serieMax}
                </button>);
 
@@ -819,27 +825,6 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                    ) : (
                      <div style={{ fontSize: 13, color: "#A3A9B1" }}>Nell'ultima serie fai più reps possibili (AMRAP) con {kgT > 0 ? `${kgT} kg` : "il carico @85%"} e inseriscile: il nuovo 1RM viene stimato automaticamente.</div>
                    )}
-                 </div>
-               );
-             }
-             // Banner informativo P3: mostra schema settimana e kg calcolato dal 1RM
-             if (ex.tipo === "percentuale_p3" && ex.settimaneData?.pct != null) {
-               const sd = ex.settimaneData;
-               // Il carico di riferimento dell'alzata: gli ultimi 30 giorni, col
-               // massimale del profilo come riserva. Prima si prendeva il maggiore
-               // fra profilo e stima su TUTTO lo storico, e bastava un vecchio PR
-               // per tenere la percentuale ancorata a una forma che non c'era più.
-               const rm1 = Number(rmsRiferimento[ex.lift]) || null;
-               const kgCalc = rm1 ? calcolaCaricoKg(rm1, sd.pct) : null;
-               cards.unshift(
-                 <div key="p3banner" style={{ width: "100%", background: "rgba(52,152,219,0.1)", border: "1px solid rgba(52,152,219,0.4)", borderRadius: 10, padding: "10px 14px", marginBottom: 4 }}>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: "#F2F3F5", marginBottom: 3 }}>
-                     {testoSerie(sd)}×{sd.reps} @ {sd.pct}% 1RM · recupero {sd.rec}
-                   </div>
-                   {kgCalc
-                     ? <div style={{ fontSize: 13, color: "#F2F3F5" }}>{isWeightedLift(ex.lift) ? "Zavorra suggerita" : "Carico suggerito"}: <strong style={{ color: "#F2F3F5" }}>{isWeightedLift(ex.lift) ? zavorraFromTotal(kgCalc, latestBodyweight(bwLog, profile)) : kgCalc} kg</strong> <span style={{ fontSize: 13, color: "#8B9199" }}>(riferimento {rm1} kg)</span></div>
-                     : <div style={{ fontSize: 13, color: "#A3A9B1" }}>Logga qualche serie pesante per calcolare il carico automaticamente.</div>
-                   }
                  </div>
                );
              }

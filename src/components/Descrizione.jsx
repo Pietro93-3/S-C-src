@@ -1,30 +1,25 @@
 // ─── COSA FARE IN UN CIRCUITO, NEL DIARIO ─────────────────────────────────────
-// La riga che dice di che lavoro si tratta sta accanto al cronometro; il resto si
-// apre con "Come si fa", una riga per voce: mentre ci si allena si legge un elenco.
+// In vista la riga che dice di che lavoro si tratta; toccandola si apre il resto,
+// una riga per voce: mentre ci si allena si legge un elenco.
 import { useState } from "react";
-import { ui, TAP_MIN } from "../lib/tokens.js";
+import { ui } from "../lib/tokens.js";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { IconChevron } from "./icons.jsx";
 
-export function Descrizione({ righe = [], versione, tasto }) {
+export function Descrizione({ righe = [], versione }) {
   const [aperta, setAperta] = useState(false);
   // "Riscaldamento: 10 min" non dice che circuito è: in vista va il lavoro
   const k = Math.max(0, righe.findIndex(r => !/^riscaldamento/i.test(r)));
   const resto = k === 0 ? righe.slice(1) : righe;
+  const altro = resto.length > 0 || !!versione;
   const riga = { fontSize: 13, color: ui.t2, lineHeight: 1.45, marginBottom: 2 };
   return (
     <>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+      <button onClick={() => setAperta(a => !a)} aria-expanded={aperta} aria-label={`Come si fa: ${testoEn(righe[k] || "")}`} disabled={!altro}
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, width: "100%", minHeight: 40, marginTop: -6, padding: 0, background: "transparent", border: "none", color: ui.t2, textAlign: "left", cursor: altro ? "pointer" : "default", fontFamily: "inherit" }}>
         <span style={{ minWidth: 0, fontSize: 13, fontWeight: 600, lineHeight: 1.35, color: ui.t1 }}>{testoEn((righe[k] || "").replace(/:$/, ""))}</span>
-        {tasto}
-      </div>
-      {(resto.length > 0 || versione) && (
-        <button onClick={() => setAperta(a => !a)} aria-expanded={aperta}
-          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: TAP_MIN, margin: "-4px 0", padding: 0, background: "transparent", border: "none", color: ui.t2, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-          Come si fa
-          <span style={{ display: "inline-flex", transform: aperta ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={13} /></span>
-        </button>
-      )}
+        {altro && <span style={{ display: "inline-flex", flexShrink: 0, transform: aperta ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}><IconChevron size={13} /></span>}
+      </button>
       {aperta && (
         <div style={{ paddingBottom: 4 }}>
           {resto.map((r, i) => <div key={i} style={riga}>{testoEn(r)}</div>)}
