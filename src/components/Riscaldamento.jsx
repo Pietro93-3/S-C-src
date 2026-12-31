@@ -46,7 +46,7 @@ export function TastoRiscaldamento({ dati, aperto, onToggle }) {
   if (!dati) return null;
   return (
     <Tasto stretto aperto={aperto} onClick={onToggle} etichetta={dati.zavorra ? "Riscaldamento" : "Riscaldamento e dischi"}>
-      <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>Riscalda</span>
+      <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>Warm up</span>
     </Tasto>
   );
 }
