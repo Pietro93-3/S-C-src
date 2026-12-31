@@ -24,7 +24,7 @@ export function CondSwapModal({ currentId, onPick, onClose, titolo = "Sostituisc
             if (!items.length) return null;
             return (
               <div key={cat} style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 13, color: "#CFEF32", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>{meta.sigla}</div>
+                <div style={{ fontSize: 13, color: "#CFEF32", fontWeight: 700, marginBottom: 4 }}>{meta.sigla}</div>
                 {items.map(w => (
                   <div key={w.id} onClick={() => onPick(w)}
                     style={{ padding: "10px 8px", borderRadius: 8, cursor: "pointer", color: w.id === currentId ? "#CFEF32" : "#F2F3F5", fontWeight: w.id === currentId ? 700 : 400, fontSize: 13, borderBottom: "1px solid #1C1C1F" }}>

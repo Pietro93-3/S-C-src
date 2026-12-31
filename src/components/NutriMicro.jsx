@@ -36,7 +36,7 @@ export function CampiMicro({ valori, onChange }) {
           </div>
           {GRUPPI_MICRO.map(g => (
             <div key={g.id} style={{ marginBottom: 12 }}>
-              <div style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700, color: "#8B9199" }}>{g.label}</div>
+              <div style={{ ...lbl, fontWeight: 700, color: "#8B9199" }}>{g.label}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7 }}>
                 {microDelGruppo(g.id).map(m => (
                   <div key={m.id}>
@@ -70,7 +70,7 @@ export function RiepilogoMicro({ totali, sesso = "M" }) {
     <div style={{ ...card, marginBottom: 12, overflow: "hidden" }}>
       <button onClick={() => setAperto(v => !v)}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "transparent", border: "none", padding: "11px 13px", cursor: "pointer", fontFamily: "inherit" }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: LIME, textTransform: "uppercase", letterSpacing: 0.5 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: LIME }}>
           Altri nutrienti
           <span style={{ fontWeight: 400, color: "#8B9199", fontSize: 13, textTransform: "none", letterSpacing: 0 }}>
             {" "}· {presenti.length} tracciati{fuori > 0 ? ` · ${fuori} oltre il limite` : ""}
@@ -86,7 +86,7 @@ export function RiepilogoMicro({ totali, sesso = "M" }) {
             if (!righe.length) return null;
             return (
               <div key={g.id} style={{ marginTop: 10 }}>
-                <div style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.5, fontWeight: 700, marginBottom: 6 }}>{g.label}</div>
+                <div style={{ ...lbl, fontWeight: 700, marginBottom: 6 }}>{g.label}</div>
                 {righe.map(m => {
                   const v = totali[m.id];
                   const { rif, max } = riferimento(m, sesso);

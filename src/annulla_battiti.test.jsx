@@ -10,7 +10,7 @@ import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
 const OGGI = oggiChiave();
 const S = (id, kg) => ({ _id: id, kg, reps: '5', ts: 1, eseguita: true });
 const giorno = (...sessione) => ({ sessione, groups: [], exs: 1, sets: 0, kg: 0 });
-const aft = runData => ({ nome: 'AFTERBURNER (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'], versione: 'classica' }, ...(runData ? { runData } : {}) });
+const aft = runData => ({ nome: 'Afterburner (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'], versione: 'classica' }, ...(runData ? { runData } : {}) });
 const Z2 = { tipo: 'cyclette', sec: 2400, km: null, intensita: 'facile', nota: null };
 const metti = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const leggi = k => JSON.parse(localStorage.getItem(k) || '{}');

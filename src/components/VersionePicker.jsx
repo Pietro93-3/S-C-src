@@ -14,7 +14,7 @@ export function VersionePicker({ workout, onSelect, onCancel }) {
         {vs.map(v => (
           <button key={v.id} onClick={() => onSelect(v)}
             style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 10px", background: `${v.colore}10`, border: `1px solid ${v.colore}30`, borderRadius: 8, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: v.colore, textTransform: "uppercase", letterSpacing: 0.4, flexShrink: 0, paddingTop: 1 }}>{v.label}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: v.colore, flexShrink: 0, paddingTop: 1 }}>{v.label}</span>
             <span style={{ fontSize: 13, color: v.testo ? "#A3A9B1" : "#8B9199", lineHeight: 1.4, flex: 1 }}>
               {v.testo || "Schema standard"}
             </span>

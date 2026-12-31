@@ -75,5 +75,5 @@ describe('EMOM: ogni esercizio nel suo minuto', () => {
 it('i recuperi scritti nel testo si leggono anche nello schema', () => {
   const persi = COND_WORKOUTS.filter(w => /ripos|recuper/i.test(w.corpo.join(' ')) && !/ripos|recuper|\+ \d+' lento/i.test(w.schema.join(' '))).map(w => w.nome);
   // In questi il recupero è scritto in altro modo: ritorno camminando, corsa lenta, il resto del minuto, i tempi del Tabata
-  expect(persi.sort()).toEqual(['100 M E SWING', 'GIRI BREVI E DIECI SPRINT', 'JOGGING, BURPEES E CORE', 'RIPETUTE 800 M', 'SALITA CON PIEGAMENTI', 'SWING, BURPEES, SQUAT A MINUTI', 'TRIPLA ALLA SBARRA'].filter(n => persi.includes(n)));
+  expect(persi.sort()).toEqual(['100 m e swing', 'Giri brevi e dieci sprint', 'Jogging, burpees e core', 'Ripetute 800 m', 'Salita con piegamenti', 'Swing, burpees, squat a minuti', 'Tripla alla sbarra'].filter(n => persi.includes(n)));
 });

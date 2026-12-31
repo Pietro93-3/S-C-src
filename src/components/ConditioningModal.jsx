@@ -128,7 +128,7 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
 
   return (
     <div style={{ marginTop: 12, padding: "18px 14px 14px", background: "#0A0A0B", borderRadius: 12, border: `1px solid ${running ? (inPrep ? "#F0883E66" : LIME + "66") : "#2A2A2E"}`, textAlign: "center", transition: "border-color 300ms ease" }}>
-      <div style={{ color: inPrep ? "#F0883E" : "#8B9199", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
+      <div style={{ color: inPrep ? "#F0883E" : "#8B9199", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
         {inPrep ? "Preparati" : isCountdown ? "Countdown" : "Cronometro"}
       </div>
       <div style={{ color: coloreDisplay, fontSize: 52, fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1, letterSpacing: -1, transition: "color 300ms ease" }}>{display}</div>
@@ -148,7 +148,7 @@ function WodTimer({ wod, conditioningModal, setConditioningModal }) {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}>
             <span style={{ fontSize: 34, fontWeight: 700, color: (!running || scaduto) ? "#8B9199" : LIME, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{marks.length}</span>
             <span style={{ textAlign: "left" }}>
-              <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: (!running || scaduto) ? "#8B9199" : "#F2F3F5", textTransform: "uppercase", letterSpacing: 0.5 }}>
+              <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: (!running || scaduto) ? "#8B9199" : "#F2F3F5" }}>
                 {scaduto ? "round completati" : "+ Round"}
               </span>
               <span style={{ display: "block", fontSize: 13, color: "#8B9199", marginTop: 1 }}>
@@ -199,7 +199,7 @@ function ResultInput({ wod, onSave, suggestedRounds = 0 }) {
   const inputStyle = { width: 64, background: "#1A1A1E", border: "1px solid #3A3A40", borderRadius: 8, color: "#F2F3F5", fontSize: 15, fontWeight: 700, padding: "9px 8px", fontFamily: "inherit", boxSizing: "border-box", textAlign: "center", fontVariantNumeric: "tabular-nums" };
   return (
     <div style={{ marginTop: 10, padding: "12px 14px", background: "#0A0A0B", borderRadius: 12, border: "1px solid #2A2A2E" }}>
-      <div style={{ color: "#8B9199", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Salva risultato</div>
+      <div style={{ color: "#8B9199", fontSize: 13, fontWeight: 700, marginBottom: 10 }}>Salva risultato</div>
       <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
         <button onClick={() => setScaling("rx")} style={{ flex: 1, padding: "7px 4px", borderRadius: 8, border: "1px solid " + (scaling === "rx" ? "#CFEF32" : "#2A2A2E"), background: scaling === "rx" ? "rgba(207,239,50,0.14)" : "transparent", color: scaling === "rx" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>RX</button>
         <button onClick={() => setScaling("scaled")} style={{ flex: 1, padding: "7px 4px", borderRadius: 8, border: "1px solid " + (scaling === "scaled" ? "#CFEF32" : "#2A2A2E"), background: scaling === "scaled" ? "rgba(207,239,50,0.14)" : "transparent", color: scaling === "scaled" ? "#CFEF32" : "#8B9199", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Scaled</button>
@@ -306,7 +306,7 @@ export function WodPanel() {
         <div style={{ padding: "16px 14px 14px", borderBottom: "1px solid #26262B" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
             <div style={{ fontSize: 20, fontWeight: 700, color: "#F2F3F5", letterSpacing: -0.5, flex: 1 }}>{wod.nome}</div>
-            <span style={{ fontSize: 13, fontWeight: 700, color: LIME, background: `${LIME}18`, border: `1px solid ${LIME}55`, borderRadius: 6, padding: "3px 8px", textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: LIME, background: `${LIME}18`, border: `1px solid ${LIME}55`, borderRadius: 6, padding: "3px 8px", whiteSpace: "nowrap" }}>
               {wod.tipo}{wod.durataMin != null ? ` · ${wod.durataMin}'` : ""}
             </span>
           </div>
@@ -379,7 +379,7 @@ export function WodPanel() {
     <div>
         {/* Stessa impaginazione delle altre categorie di condizionamento:
             etichetta, riquadro d'introduzione, poi i contenuti. */}
-        <div style={{ fontSize: 13, fontWeight: 700, color: LIME, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 6 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: LIME, marginBottom: 6 }}>
           WOD / Benchmark
         </div>
         <div style={{ background: `${LIME}0A`, border: `1px solid ${LIME}30`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
@@ -407,7 +407,7 @@ export function WodPanel() {
                     <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: attivo ? LIME : "#3A3A40" }} />
                     <div style={{ fontWeight: 700, fontSize: 15, color: attivo ? LIME : "#F2F3F5", letterSpacing: -0.2 }}>{w.nome}</div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: attivo ? LIME : "#A3A9B1", textTransform: "uppercase", letterSpacing: 0.5 }}>{w.tipo}</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: attivo ? LIME : "#A3A9B1" }}>{w.tipo}</span>
                       <span style={{ fontSize: 13, color: "#8B9199" }}>· {w.durataMin}'</span>
                     </div>
                     <div style={{ fontSize: 13, marginTop: 4, minHeight: 14, color: pr ? "#CFEF32" : "#8B9199", fontWeight: pr ? 700 : 500 }}>
@@ -448,7 +448,7 @@ export function WodPanel() {
               <div key={nome} style={{ background: "#1A1A1E", borderRadius: 12, padding: "12px 14px", marginBottom: 10, border: "1px solid #26262B" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                   <span style={{ color: "#F2F3F5", fontSize: 15, fontWeight: 700, flex: 1 }}>{nome}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", textTransform: "uppercase", letterSpacing: 0.5 }}>{entries[0].tipo}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1" }}>{entries[0].tipo}</span>
                 </div>
                 {entries.map((e, i) => {
                   const isPr = prEntry && e.ts === prEntry.ts;
@@ -458,7 +458,7 @@ export function WodPanel() {
                       <span style={{ color: isPr ? "#CFEF32" : "#F2F3F5", fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                         {isPr ? "★ " : ""}{formatResult(e)}
                       </span>
-                      <span style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700, textTransform: "uppercase" }}>{e.scaling === "rx" ? "RX" : "Scaled"}</span>
+                      <span style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700 }}>{e.scaling === "rx" ? "RX" : "Scaled"}</span>
                       <button onClick={() => removeWod(e.date, e.wodId)}
                         aria-label="Elimina risultato"
                         style={{ background: "none", border: "none", color: "#F85149", fontSize: 15, cursor: "pointer", padding: "0 4px", lineHeight: 1 }}>🗑</button>

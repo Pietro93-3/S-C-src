@@ -14,23 +14,23 @@ export function RunningAnalysis({ km, totalSec, cbi = false }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
         <div style={{ background: "#101418", borderRadius: 8, padding: "10px 12px" }}>
           <div style={{ fontFamily: "var(--font-display)", fontSize: 34, fontWeight: 600, color: CIFRA, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{fmtPace(s.paceSecPerKm)}</div>
-          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>Passo · min/km</div>
+          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 4 }}>Passo · min/km</div>
         </div>
         <div style={{ background: "#101418", borderRadius: 8, padding: "10px 12px" }}>
           <div style={{ fontFamily: "var(--font-display)", fontSize: 34, fontWeight: 600, color: CIFRA, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{s.speedKmh.toFixed(1)}</div>
-          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>Velocità · km/h</div>
+          <div style={{ fontSize: 13, color: "#8B9199", marginTop: 4 }}>Velocità · km/h</div>
         </div>
       </div>
 
       {/* Livello di forma */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6 }}>Livello</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#8B9199" }}>Livello</span>
         <span style={{ fontSize: 13, fontWeight: 700, color: s.level.colore, border: `1px solid ${s.level.colore}`, borderRadius: 6, padding: "2px 8px" }}>{s.level.label}</span>
       </div>
       <div style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.5, marginBottom: 12 }}>{s.level.desc}</div>
 
       {/* Proiezioni di gara */}
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>Proiezioni di gara</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", marginBottom: 4 }}>Proiezioni di gara</div>
       <div style={{ background: "#101418", borderRadius: 8, overflow: "hidden" }}>
         {s.projections.map((p, i) => (
           <div key={p.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", borderBottom: i < s.projections.length - 1 ? "1px solid #1a2026" : "none" }}>

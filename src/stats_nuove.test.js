@@ -264,7 +264,7 @@ describe('Cardio — riepilogo', () => {
     const w = (tipo, intensita) => ({ [OGGI]: [{ tipo, durataMin: 40, intensita }] });
     const eq = (l, s) => riepilogoCardio(l, { giorni: 7, todayKey: OGGI, sessions: s }).equivalentiSettimana;
     expect([eq(w('camminata', 'facile')), eq(w('camminata', 'moderata')), eq(w('cyclette', 'facile'))]).toEqual([0, 40, 40]);
-    expect(eq({}, { [OGGI]: { sessione: [{ nome: 'AFTERBURNER (AFT)', runData: { tipo: 'cyclette', sec: 2400, intensita: 'facile' } }] } })).toBe(40);
+    expect(eq({}, { [OGGI]: { sessione: [{ nome: 'Afterburner (AFT)', runData: { tipo: 'cyclette', sec: 2400, intensita: 'facile' } }] } })).toBe(40);
   });
 
   it('raggruppa per tipo di attività', () => {

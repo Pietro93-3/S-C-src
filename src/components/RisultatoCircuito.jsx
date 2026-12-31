@@ -43,7 +43,7 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
     const salva = () => {
       if (fatto) removeTimerWod(dkey, fatto.id);
       logTimerWod(dkey, {
-        mode, sub: mode === "amrap" ? nomeAmrap(conf.cfg) : mode === "deathby" ? nomeDeathby(conf.cfg) : "FOR TIME",
+        mode, sub: mode === "amrap" ? nomeAmrap(conf.cfg) : mode === "deathby" ? nomeDeathby(conf.cfg) : "For Time",
         esercizi: null, risultato: testo, giri: [], aMano: true,
         cond: { id: condId, nome: ex.nome, categoria: ex.condData.categoria, versione: ex.condData.versioneLabel || null, ...(ex.condData.mio ? { mio: ex.condData.mio } : {}) },
       });

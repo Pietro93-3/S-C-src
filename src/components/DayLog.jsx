@@ -536,7 +536,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          }}>
          {eFinisher(ex) && <StrisciaFinisher />}
          <div style={{ padding: "8px 8px 1px 16px" }}>
-           {inSS && <div style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Superset</div>}
+           {inSS && <div style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", marginBottom: 4 }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
              {(eAfterburner(ex) || ex.previsto) && ex.runData?.sec > 0 && (
                <svg width="24" height="24" viewBox="0 0 22 22" role="img" aria-label="Fatto" style={{ flexShrink: 0, marginRight: 10 }}><circle cx="11" cy="11" r="10" fill="#3FB950" /><path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke="#08200E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -646,11 +646,11 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#12140C", border: "1px solid rgba(240,136,62,0.25)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                 <div style={{ color: "#F0883E", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                 <div style={{ color: "#F0883E", fontSize: 13, fontWeight: 700 }}>
                    HIC #{ex.hicData.hicId}
                  </div>
                  {ex.hicData.versione && ex.hicData.versione !== "classica" && (
-                   <div style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
+                   <div style={{ fontSize: 13, fontWeight: 700, padding: "2px 6px", borderRadius: 4,
                      background: "rgba(255,255,255,0.07)",
                      color: "#A3A9B1",
                      border: `1px solid transparent`,
@@ -713,11 +713,11 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#0D1A0D", border: "1px solid rgba(207,240,50,0.2)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                 <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700 }}>
                    Endurance
                  </div>
                  {ex.enduranceData.versione && ex.enduranceData.versione !== "classica" && (
-                   <div style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "2px 6px", borderRadius: 4,
+                   <div style={{ fontSize: 13, fontWeight: 700, padding: "2px 6px", borderRadius: 4,
                      background: "rgba(255,255,255,0.07)",
                      color: "#A3A9B1",
                      border: `1px solid transparent`,
@@ -745,7 +745,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          ) : ex.seData ? (
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#12140C", border: `1px solid ${"#CFEF32"}33`, borderRadius: 8, padding: 12 }}>
-               <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
+               <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
                  Forza-Resistenza FR
                </div>
                {(ex.seData.esercizi || []).map((e, ei) => (
@@ -763,7 +763,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          ) : ex.wodData ? (
            <div style={{ padding: "0 16px 14px" }}>
              <div style={{ background: "#242428", borderRadius: 8, padding: 12 }}>
-               <div style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
+               <div style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
                  {ex.wodData.tipo}{ex.wodData.durataMin != null ? ` · ~${ex.wodData.durataMin} min` : ""} · <span style={{ color: "#A3A9B1" }}>{ex.wodData.scaling === "rx" ? "RX" : "Scaled"}</span>
                </div>
                {ex.wodData.movimenti && ex.wodData.scaling !== "scaled" ? (
@@ -1062,7 +1062,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                    const kgTopA = topA.kg !== "" && topA.kg != null ? Number(topA.kg) : null;
                    cards.splice(topAIdx + 1, 0,
                      <div key="autoreg" style={{ width: "100%", background: colBg, border: `1px solid ${colBorder}`, borderRadius: 10, padding: "10px 14px", marginTop: 4 }}>
-                       <div style={{ fontSize: 13, fontWeight: 700, color: colText, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 4 }}>
+                       <div style={{ fontSize: 13, fontWeight: 700, color: colText, marginBottom: 4 }}>
                          {adj.colore === "green" ? "↑" : adj.colore === "red" ? "↓" : "→"} Autoregolazione
                        </div>
                        <div style={{ fontSize: 13, color: "#F2F3F5" }}>

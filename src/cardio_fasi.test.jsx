@@ -153,7 +153,7 @@ describe('Nell\'app', () => {
   it('un CBI costante, e la modifica resta nello stesso allenamento', () => {
     const { container, getByText, getByLabelText, queryByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(getByText('MIEI'));
+    fireEvent.click(getByText('Miei'));
     fireEvent.click(getByText('+ Crea circuito'));
     fireEvent.click(getByText('Cardio CAI o CBI'));
     fireEvent.click(getByText('CBI · facile'));

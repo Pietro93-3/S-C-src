@@ -104,7 +104,7 @@ function SessioneOperator({ dkey, sess }) {
     <div>
       {/* Header */}
       <div style={{ background: "#141416", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase" }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32" }}>
           Titano 3{isULF ? "/SIT" : variante === "av_step1" ? "/VR-1" : variante === "av_step2" ? "/VR-2" : variante === "vi" ? "/IV" : isPRO ? "/PRO" : ""} · Settimana {settimana}
         </div>
         <div style={{ fontSize: 15, fontWeight: 700, color: "#F2F3F5", marginTop: 4 }}>{progLabel}</div>
@@ -118,7 +118,7 @@ function SessioneOperator({ dkey, sess }) {
         list.length === 0 ? null : (
           <div key={label ?? "main"}>
             {label && (
-              <div style={{ fontSize: 13, fontWeight: 700, color: accent, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 8, marginTop: 4, paddingLeft: 4 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: accent, marginBottom: 8, marginTop: 4, paddingLeft: 4 }}>
                 {label}
               </div>
             )}
@@ -156,7 +156,7 @@ function SessioneOperator({ dkey, sess }) {
                     <div style={{ borderTop: "1px solid #1e1e22", borderBottom: "1px solid #1e1e22" }}>
                       <button onClick={() => toggleRM(ei)}
                         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "7px 16px", background: "#0d0d0f", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", letterSpacing: 0.5, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 5 }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", display: "flex", alignItems: "center", gap: 5 }}>
                           Carichi di riferimento
                           <span style={{ fontWeight: 400, color: "#8B9199", fontSize: 13, textTransform: "none", letterSpacing: 0 }}>
                             · TM {isWbw && bw > 0 ? `· zavorra (bw ${bw} kg)` : `${tm} kg`}
@@ -308,7 +308,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
     <div>
       {/* Header */}
       <div style={{ background: "#141416", borderRadius: 12, padding: "14px 16px", marginBottom: 12, border: "1px solid rgba(207,240,50,0.25)" }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", letterSpacing: 1, textTransform: "uppercase" }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32" }}>
           Titano 3 · Test — Settimana {settimana}
         </div>
         <div style={{ fontSize: 17, fontWeight: 700, color: "#F2F3F5", marginTop: 4 }}>
@@ -333,7 +333,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
       </div>
 
       {/* Tecniche */}
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5, paddingLeft: 2 }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 10, paddingLeft: 2 }}>
         Scegli la tecnica
       </div>
       {PEAK_TECNICHE.map(t => {
@@ -355,7 +355,7 @@ function SessioneOperatorPeak({ dkey, sess }) {
 
       {/* Log serie */}
       <div style={{ background: "#141416", borderRadius: 12, padding: "14px 16px", marginTop: 4 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 12 }}>
           Serie{scelta ? ` — ${scelta.titolo}` : ""}
         </div>
 

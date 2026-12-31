@@ -13,7 +13,7 @@ export function TabellaMetodo({ dati, aperta, onToggle }) {
     <div style={{ borderBottom: "1px solid #1e1e22" }}>
       <button onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "7px 14px", background: "#0d0d0f", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: LIME, letterSpacing: 0.5, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: LIME, display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
           {titolo}
           {sottotitolo && (
             <span style={{ fontWeight: 400, color: "#8B9199", fontSize: 13, textTransform: "none", letterSpacing: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -32,9 +32,9 @@ export function TabellaMetodo({ dati, aperta, onToggle }) {
             <table style={{ borderCollapse: "collapse", width: "100%", minWidth: intestazioni.length > 5 ? 340 : "auto" }}>
               <thead>
                 <tr>
-                  <th style={{ position: "sticky", left: 0, background: "#0d0d0f", fontSize: 13, color: "#8B9199", fontWeight: 700, textAlign: "left", padding: "4px 8px 5px 14px", textTransform: "uppercase", letterSpacing: 0.4 }} />
+                  <th style={{ position: "sticky", left: 0, background: "#0d0d0f", fontSize: 13, color: "#8B9199", fontWeight: 700, textAlign: "left", padding: "4px 8px 5px 14px" }} />
                   {intestazioni.map((h, i) => (
-                    <th key={i} style={{ fontSize: 13, color: "#8B9199", fontWeight: 700, padding: "4px 6px 5px", textTransform: "uppercase", letterSpacing: 0.4 }}>{h}</th>
+                    <th key={i} style={{ fontSize: 13, color: "#8B9199", fontWeight: 700, padding: "4px 6px 5px" }}>{h}</th>
                   ))}
                 </tr>
               </thead>

@@ -121,7 +121,7 @@ export function ConditioningView() {
     <div style={{ padding: "16px 0 24px" }} {...swipe}>
       {/* Tab bar */}
       <div style={{ display: "flex", gap: 2, marginBottom: spaceUi.row, overflowX: "auto", background: ui.inset, borderRadius: radiusUi.pill, padding: 3, scrollbarWidth: "none" }}>
-        {[["mio", { sigla: "MIEI" }], ...Object.entries(COND_CATEGORIE)].map(([key, meta]) => {
+        {[["mio", { sigla: "Miei" }], ...Object.entries(COND_CATEGORIE)].map(([key, meta]) => {
           const active = tab === key;
           return (
             <button key={key} className="tocco" onClick={() => setTab(key)}

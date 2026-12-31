@@ -10,7 +10,7 @@ import { sedutaFatta } from './lib/progressoProtocollo.js';
 import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
 
 const OGGI = oggiChiave(), IERI = giorniPrima(OGGI, 1);
-const aft = runData => ({ nome: 'AFTERBURNER (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'] }, ...(runData ? { runData } : {}) });
+const aft = runData => ({ nome: 'Afterburner (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'] }, ...(runData ? { runData } : {}) });
 const giorno = (...sessione) => ({ sessione, groups: [], exs: 1, sets: 0, kg: 0 });
 const cyclette = { tipo: 'cyclette', sec: 2700, km: null, intensita: 'moderata' };
 const leggi = () => JSON.parse(localStorage.getItem('pb_sessions'));

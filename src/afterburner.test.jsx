@@ -8,7 +8,7 @@ import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
 import { vaiA } from './testUtils/naviga.js';
 
 const OGGI = oggiChiave(), IERI = giorniPrima(OGGI, 1), DOMANI = giorniPrima(OGGI, -1);
-const aft = (extra = {}, versione = 'base') => ({ nome: 'AFTERBURNER (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'], versione }, ...extra });
+const aft = (extra = {}, versione = 'base') => ({ nome: 'Afterburner (AFT)', serie: [], condData: { condId: 'cbi-4', categoria: 'cbi', schema: ['x'], versione }, ...extra });
 const giorno = (...sessione) => ({ sessione, groups: [], exs: 1, sets: 0, kg: 0 });
 const semina = s => localStorage.setItem('pb_sessions', JSON.stringify(s));
 const leggi = (k = OGGI) => JSON.parse(localStorage.getItem('pb_sessions'))[k].sessione[0];
@@ -149,7 +149,7 @@ describe('Afterburner: nel diario', () => {
     expect(screen.queryByPlaceholderText(/Cerca/)).toBeNull();
     await vi.waitFor(() => {
       const s = JSON.parse(localStorage.getItem('pb_sessions'))[OGGI].sessione;
-      expect(s.map(e => e.nome)).toEqual(['Panca Piana', 'AFTERBURNER (AFT)']);
+      expect(s.map(e => e.nome)).toEqual(['Panca Piana', 'Afterburner (AFT)']);
       expect(s[1].condData.versione).toBe('avanzata');
     }, 2000);
     expect(document.body.textContent).toMatch(/5 × 60 s/);

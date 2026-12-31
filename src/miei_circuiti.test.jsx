@@ -47,7 +47,7 @@ describe('Circuito mio: nell\'app', () => {
   it('si crea da Condizionamento, si mette in diario, si modifica e si elimina', () => {
     const { container, getByText, getByLabelText, getByPlaceholderText, queryByText, getAllByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(getByText('MIEI'));
+    fireEvent.click(getByText('Miei'));
     fireEvent.click(getByText('+ Crea circuito'));
     fireEvent.click(getByText('Circuito con esercizi'));
     fireEvent.click(getByText('EMOM'));

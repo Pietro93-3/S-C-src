@@ -429,7 +429,7 @@ function PowerbuildingApp({ storagePrefix }) {
                     </label>
                   </div>
 
-                  <div style={{ fontSize: 13, color: "#A3A9B1", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, color: "#A3A9B1", marginBottom: 8 }}>
                     Backup disponibili {list.length > 0 && <span style={{ color: "#8B9199" }}>({list.length}/{MAX_INTERNAL_BACKUPS})</span>}
                   </div>
                   {list.length === 0 ? (

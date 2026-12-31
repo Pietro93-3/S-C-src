@@ -13,11 +13,11 @@ import { COND_WORKOUTS } from './data/conditioning.js';
 import { oggiChiave, giorniPrima } from './lib/dateKeys.js';
 
 const O = oggiChiave(), ls = k => JSON.parse(localStorage.getItem(k));
-const TRIAD = COND_WORKOUTS.find(w => w.nome === 'TRIPLA ALLA SBARRA');
+const TRIAD = COND_WORKOUTS.find(w => w.nome === 'Tripla alla sbarra');
 const SEDUTA = { sessione: [
   { nome: 'Panca piana', rec: "3 min", rir: 2, superset: true, commento: 'segreto', serie: [{ reps: 5, kg: 100, ts: 1, sforzo: 'hard' }, { reps: '8-10', kg: 80 }] },
   { nome: 'Plank', serie: [{ sec: 30, reps: '' }] },
-  { nome: 'TRIPLA ALLA SBARRA', condData: { condId: TRIAD.id, versione: 'avanzata' }, finisher: { fatti: 3 } },
+  { nome: 'Tripla alla sbarra', condData: { condId: TRIAD.id, versione: 'avanzata' }, finisher: { fatti: 3 } },
   { nome: 'Scatti', condData: { condId: 'mio-1', mio: { cardio: 'intensa', timer: { mode: 'fasi', cfg: MODELLO.cai, esercizi: [] } } } },
   { nome: 'Vecchio schema', hicData: {} },
 ] };
@@ -31,7 +31,7 @@ describe('scambiarsi un allenamento', () => {
     expect(link.length).toBeLessThan(700);
     expect(JSON.stringify(dati)).not.toMatch(/segreto|100/);
     const p = await leggiLink(`Provalo!\n${link}\nciao`);
-    expect(p.esercizi.map(e => e.nome)).toEqual(['Panca piana', 'Plank', 'TRIPLA ALLA SBARRA', 'Scatti']);
+    expect(p.esercizi.map(e => e.nome)).toEqual(['Panca piana', 'Plank', 'Tripla alla sbarra', 'Scatti']);
     expect(p.esercizi[0]).toMatchObject({ superset: true, rec: '3 min', serie: [{ reps: 5, kg: '' }, { reps: '8-10', kg: '' }] });
     expect(p.esercizi[2].workout.id).toBe(TRIAD.id);
     expect(p.esercizi[3].workout.mio.timer.cfg.blocchi).toEqual(MODELLO.cai.blocchi);

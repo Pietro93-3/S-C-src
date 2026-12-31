@@ -99,7 +99,7 @@ export function RicettaModal({ iniziale, myFoods, onSalva, onElimina, onClose })
         )}
 
         {/* Nuovo ingrediente a mano */}
-        <div style={{ ...lbl, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 700 }}>Aggiungi ingrediente</div>
+        <div style={{ ...lbl, fontWeight: 700 }}>Aggiungi ingrediente</div>
         <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
           <input value={nuovo.nome} onChange={e => setN("nome", e.target.value)} placeholder="Ingrediente" style={{ ...field, flex: 2 }} />
           <input value={nuovo.qta} onChange={e => setN("qta", e.target.value)} placeholder="50 g" style={{ ...field, flex: 1 }} />

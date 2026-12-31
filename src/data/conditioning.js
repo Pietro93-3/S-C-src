@@ -38,7 +38,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "cbi-1",
-    nome: "CARDIO LSS",
+    nome: "Cardio LSS",
     categoria: "cbi",
     schema: [
       "Attività cardio in Zona 2",
@@ -54,7 +54,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-2",
-    nome: "TRAIL RUN",
+    nome: "Trail run",
     categoria: "cbi",
     schema: [
       "Corsa su colline e/o terreno irregolare",
@@ -69,7 +69,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-3",
-    nome: "CORSA VARIABILE",
+    nome: "Corsa variabile",
     categoria: "cbi",
     schema: [
       "Corsa: 30–50 minuti",
@@ -85,11 +85,11 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-4",
-    nome: "AFTERBURNER (AFT)",
+    nome: "Afterburner (AFT)",
     categoria: "cbi",
     schema: [
-      "PARTE A: Cardio LSS in Zona 2 — 30–120 min",
-      "PARTE B: Sprint × 3–5 — 30–60 sec",
+      "Parte A: Cardio LSS in Zona 2 — 30–120 min",
+      "Parte B: Sprint × 3–5 — 30–60 sec",
       "Riposo: 2–5 min tra ogni sprint",
     ],
     corpo: [
@@ -101,7 +101,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-5",
-    nome: "LOADED CARRY LUNGO",
+    nome: "Loaded carry lungo",
     categoria: "cbi",
     schema: [
       "Camminata con pesi (KB o manubri)",
@@ -117,7 +117,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-6",
-    nome: "RUCK",
+    nome: "Ruck",
     categoria: "cbi",
     schema: [
       "Camminata con zaino o giubbotto zavorrato",
@@ -136,7 +136,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "cai-1",
-    nome: "RIPETUTE 400 M",
+    nome: "Ripetute 400 m",
     categoria: "cai",
     schema: [
       "Corsa 400m",
@@ -151,7 +151,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-2",
-    nome: "INTERVALLI 4×8'",
+    nome: "Intervalli 4×8'",
     categoria: "cai",
     schema: [
       "Riscaldamento: 10 min",
@@ -169,7 +169,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-3",
-    nome: "SCATTI IN SALITA",
+    nome: "Scatti in salita",
     categoria: "cai",
     schema: [
       "Sprint in salita × 10 sec — massimo sforzo",
@@ -185,7 +185,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-4",
-    nome: "SALITE E PIEGAMENTI",
+    nome: "Salite e piegamenti",
     categoria: "cai",
     schema: [
       "Collina o scalinata: 30–100m",
@@ -203,7 +203,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-5",
-    nome: "PESI IN CIMA",
+    nome: "Pesi in cima",
     categoria: "cai",
     schema: [
       "Collina ripida + pesi leggeri (6–16 kg per mano)",
@@ -221,7 +221,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-6",
-    nome: "4×4 NORVEGESE",
+    nome: "4×4 norvegese",
     categoria: "cai",
     schema: [
       "Riscaldamento: 10 min",
@@ -238,7 +238,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-7",
-    nome: "BURPEES E SCATTI 10-1",
+    nome: "Burpees e scatti 10-1",
     categoria: "cai",
     schema: [
       "10 Burpees → Sprint 100m",
@@ -253,7 +253,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-8",
-    nome: "5 KM A TEMPO",
+    nome: "5 km a tempo",
     categoria: "cai",
     schema: [
       "Corsa di 5 km — 80–85% FCmax",
@@ -266,7 +266,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-9",
-    nome: "RIPETUTE 600 M",
+    nome: "Ripetute 600 m",
     categoria: "cai",
     schema: [
       "Riscaldamento: 10 min",
@@ -283,7 +283,7 @@ export const COND_WORKOUTS = [
   {
     id: "cai-10",
     spin: true,   // va bene anche sulla spinbike
-    nome: "UN MINUTO E MEZZO FORTE",
+    nome: "Un minuto e mezzo forte",
     categoria: "cai",
     schema: [
       "Attività cardio — 90 sec — Massimo Sforzo",
@@ -299,7 +299,7 @@ export const COND_WORKOUTS = [
   {
     id: "cai-11",
     spin: true,   // va bene anche sulla spinbike
-    nome: "DUE MINUTI FORTE",
+    nome: "Due minuti forte",
     categoria: "cai",
     schema: [
       "Attività cardio — 2 min — Massimo Sforzo (80–90% FCmax)",
@@ -314,7 +314,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-12",
-    nome: "SNATCH E BURPEES",
+    nome: "Snatch e burpees",
     categoria: "cai",
     schema: [
       "Snatch × 1 min → Burpees × 1 min",
@@ -330,7 +330,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-13",
-    nome: "SWING E 800 M",
+    nome: "Swing e 800 m",
     categoria: "cai",
     schema: [
       "Kettlebell Swing × 60 sec",
@@ -345,7 +345,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-14",
-    nome: "BURPEES, 800 E 400",
+    nome: "Burpees, 800 e 400",
     categoria: "cai",
     schema: [
       "10 Burpees → Corsa 800m → 5 Burpees → Corsa 400m",
@@ -359,7 +359,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-15",
-    nome: "CARDIO E KETTLEBELL",
+    nome: "Cardio e kettlebell",
     categoria: "cai",
     schema: [
       "AMRAP 20 min",
@@ -377,7 +377,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-16",
-    nome: "TRIPLI 200",
+    nome: "Tripli 200",
     categoria: "cai",
     schema: [
       "Sprint 200m × 3 — Riposo 30 sec tra gli sprint",
@@ -392,7 +392,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-17",
-    nome: "SCALA 400-100",
+    nome: "Scala 400-100",
     categoria: "cai",
     schema: [
       "400m (40s riposo) → 300m (30s) → 200m (20s) → 100m (10s)",
@@ -407,7 +407,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-18",
-    nome: "100 M E SWING",
+    nome: "100 m e swing",
     categoria: "cai",
     schema: [
       "Sprint 100m + KB Swing × 20 (24–48 kg)",
@@ -423,7 +423,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-19",
-    nome: "SWING E BURPEES",
+    nome: "Swing e burpees",
     categoria: "cai",
     schema: [
       "KB Swing × 10 + Burpees × 10",
@@ -438,7 +438,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-20",
-    nome: "BURPEES, SWING E PLANK",
+    nome: "Burpees, swing e plank",
     categoria: "cai",
     schema: [
       "10 Burpees + Swing × 2 min",
@@ -454,7 +454,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-21",
-    nome: "SALITE BREVI",
+    nome: "Salite brevi",
     categoria: "cai",
     schema: [
       "Sprint in salita — 5–10 ripetizioni",
@@ -468,7 +468,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-22",
-    nome: "SALITA E SWING",
+    nome: "Salita e swing",
     categoria: "cai",
     schema: [
       "Sprint in salita",
@@ -484,7 +484,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-23",
-    nome: "SALITA CON PIEGAMENTI",
+    nome: "Salita con piegamenti",
     categoria: "cai",
     schema: [
       "10 Piegamenti alla base",
@@ -500,7 +500,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-24",
-    nome: "SALITA CON SNATCH",
+    nome: "Salita con snatch",
     categoria: "cai",
     schema: [
       "10 Burpees alla base",
@@ -517,7 +517,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-25",
-    nome: "JOGGING E SPRINT",
+    nome: "Jogging e sprint",
     categoria: "cai",
     schema: [
       "Jogging 800m → Sprint 400m",
@@ -534,7 +534,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-26",
-    nome: "BURPEES, 400 E SWING",
+    nome: "Burpees, 400 e swing",
     categoria: "cai",
     schema: [
       "10 Burpees → Corsa 400m → 10 KB Swing",
@@ -548,7 +548,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-27",
-    nome: "PRESS, 300 M E AFFONDI",
+    nome: "Press, 300 m e affondi",
     categoria: "cai",
     schema: [
       "10 Double KB Clean and Press",
@@ -568,7 +568,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "wc-1",
-    nome: "BURPEES 3-2-1",
+    nome: "Burpees 3-2-1",
     categoria: "wc",
     schema: [
       "Burpees × 3 min → Riposo 3 min",
@@ -584,7 +584,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-2",
-    nome: "SCALA 10-1 A QUATTRO",
+    nome: "Scala 10-1 a quattro",
     categoria: "wc",
     schema: [
       "10 Trazioni, 10 Burpees, 10 Jump Squat, 10 Piegamenti",
@@ -599,7 +599,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-3",
-    nome: "BURPEES ALTERNATI",
+    nome: "Burpees alternati",
     categoria: "wc",
     schema: [
       "Burpees × 30 sec → Dips × 30 sec",
@@ -615,7 +615,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-4",
-    nome: "TRE VOLTE CENTO",
+    nome: "Tre volte cento",
     categoria: "wc",
     schema: [
       "Trazioni × 100 → Corsa 400m",
@@ -631,7 +631,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-5",
-    nome: "DIP, PIEGAMENTI, TRAZIONI",
+    nome: "Dip, piegamenti, trazioni",
     categoria: "wc",
     schema: [
       "PARTE A — 3 round:",
@@ -649,7 +649,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-6",
-    nome: "SWING, BURPEES, SQUAT",
+    nome: "Swing, burpees, squat",
     categoria: "wc",
     schema: [
       "KB Swing × 10 + Burpees × 5 + Squat × 10",
@@ -664,7 +664,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-7",
-    nome: "50-50-50 E 800 M",
+    nome: "50-50-50 e 800 m",
     categoria: "wc",
     schema: [
       "Burpees × 50 + Squat × 50 + Piegamenti × 50",
@@ -679,7 +679,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-8",
-    nome: "CIRCUITO E VERTICALE",
+    nome: "Circuito e verticale",
     categoria: "wc",
     schema: [
       "PARTE A — 4 round a tempo:",
@@ -697,12 +697,12 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-9",
-    nome: "GIRI BREVI E DIECI SPRINT",
+    nome: "Giri brevi e dieci sprint",
     categoria: "wc",
     schema: [
       "PARTE A — AMRAP 10 min:",
       "3 Trazioni + 5 Burpees + 10 Squat",
-      "PARTE B:",
+      "Parte B:",
       "Sprint 100m × 10 — ritorno camminando",
     ],
     corpo: [
@@ -714,7 +714,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-10",
-    nome: "JOGGING, BURPEES E CORE",
+    nome: "Jogging, burpees e core",
     categoria: "wc",
     schema: [
       "PARTE A — 4 round:",
@@ -731,7 +731,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-11",
-    nome: "SPRINT, BEAR CRAWL E CENTO",
+    nome: "Sprint, bear crawl e cento",
     categoria: "wc",
     schema: [
       "PARTE A — 3–5 round a tempo:",
@@ -748,7 +748,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-12",
-    nome: "2,5 KM E SPINTA",
+    nome: "2,5 km e spinta",
     categoria: "wc",
     schema: [
       "PARTE A — a tempo:",
@@ -766,7 +766,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-13",
-    nome: "CINQUANTA PIEGAMENTI DI CORSA",
+    nome: "Cinquanta piegamenti di corsa",
     categoria: "wc",
     schema: [
       "10 Piegamenti → Corsa 100m → 10 Squat → Corsa 100m",
@@ -785,7 +785,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "pwr-1",
-    nome: "SALTI E SPINTE ESPLOSIVE",
+    nome: "Salti e spinte esplosive",
     categoria: "power",
     schema: [
       "PARTE A — 3–5 round:",
@@ -804,7 +804,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-2",
-    nome: "POTENZA COMPLETA",
+    nome: "Potenza completa",
     categoria: "power",
     schema: [
       "Push-Press bilanciere × 5 (60–70% 1RM) — Riposo 1–2 min",
@@ -821,7 +821,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-3",
-    nome: "SPRINT E BALZI",
+    nome: "Sprint e balzi",
     categoria: "power",
     schema: [
       "PARTE A — 5 round:",
@@ -840,7 +840,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-4",
-    nome: "PESANTE E VELOCE",
+    nome: "Pesante e veloce",
     categoria: "power",
     schema: [
       "Front Squat × 3 (85% 1RM) → Squat Jump × 10 — Riposo 2 min",
@@ -856,7 +856,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-5", // l'id resta pwr-5: è referenziato come finisher da Blocco Base e Circuiti FR
-    nome: "TRIPLA ALLA SBARRA",
+    nome: "Tripla alla sbarra",
     categoria: "finisher",
     schema: [
       "5 Hanging Leg Raise",
@@ -873,7 +873,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-1",
-    nome: "BARCHETTA, PLANK",
+    nome: "Barchetta, plank",
     categoria: "finisher",
     schema: [
       "Tabata 20\"/10\"",
@@ -892,7 +892,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "fin-3",
-    nome: "AB LADDER",
+    nome: "Ab ladder",
     categoria: "finisher",
     schema: [
       "Protocollo:",
@@ -912,7 +912,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-4",
-    nome: "DEAD BUG FINISHER",
+    nome: "Dead bug finisher",
     categoria: "finisher",
     schema: [
       "3 round:",
@@ -929,7 +929,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-5",
-    nome: "CORE CARRY",
+    nome: "Core carry",
     categoria: "finisher",
     schema: [
       "5 round:",
@@ -947,7 +947,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-6",
-    nome: "HANGING GAUNTLET",
+    nome: "Hanging gauntlet",
     categoria: "finisher",
     schema: [
       "3-5 round:",
@@ -964,7 +964,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-7",
-    nome: "RUSSIAN CORE",
+    nome: "Russian core",
     categoria: "finisher",
     schema: [
       "4 round:",
@@ -983,7 +983,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-8",
-    nome: "CORE EMOM",
+    nome: "Core EMOM",
     categoria: "finisher",
     schema: [
       "10 minuti",
@@ -1003,7 +1003,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-9",
-    nome: "CRAWL FINISHER",
+    nome: "Crawl finisher",
     categoria: "finisher",
     schema: [
       "3-5 round:",
@@ -1020,7 +1020,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-10",
-    nome: "ANTI-ROTATION",
+    nome: "Anti-rotation",
     categoria: "finisher",
     schema: [
       "3-4 round:",
@@ -1037,7 +1037,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-11",
-    nome: "100 CORE CHALLENGE",
+    nome: "100 core challenge",
     categoria: "finisher",
     schema: [
       "Per tempo:",
@@ -1055,7 +1055,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-12",
-    nome: "CORE DEATH LADDER",
+    nome: "Core death ladder",
     categoria: "finisher",
     schema: [
       "Scala crescente.",
@@ -1076,7 +1076,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-13",
-    nome: "HOLLOW HELL",
+    nome: "Hollow hell",
     categoria: "finisher",
     schema: [
       "3-5 round",
@@ -1095,7 +1095,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-14",
-    nome: "NAVAL CORE",
+    nome: "Naval core",
     categoria: "finisher",
     schema: [
       "5 round",
@@ -1114,7 +1114,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-15",
-    nome: "CRUNCH PYRAMID",
+    nome: "Crunch pyramid",
     categoria: "finisher",
     schema: [
       "10-9-8-7-6-5-4-3-2-1",
@@ -1132,7 +1132,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-16",
-    nome: "ABC CORE",
+    nome: "ABC core",
     categoria: "finisher",
     schema: [
       "AMRAP 10'",
@@ -1148,7 +1148,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-17",
-    nome: "SIX MINUTES OF PAIN",
+    nome: "Six minutes of pain",
     categoria: "finisher",
     schema: [
       "Ogni minuto per 6', senza pause",
@@ -1168,7 +1168,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-18",
-    nome: "CORE BURNER",
+    nome: "Core burner",
     categoria: "finisher",
     schema: [
       "4 round",
@@ -1185,7 +1185,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-19",
-    nome: "INFANTRY CORE",
+    nome: "Infantry core",
     categoria: "finisher",
     schema: [
       "5 round",
@@ -1202,7 +1202,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-20",
-    nome: "CORE TABATA PLUS",
+    nome: "Core Tabata plus",
     categoria: "finisher",
     schema: [
       "20\"/10\"",
@@ -1222,7 +1222,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-21",
-    nome: "MARINE SIX PACK",
+    nome: "Marine six pack",
     categoria: "finisher",
     schema: [
       "4 round",
@@ -1240,7 +1240,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-22",
-    nome: "PYRAMID HOLD",
+    nome: "Pyramid hold",
     categoria: "finisher",
     schema: [
       "20\" Plank",
@@ -1262,7 +1262,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-23",
-    nome: "300 CORE",
+    nome: "300 core",
     categoria: "finisher",
     schema: [
       "Per tempo",
@@ -1281,7 +1281,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-24",
-    nome: "SPARTAN CORE",
+    nome: "Spartan core",
     categoria: "finisher",
     schema: [
       "5 round",
@@ -1299,7 +1299,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-25",
-    nome: "CORE EMOM 12",
+    nome: "Core EMOM 12",
     categoria: "finisher",
     schema: [
       "Ogni minuto per 12', un esercizio a rotazione",
@@ -1315,7 +1315,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-26",
-    nome: "HELL CORE 500",
+    nome: "Hell core 500",
     categoria: "finisher",
     schema: [
       "Preparazione: Nessuna attrezzatura. Cronometra il tempo totale.",
@@ -1337,7 +1337,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "fin-27",
-    nome: "AB APOCALYPSE",
+    nome: "Ab apocalypse",
     categoria: "finisher",
     schema: [
       "Protocollo",
@@ -1361,7 +1361,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "cai-28",
-    nome: "FARTLEK",
+    nome: "Fartlek",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1378,7 +1378,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-29",
-    nome: "TEMPO RUN",
+    nome: "Tempo run",
     categoria: "cai",
     schema: [
       "10-15' riscaldamento",
@@ -1394,7 +1394,7 @@ export const COND_WORKOUTS = [
   {
     id: "cai-30",
     spin: true,   // va bene anche sulla spinbike
-    nome: "BIKE VO₂",
+    nome: "Bike VO₂",
     categoria: "cai",
     schema: [
       "5× 3' al 90-95%",
@@ -1408,7 +1408,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-31",
-    nome: "SPRINT 30 M RIPETUTI",
+    nome: "Sprint 30 m ripetuti",
     categoria: "cai",
     schema: [
       "10 round: 30 m sprint + 30\" recupero",
@@ -1438,7 +1438,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-33",
-    nome: "RIPETUTE 800 M",
+    nome: "Ripetute 800 m",
     categoria: "cai",
     schema: [
       "800 m corsa",
@@ -1453,7 +1453,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-34",
-    nome: "SPRINT 100 M",
+    nome: "Sprint 100 m",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1468,7 +1468,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-35",
-    nome: "RIPETUTE DA UN MIGLIO",
+    nome: "Ripetute da un miglio",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1483,7 +1483,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-36",
-    nome: "INTERVALLI 2+1",
+    nome: "Intervalli 2+1",
     categoria: "cai",
     schema: [
       "10' riscaldamento",
@@ -1498,7 +1498,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-37",
-    nome: "CORSA, AFFONDI E PIEGAMENTI",
+    nome: "Corsa, affondi e piegamenti",
     categoria: "cai",
     schema: [
       "Timer 30-120 min",
@@ -1515,7 +1515,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-38",
-    nome: "PESI AVANTI E INDIETRO",
+    nome: "Pesi avanti e indietro",
     categoria: "cai",
     schema: [
       "Timer 30-120 min · rettilineo 50-100 m",
@@ -1533,7 +1533,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-39",
-    nome: "SPRINT E SWING IN PIANO",
+    nome: "Sprint e swing in piano",
     categoria: "cai",
     schema: [
       "Sprint 30-50 m in piano",
@@ -1552,7 +1552,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "wc-14",
-    nome: "SCALA 1-10 A QUATTRO",
+    nome: "Scala 1-10 a quattro",
     categoria: "wc",
     schema: [
       "Scala crescente 1 → 10",
@@ -1567,7 +1567,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-15",
-    nome: "400, BURPEES E CORE",
+    nome: "400, burpees e core",
     categoria: "wc",
     schema: [
       "PARTE A — 4 round a tempo, senza recupero:",
@@ -1584,7 +1584,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-16",
-    nome: "SWING, BURPEES, SQUAT A MINUTI",
+    nome: "Swing, burpees, squat a minuti",
     categoria: "wc",
     schema: [
       "EMOM 15 minuti",
@@ -1599,7 +1599,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-17",
-    nome: "PIRAMIDE 50-10-50",
+    nome: "Piramide 50-10-50",
     categoria: "wc",
     schema: [
       "1 round a tempo — piramide:",
@@ -1614,7 +1614,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-18",
-    nome: "800, TRAZIONI E BURPEES",
+    nome: "800, trazioni e burpees",
     categoria: "wc",
     schema: [
       "PARTE A — 3 round a tempo:",
@@ -1634,7 +1634,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "wc-19",
-    nome: "CHIPPER",
+    nome: "Chipper",
     categoria: "wc",
     schema: [
       "Protocollo: Completa nel minor tempo possibile.",
@@ -1653,7 +1653,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-20",
-    nome: "DEATH BY BURPEE",
+    nome: "Death by burpee",
     categoria: "wc",
     schema: [
       "Ogni minuto parte un nuovo round.",
@@ -1671,7 +1671,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-21",
-    nome: "CINQUE GIRI DA 400",
+    nome: "Cinque giri da 400",
     categoria: "wc",
     schema: [
       "5 round:",
@@ -1690,7 +1690,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-22",
-    nome: "LONG GRINDER",
+    nome: "Long grinder",
     categoria: "wc",
     schema: [
       "45 minuti AMRAP",
@@ -1708,7 +1708,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-23",
-    nome: "DIECI GIRI CORTI",
+    nome: "Dieci giri corti",
     categoria: "wc",
     schema: [
       "10 round",
@@ -1727,7 +1727,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-24",
-    nome: "BOX, SWING E 400",
+    nome: "Box, swing e 400",
     categoria: "wc",
     schema: [
       "5 round",
@@ -1744,7 +1744,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-25",
-    nome: "FARMER E BURPEES",
+    nome: "Farmer e burpees",
     categoria: "wc",
     schema: [
       "5 round",
@@ -1761,7 +1761,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-26",
-    nome: "BEAR COMPLEX E CORSA",
+    nome: "Bear complex e corsa",
     categoria: "wc",
     schema: [
       "5 round",
@@ -1784,7 +1784,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-27",
-    nome: "BEAR CRAWL E BURPEES",
+    nome: "Bear crawl e burpees",
     categoria: "wc",
     schema: [
       "Per tempo:",
@@ -1819,7 +1819,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-29",
-    nome: "CORPO LIBERO 5-10-15-20",
+    nome: "Corpo libero 5-10-15-20",
     categoria: "wc",
     schema: [
       "20 minuti AMRAP",
@@ -1836,7 +1836,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-30",
-    nome: "BURPEES A MINUTI E 400",
+    nome: "Burpees a minuti e 400",
     categoria: "wc",
     schema: [
       "30 minuti.",
@@ -1856,7 +1856,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-31",
-    nome: "CENTO DI TUTTO",
+    nome: "Cento di tutto",
     categoria: "wc",
     schema: [
       "100 Push-up",
@@ -1873,7 +1873,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-32",
-    nome: "MILLE RIPETIZIONI",
+    nome: "Mille ripetizioni",
     categoria: "wc",
     schema: [
       "1000 ripetizioni totali.",
@@ -1892,7 +1892,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-33",
-    nome: "PIRAMIDE 1-10-1",
+    nome: "Piramide 1-10-1",
     categoria: "wc",
     schema: [
       "Piramide: da 1 a 10 e ritorno a 1",
@@ -1909,7 +1909,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-34",
-    nome: "800 E CORPO LIBERO",
+    nome: "800 e corpo libero",
     categoria: "wc",
     schema: [
       "4 round",
@@ -1927,7 +1927,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-35",
-    nome: "TRECENTO E 5 KM",
+    nome: "Trecento e 5 km",
     categoria: "wc",
     schema: [
       "Per tempo",
@@ -1944,7 +1944,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-36",
-    nome: "KETTLEBELL SENZA POSA",
+    nome: "Kettlebell senza posa",
     categoria: "wc",
     schema: [
       "Protocollo: 3-5 round.",
@@ -1966,7 +1966,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-37",
-    nome: "CLEAN, PRESS E SQUAT",
+    nome: "Clean, press e squat",
     categoria: "wc",
     schema: [
       "Protocollo: 5 round.",
@@ -1988,7 +1988,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-38",
-    nome: "KETTLEBELL E 200",
+    nome: "Kettlebell e 200",
     categoria: "wc",
     schema: [
       "Protocollo: 4-6 round.",
@@ -2009,7 +2009,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-39",
-    nome: "DOPPIO KETTLEBELL 2-1-3",
+    nome: "Doppio kettlebell 2-1-3",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2029,7 +2029,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-40",
-    nome: "KETTLEBELL A GIRI",
+    nome: "Kettlebell a giri",
     categoria: "wc",
     schema: [
       "30 minuti.",
@@ -2048,7 +2048,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-41",
-    nome: "SNATCH E OVERHEAD",
+    nome: "Snatch e overhead",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2069,7 +2069,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-42",
-    nome: "KETTLEBELL PER LATO",
+    nome: "Kettlebell per lato",
     categoria: "wc",
     schema: [
       "Per lato, 5 giri senza appoggiare il kettlebell:",
@@ -2089,7 +2089,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-43",
-    nome: "KETTLEBELL CHIPPER",
+    nome: "Kettlebell chipper",
     categoria: "wc",
     schema: [
       "Per tempo.",
@@ -2108,7 +2108,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-44",
-    nome: "SWING E CLEAN A MINUTI",
+    nome: "Swing e clean a minuti",
     categoria: "wc",
     schema: [
       "EMOM 20'",
@@ -2127,7 +2127,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-45",
-    nome: "KETTLEBELL E CARRY",
+    nome: "Kettlebell e carry",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2146,7 +2146,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-46",
-    nome: "DOPPIO KETTLEBELL A",
+    nome: "Doppio kettlebell A",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2163,7 +2163,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-47",
-    nome: "DOPPIO KETTLEBELL B",
+    nome: "Doppio kettlebell B",
     categoria: "wc",
     schema: [
       "5 round.",
@@ -2180,7 +2180,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-48",
-    nome: "DOPPIO KETTLEBELL C",
+    nome: "Doppio kettlebell C",
     categoria: "wc",
     schema: [
       "4 round.",
@@ -2202,7 +2202,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "pwr-6",
-    nome: "CLEAN E SALTI IN LUNGO",
+    nome: "Clean e salti in lungo",
     categoria: "power",
     schema: [
       "PARTE A — 3-5 round:",
@@ -2218,7 +2218,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-7",
-    nome: "MUSCLE-UP E BOX JUMP",
+    nome: "Muscle-up e box jump",
     categoria: "power",
     schema: [
       "3 round totali · riposo 2' tra gli esercizi:",
@@ -2233,7 +2233,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-8",
-    nome: "STACCO, PANCA E SALTI",
+    nome: "Stacco, panca e salti",
     categoria: "power",
     schema: [
       "3 Stacchi @80-85% + 5 Box Jump alti · riposo 3'",
@@ -2248,7 +2248,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-9",
-    nome: "PALLA MEDICA E SPRINT",
+    nome: "Palla medica e sprint",
     categoria: "power",
     schema: [
       "PARTE A — 4 round:",
@@ -2265,7 +2265,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "pwr-10",
-    nome: "THRUSTER, SNATCH E SALTI",
+    nome: "Thruster, snatch e salti",
     categoria: "power",
     schema: [
       "3-4 round · riposo 1-2' tra gli esercizi:",
@@ -2284,7 +2284,7 @@ export const COND_WORKOUTS = [
   // ══════════════════════════════════════════════════════════════════════════════
   {
     id: "cbi-7",
-    nome: "SPIN CADENZE",
+    nome: "Spin cadenze",
     categoria: "cbi",
     mezzo: "cyclette",
     schema: [
@@ -2304,7 +2304,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-8",
-    nome: "SPIN LUNGA E FACILE",
+    nome: "Spin lunga e facile",
     categoria: "cbi",
     mezzo: "cyclette",
     schema: [
@@ -2321,7 +2321,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-9",
-    nome: "SPIN DI RECUPERO",
+    nome: "Spin di recupero",
     categoria: "cbi",
     mezzo: "cyclette",
     schema: [
@@ -2337,7 +2337,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-40",
-    nome: "SPIN 40/20",
+    nome: "Spin 40/20",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2356,7 +2356,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-41",
-    nome: "SPIN SALITE",
+    nome: "Spin salite",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2377,7 +2377,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-42",
-    nome: "SPIN SPRINT",
+    nome: "Spin sprint",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2396,7 +2396,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-43",
-    nome: "SPIN PIRAMIDE",
+    nome: "Spin piramide",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2413,7 +2413,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-44",
-    nome: "SPIN SOGLIA",
+    nome: "Spin soglia",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2432,7 +2432,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-45",
-    nome: "SPIN SOPRA E SOTTO",
+    nome: "Spin sopra e sotto",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2451,7 +2451,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-46",
-    nome: "SPIN MINUTO E MINUTO",
+    nome: "Spin minuto e minuto",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2469,7 +2469,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cai-47",
-    nome: "SPIN A GRADINI",
+    nome: "Spin a gradini",
     categoria: "cai",
     mezzo: "cyclette",
     schema: [
@@ -2490,7 +2490,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-49",
-    nome: "SPIN E CORPO LIBERO",
+    nome: "Spin e corpo libero",
     categoria: "wc",
     mezzo: "cyclette",
     schema: [
@@ -2508,7 +2508,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-50",
-    nome: "SPIN E KETTLEBELL",
+    nome: "Spin e kettlebell",
     categoria: "wc",
     mezzo: "cyclette",
     schema: [
@@ -2524,7 +2524,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "wc-51",
-    nome: "SPIN E CORE",
+    nome: "Spin e core",
     categoria: "wc",
     mezzo: "cyclette",
     schema: [

@@ -35,10 +35,10 @@ const fmtParla = s => s % 60 === 0 ? (s / 60 === 1 ? "1 minuto" : `${s / 60} min
 
 const MODI = [
   { id: "amrap",    label: "AMRAP",    colore: ui.accent },
-  { id: "fortime",  label: "FOR TIME", colore: ui.accent },
+  { id: "fortime",  label: "For Time", colore: ui.accent },
   { id: "emom",     label: "EMOM",     colore: ui.accent },
-  { id: "tabata",   label: "TABATA",   colore: ui.accent },
-  { id: "deathby",  label: "DEATH BY", colore: ui.accent },
+  { id: "tabata",   label: "Tabata",   colore: ui.accent },
+  { id: "deathby",  label: "Death By", colore: ui.accent },
 ];
 const modoDef = id => MODI.find(m => m.id === id);
 
@@ -343,14 +343,14 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         const restRem = ftSetRest - (inMacro - ftOne);
         display = fmt(Math.ceil(restRem));
         label = `Riposo — set ${setIdx + 1}/${ftSets} completato`;
-        sub = `FOR TIME · set ${setIdx + 1} di ${ftSets}`;
+        sub = `For Time · set ${setIdx + 1} di ${ftSets}`;
         colore = BLU;
         dial = { top: `Riposo · set ${setIdx + 1}/${ftSets}`, topPiccolo: true, frac: (inMacro - ftOne) / ftSetRest, riposo: true, centerSub: "prossimo set" };
       } else {
         const inSet = Math.min(inMacro, ftOne);
         display = fmt(fermato != null ? fermato : inSet);
         label = fermato != null ? "Tempo finale" : done ? "Time cap" : "Tempo trascorso";
-        sub = ftSets > 1 ? `FOR TIME · set ${setIdx + 1}/${ftSets} · cap ${cfg.capMin}'` : `cap ${cfg.capMin}'`;
+        sub = ftSets > 1 ? `For Time · set ${setIdx + 1}/${ftSets} · cap ${cfg.capMin}'` : `cap ${cfg.capMin}'`;
         dial = {
           top: done ? "Finito" : ftSets > 1 ? `${setIdx + 1} di ${ftSets}` : null,
           topSub: `cap ${cfg.capMin} min`,
@@ -405,7 +405,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
       const rem = done ? 0 : inWork ? cfg.tabWorkSec - inCiclo : ciclo - inCiclo;
       display = fmt(Math.ceil(rem));
       const setTag = tabSets > 1 ? ` · set ${macroIdx + 1}/${tabSets}` : "";
-      label = done ? "Finito" : inWork ? `LAVORO — round ${round}/${cfg.tabRounds}${setTag}` : `riposo — round ${round}/${cfg.tabRounds}${setTag}`;
+      label = done ? "Finito" : inWork ? `Lavoro — round ${round}/${cfg.tabRounds}${setTag}` : `Riposo — round ${round}/${cfg.tabRounds}${setTag}`;
       sub = `Tabata ${fmtSecLbl(cfg.tabWorkSec)}/${fmtSecLbl(cfg.tabRestSec)} × ${cfg.tabRounds}${tabSets > 1 ? ` × ${tabSets} set` : ""}`;
       colore = done ? def.colore : inWork ? def.colore : BLU;
       // L'arco segue il segmento in corso (lavoro o riposo), non il ciclo intero
@@ -764,9 +764,9 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
                 /* deathby */        `round ${Math.floor((fermato || 0) / cfg.dbIntSec) + 1} (${cfg.dbStartRep + Math.floor((fermato || 0) / cfg.dbIntSec)} reps)`;
               const sub =
                 mode === "amrap"   ? nomeAmrap(cfg) :
-                mode === "fortime" ? (cfg.capMin > 0 ? `FOR TIME · cap ${cfg.capMin}'${ftSets > 1 ? ` × ${ftSets} set` : ""}` : "FOR TIME") :
+                mode === "fortime" ? (cfg.capMin > 0 ? `For Time · cap ${cfg.capMin}'${ftSets > 1 ? ` × ${ftSets} set` : ""}` : "For Time") :
                 mode === "emom"    ? `EMOM ${fmtSec(cfg.emomIntSec)} × ${cfg.emomRounds}${emSets > 1 ? ` × ${emSets} set` : ""}` :
-                mode === "tabata"  ? `TABATA ${fmtSecLbl(cfg.tabWorkSec)}/${fmtSecLbl(cfg.tabRestSec)} × ${cfg.tabRounds}${(cfg.tabSets || 1) > 1 ? ` × ${cfg.tabSets} set` : ""}` :
+                mode === "tabata"  ? `Tabata ${fmtSecLbl(cfg.tabWorkSec)}/${fmtSecLbl(cfg.tabRestSec)} × ${cfg.tabRounds}${(cfg.tabSets || 1) > 1 ? ` × ${cfg.tabSets} set` : ""}` :
                 /* deathby */        nomeDeathby(cfg);
               // Se il timer è stato aperto da un WOD, il risultato torna al WOD in formato strutturato
               const wodRisultato = session.wod ? (
@@ -940,7 +940,7 @@ export function TimerView() {
     <div style={{ padding: "16px 0 24px" }}>
       {session && !bozza ? (
         <>
-          {session.startTs == null && <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 18 }}>Timer</div>}
+          {session.startTs == null && <div style={{ fontSize: 34, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: 18 }}>Timer</div>}
           {session.mode === "tappe" ? (session.cond ? <TimerFasi session={session} /> : <TimerTappe session={session} />) : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} onSalvaCircuito={() => setFoglio("salva")} />}
         </>
       ) : (

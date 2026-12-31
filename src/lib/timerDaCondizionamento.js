@@ -131,7 +131,7 @@ export function nomeAmrap(cfg) {
   const blocchi = [{ min: cfg.amrapMin }, ...(cfg.amrapExtra || [])];
   return blocchi.length > 1 ? `${blocchi.length} × AMRAP (${blocchi.map(b => `${b.min}'`).join(" + ")})` : `AMRAP ${cfg.amrapMin}'`;
 }
-export const nomeDeathby = ({ dbIntSec: s = 60 }) => `DEATH BY · ogni ${s % 60 === 0 ? `${s / 60}'` : `${s}"`}`;
+export const nomeDeathby = ({ dbIntSec: s = 60 }) => `Death By · ogni ${s % 60 === 0 ? `${s / 60}'` : `${s}"`}`;
 
 // Etichetta breve per il pulsante, così si sa cosa parte prima di toccarlo.
 export function etichettaTimer(conf) {

@@ -99,7 +99,7 @@ function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {
 
   return (
     <div style={{ background: "#141416", border: "1px solid #2A2A2E", borderRadius: 12, padding: "14px 14px", marginBottom: 16 }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>I tuoi esercizi</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#CFEF32", marginBottom: 10 }}>I tuoi esercizi</div>
 
       {/* Form aggiunta */}
       <div style={{ display: "flex", gap: 6, marginBottom: custom.length ? 12 : 0 }}>
@@ -139,7 +139,7 @@ function CategorySection({ cat, items, gruppo, selezione, scelti, onTocca }) {
   if (!items.length) return null;
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 4, paddingBottom: 4, borderBottom: "1px solid #1C1C1F" }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#8B9199", marginBottom: 4, paddingBottom: 4, borderBottom: "1px solid #1C1C1F" }}>
         {cat}
       </div>
       {items.map(name => (
