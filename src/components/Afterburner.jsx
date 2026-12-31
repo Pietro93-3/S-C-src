@@ -55,7 +55,7 @@ export function AfterburnerCard({ ex, dkey, ei }) {
   if (rd?.sec > 0) {
     const confronto = confrontoAfterburner(rd, ultimo);
     return (
-      <div style={{ padding: "0 16px 14px" }}>
+      <div style={{ padding: "0 12px 14px" }}>
         <button onClick={() => setCardioModal({ dkey, ei, aft: "fatto" })} aria-label="Modifica Afterburner"
           style={{ ...riquadro, display: "block", width: "100%", textAlign: "left", color: ui.t1, cursor: "pointer", fontFamily: "inherit" }}>
           <span style={{ display: "block", fontSize: 17, fontWeight: 700, ...tabularNums }}>
@@ -93,7 +93,7 @@ export function AfterburnerCard({ ex, dkey, ei }) {
   };
 
   return (
-    <div style={{ padding: "0 16px 14px" }}>
+    <div style={{ padding: "0 12px 14px" }}>
       <div style={riquadro}>
         <button onClick={() => setCardioModal({ dkey, ei, aft: "piano" })} aria-label="Cambia minuti, sprint e mezzo"
           style={{ display: "block", width: "100%", padding: 0, border: "none", background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>

@@ -55,7 +55,7 @@ describe('Cardio registrato dentro un circuito', () => {
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
     expect(bottone(/^Salva attività/)).toBeFalsy();   // è ancora da fare
-    fireEvent.click(bottone(/^Registra come cardio/));
+    fireEvent.click(bottone(/^Registra cardio/));
     fireEvent.click([...document.body.querySelectorAll('div')].filter(d => d.textContent.trim() === 'Cyclette').at(-1));
     const minuti = () => document.body.querySelector('input[placeholder="es. 45"]');
     fireEvent.change(minuti(), { target: { value: '40' } });
@@ -88,9 +88,9 @@ describe('Cardio registrato dentro un circuito', () => {
     fireEvent.click(bottone(/LOADED CARRY/i));
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
-    fireEvent.click(bottone(/^Registra come cardio/));
+    fireEvent.click(bottone(/^Registra cardio/));
     fireEvent.click(bottone(/^Annulla/));
     expect(leggi()[OGGI].sessione[0].runData).toBeUndefined();
-    expect(bottone(/^Registra come cardio/)).toBeTruthy();
+    expect(bottone(/^Registra cardio/)).toBeTruthy();
   });
 });

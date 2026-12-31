@@ -14,7 +14,7 @@ const TONO = "#23260F", TENUE = "#A3A9B1", SCURO = "#1A1A00";
 
 export function StrisciaFinisher() {
   return (
-    <div style={{ background: FINISHER_COLORE, color: SCURO, borderRadius: "11px 11px 0 0", padding: "3px 16px", fontSize: 13, fontWeight: 700 }}>
+    <div style={{ background: FINISHER_COLORE, color: SCURO, borderRadius: "11px 11px 0 0", padding: "3px 12px", fontSize: 13, fontWeight: 700 }}>
       Finisher
     </div>
   );
@@ -77,7 +77,7 @@ export function FinisherCard({ ex, onSalva, onTimer, children }) {
   const secondario = { minHeight: TAP_MIN, padding: 0, flexShrink: 0, background: "transparent", border: "none", color: TENUE, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 
   return (
-    <div style={{ padding: "0 16px 8px" }}>
+    <div style={{ padding: "0 12px 8px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
         <span style={{ fontSize: 13, color: TENUE }}>{previsti}</span>
         <TastoCronometro onClick={onTimer} fondo={TONO} />

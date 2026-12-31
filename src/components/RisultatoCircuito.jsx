@@ -50,7 +50,7 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
       setBozza(null);
     };
     return (
-      <div style={{ marginTop: 12, background: ui.inset, borderRadius: 12, padding: 12 }}>
+      <div style={{ flex: "1 0 100%", boxSizing: "border-box", marginTop: 12, background: ui.inset, borderRadius: 12, padding: 12 }}>
         <div style={{ display: "flex", gap: 10 }}>
           {CAMPI[mode].map(([k, etichetta]) => (
             <label key={k} style={{ flex: 1, fontSize: 13, color: ui.t2 }}>{etichetta[0].toUpperCase() + etichetta.slice(1)}
@@ -75,7 +75,7 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
 
   if (!fatto) return (
     <button onClick={() => setBozza({ a: "", b: "" })}
-      style={{ marginTop: 12, width: "100%", minHeight: TAP_MIN, background: "transparent", border: "1px solid rgba(207,239,50,0.5)", borderRadius: 10, color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+      style={{ flex: "1 1 110px", marginTop: 12, padding: "0 4px", minHeight: TAP_MIN, background: "transparent", border: "1px solid rgba(207,239,50,0.5)", borderRadius: 10, color: ui.accent, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
       Segna il risultato
     </button>
   );
@@ -86,7 +86,7 @@ export function RisultatoCircuito({ ex, dkey, conf }) {
   if (!fatto.aMano) return null;
   return (
     <button onClick={() => setBozza(mode === "fortime" ? { a: Math.floor(v.valore / 60), b: v.valore % 60 } : { a: v.valore, b: v.extra || "" })} aria-label={`Modifica risultato: ${testoValore(v)}`}
-      style={{ display: "block", width: "100%", minHeight: TAP_MIN, marginTop: 8, padding: 0, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+      style={{ display: "block", flex: "1 0 100%", minHeight: TAP_MIN, marginTop: 8, padding: 0, background: "transparent", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
       {riga}
     </button>
   );

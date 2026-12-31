@@ -27,7 +27,7 @@ export function TastoCarichi({ dati, aperto, onToggle }) {
 export function PannelloCarichi({ dati, pesoCorporeo, aperto }) {
   if (!dati) return null;
   if (dati.manca) {
-    return <div style={{ padding: "0 16px 12px", fontSize: 13, lineHeight: 1.45, color: ui.t2 }}>{MANCA[dati.manca]}</div>;
+    return <div style={{ padding: "0 12px 12px", fontSize: 13, lineHeight: 1.45, color: ui.t2 }}>{MANCA[dati.manca]}</div>;
   }
   if (!aperto) return null;
   const { fonte, data, zavorra, righe } = dati;
@@ -37,7 +37,7 @@ export function PannelloCarichi({ dati, pesoCorporeo, aperto }) {
   ].filter(Boolean).join(" · ");
 
   return (
-    <div style={{ padding: "0 16px 12px" }}>
+    <div style={{ padding: "0 12px 12px" }}>
       <div style={{ fontSize: 13, color: ui.t2 }}>Carichi di riferimento · {dettagli}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6, marginTop: 6, textAlign: "center" }}>
         {righe.map(({ pct, rm, kg }) => (

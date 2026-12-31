@@ -521,7 +521,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
          onPointerCancel={onCardCancel}
          onContextMenu={e => { if (dragRef.current) e.preventDefault(); }}
          style={{
-           background: eFinisher(ex) ? FINISHER_FONDO : "#141416", borderRadius: 12, marginBottom: linkedNext ? 3 : 10,
+           background: eFinisher(ex) ? FINISHER_FONDO : "#141416", borderRadius: 12, marginBottom: linkedNext ? 3 : 8,
            border: isDragging ? "1px solid #CFEF32" : (inSS ? "3px solid #4A5A2E" : "1px solid #2A2A2E"),
            borderLeft: !isDragging && inSS ? "3px solid #4A5A2E" : undefined,
            opacity: isDragging ? 0.88 : 1,
@@ -536,13 +536,13 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            touchAction: 'auto',
          }}>
          {eFinisher(ex) && <StrisciaFinisher />}
-         <div style={{ padding: "8px 8px 1px 16px" }}>
-           {inSS && <div style={{ fontSize: 13, fontWeight: 700, color: "#A3A9B1", marginBottom: 4 }}>Superset</div>}
+         <div style={{ padding: "3px 6px 0 12px" }}>
+           {inSS && <div style={{ fontSize: 13, fontWeight: 600, color: "#A3A9B1", padding: "5px 0 0" }}>Superset</div>}
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
              {(eAfterburner(ex) || ex.previsto) && ex.runData?.sec > 0 && (
                <svg width="24" height="24" viewBox="0 0 22 22" role="img" aria-label="Fatto" style={{ flexShrink: 0, marginRight: 10 }}><circle cx="11" cy="11" r="10" fill="#3FB950" /><path d="M6.8 11.4l2.9 2.9 5.6-6.2" fill="none" stroke="#08200E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
              )}
-             <span style={{ flex: 1, color: "#F2F3F5", fontSize: 20, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
+             <span style={{ flex: 1, color: "#F2F3F5", fontSize: 17, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.15 }}>{eAfterburner(ex) ? "Afterburner" : ex.condData ? testoEn(eFinisher(ex) ? ex.nome.replace(/^Finisher — /, "") : ex.nome) : nomeEn(ex.nome)}</span>
              <div style={{ display: "flex", alignItems: "center", gap: 2, position: "relative" }}>
                {!ex.condData && !ex.previsto && <button onClick={() => addSetToEx(dkey, ei)} aria-label="Aggiungi serie"
                  style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, background: "transparent", border: "none", color: "#CFEF32", cursor: "pointer", borderRadius: 9 }}>
@@ -598,7 +598,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              if (hasRir) parts.push("RIR " + ex.rir);
              if (ex.isComplementare && !hasCommento) parts.push("complementare");
              if (!parts.length) return null;
-             return <div style={{ color: "#A3A9B1", fontSize: 13, marginTop: 3, letterSpacing: 0.1 }}>{parts.join(" · ")}</div>;
+             return <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 6 }}>{parts.join(" · ")}</div>;
            })()}
            {(() => {
              if (!ex.commento) return null;
@@ -611,7 +611,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
                ? ex.commento.split("\n").filter(r => !/^(Allenamento \d+:|6RM (di partenza|stimato):|Recupero:|−?\d)/.test(r.trim())).join("\n")
                : ex.commento;
              if (!testo.trim()) return null;
-             return <div style={{ color: "#9aa", fontSize: 13, marginTop: 3, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
+             return <div style={{ color: "#A3A9B1", fontSize: 13, marginBottom: 6, fontStyle: "italic", whiteSpace: "pre-line" }}>{testo}</div>;
            })()}
          </div>
          {/* ── Una riga di tasti: carichi (100–65%), come arrivarci, recupero. Aperti, si leggono sotto ── */}
@@ -622,7 +622,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            const gira = set => () => set(m => ({ ...m, [ei]: !m[ei] }));
            const tasti = (carichi && !carichi.manca) || risc || mostraRecupero(ex, dkey);
            return <>
-             {tasti && <div style={{ display: "flex", gap: 6, padding: "0 16px 4px" }}>
+             {tasti && <div style={{ display: "flex", gap: 6, padding: "0 12px", marginTop: -6 }}>
                <TastoCarichi dati={carichi} aperto={!!rmOpenMap[ei]} onToggle={gira(setRmOpenMap)} />
                <TastoRiscaldamento dati={risc} aperto={!!riscOpenMap[ei]} onToggle={gira(setRiscOpenMap)} />
                <TastoRecupero sess={sess} ei={ei} dkey={dkey} />
@@ -644,7 +644,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
            return <TabellaMetodo dati={dati} aperta={!!tabOpenMap[ei]} onToggle={() => setTabOpenMap(m => ({ ...m, [ei]: !m[ei] }))} />;
          })()}
          {ex.hicData ? (
-           <div style={{ padding: "0 16px 14px" }}>
+           <div style={{ padding: "0 12px 10px" }}>
              <div style={{ background: "#12140C", border: "1px solid rgba(240,136,62,0.25)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                  <div style={{ color: "#F0883E", fontSize: 13, fontWeight: 700 }}>
@@ -680,26 +680,29 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
            </FinisherCard>
          ) : ex.previsto ? (
-           <div style={{ padding: "0 16px 14px" }}>
+           <div style={{ padding: "0 12px 10px" }}>
              {!ex.runData?.sec && <div style={{ fontSize: 15, color: "#A3A9B1" }}>{riassuntoVoce({ t: "cardio", ...ex.previsto }) || "Da fare"}{ex.previsto.luogo ? ` · ${ex.previsto.luogo}` : ""}</div>}
              <CardioCircuito ex={ex} dkey={dkey} ei={ei} />
            </div>
          ) : eAfterburner(ex) ? (
            <AfterburnerCard ex={ex} dkey={dkey} ei={ei} />
          ) : ex.condData ? (
-           <div style={{ padding: "0 16px 12px" }}>
+           <div style={{ padding: "0 12px 10px" }}>
              <Descrizione righe={schemaDi(ex.condData)} versione={ex.condData.versioneTesto}
                tasto={<TastoCronometro onClick={() => apriTimerCond(ex)} testo={etichettaTimer(timerDi(ex))} />} />
              {timerDi(ex).giri > 0 && !ex.fatto && <GiriCircuito giri={timerDi(ex).giri} onCambia={n => cambiaGiri(ei, n)} />}
              {ex.commento ? (
                <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginTop: 8 }}>✓ {ex.commento}</div>
              ) : null}
-             <RisultatoCircuito ex={ex} dkey={dkey} conf={timerDi(ex)} />
-             {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
+             {/* I due tasti stanno sulla stessa riga; tutto il resto la prende intera */}
+             <div style={{ display: "flex", flexWrap: "wrap", columnGap: 8 }}>
+               <RisultatoCircuito ex={ex} dkey={dkey} conf={timerDi(ex)} />
+               {siRegistraComeCardio(ex) && <CardioCircuito ex={ex} dkey={dkey} ei={ei} />}
+             </div>
              <StoricoCircuito condId={ex.condData.condId} dkey={dkey} />
            </div>
          ) : ex.enduranceData ? (
-           <div style={{ padding: "0 16px 14px" }}>
+           <div style={{ padding: "0 12px 10px" }}>
              <div style={{ background: "#0D1A0D", border: "1px solid rgba(207,240,50,0.2)", borderRadius: 8, padding: 12 }}>
                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                  <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700 }}>
@@ -732,7 +735,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              </div>
            </div>
          ) : ex.seData ? (
-           <div style={{ padding: "0 16px 14px" }}>
+           <div style={{ padding: "0 12px 10px" }}>
              <div style={{ background: "#12140C", border: `1px solid ${"#CFEF32"}33`, borderRadius: 8, padding: 12 }}>
                <div style={{ color: "#CFEF32", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
                  Forza-Resistenza FR
@@ -750,7 +753,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              </div>
            </div>
          ) : ex.wodData ? (
-           <div style={{ padding: "0 16px 14px" }}>
+           <div style={{ padding: "0 12px 10px" }}>
              <div style={{ background: "#242428", borderRadius: 8, padding: 12 }}>
                <div style={{ color: "#A3A9B1", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
                  {ex.wodData.tipo}{ex.wodData.durataMin != null ? ` · ~${ex.wodData.durataMin} min` : ""} · <span style={{ color: "#A3A9B1" }}>{ex.wodData.scaling === "rx" ? "RX" : "Scaled"}</span>
@@ -772,7 +775,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
              </div>
            </div>
          ) : (
-         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 7px", padding: "0 16px 14px" }}>
+         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: "0 12px 10px" }}>
            {(() => {
              const lastEx = lastTimeForExercise(sessions, ex.nome, dkey);
              const lastSerie = lastEx?.serie || null;

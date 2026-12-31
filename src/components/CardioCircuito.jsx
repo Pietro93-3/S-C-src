@@ -33,8 +33,8 @@ export function CardioCircuito({ ex, dkey, ei }) {
     if (dkey > oggiChiave()) return null;
     return (
       <button onClick={apri}
-        style={{ marginTop: 12, width: "100%", minHeight: TAP_MIN, background: "rgba(207,239,50,0.14)", border: `1px solid ${LIME}80`, borderRadius: 10, color: LIME, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-        {ex.previsto ? "Com'è andata?" : "Registra come cardio"}
+        style={{ flex: "1 1 110px", marginTop: 12, padding: "0 4px", width: "100%", minHeight: TAP_MIN, background: "rgba(207,239,50,0.14)", border: `1px solid ${LIME}80`, borderRadius: 10, color: LIME, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+        {ex.previsto ? "Com'è andata?" : "Registra cardio"}
       </button>
     );
   }
@@ -51,7 +51,7 @@ export function CardioCircuito({ ex, dkey, ei }) {
     rd.nota,
   ].filter(Boolean).join(" · ");
   return (
-    <>
+    <div style={{ flex: "1 0 100%", minWidth: 0 }}>
       <div style={{ marginTop: 8, display: "flex", alignItems: "center", background: "rgba(207,239,50,0.10)", borderRadius: 10 }}>
         <button onClick={apri} aria-label={`Modifica cardio: ${tipo.label}`}
           style={{ flex: 1, minWidth: 0, minHeight: 50, display: "flex", alignItems: "center", gap: 12, padding: "6px 0 6px 12px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
@@ -71,6 +71,6 @@ export function CardioCircuito({ ex, dkey, ei }) {
       </div>
       <TrattiSegnati tratti={rd.tratti} mezzo={tipoCardio(rd)} />
       {tipoCardio(rd) === "corsa" && rd.km > 0 && <RunningAnalysis km={rd.km} totalSec={rd.sec} cbi={ex.condData?.categoria !== "cai"} />}
-    </>
+    </div>
   );
 }

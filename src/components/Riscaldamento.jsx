@@ -56,7 +56,7 @@ export function Riscaldamento({ dati, aperto }) {
   const { zavorra, obiettivo, quante, righe } = dati;
   const arrivo = `${zavorra ? "+" : ""}${kgIt(obiettivo)} kg`;
   return (
-    <div style={{ padding: "0 16px 12px" }}>
+    <div style={{ padding: "0 12px 12px" }}>
       <div style={{ fontSize: 13, color: ui.t2, marginBottom: 4 }}>
         {quante ? `${quante} serie prima di ${arrivo}` : arrivo}{!zavorra ? " · dischi per lato" : ""}
       </div>
