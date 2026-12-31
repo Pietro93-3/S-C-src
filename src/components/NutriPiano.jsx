@@ -150,7 +150,7 @@ export function NutriPiano({ stima, direzione, ritmo, kgSettPiano, pesoOra, g, s
               <span style={{ fontSize: 34, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{g.kcal} <span style={{ fontSize: 15, fontWeight: 500, letterSpacing: 0, color: ui.t2 }}>kcal al giorno</span></span>
               <button onClick={() => setPagina("calorie")} style={{ minWidth: 44, height: 44, border: "none", background: "transparent", color: ui.accent, fontSize: 15, fontWeight: 600, padding: 0, textAlign: "right", cursor: "pointer", fontFamily: "inherit" }}>Cambia</button>
             </div>
-            <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, fontSize: 15, color: ui.t2 }}>
+            <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "auto auto auto", gap: 10, fontSize: 15, color: ui.t2 }}>
               {MACRO.map(([k, nome]) => <div key={k}><span style={{ display: "block", fontSize: 17, fontWeight: 600, color: ui.t1 }}>{Math.round(g[k] || 0)} g</span>{nome}</div>)}
             </div>
           </>

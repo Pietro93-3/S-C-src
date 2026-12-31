@@ -78,7 +78,7 @@ import { useAppContext } from "../store/AppContext.jsx";
                flex: 1, minHeight: 44, padding: "8px 2px", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: "inherit",
                fontWeight: 700, fontSize: 13,
                background: sforzo === k ? SFORZO[k].color : "#2A2A2E",
-               color: sforzo === k ? "#F2F3F5" : "#8B9199",
+               color: sforzo === k ? "#FFFFFF" : "#8B9199",
              }}>{lbl}</button>
          ))}
        </div>
@@ -90,7 +90,7 @@ import { useAppContext } from "../store/AppContext.jsx";
 
        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10, gap: 12 }}>
          <span onClick={() => { conAnnulla(`Tolta la serie ${si + 1}`, di, () => removeSet(di, ei, si)); setSetPopup(null); }}
-           style={{ color: "#C24840", fontSize: 13, fontWeight: 600, cursor: "pointer", padding: "10px 4px", flexShrink: 0 }}>Elimina</span>
+           style={{ color: "#F0625A", fontSize: 13, fontWeight: 600, cursor: "pointer", padding: "10px 4px", flexShrink: 0 }}>Elimina</span>
          <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, justifyContent: "flex-end" }}>
            <span onClick={() => setSetPopup(null)}
              style={{ color: "#8B9199", fontSize: 15, fontWeight: 500, cursor: "pointer", padding: "10px 14px" }}>Annulla</span>

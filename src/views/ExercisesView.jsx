@@ -74,7 +74,7 @@ function ExerciseRow({ name, group, onRemove, selezione, scelto, onTocca }) {
   );
 }
 
-const BTN_RED   = { background: "#F85149", color: "#F2F3F5", border: "none", borderRadius: 6, fontSize: 13, fontWeight: 700, padding: "4px 10px", cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
+const BTN_RED   = { background: "#F85149", color: "#FFFFFF", border: "none", borderRadius: 6, fontSize: 13, fontWeight: 700, padding: "4px 10px", cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
 const BTN_GHOST = { background: "transparent", color: "#8B9199", border: "1px solid #3A3A40", borderRadius: 6, fontSize: 13, fontWeight: 700, padding: "4px 10px", cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
 
 function MyExercises({ custom, onAdd, onRemove, selezione, scelti, onTocca }) {

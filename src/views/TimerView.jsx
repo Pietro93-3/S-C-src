@@ -720,7 +720,7 @@ function RunningTimer({ session, onExit, onSave, onSalvaCircuito }) {
         )}
         {showFermato && (
           <button onClick={() => setTimerSession(s => ({ ...s, fermato: t }))}
-            style={{ flex: 2, background: "#F85149", color: "#F2F3F5", border: "none", borderRadius: 14, padding: "16px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ flex: 2, background: "#F85149", color: "#FFFFFF", border: "none", borderRadius: 14, padding: "16px", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit" }}>
             ✕ Fermato
           </button>
         )}

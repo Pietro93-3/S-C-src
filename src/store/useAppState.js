@@ -3,6 +3,7 @@
 // e le azioni sui protocolli. Restituisce tutto ciò di cui le view hanno bisogno.
 
 import { pesoValido } from "../lib/misureCorpo.js";
+import { alleggerisci } from "../lib/alleggerisci.js";
 import { sessioniConNomi, risultatiConNomi, wodConNomi } from "../lib/nomiCircuiti.js";
 import { eAfterburner } from "../lib/afterburner.js";
 import { bozzaCardio } from "../lib/cardioCircuito.js";
@@ -67,7 +68,7 @@ const [profile, setProfile] = useState(() => loadLS("pb_profile", { sex: "M", ag
 
 // ── Diario allenamenti ──
 // sessions: { "YYYY-MM-DD": { groups:["Legs",...], exs, sets, kg, min, sessione:[{nome, lift, serie:[{kg,reps,sforzo}]}] } }
-const [sessions, setSessions] = useState(() => sessioniConNomi(loadLS("pb_sessions", {})));
+const [sessions, setSessions] = useState(() => alleggerisci(sessioniConNomi(loadLS("pb_sessions", {}))));
 // Log peso corporeo DATATO: { [dateKey]: { kg, ts } }. A differenza di profile.weight (valore singolo
 // sovrascritto), questo è uno storico — necessario per leggere il trend di ricomposizione, e per i
 // segnali oggettivi di recupero/fatica (cali rapidi di peso). Un dato non registrato è perso per

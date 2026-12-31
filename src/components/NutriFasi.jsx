@@ -1,6 +1,7 @@
 // ─── FASE ─────────────────────────────────────────────────────────────────────
 // Si sceglie una fase, si vede cosa comporta, si parte. Una volta partita la
 // pagina risponde a una cosa sola: sta andando come previsto?
+import { temaAttivo } from "../lib/tema.js";
 import { useState } from "react";
 import { MACRO, Segmento, card, primario, testo, titolo, virgola, conSegno } from "./NutriBase.jsx";
 import { CardOpzione } from "./NutriPrimitive.jsx";
@@ -126,7 +127,7 @@ export function FaseNutrizionale({ profile, stima, mantenimento, consiglio, onCo
       <label style={{ display: "flex", alignItems: "center", minHeight: 52, fontSize: 15, color: ui.t1 }}>
         <span style={{ flex: 1 }}>Iniziata il</span>
         <input type="date" value={dal || oggiKey} max={oggiKey} onChange={e => e.target.value && onCambiaPartenza?.(e.target.value)}
-          style={{ background: "transparent", border: "none", color: ui.accent, fontSize: 15, fontWeight: 600, minHeight: 44, padding: 0, textAlign: "right", fontFamily: "inherit", colorScheme: "dark" }} />
+          style={{ background: "transparent", border: "none", color: ui.accent, fontSize: 15, fontWeight: 600, minHeight: 44, padding: 0, textAlign: "right", fontFamily: "inherit", colorScheme: temaAttivo.chiaro ? "light" : "dark" }} />
       </label>
       <Avvisi avvisi={calcolo.avvisi} />
       <p style={{ ...testo, margin: "10px 0 18px" }}>{calcolo.fase.note}</p>

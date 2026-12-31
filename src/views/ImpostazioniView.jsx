@@ -39,21 +39,21 @@ function Aspetto() {
     <>
       <Scelta nome="Grandezza del testo" sotto="Grande ingrandisce tutta l'app." sopra={0} valore={testoScelto()} voci={[["normale", "Normale"], ["grande", "Grande"]]}
         onScegli={v => { scegliTesto(v); ricaricaSu("aspetto"); }} />
-      <h2 style={{ ...titolo, margin: "28px 0 4px" }}>Colore dell'app</h2>
-      <div role="radiogroup" aria-label="Colore dell'app">
+      <h2 style={{ ...titolo, margin: "28px 0 4px" }}>Grafica dell'app</h2>
+      <div role="radiogroup" aria-label="Grafica dell'app">
         {TEMI.map(t => {
           const sel = t.id === temaAttivo.id;
           return (
             <button key={t.id} role="radio" aria-checked={sel} onClick={() => scegliTema(t.id)}
               style={{ display: "flex", alignItems: "center", gap: 16, width: "100%", minHeight: 64, padding: 0, background: "transparent", border: "none", borderBottom: `1px solid ${ui.hairline}`, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-              <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 999, background: t.accento, flexShrink: 0 }} />
-              <span style={{ flex: 1, fontSize: 17, fontWeight: sel ? 600 : 450, color: ui.t1 }}>{t.nome}</span>
+              <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", background: t.neutri ? `linear-gradient(135deg, ${t.accento} 50%, ${t.neutri[t.chiaro ? 0 : 3][1]} 50%)` : t.accento, boxShadow: `inset 0 0 0 1px ${ui.hairline}`, flexShrink: 0 }} />
+              <span style={{ flex: 1, fontSize: 17, fontWeight: sel ? 600 : 450, color: ui.t1 }}>{t.nome}{t.nota && <span style={{ display: "block", fontSize: 13, fontWeight: 450, color: ui.t2, marginTop: 1 }}>{t.nota}</span>}</span>
               {sel && <span style={{ fontSize: 15, color: ui.accent, fontWeight: 600 }}>In uso</span>}
             </button>
           );
         })}
       </div>
-      <p style={{ ...testo, marginTop: 14 }}>Vale solo su questo telefono. Il verde di "fatto" e i colori dei muscoli non cambiano, e l'icona dell'app resta lime.</p>
+      <p style={{ ...testo, marginTop: 14 }}>Vale solo su questo telefono. Il verde di "fatto" e i colori dei muscoli restano quelli, e l'icona dell'app resta lime.</p>
     </>
   );
 }

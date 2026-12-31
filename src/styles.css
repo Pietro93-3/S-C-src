@@ -26,14 +26,14 @@
 }
 
 html {
-  background: #0d0d0d;
+  background: var(--fondo, #0d0d0d);
   min-height: 100%;
   overscroll-behavior-y: none;
 }
 body {
   margin: 0;
   padding: 0;
-  background: #0d0d0d;
+  background: var(--fondo, #0d0d0d);
   min-height: 100%;
   /* Font unico per tutta l'app, portali inclusi: i modal renderizzati con
      createPortal su document.body non ereditano il font del contenitore React */
@@ -54,7 +54,7 @@ input, textarea {
 }
 #root {
   min-height: 100vh;
-  background: #0d0d0d;
+  background: var(--fondo, #0d0d0d);
   overscroll-behavior-y: none;
 }
 

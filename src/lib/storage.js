@@ -20,12 +20,9 @@ export function deepClone(obj) {
 }
 
 // Genera un identificatore stabile per le serie — usato come key React per evitare
-// lo slittamento degli indici dopo splice. Usa crypto.randomUUID se disponibile (moderno),
-// altrimenti un fallback deterministico basato su timestamp + random.
+// lo slittamento degli indici dopo splice. Otto caratteri: ce n'è uno per serie, e in un anno pesano.
 export function newSerieId() {
-  try { return crypto.randomUUID(); } catch {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  }
+  return Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 }
 
 // ── Namespace key ─────────────────────────────────────────────────────────────

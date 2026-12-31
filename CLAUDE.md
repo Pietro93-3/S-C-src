@@ -143,6 +143,8 @@ src/
   nuovo, riletto, e solo dopo si tolgono i vecchi. Il permesso può decadere: si richiede solo da un tocco. Non spegne il promemoria, che è per il telefono perso.
 - **Copie nell'app** (`lib/storage.js`, `lib/compressione.js`): compresse nel campo `z`; quelle vecchie hanno `json`. Si leggono solo con
   `leggiCopia()`, asincrona come `createInternalBackup()`. Se una non ci sta, `copiaFallita()` lo fa dire all'app.
+- **Spazio** (`lib/alleggerisci.js`): all'avvio toglie dalle sedute quello che pesa e non serve. Ogni serie nasce già scritta in calendario: un campo in più sulla serie
+  si moltiplica per centinaia. `note` = scritta dai metodi, non si mostra; `nota` = dell'utente, non si tocca.
 - **Calcoli su tutto il diario**: nel DayLog passano da `ricorda()` (`lib/memoria.js`), perché la vista si rimonta a ogni ritorno. Lo stato
   è immutabile: chi riceve quei risultati non li modifica.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
@@ -224,6 +226,9 @@ src/
 - **Colore dell'app** (`lib/tema.js`, `strumenti/coloriDelTema.js`): nel codice si scrive sempre il lime `#CFEF32` e i soliti grigi scuri; in
   compilazione ogni testo che li contiene passa da `tinta()`. Si legge all'avvio: cambiare colore ricarica. Un colore che distingue dati e cade
   nel giallo-verde va messo in `DATI`. In `styles.css` e `index.html` il plugin non arriva: lì `var(--accento)` e `window.__scAccento`.
+  I temi con `neutri` (Carta, Cobalto, Tramonto, Terminale) cambiano tutti i grigi, testi compresi; Carta è **chiara**: niente `"white"`/`"black"` o colori presi dal
+  bianco e nero per nome. Testo sopra un tasto colorato (rosso, arancione): `#FFFFFF`, che non si traduce; sopra l'accento: `#1A1A00`. Il fondo sta anche in `index.html`.
+- **Zoom** (`index.html`): ricaricando, Chrome rimette l'ingrandimento di prima; il `viewport` lo blocca per un secondo, o da "Grande" a "Normale" la pagina resta tagliata.
 - **Bersagli da 44px**: su iPhone il dito deve cadere dentro l'elemento. Se il disegno è più piccolo si allarga l'area
   (classe `tocco`), non si conta sul fatto che su Android funzioni.
 - **Test dei massimali** (`lib/testMassimale.js`, `TestMaxView`): in corso sta in `pb_test_max`. Finisce nel diario come serie normali;
