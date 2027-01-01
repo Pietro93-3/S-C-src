@@ -1,6 +1,7 @@
 // ─── AFTERBURNER NEL DIARIO ───────────────────────────────────────────────────
 // Il profilo (un blocco lungo e basso, poi le barre degli sprint) e i numeri; toccandoli
 // si cambiano. A lavoro finito resta una riga con quello che si è fatto (CircuitoChiuso).
+import { pastiglia } from "../lib/stiliSetup.js";
 import { useState, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CARDIO_TYPES, MEZZI_CIRCUITO } from "../data/cardio.js";
@@ -65,7 +66,6 @@ export function AvviaAfterburner({ ex, dkey, ei }) {
 }
 
 const pausaCorta = s => (s % 60 ? testoRiposo(s) : `${s / 60} min`);
-const link = { minHeight: 40, padding: 0, border: "none", background: "transparent", color: LIME, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 };
 
 export function AfterburnerCard({ ex, dkey, ei }) {
   const { sessions, setCardioModal } = useAppContext();
@@ -107,9 +107,9 @@ export function AfterburnerCard({ ex, dkey, ei }) {
         </span>
       </button>
       {(ultimo || dkey <= oggiChiave()) && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 40, fontSize: 13, color: TESTO }}>
-          <span>{ultimo ? `L'ultima volta: ${nomeMezzo(ultimo.tipo).toLowerCase()}, ${Math.max(1, minuti(ultimo.sec))} min` : ""}</span>
-          {dkey <= oggiChiave() && <button onClick={() => setCardioModal({ dkey, ei, aft: "fatto" })} style={link}>Già fatto</button>}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 44, padding: "6px 0", fontSize: 13, color: TESTO }}>
+          <span>{ultimo ? `Ultima volta: ${nomeMezzo(ultimo.tipo).toLowerCase()}, ${Math.max(1, minuti(ultimo.sec))} min` : ""}</span>
+          {dkey <= oggiChiave() && <button onClick={() => setCardioModal({ dkey, ei, aft: "fatto" })} className="tocco" style={{ ...pastiglia, background: "rgba(207,239,50,0.14)", color: LIME, flexShrink: 0 }}>✓ Segna fatto</button>}
         </div>
       )}
     </div>

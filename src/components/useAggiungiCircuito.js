@@ -5,7 +5,7 @@ import { bozzaCardio, siRegistraComeCardio } from "../lib/cardioCircuito.js";
 // Mette un circuito nel giorno. In un giorno passato è già stato fatto: se è lavoro
 // aerobico apre subito il modulo per registrarlo col mezzo usato. Oggi no, è ancora
 // da fare: i minuti li scrive il timer a fine lavoro (segnaCircuitoFatto). Afterburner ha i suoi comandi nella
-// scheda (Avvia, Già fatto). I miei prendono i minuti dal
+// scheda (Avvia, Segna fatto). I miei prendono i minuti dal
 // timer. I Work Capacity sono misti: lì il tasto sta nella
 // scheda, senza chiedere.
 // `prima`: quanti esercizi si stanno aggiungendo nello stesso gesto, prima di lui.

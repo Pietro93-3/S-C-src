@@ -9,8 +9,7 @@ import { voltePerCircuito, ordineSoliti, quandoUltima, CIRCUITI_SOLITI_MAX } fro
 import { rigaCircuito } from "../lib/rigaCircuito.js";
 import { pastiglia } from "../lib/stiliSetup.js";
 import { etichettaRisultato } from "../components/CircuitoChiuso.jsx";
-import { ui, radiusUi, typeUi } from "../lib/tokens.js";
-import { VersionePicker } from "../components/VersionePicker.jsx";
+import { ui, radiusUi } from "../lib/tokens.js";
 import { versioni } from "../lib/versioni.js";
 import { FormFasi } from "../components/FormFasi.jsx";
 import { PannelloMiei, MieiDelTipo, SchedaMia } from "../components/MieiCircuiti.jsx";
@@ -21,11 +20,20 @@ const riquadro = { background: ui.card, borderRadius: radiusUi.card, padding: "2
 const titoletto = { fontSize: 13, color: ui.t2, margin: "0 2px 8px" };
 const Freccia = ({ su }) => <span aria-hidden="true" style={{ color: ui.t2, fontSize: 17, flexShrink: 0, transform: su ? "rotate(90deg)" : "none", transition: "transform 180ms ease-out" }}>›</span>;
 
-function VersioneBox({ label, testo, colore }) {
+// Le versioni si leggono e si scelgono nello stesso posto, una volta sola
+function ScegliVersione({ lista, scelta, onScelta }) {
   return (
-    <div style={{ background: ui.inset, borderRadius: radiusUi.chip, padding: "13px 15px", marginTop: 10 }}>
-      <div style={{ fontSize: 13, fontWeight: 600, color: colore, marginBottom: 5 }}>{label}</div>
-      <div style={{ ...typeUi.meta, color: ui.t2, lineHeight: 1.6 }}>{testo}</div>
+    <div role="radiogroup" aria-label="Versione" style={{ background: ui.inset, borderRadius: radiusUi.chip, padding: "0 14px", marginTop: 4 }}>
+      {lista.map((v, i) => {
+        const on = v.id === scelta;
+        return (
+          <button key={v.id} role="radio" aria-checked={on} onClick={() => onScelta(v.id)}
+            style={{ ...riga, alignItems: "flex-start", gap: 12, minHeight: 48, padding: "11px 0", borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
+            <span aria-hidden="true" style={{ width: 18, height: 18, marginTop: 1, flexShrink: 0, borderRadius: 999, boxSizing: "border-box", border: on ? `6px solid ${ui.accent}` : "2px solid #3A3A40" }} />
+            <span style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.5, color: ui.t2 }}><b style={{ fontWeight: 650, color: on ? ui.accent : ui.t1 }}>{v.label}</b>  {v.testo ? testoEn(v.testo) : "come scritto sopra"}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -40,20 +48,11 @@ function inBreve(w) {
 
 function CondCard({ workout, onAdd, ultima, prima }) {
   const [aperta, setAperta] = useState(false);
-  const [picking, setPicking] = useState(false);
-  const hasSingleVersion = versioni(workout).length === 1;
-
-  const handleClickAdd = () => {
-    if (hasSingleVersion) {
-      onAdd(workout, { id: "classica", label: "Classica", testo: null });
-    } else {
-      setPicking(true);
-    }
-  };
+  const lista = versioni(workout), [scelta, setScelta] = useState(lista[0].id);
 
   return (
     <div style={{ borderTop: prima ? "none" : `1px solid ${ui.hairline}` }}>
-      <button onClick={() => { setAperta(a => !a); setPicking(false); }} aria-expanded={aperta} style={riga}>
+      <button onClick={() => { setAperta(a => !a); }} aria-expanded={aperta} style={riga}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1 }}>{testoEn(workout.nome)}</span>
           <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{ultima || inBreve(workout)}</span>
@@ -73,18 +72,11 @@ function CondCard({ workout, onAdd, ultima, prima }) {
           {workout.corpo.map((p, pi) => (
             <p key={pi} style={{ fontSize: 13, lineHeight: 1.55, color: ui.t2, margin: "0 0 10px" }}>{testoEn(p)}</p>
           ))}
-          {workout.base && <VersioneBox label="Versione base" testo={testoEn(workout.base)} colore={ui.t1} />}
-          {workout.avanzata && <VersioneBox label="Versione avanzata" testo={testoEn(workout.avanzata)} colore={ui.t1} />}
-          {workout.alternativa && <VersioneBox label="Versione alternativa" testo={testoEn(workout.alternativa)} colore={ui.t1} />}
-
-          {picking ? (
-            <VersionePicker workout={workout} onSelect={(v) => { setPicking(false); onAdd(workout, v); }} onCancel={() => setPicking(false)} />
-          ) : (
-            <button onClick={handleClickAdd}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, height: 46, background: ui.accent, border: "none", borderRadius: radiusUi.chip, color: "#0B0C0D", fontSize: 15, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" }}>
-              + Aggiungi al diario
-            </button>
-          )}
+          {lista.length > 1 && <ScegliVersione lista={lista} scelta={scelta} onScelta={setScelta} />}
+          <button onClick={() => onAdd(workout, lista.find(v => v.id === scelta))}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 14, height: 46, background: ui.accent, border: "none", borderRadius: radiusUi.chip, color: "#0B0C0D", fontSize: 15, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" }}>
+            + Aggiungi al diario
+          </button>
         </div>
       )}
     </div>

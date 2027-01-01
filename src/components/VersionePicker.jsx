@@ -1,5 +1,5 @@
 // ─── SCELTA DELLA VERSIONE DI UN CIRCUITO ─────────────────────────────────────
-// Usata da Condizionamento e dalla scheda Aerobica di "Aggiungi".
+// Usata dalla scheda Aerobica di "Aggiungi".
 import { ui, radiusUi, typeUi } from "../lib/tokens.js";
 import { versioni } from "../lib/versioni.js";
 

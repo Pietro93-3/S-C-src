@@ -53,8 +53,8 @@ describe('Cardio registrato dentro un circuito', () => {
     vaiA(container, 'Condizionamento');
     fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Lento')));
     fireEvent.click(bottone(/^(?!.*AFTERBURNER).*LOADED CARRY/i));
-    fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
+    fireEvent.click(bottone(/Aggiungi al diario/));
     expect(bottone(/^Salva attività/)).toBeFalsy();   // è ancora da fare
     fireEvent.click(bottone(/^Registra cardio/));
     fireEvent.click([...document.body.querySelectorAll('div')].filter(d => d.textContent.trim() === 'Cyclette').at(-1));
@@ -88,8 +88,8 @@ describe('Cardio registrato dentro un circuito', () => {
     vaiA(container, 'Condizionamento');
     fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Lento')));
     fireEvent.click(bottone(/LOADED CARRY/i));
-    fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
+    fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Registra cardio/));
     fireEvent.click(bottone(/^Annulla/));
     expect(leggi()[OGGI].sessione[0].runData).toBeUndefined();

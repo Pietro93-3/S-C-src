@@ -54,7 +54,7 @@ describe('Afterburner: nel diario', () => {
     vi.useFakeTimers({ now: new Date(`${OGGI}T10:00:00`) });
     semina({ [IERI]: giorno(aft(ieri)), [OGGI]: giorno(aft()) });
     render(<App />);
-    expect(document.body.textContent).toMatch(/L'ultima volta: cyclette, 40 min/);
+    expect(document.body.textContent).toMatch(/Ultima volta: cyclette, 40 min/);
     tocca('Avvia');
     expect(document.body.textContent).toMatch(/Preparati/);
     const avanti = s => act(() => { vi.advanceTimersByTime(s * 1000); });
@@ -75,10 +75,10 @@ describe('Afterburner: nel diario', () => {
     expect(document.body.textContent).toMatch(/Cyclette, 40 min3 sprint da 30 s, 2 min di riposoCome l'ultima volta/);
   });
 
-  it('Già fatto salva, si corregge e si toglie', async () => {
+  it('Segna fatto salva, si corregge e si toglie', async () => {
     semina({ [OGGI]: giorno(aft()) });
     render(<App />);
-    tocca('Già fatto'); tocca('Cyclette'); tocca('Zona 2: più'); tocca('Sprint: meno'); tocca('Salva');
+    tocca('✓ Segna fatto'); tocca('Cyclette'); tocca('Zona 2: più'); tocca('Sprint: meno'); tocca('Salva');
     await vi.waitFor(() => expect(leggi().runData).toMatchObject({ tipo: 'cyclette', sec: 1860, sprint: { n: 2, sec: 30 } }), 2000);
     tocca('Modifica Afterburner'); tocca('Segna come da fare');
     await vi.waitFor(() => expect(leggi().runData).toBeUndefined(), 2000);
@@ -92,7 +92,7 @@ describe('Afterburner: nel diario', () => {
       const c = screen.getByLabelText(`${nome}: scrivi`);
       fireEvent.change(c, { target: { value: v } }); fireEvent.blur(c);
     };
-    tocca('Già fatto');
+    tocca('✓ Segna fatto');
     scrivi('Zona 2', '33');
     fireEvent.click(screen.getByRole('switch', { name: 'Uno per uno' }));
     scrivi('Pausa 1', '100'); scrivi('Pausa 2', '150'); scrivi('Sprint 3', '20');
@@ -121,7 +121,7 @@ describe('Afterburner: nel diario', () => {
     const g = screen.queryAllByLabelText(new RegExp(`^Giorno ${Number(DOMANI.slice(8))}$`)).at(-1); // l'ultimo: il 31 c'è anche l'1 del mese che finisce
     if (!g) return;                                    // domani cade nella settimana dopo
     fireEvent.click(g);
-    expect(screen.queryByRole('button', { name: 'Già fatto' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '✓ Segna fatto' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Avvia' })).toBeNull();
     tocca('Cambia minuti, sprint e mezzo'); tocca('Zona 2: più'); tocca('Salva');
     await vi.waitFor(() => expect(leggi(DOMANI).aft.min).toBe(31), 2000);
@@ -132,7 +132,7 @@ describe('Afterburner: nel diario', () => {
     vaiA(container, 'Condizionamento');
     const b = re => [...document.body.querySelectorAll('button')].filter(x => re.test(x.textContent.trim())).at(-1);
     fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Lento')));
-    fireEvent.click(b(/AFTERBURNER/i)); fireEvent.click(b(/Aggiungi al diario/)); fireEvent.click(b(/^Base/));
+    fireEvent.click(b(/AFTERBURNER/i)); fireEvent.click(b(/^Base/)); fireEvent.click(b(/Aggiungi al diario/));
     expect(document.body.textContent).not.toMatch(/come cardio/);
     expect(screen.getAllByLabelText('Avvia').length).toBeGreaterThan(0);
   });
