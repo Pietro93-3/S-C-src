@@ -81,12 +81,22 @@ export function ripartenze(sessions = {}, oggi = oggiChiave()) {
   return out;
 }
 
+// Il massimale da un mucchio di serie { carico, reps, data }: la migliore fino a 6 ripetizioni.
+// Ma 32,5 × 9 e poi 32,5 × 6 da stanco non vogliono dire che si è calati: se con almeno quel
+// peso se ne sono fatte di più, vale quella. Null se di serie fino a 6 non ce n'è.
+export function massimaleDaSerie(serie) {
+  const piuForte = (m, s) => (!m || s.valore > m.valore ? s : m);
+  const stime = serie.map(s => ({ ...s, valore: Math.round((epley(s.carico, s.reps) || 0) * 2) / 2 })).filter(s => s.valore > 0);
+  const base = stime.filter(s => s.reps <= REPS_MAX_STIMA).reduce(piuForte, null);
+  return base && stime.filter(s => s.reps > REPS_MAX_STIMA && s.reps <= REPS_MAX_INDICATIVA && s.carico >= base.carico).reduce(piuForte, base);
+}
+
 // Riferimenti ricavati dai log. Ritorna { [lift]: { valore, data } } con il
 // migliore per ciascun lift e il giorno in cui è stato ottenuto.
 export function riferimentiDaiLog(sessions = {}, { profile = {}, bwLog = null, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
   const oggi = todayKey || oggiChiave();
   const dal = giorniPrima(oggi, giorni), daCapo = ripartenze(sessions, oggi);
-  const out = {};
+  const serie = {}, out = {};
   for (const [data, sess] of Object.entries(sessions || {})) {
     if (data < dal || data > oggi) continue;
     const peso = bodyweightAt(bwLog, profile, data);
@@ -99,13 +109,14 @@ export function riferimentiDaiLog(sessions = {}, { profile = {}, bwLog = null, g
       if (!lift || data < daCapo[lift]) continue;
       for (const s of ex.serie || []) {
         const reps = Number(s.reps);
-        if (!reps || reps > REPS_MAX_STIMA || !serieSvolta(s, ex, sess)) continue;
-        const stima = epley(caricoSpostato(s, ex, sess, peso), reps);
-        if (!stima) continue;
-        const val = Math.round(stima * 2) / 2;
-        if (!out[lift] || val > out[lift].valore) out[lift] = { valore: val, data };
+        if (!reps || !serieSvolta(s, ex, sess)) continue;
+        (serie[lift] ||= []).push({ carico: caricoSpostato(s, ex, sess, peso), reps, data });
       }
     }
+  }
+  for (const [lift, lista] of Object.entries(serie)) {
+    const m = massimaleDaSerie(lista);
+    if (m) out[lift] = { valore: m.valore, data: m.data };
   }
   return out;
 }
@@ -193,7 +204,7 @@ export function riferimentiTutti(sessions = {}, profile = {}, { todayKey, bwLog 
 export function indiceEsercizi(sessions = {}, { profile = {}, bwLog = null, giorni = GIORNI_RIFERIMENTO, todayKey } = {}) {
   const oggi = todayKey || oggiChiave();
   const dal = giorniPrima(oggi, giorni), daCapo = ripartenze(sessions, oggi);
-  const out = {};
+  const out = {}, nelMese = {};
   for (const data of Object.keys(sessions || {}).sort()) {
     if (data > oggi) continue;
     const sess = sessions[data];
@@ -207,6 +218,7 @@ export function indiceEsercizi(sessions = {}, { profile = {}, bwLog = null, gior
         const valore = epley(caricoSpostato(s, ex, sess, peso), reps);
         if (!valore) continue;
         const voce = (out[k] ||= {});
+        if (data >= dal) (nelMese[k] ||= []).push({ carico: caricoSpostato(s, ex, sess, peso), reps, data });
         const tipo = data < dal ? "storico" : reps <= REPS_MAX_STIMA ? "recente" : "indicativo";
         const prima = voce[tipo];
         // Fuori finestra vince la seduta più vicina a oggi, non il vecchio record.
@@ -215,6 +227,10 @@ export function indiceEsercizi(sessions = {}, { profile = {}, bwLog = null, gior
         }
       }
     }
+  }
+  for (const [k, lista] of Object.entries(nelMese)) {
+    const m = massimaleDaSerie(lista);
+    if (m && m.valore > out[k].recente.valore) out[k].recente = { valore: m.valore, data: m.data };
   }
   return out;
 }

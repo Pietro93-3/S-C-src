@@ -9,8 +9,8 @@ import { epley } from "./calc.js";
 import { bodyweightAt, latestBodyweight } from "./weightedLifts.js";
 import { giorniPrima, giorniTra, oggiChiave } from "./dateKeys.js";
 import {
-  serieSvolta, caricoSpostato, eZavorrato, chiaveEsercizio, carichiRiferimento, indiceEsercizi,
-  GIORNI_RIFERIMENTO, REPS_MAX_STIMA, REPS_MAX_INDICATIVA,
+  serieSvolta, caricoSpostato, eZavorrato, chiaveEsercizio, carichiRiferimento, indiceEsercizi, massimaleDaSerie,
+  GIORNI_RIFERIMENTO, REPS_MAX_INDICATIVA,
 } from "./carichiRiferimento.js";
 
 export const ALZATE = [
@@ -43,9 +43,9 @@ export function storicoEsercizi(sessions = {}, { profile = {}, bwLog = null, tod
         if (!carico) { if (!(Number(s.kg) > 0) && segnata(s)) g.rip = Math.max(g.rip, reps); continue; }
         g.serie.push({ reps, kg: Number(s.kg) || 0, carico });
         const stima = Math.round((epley(carico, reps) || 0) * 2) / 2;
-        if (reps <= REPS_MAX_STIMA) g.forte = Math.max(g.forte, stima);
         if (reps <= REPS_MAX_INDICATIVA) g.medio = Math.max(g.medio, stima);
       }
+      g.forte = massimaleDaSerie(g.serie)?.valore || 0;
       if (ex.riparti) g.riparti = true;
       if (!g.serie.length && !g.rip && !g.sec) continue;
       const v = (out[k] ||= { nome: ex.nome, zavorra: eZavorrato(ex.nome), giorni: [] });
@@ -68,7 +68,7 @@ function valoreAl(giorni, data, metrica) {
   const mese = giorniPrima(data, GIORNI_RIFERIMENTO), dal = test > mese ? test : mese;
   const w = giorni.filter(g => g.data >= dal && g.data <= data);
   const max = c => w.reduce((m, g) => Math.max(m, g[c]), 0);
-  return metrica === "kg" ? max("forte") || max("medio") : max(metrica);
+  return metrica === "kg" ? massimaleDaSerie(w.flatMap(g => g.serie))?.valore || max("medio") : max(metrica);
 }
 
 // Tutto quello che serve a una riga e alla sua pagina di dettaglio.

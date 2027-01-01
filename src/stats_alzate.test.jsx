@@ -26,6 +26,17 @@ describe('Massimali nel tempo', () => {
     expect(a.record).toEqual({ valore: 110, data: fa(3) });
   });
 
+  it('l\'ultima serie da stanco non abbassa il massimale', () => {
+    // Military del 1° gennaio: 9, 8 e 6 ripetizioni con lo stesso peso
+    const prima = { [fa(0)]: ses('Military Press', [32.5, 9], [32.5, 8]) }, dopo = { [fa(0)]: ses('Military Press', [32.5, 9], [32.5, 8], [32.5, 6]) };
+    expect(di(prima, 'military').valore).toBe(42.5);
+    expect(di(dopo, 'military').valore).toBe(42.5);
+    expect(carichiRiferimento(dopo, {}, { todayKey: OGGI }).military).toBe(42.5);
+    // anche in giorni diversi; ma una serie lunga più leggera continua a non contare
+    expect(di({ [fa(9)]: ses('Military Press', [32.5, 9]), [fa(1)]: ses('Military Press', [32.5, 6]) }, 'military').valore).toBe(42.5);
+    expect(di({ [fa(2)]: ses('Military Press', [35, 3], [32.5, 9]) }, 'military').valore).toBe(38.5);
+  });
+
   it('il numero è sempre quello dei Carichi di riferimento', () => {
     const s = { [fa(70)]: ses('Squat', [170, 5]), [fa(5)]: ses('Squat', [140, 5]), [fa(2)]: ses('Squat', [120, 10]) };
     const a = di(s, 'squat', { weight: 80, squat1rm: 150 });

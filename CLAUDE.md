@@ -93,6 +93,7 @@ src/
 - **I carichi dei metodi vengono dai *carichi di riferimento***
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
+  Contano le serie fino a 6 ripetizioni; una più lunga solo se fatta con almeno lo stesso peso (`massimaleDaSerie`): 32,5 × 9 poi × 6 da stanco non è un calo. Una regola sola per carichi e Progressi.
 - **Schermata Protocolli**: in cima quello in corso (`ProtocolloInCorso.jsx`: anello, prossima seduta, tasti piccoli), che non si ripete nell'elenco; gli altri sono righe, i metodi stanno chiusi.
 - **Modifiche a un protocollo in corso** (`ConfermaModifiche.jsx`): `salvaProtocollo` tiene in `protocolState.prima` com'era; finché è diverso l'app chiede "Vuoi confermare le modifiche?" e solo allora riscrive il diario.
   In pausa non chiede: valgono riprendendolo. "Ricalcola i kg" serve senza modifiche, coi massimali saliti.
