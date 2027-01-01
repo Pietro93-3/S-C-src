@@ -30,7 +30,7 @@ describe('Categoria setter-scope — setLogExpanded e simili', () => {
     noCrash(container.innerHTML);
   });
 
-  it('ConditioningModal: apertura WOD (usa setSessions) senza crash', () => {
+  it('WodPanel: apertura WOD senza crash', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
     noCrash(container.innerHTML);

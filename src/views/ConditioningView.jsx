@@ -14,7 +14,7 @@ import { VersionePicker } from "../components/VersionePicker.jsx";
 import { versioni } from "../lib/versioni.js";
 import { FormFasi } from "../components/FormFasi.jsx";
 import { PannelloMiei, MieiDelTipo, SchedaMia } from "../components/MieiCircuiti.jsx";
-import { WodPanel } from "../components/ConditioningModal.jsx";
+import { WodPanel } from "../components/WodPanel.jsx";
 
 const riga = { display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 50, padding: "6px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" };
 const riquadro = { background: ui.card, borderRadius: radiusUi.card, padding: "2px 16px", marginBottom: 16 };

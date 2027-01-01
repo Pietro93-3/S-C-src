@@ -37,7 +37,7 @@ describe("schermata Condizionamento", () => {
   it("una sezione aperta alla volta, e Spinbike lascia solo quelli da bici", async () => {
     const { AppContext } = await import("./store/AppContext.jsx");
     const { ConditioningView } = await import("./views/ConditioningView.jsx");
-    const ctx = { setView() {}, selectedDay: null, todayKeyNow: oggiChiave, mieiCircuiti: [], salvaCircuito() {}, sessions: {}, timerWodLog: {}, wodLog: {}, conditioningModal: null };
+    const ctx = { setView() {}, selectedDay: null, todayKeyNow: oggiChiave, mieiCircuiti: [], salvaCircuito() {}, sessions: {}, timerWodLog: {}, wodLog: {} };
     render(<AppContext.Provider value={ctx}><ConditioningView /></AppContext.Provider>);
     const sez = n => screen.getByRole("button", { name: new RegExp(`^${n}`) });
     expect(screen.queryByText("I soliti")).toBe(null);

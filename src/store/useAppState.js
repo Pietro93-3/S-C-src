@@ -110,7 +110,6 @@ const [exPicker, setExPicker] = useState(null);   // selettore esercizio: { mode
 const [lastTimeView, setLastTimeView] = useState(null); // "Ultima volta": { name, beforeKey }
 const [exNote, setExNote] = useState(null);       // commento esercizio: { dkey, ei, text }
 const [copyFrom, setCopyFrom] = useState(null);   // copia esercizi da un altro giorno: { toKey }
-const [conditioningModal, setConditioningModal] = useState(null); // modale conditioning: { wod } oppure null se chiuso
 const [wodLog, setWodLog] = useState(() => wodConNomi(loadLS("pb_wod_log", {}))); // { "YYYY-MM-DD": [{wodId, nome, tipo, scaling, risultato, ts}] }
 // Log attività aerobiche/cardio datato: { "YYYY-MM-DD": [{ id, tipo, durataMin, intensita, distanzaKm?, nota?, ts }] }.
 // Stessa forma del wodLog (datato, in lista) così eredita storico, somma nel diario e inclusione nei backup.
@@ -1361,7 +1360,7 @@ const cancellaProtocollo = () => {
     movingDay, setMovingDay,
     setPopup, setSetPopup, exMenu, setExMenu, exPicker, setExPicker,
     lastTimeView, setLastTimeView, exNote, setExNote, copyFrom, setCopyFrom,
-    conditioningModal, setConditioningModal, wodLog, setWodLog, cardioLog,
+    wodLog, setWodLog, cardioLog,
     timerWodLog, logTimerWod, removeTimerWod, logWodResult, timerDkey, setTimerDkey,
     foodLog, myFoods, nutriGoals, setNutriGoals, addFood, removeFood, removeMyFood, setRiepilogoGiorno,
     pianoPasti, setPianoPasti, programmaPasti, togliPrevisti, mangiatiPrevisti, rimettiFood, rinominaCibo,

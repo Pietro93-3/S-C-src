@@ -24,5 +24,19 @@ describe('Scheda WOD', () => {
     scrivi('7', '75');
     fireEvent.click(bottone(/^Salva$/));
     expect(JSON.parse(localStorage.getItem('pb_wod_log'))[oggiChiave()][0].risultato).toEqual({ tipo: 'time', min: 8, sec: 15 });
+    expect(document.body.textContent).toContain('★ 8:15'); // il record sta nella riga
+  });
+  it('la versione scelta è una sola: vale per il risultato e per il cronometro', () => {
+    const { container } = render(<PowerbuildingAppRoot />);
+    vaiA(container, 'Condizionamento');
+    fireEvent.click(bottone(/^WOD/));
+    fireEvent.click(bottone(/^Cindy/));
+    fireEvent.click(bottone(/^Scaled$/));
+    expect(document.body.textContent).toContain('Ring Row');
+    scrivi('12', '3');
+    fireEvent.click(bottone(/^Salva$/));
+    expect(JSON.parse(localStorage.getItem('pb_wod_log'))[oggiChiave()][0]).toMatchObject({ scaling: 'scaled', risultato: { tipo: 'rounds', rounds: 12, reps: 3 } });
+    fireEvent.click(document.querySelector('[aria-label="Avvia col timer"]'));
+    expect(document.body.textContent).toContain('Ring Row');
   });
 });

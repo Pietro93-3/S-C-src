@@ -202,6 +202,7 @@ src/
 - **Spinbike**: `mezzo: "cyclette"` nel catalogo = il circuito parte da lì; `spin: true` = va bene anche lì. Il filtro in Condizionamento usa tutti e due.
 - **Condizionamento** (`views/ConditioningView.jsx`): in cima i circuiti fatti negli ultimi 90 giorni (`lib/circuitiSoliti.js`, si calcolano), poi le categorie con un nome in parole, una aperta alla volta.
   Le righe di uno schema si mostrano con `rigaCircuito()` (`lib/rigaCircuito.js`), che le scrive tutte allo stesso modo: l'originale non si tocca, lo legge il cronometro.
+- **WOD** (`components/WodPanel.jsx`): righe col proprio record (★), RX o Scaled si sceglie una volta e vale per tutto; il cronometro è quello del Timer, non ne ha uno suo.
 - **"Murph" è un marchio**: il WOD ha un nome nostro, l'`id` resta `murph`. Mai scrivere CrossFit nell'app.
 - **Livelli di forza** (`data/strengthStandards.js`): curve calcolate da `strumenti/standardForza.py` su OpenPowerlifting. Solo squat, panca e stacco; uomini e donne a parte.
 - **Crediti** (Impostazioni → Crediti e licenze, `public/licenze.txt`): aggiungendo una libreria, un font o dei dati di altri, metterli lì.
