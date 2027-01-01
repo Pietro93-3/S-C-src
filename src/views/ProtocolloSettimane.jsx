@@ -15,7 +15,7 @@ import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { AzioniProtocollo } from "../components/AzioniProtocollo.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
-import { GIORNI, LIFT_NOME, it, uid, secondario, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
+import { GIORNI, LIFT_NOME, it, uid, secondario, pastiglia, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 import { ExercisesView } from "./ExercisesView.jsx";
 import { ui, radiusUi, TAP_MIN } from "../lib/tokens.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
@@ -39,7 +39,7 @@ const breve = k => new Date(k + "T00:00:00").toLocaleDateString("it-IT", { day: 
 const intervallo = l => `${breve(l)} – ${breve(giorniPrima(l, -6))}`;
 const quante = (n, uno, molti) => `${n} ${n === 1 ? uno : molti}`;
 const chip = on => ({ minHeight: TAP_MIN, padding: "0 14px", borderRadius: radiusUi.pill, border: "none", background: on ? ui.accent : ui.card2, color: on ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
-const riga = { display: "flex", alignItems: "center", minHeight: 52, fontSize: 15, color: ui.t2, gap: 8 };
+const riga = { display: "flex", alignItems: "center", minHeight: 48, fontSize: 15, color: ui.t2, gap: 8 };
 const spento = { background: ui.card2, color: ui.t2, cursor: "default" };
 const nomeMostrato = v => (v.t === "es" ? nomeEn(nomeVoce(v)) : testoEn(nomeVoce(v)));
 
@@ -71,7 +71,7 @@ export function CreaSettimane({ vai, indietro }) {
       </label>
       {lista.length > 0 && <>
         <div style={sectionLabel}>Settimane nel diario</div>
-        <div style={{ ...card, padding: "4px 18px" }}>
+        <div style={{ ...card, padding: "4px 16px" }}>
           {lista.slice(0, mostra).map((s, i) => (
             <label key={s.lunedi} style={{ display: "flex", alignItems: "center", gap: 14, minHeight: 60, borderTop: i ? `1px solid ${ui.hairline}` : "none", cursor: "pointer" }}>
               <input type="checkbox" checked={scelte.includes(s.lunedi)} onChange={() => tocca(s.lunedi)} style={{ width: 22, height: 22, accentColor: ui.accent, flexShrink: 0, margin: 0 }} />
@@ -96,7 +96,7 @@ export function CreaSettimane({ vai, indietro }) {
 // ── Modifica ─────────────────────────────────────────────────────────────────
 
 export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
-  const { salvaProtocollo, eliminaProtocollo, protocolState, sessions } = useAppContext();
+  const { salvaProtocollo, protocolState, sessions } = useAppContext();
   const [quale, setQuale] = useState(dove?.[0] || 0);
   const [aperta, setAperta] = useState(dove?.[1] || null);     // "giorno-posto" della voce aperta
   const [aggiungi, setAggiungi] = useState(null); // giorno che aspetta qualcosa
@@ -126,7 +126,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
     <>
       <Indietro onClick={indietro} />
       <input value={p.nome} maxLength={40} onChange={e => salvaProtocollo({ ...p, nome: e.target.value })} aria-label="Nome del protocollo"
-        style={{ ...inputStyle, width: "100%", boxSizing: "border-box", fontSize: 20, fontWeight: 700, margin: "6px 0 12px" }} />
+        style={{ ...inputStyle, width: "100%", boxSizing: "border-box", background: "transparent", borderRadius: 0, borderBottom: `1px solid ${ui.hairline}`, padding: "6px 0 10px", fontSize: 20, fontWeight: 700, margin: "0 0 12px" }} />
       <AvvisoInCorso p={p} />
 
       <div role="tablist" aria-label="Settimane" style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 10 }}>
@@ -134,15 +134,15 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
         {p.piano.length < SETTIMANE_MAX && <button aria-label="Aggiungi una settimana vuota" onClick={() => { setPiano([...p.piano, settimanaVuota()]); cambia(p.piano.length); }} style={{ ...chip(false), minWidth: TAP_MIN, padding: 0, color: ui.accent, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><IconPlus size={18} /></button>}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 8 }}>
-        <span style={{ flex: 1, fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em" }}>Settimana {w + 1}</span>
+        <span style={{ flex: 1, fontSize: 17, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em" }}>Settimana {w + 1}</span>
         {p.piano.length < SETTIMANE_MAX && <button onClick={() => { setPiano(duplicaSettimana(p.piano, w)); cambia(w + 1); }} style={{ ...secondario, background: "transparent", color: ui.accent, padding: "0 10px" }}>Duplica</button>}
         {p.piano.length > 1 && <Conferma key={w} conferma="Tolgo?" onConferma={() => { setPiano(p.piano.filter((_, k) => k !== w)); cambia(Math.max(0, w - 1)); }} stile={{ background: "transparent", padding: "0 8px", minWidth: TAP_MIN }}><span aria-label={`Togli settimana ${w + 1}`}><IconTrash size={18} color={ui.t2} /></span></Conferma>}
       </div>
 
       {sett.map((voci, g) => (
-        <div key={g} style={{ ...card, padding: voci.length ? "8px 18px 12px" : "4px 8px 4px 18px", marginBottom: 8 }}>
+        <div key={g} style={{ ...card, padding: voci.length ? "2px 16px 4px" : "0 6px 0 16px", marginBottom: 6 }}>
           <div style={{ display: "flex", alignItems: "center", minHeight: TAP_MIN }}>
-            <span style={{ flex: 1, fontSize: voci.length ? 17 : 15, fontWeight: voci.length ? 650 : 500, color: voci.length ? ui.t1 : ui.t2 }}>{GIORNI_INTERI[g]}{!voci.length && <span style={{ fontSize: 13, fontWeight: 400 }}> · riposo</span>}</span>
+            <span style={{ flex: 1, fontSize: 15, fontWeight: voci.length ? 650 : 500, color: voci.length ? ui.t1 : ui.t2 }}>{GIORNI_INTERI[g]}{!voci.length && <span style={{ fontSize: 13, fontWeight: 400 }}> · riposo</span>}</span>
             <button aria-label={`Aggiungi a ${GIORNI_INTERI[g]}`} onClick={() => setAggiungi(g)} style={{ ...icona, color: ui.accent, marginRight: voci.length ? -10 : 0 }}><IconPlus size={20} /></button>
           </div>
           {voci.map((v, i) => {
@@ -150,7 +150,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
             return (
               <div key={i} style={{ borderTop: `1px solid ${ui.hairline}` }}>
                 <button onClick={() => setAperta(on ? null : id)} aria-expanded={on}
-                  style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 56, padding: "7px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+                  style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "5px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{nomeMostrato(v)}</span>
                     <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1, lineHeight: 1.4 }}>{riassuntoVoce(v)}{v.ss && i < voci.length - 1 ? " · superset col prossimo" : ""}</span>
@@ -158,7 +158,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
                   <span style={{ color: ui.t2, fontSize: 17, transform: on ? "rotate(90deg)" : "none" }}>›</span>
                 </button>
                 {on && (
-                  <div style={{ paddingBottom: 14 }}>
+                  <div style={{ paddingBottom: 8 }}>
                     <Dettagli v={v} sessions={sessions} set={n => setVoce(g, i, n)} onCircuito={() => setCircuito({ g, i })} onEsercizio={() => apriLibreria({ sostituisci: true, onConferma: ([nome]) => setVoce(g, i, sostituito(v, nome)) })}
                       vediMetodo={m => vai({ id: "metodo", metodo: m, da: { id: "modifica", pid: p.id, dove: [w, id] } })} />
                     {i < voci.length - 1 && (
@@ -170,10 +170,10 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
                       {GIORNI.map((n, a) => <button key={n} aria-label={`Sposta a ${GIORNI_INTERI[a]}`} aria-pressed={a === g} onClick={() => inGiorno(g, i, a)} style={{ ...chip(a === g), padding: 0, borderRadius: 12 }}>{n}</button>)}
                     </div>
                     {dopo > 0 && <Riporta key={id} v={v} quante={dopo} onRiporta={piu => setPiano(riportaDopo(p.piano, w, g, i, piu))} />}
-                    <div style={{ display: "flex", alignItems: "center", marginTop: 8 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
                       <button aria-label="Sposta su" disabled={i === 0} onClick={() => sposta(g, i, -1)} style={{ ...icona, opacity: i ? 1 : 0.3 }}>↑</button>
                       <button aria-label="Sposta giù" disabled={i === voci.length - 1} onClick={() => sposta(g, i, 1)} style={{ ...icona, opacity: i < voci.length - 1 ? 1 : 0.3 }}>↓</button>
-                      <button onClick={() => { setAperta(null); setGiorno(g, voci.filter((_, k) => k !== i)); }} style={{ ...secondario, marginLeft: "auto", background: "transparent", color: ui.red, padding: "0 0 0 14px" }}>Togli</button>
+                      <button onClick={() => { setAperta(null); setGiorno(g, voci.filter((_, k) => k !== i)); }} className="tocco" style={{ ...pastiglia, marginLeft: "auto", color: ui.red }}>Togli</button>
                     </div>
                   </div>
                 )}
@@ -189,9 +189,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
           {pronto ? "Metti in calendario" : "Aggiungi almeno una cosa"}
         </button>
       )}
-      {pronto && <AzioniProtocollo p={p} vai={vai} />}
-      <Conferma conferma={attivo ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ width: "100%", marginTop: 12, background: "transparent" }}
-        onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina protocollo</Conferma>
+      <AzioniProtocollo p={p} vai={vai} pronto={pronto} />
 
       {aggiungi != null && (
         <Foglio titolo={`Aggiungi a ${GIORNI_INTERI[aggiungi].toLowerCase()}`} sotto={`Settimana ${w + 1}`} onClose={() => setAggiungi(null)}>
@@ -263,7 +261,7 @@ function Riporta({ v, quante: n, onRiporta }) {
   return (
     <div style={{ background: ui.inset, borderRadius: 14, padding: "8px 12px 12px", marginTop: 14 }}>
       {unita && <div style={riga}><span style={{ flex: 1 }}>Ogni volta</span><Passo v={piu} min={-20} max={come === "sec" ? 30 : 20} passo={{ reps: 1, sec: 5 }[come] || 0.5} onCambia={x => { setPiu(x); setFatto(false); }} testo={`${piu > 0 ? "+" : ""}${it(piu)}${unita}`} nome="aumento" /></div>}
-      <button onClick={() => { onRiporta(piu); setFatto(true); }} style={{ ...secondario, width: "100%", marginTop: unita ? 0 : 4 }}>{fatto ? "✓ Riportato" : n === 1 ? "Riporta nella prossima" : `Riporta nelle ${n} dopo`}</button>
+      <button onClick={() => { onRiporta(piu); setFatto(true); }} className="tocco" style={{ ...pastiglia, marginTop: unita ? 0 : 4 }}>{fatto ? "✓ Riportato" : n === 1 ? "Riporta nella prossima" : `Riporta nelle ${n} dopo`}</button>
     </div>
   );
 }
@@ -297,8 +295,8 @@ function DettagliEsercizio({ v, set, onEsercizio, vediMetodo }) {
           ])}
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <button disabled={v.righe.length >= 20} onClick={() => set({ ...v, righe: [...v.righe, { ...v.righe.at(-1) }] })} style={{ ...secondario, flex: 1 }}>+ Serie</button>
-          {v.righe.length > 1 && <button onClick={() => set({ ...v, righe: v.righe.map(() => ({ ...v.righe[0] })) })} style={{ ...secondario, flex: 1 }}>Copia la 1ª</button>}
+          <button disabled={v.righe.length >= 20} onClick={() => set({ ...v, righe: [...v.righe, { ...v.righe.at(-1) }] })} className="tocco" style={pastiglia}>+ Serie</button>
+          {v.righe.length > 1 && <button onClick={() => set({ ...v, righe: v.righe.map(() => ({ ...v.righe[0] })) })} className="tocco" style={pastiglia}>Copia la 1ª</button>}
         </div>
       </>}
       {(v.metodo === "pct" || v.metodo === "libero") && <>
@@ -418,7 +416,7 @@ export function AvvioSettimane({ p, daCapo, indietro }) {
       <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginBottom: 20 }}>Da lunedì {breve(lunedi)}{persi ? `. ${persi === 1 ? "Un giorno è già passato e salta" : `${persi} giorni sono già passati e saltano`}` : ""}.</div>
       {calendario && <CalendarioScelta dkey={lunedi} oggiKey={oggi} registrati={{}} onChiudi={() => setCalendario(false)} onScegli={k => { const l = lunediDi(k); setLunedi(l < questa ? questa : l); setCalendario(false); }} />}
 
-      <div style={{ ...card, padding: "6px 18px" }}>
+      <div style={{ ...card, padding: "6px 16px" }}>
         <div style={riga}><span style={{ flex: 1, color: ui.t1 }}>Ripeti</span><Passo v={giri} min={1} max={giriMax} onCambia={setGiri} testo={giri === 1 ? "1 volta" : `${giri} volte`} nome="volte" /></div>
         {giri > 1 && <div style={{ fontSize: 13, color: ui.t2, paddingBottom: 10 }}>{n * giri} settimane in tutto.</div>}
       </div>

@@ -19,7 +19,7 @@ const tra = (a, b, u = "") => (a === b ? `${it(a)}${u}` : `${it(a)} → ${it(b)}
 const NOMI = { forza: "forza", massa: "massa", resistenza: "resistenza" };
 const inParole = v => (v.length === 1 ? NOMI[v[0]] : v.length === 2 ? `${NOMI[v[0]]} e ${NOMI[v[1]]}` : "forza, massa e resistenza");
 const testo = { fontSize: 13, color: ui.t2, lineHeight: 1.5 };
-const titolo = { fontSize: 17, fontWeight: 650, color: ui.t1 };
+const titolo = { fontSize: 15, fontWeight: 650, color: ui.t1 };
 const righetta = { display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15, color: ui.t1, lineHeight: 1.9 };
 // Lo stesso lime più o meno pieno, così segue il colore scelto nelle impostazioni
 const TINTE = { forza: 1, massa: 0.6, resistenza: 0.28 };
@@ -77,8 +77,8 @@ export function StimaProtocollo({ p, giorni, ordine, nota }) {
   const seguito = !righe.length ? "" : poche.length === 6 ? "Poche serie per tutti i muscoli"
     : [poche.length && `Poche serie per ${poche.join(", ")}`, tante.length && `${poche.length ? "tante" : "Tante serie"} per ${tante.join(", ")}`].filter(Boolean).join("; ") || "Serie giuste per tutti i muscoli";
   return (
-    <div style={{ ...card, padding: "4px 18px" }}>
-      <button onClick={() => setAperta(!aperta)} aria-expanded={aperta} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 60, padding: "8px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+    <div style={{ ...card, padding: "2px 16px" }}>
+      <button onClick={() => setAperta(!aperta)} aria-expanded={aperta} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "6px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", ...titolo }}>{inBreve || "Serie a settimana"}</span>
           <span style={{ display: "block", ...testo, marginTop: 1 }}>{seguito || "Vedi i dettagli"}</span>

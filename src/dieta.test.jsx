@@ -39,7 +39,7 @@ it("nell'app: arriva, si adatta e finisce fra i pasti di oggi", async () => {
   fireEvent.click(screen.getByText('Metti in Nutrizione'));
   expect(ls('pb_food_log')[O].map(v => [v.pasto, v.qta, v.kcal])).toEqual([['Cena', '400 g', 660], ['Colazione', '160 g', 600], ['Cena', 'un filo', 90]]);
   expect(ls('pb_food_log')[O].every(v => v.id && !v.ferro)).toBe(true);
-  fireEvent.click(screen.getByText('Condividi la dieta'));
+  fireEvent.click(screen.getByLabelText('Condividi la dieta'));
   expect(screen.getByText(/Colazione: Avena 160 g/)).toBeTruthy();
 });
 it('un digiuno ricevuto non cancella i pasti già segnati', async () => {

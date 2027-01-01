@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { FoglioInvia } from "./Condivisione.jsx";
-import { secondario, uid } from "./ProtocolloPezzi.jsx";
+import { pastiglia, uid, Conferma } from "./ProtocolloPezzi.jsx";
 import { pacchettoProtocollo } from "../lib/condividi.js";
+import { ui } from "../lib/tokens.js";
 import { nomeCopia } from "../lib/metodi.js";
 
-// Farne una copia da cambiare, o mandarlo a qualcuno
-export function AzioniProtocollo({ p, vai }) {
-  const { mieiProtocolli, salvaProtocollo } = useAppContext();
+// Farne una copia da cambiare, mandarlo a qualcuno, eliminarlo
+export function AzioniProtocollo({ p, vai, pronto }) {
+  const { mieiProtocolli, salvaProtocollo, eliminaProtocollo, protocolState } = useAppContext();
   const [invia, setInvia] = useState(false);
   const duplica = () => {
     const copia = { ...JSON.parse(JSON.stringify(p)), id: uid(), nome: nomeCopia(p.nome, mieiProtocolli.map(x => x.nome)) };
@@ -16,9 +17,11 @@ export function AzioniProtocollo({ p, vai }) {
     try { window.scrollTo(0, 0); } catch { /* jsdom */ }
   };
   return (
-    <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-      <button onClick={duplica} style={{ ...secondario, flex: 1, minHeight: 50 }}>Fanne una copia</button>
-      <button onClick={() => setInvia(true)} style={{ ...secondario, flex: 1, minHeight: 50 }}>Condividi</button>
+    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 14 }}>
+      {pronto && <button className="tocco" aria-label="Fanne una copia" onClick={duplica} style={pastiglia}>Duplica</button>}
+      {pronto && <button className="tocco" onClick={() => setInvia(true)} style={pastiglia}>Condividi</button>}
+      <Conferma conferma={protocolState?.protocolloId === p.id ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ ...pastiglia, color: ui.red }}
+        onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina</Conferma>
       {invia && <FoglioInvia titolo={p.nome || "Protocollo"} prepara={o => pacchettoProtocollo(p, o)} onClose={() => setInvia(false)}
         haPesi={!!p.piano?.flat(2).some(v => v.metodo === "kg" && v.righe.some(r => Number(r.kg) > 0))} />}
     </div>

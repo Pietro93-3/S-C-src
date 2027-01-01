@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { ui, tabularNums, TAP_MIN } from "../lib/tokens.js";
-import { card, btnGhost, inputStyle, sectionLabel } from "../lib/stiliSetup.js";
+import { card, btnGhost, inputStyle, sectionLabel, pastiglia } from "../lib/stiliSetup.js";
 import { riferimentiTutti } from "../lib/carichiRiferimento.js";
 import { intervalloRecupero, scriviRecupero } from "../lib/recupero.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
@@ -18,7 +18,7 @@ export const uid = () => `mio_${Date.now().toString(36)}${Math.random().toString
 export const generata = s => !!(s?.fromProtocol || s?.fromHybrid || s?.tipoHybrid);
 
 export const secondario = { minHeight: TAP_MIN, background: ui.card2, color: ui.t1, border: "none", borderRadius: 12, padding: "0 14px", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
-export const pastiglia = { minHeight: 36, background: ui.card2, color: ui.t1, border: "none", borderRadius: 999, padding: "0 14px", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" };
+export { pastiglia };
 export const icona = { width: TAP_MIN, height: TAP_MIN, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: ui.t2, cursor: "pointer", fontFamily: "inherit", fontSize: 17, flexShrink: 0 };
 
 // Un'azione che non si annulla chiede un secondo tocco, nello stesso posto.
@@ -63,7 +63,7 @@ export function Intervallo({ nome, da, a, max, onCambia, decimali = false, vuoto
     if (d > 0 || vuoto) onCambia(d, d > 0 ? f : null);
   };
   const esci = () => { const [d, f] = numeri(x); setX([String(d || (vuoto ? "" : da)), d && f ? String(f) : ""]); };
-  const casella = { ...inputStyle, width: 62, boxSizing: "border-box", textAlign: "center", padding: "12px 4px" };
+  const casella = { ...inputStyle, width: 62, boxSizing: "border-box", textAlign: "center", padding: "11px 4px" };
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
       <CampoNumero intero={!decimali} aria-label={nome} value={x[0]} placeholder="—" onChange={e => scrivi(0, e.target.value)} onBlur={esci} style={casella} />
@@ -75,14 +75,14 @@ export function Intervallo({ nome, da, a, max, onCambia, decimali = false, vuoto
 
 // Serie e ripetizioni di un esercizio: 3×8, o da 3 a 5 serie per 8-10 ripetizioni
 export function SerieRipetizioni({ e, set, breve = false, tempo = false }) {
-  const riga = { display: "flex", alignItems: "center", minHeight: 56, fontSize: 15, color: ui.t2 };
+  const riga = { display: "flex", alignItems: "center", minHeight: 48, fontSize: 15, color: ui.t2 };
   const [r1, r2] = String(e.reps ?? "").split("-");
   return (
     <>
       <div style={riga}><span style={{ flex: 1 }}>Serie</span><Intervallo nome="Serie" da={e.serie} a={e.serieMax} max={20} onCambia={(serie, serieMax) => set({ serie, serieMax: serieMax || undefined })} /></div>
       <div style={riga}><span style={{ flex: 1 }}>{tempo ? "Secondi" : "Ripetizioni"}</span><Intervallo nome={tempo ? "Secondi" : "Ripetizioni"} da={r1} a={r2} max={tempo ? 900 : 200} onCambia={(d, f) => set({ reps: f ? `${d}-${f}` : String(d) })} /></div>
       <CampoRecupero rec={e.rec} onCambia={rec => set({ rec })} />
-      {!breve && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, paddingBottom: 6 }}>La seconda casella serve solo per un intervallo, per esempio da 8 a 10. Con un recupero da 2 a 4 il timer suona a 2.</div>}
+      {!breve && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, paddingBottom: 6 }}>La seconda casella è per gli intervalli, tipo da 8 a 10. Il timer del recupero suona al più corto.</div>}
     </>
   );
 }
@@ -91,7 +91,7 @@ export function SerieRipetizioni({ e, set, breve = false, tempo = false }) {
 export function CampoRecupero({ rec, onCambia }) {
   const [da, a] = intervalloRecupero(rec);
   return (
-    <div style={{ display: "flex", alignItems: "center", minHeight: 56, fontSize: 15, color: ui.t2 }}>
+    <div style={{ display: "flex", alignItems: "center", minHeight: 48, fontSize: 15, color: ui.t2 }}>
       <span style={{ flex: 1 }}>Recupero <span style={{ fontSize: 13 }}>(min)</span></span>
       <Intervallo nome="Recupero in minuti" da={da} a={a} max={15} decimali vuoto onCambia={(d, f) => onCambia(scriviRecupero(d, f) || undefined)} />
     </div>
@@ -106,11 +106,11 @@ export function Massimali({ alzate, dopo = false }) {
   return (
       <>
     <div style={sectionLabel}>Massimali da cui partono i carichi</div>
-    <div style={{ ...card, padding: "4px 18px" }}>
+    <div style={{ ...card, padding: "2px 16px" }}>
       {alzate.map(([lift, nome], i) => {
         const campo = CAMPO[lift], noto = rif[lift] > 0;
         return (
-          <div key={lift} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 56, borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
+          <div key={lift} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 48, borderTop: i ? `1px solid ${ui.hairline}` : "none" }}>
             <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>{nome}{lift === "pullupZav" || lift === "dipZav" ? <span style={{ fontSize: 13, color: ui.t2 }}> · corpo + zavorra</span> : null}</span>
             {campo && (!noto || Number(profile?.[campo]) === rif[lift])
               ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: ui.t2, fontSize: 15 }}>
@@ -157,9 +157,9 @@ export function AvvisoInCorso({ p }) {
   if (protocolState?.protocolloId !== p.id) return null;
   const inCorso = !protocolState.sospeso;
   return (
-    <div style={{ ...card, padding: "14px 18px" }}>
+    <div style={{ ...card, padding: "12px 16px" }}>
       <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{inCorso ? "È in corso. Quando hai finito di cambiare, aggiorna il calendario: gli allenamenti già fatti restano com'erano." : "È in pausa: le modifiche valgono da quando lo riprendi."}</div>
-      {inCorso && <button onClick={() => { aggiornaProtocollo(p); setFatto(p); }} style={{ ...secondario, width: "100%", marginTop: 10, color: ui.accent }}>{fatto === p ? "✓ Calendario aggiornato" : "Aggiorna il calendario"}</button>}
+      {inCorso && <button className="tocco" onClick={() => { aggiornaProtocollo(p); setFatto(p); }} style={{ ...pastiglia, marginTop: 10, color: ui.accent }}>{fatto === p ? "✓ Calendario aggiornato" : "Aggiorna il calendario"}</button>}
     </div>
   );
 }

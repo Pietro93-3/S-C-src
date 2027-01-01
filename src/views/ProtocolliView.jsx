@@ -181,7 +181,7 @@ function Elenco({ crea, vai }) {
 // ── Modifica ─────────────────────────────────────────────────────────────────
 
 function Modifica({ p, vai, indietro, apriLibreria }) {
-  const { salvaProtocollo, eliminaProtocollo, protocolState } = useAppContext();
+  const { salvaProtocollo, protocolState } = useAppContext();
   const [nuova, setNuova] = useState(null); // la seduta appena duplicata: ci si va sopra
   const [tolte, setTolte] = useState(0); // nella chiave: tolta una seduta, le altre non ne ereditano le caselle aperte
   const set = patch => salvaProtocollo({ ...p, ...patch });
@@ -205,9 +205,9 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
     <>
       <Indietro onClick={indietro} />
       <input value={p.nome} maxLength={40} onChange={e => set({ nome: e.target.value })} aria-label="Nome del protocollo"
-        style={{ ...inputStyle, width: "100%", boxSizing: "border-box", fontSize: 20, fontWeight: 700, margin: "6px 0 12px" }} />
+        style={{ ...inputStyle, width: "100%", boxSizing: "border-box", background: "transparent", borderRadius: 0, borderBottom: `1px solid ${ui.hairline}`, padding: "6px 0 10px", fontSize: 20, fontWeight: 700, margin: "0 0 12px" }} />
       <AvvisoInCorso p={p} />
-      <div style={{ ...card, display: "flex", alignItems: "center", padding: "10px 18px" }}>
+      <div style={{ ...card, display: "flex", alignItems: "center", padding: "10px 16px" }}>
         <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>Durata</span>
         <Passo v={p.settimane} min={1} max={SETTIMANE_MAX} onCambia={n => set({ settimane: n })} testo={`${p.settimane} sett.`} nome="settimane" />
       </div>
@@ -218,7 +218,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
           onTogli={p.sedute.length > 1 ? () => { setTolte(tolte + 1); setNuova(null); set({ sedute: p.sedute.filter((_, k) => k !== i) }); } : null} />
       ))}
       {p.sedute.length < 7 && (
-        <button onClick={() => set({ sedute: [...p.sedute, { nome: `Seduta ${lettera}`, esercizi: [] }] })} style={{ ...secondario, width: "100%", marginBottom: 10 }}>+ Aggiungi seduta</button>
+        <button className="tocco" onClick={() => set({ sedute: [...p.sedute, { nome: `Seduta ${lettera}`, esercizi: [] }] })} style={{ ...pastiglia, display: "block", margin: "0 auto 14px" }}>+ Aggiungi seduta</button>
       )}
       {pronto && <>
         <div style={{ ...sectionLabel, marginTop: 16 }}>{attivo ? "Ordine delle sedute" : "In che giorni ti alleni"}</div>
@@ -231,9 +231,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
           {pronto ? "Metti in calendario" : "Aggiungi almeno una cosa"}
         </button>
       )}
-      {pronto && <AzioniProtocollo p={p} vai={vai} />}
-      <Conferma conferma={attivo ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ width: "100%", marginTop: 12, background: "transparent" }}
-        onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina protocollo</Conferma>
+      <AzioniProtocollo p={p} vai={vai} pronto={pronto} />
     </>
   );
 }
@@ -260,7 +258,7 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
     onCambia({ esercizi: l }); setAperto(i + d);
   };
   return (
-    <div ref={qui} style={{ ...card, padding: "10px 18px 16px" }}>
+    <div ref={qui} style={{ ...card, padding: "4px 16px 12px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
         <input value={s.nome} maxLength={30} onChange={e => onCambia({ nome: e.target.value })} aria-label="Nome della seduta"
           style={{ ...inputStyle, flex: 1, minWidth: 0, background: "transparent", padding: "10px 0", fontSize: 17, fontWeight: 650 }} />
@@ -273,7 +271,7 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
         return (
           <div key={i} style={{ borderTop: `1px solid ${ui.hairline}` }}>
             <button onClick={() => setAperto(on ? null : i)} aria-expanded={on}
-              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 56, padding: "6px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "5px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{voce ? testoEn(nomeVoce(e)) : nomeEn(e.nome)}</span>
                 <span style={{ display: "block", fontSize: 13, color: voce || e.metodo === "libero" ? ui.t2 : ui.accent, marginTop: 1 }}>{voce ? `${riassuntoVoce(e)}${e.piuMin ? ` · +${e.piuMin} min a settimana` : ""}` : riassuntoEsercizio(e)}{e.ss && i < s.esercizi.length - 1 ? " · superset col prossimo" : ""}</span>
@@ -281,36 +279,36 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
               <span style={{ color: ui.t2, fontSize: 17, transform: on ? "rotate(90deg)" : "none" }}>›</span>
             </button>
             {on && (
-              <div style={{ paddingBottom: 14 }}>
+              <div style={{ paddingBottom: 8 }}>
                 {e.t === "cardio" && <DettagliCardio v={e} settimane={settimane} set={v => setVoce(i, v)} />}
                 {e.t === "circ" && <DettagliCircuito v={e} settimane={settimane} sessions={sessions} set={v => setVoce(i, v)} onCircuito={() => setScegli(i)} />}
                 {!voce && <><div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
                   {metodi.map(m => {
                     const sel = m.id === e.metodo;
-                    return <button key={m.id} aria-pressed={sel} onClick={() => setEs(i, { metodo: m.id })}
-                      style={{ minHeight: 40, padding: "0 13px", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.accent : ui.card2, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m.nome}</button>;
+                    return <button key={m.id} className="tocco" aria-pressed={sel} onClick={() => setEs(i, { metodo: m.id })}
+                      style={{ minHeight: 36, padding: "0 13px", borderRadius: radiusUi.pill, border: "none", background: sel ? ui.accent : ui.card2, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m.nome}</button>;
                   })}
                 </div>
-                <Parametri e={e} settimane={settimane} set={patch => setEs(i, patch)} vediMetodo={vediMetodo} />
-                <button onClick={() => sostituisci(i)} style={{ ...btnGhost, display: "block", color: ui.accent, padding: 0, minHeight: TAP_MIN }}>Cambia esercizio</button></>}
+                <Parametri e={e} settimane={settimane} set={patch => setEs(i, patch)} vediMetodo={vediMetodo} /></>}
                 {i < s.esercizi.length - 1 && (
-                  <label style={{ display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2, cursor: "pointer" }}><span style={{ flex: 1 }}>In superset col prossimo</span>
+                  <label style={{ display: "flex", alignItems: "center", minHeight: 46, fontSize: 15, color: ui.t2, cursor: "pointer" }}><span style={{ flex: 1 }}>In superset col prossimo</span>
                     <input type="checkbox" checked={!!e.ss} onChange={x => setEs(i, { ss: x.target.checked || undefined })} style={{ width: 22, height: 22, margin: 0, accentColor: ui.accent }} /></label>
                 )}
-                <div style={{ display: "flex", alignItems: "center", marginTop: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", marginTop: 6 }}>
                   <button aria-label="Sposta su" disabled={i === 0} onClick={() => sposta(i, -1)} style={{ ...icona, opacity: i ? 1 : 0.3 }}>↑</button>
                   <button aria-label="Sposta giù" disabled={i === s.esercizi.length - 1} onClick={() => sposta(i, 1)} style={{ ...icona, opacity: i < s.esercizi.length - 1 ? 1 : 0.3 }}>↓</button>
-                  <button onClick={() => { setAperto(null); onCambia({ esercizi: s.esercizi.filter((_, k) => k !== i) }); }} style={{ ...secondario, marginLeft: "auto", background: "transparent", color: ui.red }}>{voce ? "Togli" : "Togli esercizio"}</button>
+                  <span style={{ flex: 1 }} />
+                  {!voce && <button className="tocco" aria-label="Cambia esercizio" onClick={() => sostituisci(i)} style={{ ...pastiglia, marginRight: 6 }}>Sostituisci</button>}
+                  <button onClick={() => { setAperto(null); onCambia({ esercizi: s.esercizi.filter((_, k) => k !== i) }); }} className="tocco" aria-label={voce ? "Togli" : "Togli esercizio"} style={{ ...pastiglia, color: ui.red }}>Togli</button>
                 </div>
               </div>
             )}
           </div>
         );
       })}
-      <div style={{ fontSize: 13, color: ui.t2, margin: "12px 0 6px" }}>Aggiungi</div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, paddingTop: 10, borderTop: s.esercizi.length ? `1px solid ${ui.hairline}` : "none" }}>
         {[["Esercizi", onAggiungi], ["Circuito", () => setScegli("circuito")], ["Cardio", () => setScegli("cardio")]].map(([n, fai]) => (
-          <button key={n} aria-label={`${n}: aggiungi a ${s.nome}`} onClick={fai} style={{ ...secondario, padding: "0 4px", fontSize: 13 }}>{n}</button>
+          <button key={n} aria-label={`${n}: aggiungi a ${s.nome}`} className="tocco" onClick={fai} style={{ ...pastiglia, display: "inline-flex", alignItems: "center", gap: 4, padding: "0 9px" }}><span style={{ display: "inline-flex", color: ui.accent }}><IconPlus size={13} /></span>{n}</button>
         ))}
       </div>
       {scegli === "cardio" && <ScegliCardio onScelto={metti} onClose={() => setScegli(null)} />}
@@ -324,7 +322,7 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
 
 function Parametri({ e, settimane, set, vediMetodo }) {
   const m = metodoDi(e.metodo), pct = e.metodo === "pct", tempo = aTempo(e);
-  const riga = { display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2 };
+  const riga = { display: "flex", alignItems: "center", minHeight: 46, fontSize: 15, color: ui.t2 };
   if (m.righe) {
     return (
       <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>
@@ -386,7 +384,7 @@ function PerSettimana({ e, settimane, set }) {
             {on && (
               <div style={{ paddingBottom: 8 }}>
                 <SerieRipetizioni e={v} set={cambia} breve tempo={tempo} />
-                {pct && <div style={{ display: "flex", alignItems: "center", minHeight: 50, fontSize: 15, color: ui.t2 }}><span style={{ flex: 1 }}>Del massimale</span><Passo v={v.pct} min={30} max={100} passo={2.5} onCambia={x => cambia({ pct: x })} testo={`${it(v.pct)}%`} nome={`percentuale settimana ${w + 1}`} /></div>}
+                {pct && <div style={{ display: "flex", alignItems: "center", minHeight: 46, fontSize: 15, color: ui.t2 }}><span style={{ flex: 1 }}>Del massimale</span><Passo v={v.pct} min={30} max={100} passo={2.5} onCambia={x => cambia({ pct: x })} testo={`${it(v.pct)}%`} nome={`percentuale settimana ${w + 1}`} /></div>}
                 {sua && <div style={{ display: "flex", flexWrap: "wrap", gap: "0 18px" }}>
                   {dopo > 0 && <button onClick={() => salva((k, x) => (k > w ? cambiaSettimana(e, k, { ...v, pct: ferma(e, w, "pct") ? v.pct : x?.pct, reps: sale === "reps" && segue ? x?.reps : ferma(e, w, "reps") ? v.reps : null }) : x))} style={{ ...btnGhost, color: ui.accent, padding: 0, minHeight: TAP_MIN }}>{segue ? "Stesse serie nelle settimane dopo" : "Uguale nelle settimane dopo"}</button>}
                   <button onClick={() => { salva((k, x) => (k === w ? null : x)); setAperta(null); }} style={{ ...btnGhost, padding: 0, minHeight: TAP_MIN }}>Rimetti com'era</button>
@@ -441,7 +439,7 @@ function Avvio({ p, vai, indietro }) {
       <GiorniEOrdine giorni={giorni} ordine={ordine} sedute={compilato.giorni} settimane={compilato.settimane} onCambia={(g, o) => { setGiorni(g); setOrdine(o); }} dal={dal} />
 
       <div style={sectionLabel}>Da quando</div>
-      <button onClick={() => setCalendario(true)} style={{ ...secondario, width: "100%", textAlign: "left", marginBottom: 20 }}>{dal === oggi ? "Oggi" : dataIt(dal)}</button>
+      <button onClick={() => setCalendario(true)} style={{ ...secondario, width: "100%", textAlign: "left", marginBottom: 14, background: ui.card }}>{dal === oggi ? "Oggi" : dataIt(dal)}</button>
       {calendario && <CalendarioScelta dkey={dal} oggiKey={oggi} registrati={{}} onChiudi={() => setCalendario(false)} onScegli={k => { setDal(k < oggi ? oggi : k); setCalendario(false); }} />}
 
       {giorni.length > 0 && <StimaProtocollo p={p} giorni={giorni} ordine={ordine} nota="con questi giorni" />}
@@ -468,7 +466,7 @@ function GiorniEOrdine({ giorni, ordine, sedute, settimane, onCambia, dal = null
         {GIORNI.map(g => {
           const sel = giorni.includes(g);
           return <button key={g} aria-pressed={sel} onClick={() => tocca(g)}
-            style={{ height: 48, border: "none", borderRadius: 12, background: sel ? ui.accent : ui.card, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 650, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>{g}</button>;
+            style={{ height: 44, border: "none", borderRadius: 12, background: sel ? ui.accent : ui.card, color: sel ? "#1a1a00" : ui.t1, fontSize: 13, fontWeight: 650, cursor: "pointer", fontFamily: "inherit", padding: 0 }}>{g}</button>;
         })}
       </div>}
       <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginBottom: sedute.length > 1 && giorni.length ? 10 : 20 }}>
@@ -488,13 +486,13 @@ function Ordine({ giorni, sedute, settimane, ordine, onCambia }) {
   const testo = { background: "transparent", border: "none", minHeight: TAP_MIN, padding: 0, color: ui.accent, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
   const conNome = sedute.map((s, i) => [LETTERE[i], s.nome]).filter(([l, n]) => n && n !== `Seduta ${l}`);
   return (
-    <div style={{ ...card, padding: "14px 18px 8px", marginBottom: 20 }}>
-      <div style={{ display: "grid", gridTemplateColumns: `44px repeat(${d}, 1fr)`, gap: 6, alignItems: "center" }}>
+    <div style={{ ...card, padding: "10px 16px 4px", marginBottom: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: `44px repeat(${d}, 1fr)`, gap: 5, alignItems: "center" }}>
         <span />{giorni.map(g => <span key={g} style={{ fontSize: 13, color: ui.t2, textAlign: "center" }}>{g}</span>)}
         {giro.map((x, i) => [
           i % d === 0 && <span key={`s${i}`} style={{ fontSize: 13, color: ui.t2 }}>Sett. {i / d + 1}</span>,
           <button key={i} onClick={() => cambia(i)} aria-label={`Settimana ${Math.floor(i / d) + 1}, ${giorni[i % d]}: seduta ${LETTERE[x]}`}
-            style={{ height: TAP_MIN, minWidth: 0, padding: 0, border: "none", borderRadius: 12, background: ui.card2, color: ui.t1, fontSize: 17, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{LETTERE[x]}</button>,
+            style={{ height: 40, minWidth: 0, padding: 0, border: "none", borderRadius: 12, background: ui.card2, color: ui.t1, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{LETTERE[x]}</button>,
         ])}
       </div>
       {conNome.length > 0 && <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, marginTop: 10, overflowWrap: "anywhere" }}>{conNome.map(([l, n]) => `${l} = ${n}`).join(" · ")}</div>}

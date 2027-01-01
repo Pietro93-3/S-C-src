@@ -16,6 +16,7 @@ import { MACRO, card, field, lbl, primario, testo, virgola } from "./NutriBase.j
 import { PASTI_DEFAULT, pastiSoliti, eDigiuno, totaliVoci, qtaScalabile, shiftKey, r0 } from "../lib/nutrizione.js";
 import { totaliMicro } from "../lib/micronutrienti.js";
 import { kcalPerPastoVuoto, pastoDellOra } from "../lib/verdettoPeso.js";
+import { pastiglia } from "../lib/stiliSetup.js";
 import { ui, TAP_MIN } from "../lib/tokens.js";
 
 const VISTA = "sc_settimana_vista";   // il lunedì dell'ultima settimana già guardata
@@ -212,7 +213,6 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
   const pasti = digiuno ? [] : [...PASTI_DEFAULT.filter(p => soliti.includes(p) || veri.some(v => v.pasto === p) || pastiPrevisti.includes(p)), ...new Set([...veri, ...previsti].map(v => v.pasto).filter(p => !PASTI_DEFAULT.includes(p)))];
   const ieri = shiftKey(dkey, -1);
   const nIeri = (foodLog[ieri] || []).filter(v => !v.riepilogo).length;
-  const secondario = { flex: 1, minHeight: 48, background: ui.card2, border: "none", borderRadius: 14, color: ui.t1, padding: "0 10px", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" };
 
   return (
     <>
@@ -268,10 +268,10 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
         )}
 
         {!voci.length && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            {nIeri > 0 && !previsti.length && <button onClick={() => copiaGiornoCibo(ieri, dkey)} style={secondario}>Ripeti il giorno prima</button>}
-            {!previsti.length && <button onClick={() => setCopiaDa(true)} style={secondario}>Copia un altro giorno</button>}
-            <button onClick={() => setRiepilogoGiorno(dkey, { kcal: 0, digiuno: true })} style={{ ...secondario, flex: "1 0 100%" }}>{dkey === oggiKey ? "Oggi digiuno" : "Giorno di digiuno"}</button>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginBottom: 12 }}>
+            {nIeri > 0 && !previsti.length && <button className="tocco" onClick={() => copiaGiornoCibo(ieri, dkey)} style={pastiglia}>Ripeti il giorno prima</button>}
+            {!previsti.length && <button className="tocco" onClick={() => setCopiaDa(true)} style={pastiglia}>Copia un altro giorno</button>}
+            <button onClick={() => setRiepilogoGiorno(dkey, { kcal: 0, digiuno: true })} className="tocco" style={pastiglia}>{dkey === oggiKey ? "Oggi digiuno" : "Giorno di digiuno"}</button>
           </div>
         )}
 
@@ -297,10 +297,10 @@ export function NutriOggi({ dkey, oggiKey, onGiorno, kcalTarget, target, kcalDi,
         </div>
 
         {/* Mandarla e riceverla: chi usa l'app dalla Home dell'iPhone deve incollare */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-          {voci.length > 0 && <button onClick={() => setInvia(true)} style={secondario}>Condividi la dieta</button>}
-          <button onClick={() => ctx.setRicevuto("incolla")} style={secondario}>Incolla ricevuta</button>
-          {ultimi?.cibi > 0 && <button onClick={() => setSpesa("ultimi")} style={{ ...secondario, flex: "1 0 100%" }}>Lista della spesa</button>}
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 14 }}>
+          {voci.length > 0 && <button className="tocco" aria-label="Condividi la dieta" onClick={() => setInvia(true)} style={pastiglia}>Condividi</button>}
+          <button className="tocco" aria-label="Incolla una dieta ricevuta" onClick={() => ctx.setRicevuto("incolla")} style={pastiglia}>Ricevi</button>
+          {ultimi?.cibi > 0 && <button className="tocco" onClick={() => setSpesa("ultimi")} style={pastiglia}>Lista della spesa</button>}
         </div>
         <div style={{ marginTop: 8 }}>
           <Misure key={dkey} dkey={dkey} oggiKey={oggiKey} bwLog={bwLog} waistLog={waistLog} logBw={logBw} logVita={logVita} />

@@ -28,7 +28,7 @@ export const btnPrimary = {
   color: "#1a1a00",
   border: "none",
   borderRadius: 14,
-  padding: "16px",
+  padding: "14px",
   fontWeight: 700,
   fontSize: 15,
   letterSpacing: "-0.01em",
@@ -61,6 +61,9 @@ export const inputStyle = {
   fontFamily: "inherit",
   outline: "none",
 };
+
+// Azione secondaria: un tasto piccolo. Va con la classe `tocco`, che porta l'area a 44.
+export const pastiglia = { minHeight: 36, background: ui.card2, color: ui.t1, border: "none", borderRadius: 999, padding: "0 14px", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" };
 
 // Etichetta sopra un gruppo di controlli. In tondo: il maiuscoletto spaziato a
 // 10 px era il dettaglio che più invecchiava queste schermate.
