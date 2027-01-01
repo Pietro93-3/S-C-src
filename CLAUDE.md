@@ -89,6 +89,7 @@ src/
   `serieSvolta` / `sedutaFatta`. Le serie aggiunte o copiate dall'app nascono con `daFare: true`,
   che vince sugli altri segni e lo toglie `updateSet`. Per sapere se una seduta si può
   riscrivere o cancellare usare `sedutaToccata`. Peso vuoto e nessun segno = non compilata, mai fatta (solo per chi un peso ce l'ha: `vuoleIlPeso`).
+- **Peso in grigio** = quello dell'ultima volta, solo suggerito. Il pallino dello sforzo e la spunta lo scrivono (`comeIlGrigio` in `InlineSetCard.jsx`), ripetizioni comprese; mai in un giorno futuro.
 - **I carichi dei metodi vengono dai *carichi di riferimento***
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
@@ -171,7 +172,7 @@ src/
 - **Sotto il nome di un esercizio** (`lib/testoEsercizio.js`): una riga sola ("4-5×8 @ 70% · rec 2'-5'"). Il commento salvato dai protocolli la ripete: a schermo se ne mostra solo quello che non c'è già altrove.
   I metodi non hanno riquadri: una riga di testo grigio, solo per quello che la tabella del metodo non dice.
 - **Riscaldamento e dischi** (`lib/riscaldamento.js`): bilanciere 20, dischi da 25 in giù. È solo un
-  suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie. Col peso non scritto parte da quello dell'ultima volta.
+  suggerimento a schermo, non scrive serie nel diario; sparisce appena si spunta la prima serie. Si legge "ripetizioni × kg" ("5 × 40 kg"). Col peso non scritto parte da quello dell'ultima volta.
 - **"Questa settimana" va da lunedì a domenica** (`lunediDi` in `dateKeys.js`). Gli ultimi 7 giorni
   sono un'altra cosa e vanno chiamati così.
 - **Risultato a mano** (`RisultatoCircuito.jsx`): va in `timerWodLog` con `aMano: true`, stesso formato del timer.
@@ -198,6 +199,8 @@ src/
 - **I 150 minuti dell'OMS** (`lib/statsCardio.js`): facile e moderato 1 a 1, intenso doppio; fuori solo la camminata facile e ciò che non ha intensità. "Facile" nell'app è la Zona 2, non l'attività leggera dell'OMS.
 - **Suoni** (`lib/suonoTimer.js`): i timer chiamano `segnala("conta" | "via" | "riposo" | "fine" | "meta")`, mai una
   nota; lo stile lo sceglie l'utente. **EMOM** (`lib/emom.js`): `min` dice in che minuto sta un esercizio.
+- **Audio su iPhone** (`lib/suonoTimer.js`): in silenzioso Safari zittisce la pagina. `audioSession.type = "playback"` lo evita ma ferma la musica delle altre app: è una scelta (`sc_suona_in_silenzioso`), mai il valore di partenza.
+  Dopo un'interruzione lo stato è `interrupted`, non `suspended`: guardare sempre `!== "running"`. Le note passano da `suona()`. La vibrazione su Safari non esiste: il suo tasto si mostra solo con `navigator.vibrate`.
 - **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:
   `lib/nomiCircuiti.js` riallinea all'avvio diario e risultati. Il nome di un circuito non dice mai che muscolo allena: vale `ex.gruppo`.
 - **Niente maiuscolo continuo**: nomi dei circuiti ed etichette in minuscolo con l'iniziale grande ("Corsa variabile"); restano le sigle (AMRAP, EMOM, CBI). Mai `textTransform: "uppercase"`.

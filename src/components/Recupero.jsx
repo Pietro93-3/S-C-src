@@ -17,6 +17,7 @@ import { tabularNums, ui, TAP_MIN } from "../lib/tokens.js";
 
 const fmt = s => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
 
+const sapeVibrare = () => typeof navigator !== "undefined" && !!navigator.vibrate; // Safari no: il tasto non si mostra
 const vibra = () => { try { navigator.vibrate?.([500, 150, 500, 150, 500]); } catch { /* facoltativa */ } };
 
 // Va usato una volta sola, nella barra: è lui che suona e che spegne il recupero.
@@ -87,7 +88,7 @@ export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
             <button onClick={() => { fermaRecupero(); onChiudi(); }} style={tasto}>Salta</button>
           </div>
           <div style={{ display: "flex", marginTop: 4 }}>
-            <button role="switch" aria-checked={!fermo} aria-label="Vibrazione" onClick={() => { cambiaPrefRecupero({ fermo: !fermo }); if (fermo) vibra(); setFermo(!fermo); }} style={sotto}>Vibrazione: <span style={{ color: fermo ? ui.t2 : ui.accent, fontWeight: 650 }}>{fermo ? "no" : "sì"}</span></button>
+            {sapeVibrare() && <button role="switch" aria-checked={!fermo} aria-label="Vibrazione" onClick={() => { cambiaPrefRecupero({ fermo: !fermo }); if (fermo) vibra(); setFermo(!fermo); }} style={sotto}>Vibrazione: <span style={{ color: fermo ? ui.t2 : ui.accent, fontWeight: 650 }}>{fermo ? "no" : "sì"}</span></button>}
             <button onClick={onTimer} style={sotto}>Apri il cronometro</button>
           </div>
         </div>
@@ -192,7 +193,7 @@ export function InterruttoreRecupero() {
         <span aria-live="polite" style={{ minWidth: 62, textAlign: "center", fontSize: 17, fontWeight: 600, color: ui.t1, ...tabularNums }}>{testoDurata(pref.base)}</span>
         <button onClick={() => up({ base: pref.base + 15 })} disabled={pref.base >= 900} aria-label="Durata di base: più" style={{ ...tondo, width: TAP_MIN, height: TAP_MIN, flexShrink: 0 }}>+</button>
       </div>
-      <Interruttore nome="Vibrazione a fine recupero" on={!pref.fermo} onClick={() => { if (pref.fermo) vibra(); up({ fermo: !pref.fermo }); }} />
+      {sapeVibrare() && <Interruttore nome="Vibrazione a fine recupero" on={!pref.fermo} onClick={() => { if (pref.fermo) vibra(); up({ fermo: !pref.fermo }); }} />}
       <Interruttore nome="Suono a fine recupero" on={!pref.muto} onClick={() => up({ muto: !pref.muto })} />
     </div>
   );

@@ -80,15 +80,26 @@ import { useAppContext } from "../store/AppContext.jsx";
  // Commetti i valori locali allo smontaggio (navigazione via prima del blur).
  useEffect(() => () => { if (toccato.current) flushRef.current(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+ // Quello che si legge in grigio è l'ultima volta: dire com'è andata o spuntare la serie
+ // vuol dire "come quella", e da suggerimento diventa scritto
+ const comeIlGrigio = () => {
+   if (timed) return secL === "" && Number(prev?.sec) > 0 ? { sec: Number(prev.sec) } : {};
+   return {
+     ...(kgL === "" && prevValid && Number(prev.kg) > 0 ? { kg: Number(prev.kg) } : null),
+     // Un intervallo (8-10) o un AMRAP: quante ne hai fatte lo sai solo tu
+     ...(!(parseNum(repsL) > 0) && !isAmrap && !isRepsRange && Number(prev?.reps) > 0 ? { reps: Number(prev.reps) } : null),
+   };
+ };
  const cycleSforzo = () => {
    flushPending();
    const order = [null, "warmup", "easy", "normal", "hard"];
    const idx = order.indexOf(s.sforzo || null);
-   updateSet(dkey, ei, si, { sforzo: order[(idx + 1) % order.length] });
+   const sforzo = order[(idx + 1) % order.length];
+   updateSet(dkey, ei, si, { ...(sforzo && !futuro ? comeIlGrigio() : null), sforzo });
  };
- const openPopup = () => {
+ const openPopup = kg => {
    flushPending();
-   setSetPopup({ di: dkey, ei, si, kg: s.kg, reps: s.reps, sforzo: s.sforzo || "normal", rir: s.rir ?? "", nota: s.nota || "", prevKg: prevValid ? prev.kg : null, prevReps: prevValid ? prev.reps : null, record: done ? record : null });
+   setSetPopup({ di: dkey, ei, si, kg: typeof kg === "number" ? kg : s.kg, reps: s.reps, sforzo: s.sforzo || "normal", rir: s.rir ?? "", nota: s.nota || "", prevKg: prevValid ? prev.kg : null, prevReps: prevValid ? prev.reps : null, record: done ? record : null });
  };
  // "8-10 rep" in un quarto di riga non ci sta: resta l'intervallo
  const grigio = prevValid ? String(prev.kg).replace(/\.0+$/, "").replace(".", ",") : "–";
@@ -104,19 +115,9 @@ import { useAppContext } from "../store/AppContext.jsx";
    if (done && Date.now() - appenaScritta.current < 700) { appenaScritta.current = 0; return; }
    if (done) { updateSet(dkey, ei, si, { eseguita: false, daFare: true, ts: undefined }); return; }
    flushPending();
-   const patch = { eseguita: true };
-   if (timed) {
-     if (secL === "" && Number(prev?.sec) > 0) patch.sec = Number(prev.sec);
-     else if (secL === "") { openPopup(); return; }
-   } else {
-     // Campo vuoto col grigio dell'ultima volta: spuntare vuol dire "come quella"
-     if (kgL === "" && prevValid && Number(prev.kg) > 0) patch.kg = Number(prev.kg);
-     if (!(parseNum(repsL) > 0)) {
-       // Un intervallo (8-10) o un AMRAP: quante ne hai fatte lo sai solo tu
-       if (isAmrap || isRepsRange || !(Number(prev?.reps) > 0)) { openPopup(); return; }
-       patch.reps = Number(prev.reps);
-     }
-   }
+   const patch = { eseguita: true, ...comeIlGrigio() };
+   const manca = timed ? secL === "" && !patch.sec : !(parseNum(repsL) > 0) && !patch.reps;
+   if (manca) { openPopup(patch.kg); return; }
    updateSet(dkey, ei, si, patch);
    try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* no-op */ }
  };

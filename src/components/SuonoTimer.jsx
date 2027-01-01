@@ -3,7 +3,7 @@
 // arriva oltre l'unità e il tasto di prova permette di tararlo mentre suona.
 // Suono: lo stile vale per tutti i timer, recupero e Afterburner compresi.
 import { useState } from "react";
-import { volumeTimer, impostaVolumeTimer, provaSuono, STILI, stileSuono, impostaStileSuono, voceGuida, impostaVoceGuida, cePerParlare, dici, sbloccaAudio } from "../lib/suonoTimer.js";
+import { volumeTimer, impostaVolumeTimer, provaSuono, STILI, stileSuono, impostaStileSuono, voceGuida, impostaVoceGuida, cePerParlare, dici, sbloccaAudio, ceSilenzioso, ancheInSilenzioso, impostaAncheInSilenzioso } from "../lib/suonoTimer.js";
 import { Interruttore } from "./Recupero.jsx";
 import { InterruttoreSchermo } from "./SchermoFase.jsx";
 import { Foglio } from "./Foglio.jsx";
@@ -14,6 +14,7 @@ export function SuonoTimer() {
   const [stile, setStile] = useState(() => stileSuono());
   const [aperto, setAperto] = useState(false);
   const [voce, setVoce] = useState(() => voceGuida());
+  const [zitto, setZitto] = useState(() => ancheInSilenzioso());
   const pct = Math.round(vol * 100);
   const cambia = (v) => setVol(impostaVolumeTimer(v));
   return (
@@ -34,6 +35,10 @@ export function SuonoTimer() {
         <span>Suono</span>
         <span style={{ color: ui.t1, fontWeight: 600 }}>{STILI.find(s => s.id === stile).nome} <span style={{ color: ui.t3 }}>›</span></span>
       </button>
+      {ceSilenzioso() && (
+        <Interruttore nome="Suona anche in silenzioso" sotto={zitto ? "Ferma la musica delle altre app" : "Con l'iPhone in silenzioso non si sente"} on={zitto}
+          onClick={() => { setZitto(impostaAncheInSilenzioso(!zitto)); provaSuono(); }} />
+      )}
       {cePerParlare() && (
         <Interruttore nome="Dimmi cosa viene dopo" sotto="Una voce annuncia il prossimo esercizio" on={voce}
           onClick={() => { sbloccaAudio(); if (impostaVoceGuida(!voce)) dici([["Poi, 5", "it"], ["Pull-up", "en"]]); setVoce(!voce); }} />

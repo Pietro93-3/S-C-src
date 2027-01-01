@@ -39,22 +39,68 @@ export function impostaVolumeTimer(v) {
   return n;
 }
 
+// ── iPhone in silenzioso ──
+// Safari tratta l'audio di una pagina come una suoneria: con la levetta su silenzioso non si
+// sente. "playback" lo fa suonare lo stesso, ma iOS ferma la musica delle altre app e non la
+// fa ripartire: perciò è una scelta, spenta all'inizio. "ambient" suona sopra la musica.
+// Vale per questo telefono, quindi `sc_`: non entra nei backup.
+const CHIAVE_SILENZIOSO = "sc_suona_in_silenzioso";
+const sessioneAudio = () => (typeof navigator !== "undefined" ? navigator.audioSession : null);
+export const ceSilenzioso = () => !!sessioneAudio();
+export const ancheInSilenzioso = () => loadLS(CHIAVE_SILENZIOSO, false) === true;
+function tipoSessione() {
+  try { const s = sessioneAudio(), t = ancheInSilenzioso() ? "playback" : "ambient"; if (s && s.type !== t) s.type = t; } catch { /* resta com'era */ }
+}
+export function impostaAncheInSilenzioso(si) {
+  try { saveLS(CHIAVE_SILENZIOSO, !!si); } catch { /* vale comunque adesso */ }
+  tipoSessione();
+  return !!si;
+}
+
+// Dopo una chiamata, lo schermo bloccato o un cambio di app iOS ferma l'audio e lo chiama
+// "interrupted", non "suspended": si risveglia tutto quello che non sta correndo.
+function sveglia() {
+  const c = _ctx;
+  try { return Promise.resolve(c.resume()).then(() => c === _ctx && c.state === "running", () => false); } catch { return Promise.resolve(false); }
+}
+
 // Va chiamata da un gesto dell'utente, perché i browser sbloccano l'audio solo
 // così. Se fallisce, fallisce in silenzio: nessun suono è meglio di un comando
 // che non risponde.
 export function sbloccaAudio() {
   try {
+    tipoSessione();
+    if (_ctx?.state === "closed") _ctx = null;
     if (!_ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       _ctx = new AC();
+      ascolta();
     }
-    if (_ctx.state === "suspended") _ctx.resume();
+    if (_ctx.state !== "running") sveglia();
     return true;
   } catch {
     _ctx = null;
     return false;
   }
+}
+
+// Se l'audio si è fermato, lo riprende al ritorno nell'app o al primo tocco, qualunque sia
+let _ascolta = false;
+function ascolta() {
+  if (_ascolta) return;
+  _ascolta = true;
+  const riprendi = () => { if (_ctx && _ctx.state !== "running" && document.visibilityState !== "hidden") sbloccaAudio(); };
+  document.addEventListener("visibilitychange", riprendi);
+  document.addEventListener("click", riprendi, true);
+}
+
+// A contesto fermo l'orologio dell'audio non va avanti: le note si accumulerebbero e
+// uscirebbero tutte insieme dopo. Si suona solo se si risveglia subito.
+function suona(fai) {
+  if (_ctx.state === "running") { fai(); return; }
+  const t = Date.now();
+  sveglia().then(ok => { if (ok && Date.now() - t < 600) fai(); }).catch(() => {});
 }
 
 // ── Gli stili ─────────────────────────────────────────────────────────────────
@@ -166,11 +212,11 @@ export function segnala(evento, n) {
       let detto = false;
       try { detto = !!testo && parla(testo); } catch { /* resta il bip */ }
       // La voce può tardare o mancare: sotto resta un bip leggero, che è in orario
-      if (detto) { if (_ctx) nota(evento === "conta" ? 1100 : 880, 0.08, { v: 0.35 }); return true; }
+      if (detto) { if (_ctx) suona(() => nota(evento === "conta" ? 1100 : 880, 0.08, { v: 0.35 })); return true; }
       stile = "bip";
     }
     if (!_ctx) return false;
-    SUONI[stile][base]();
+    suona(SUONI[stile][base]);
     return true;
   } catch {
     return false;

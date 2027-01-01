@@ -23,11 +23,11 @@ function Bilanciere({ dischi }) {
 }
 
 function Riga({ r, zavorra }) {
-  const peso = zavorra ? (r.kg ? `+${kgIt(r.kg)}` : "Corpo") : kgIt(r.kg);
+  const peso = zavorra ? (r.kg ? `+${kgIt(r.kg)} kg` : r.reps ? "corpo" : "Corpo") : `${kgIt(r.kg)} kg`;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 42, borderTop: `1px solid ${ui.hairline}`, ...tabularNums }}>
-      <span style={{ width: zavorra ? "auto" : 92, flexShrink: 0, fontSize: 15, fontWeight: r.lavoro ? 700 : 600, color: r.lavoro ? ui.accent : ui.t1 }}>
-        {peso}{r.reps ? ` × ${r.reps}` : ""}
+      <span style={{ width: zavorra ? "auto" : 104, whiteSpace: "nowrap", flexShrink: 0, fontSize: 15, fontWeight: r.lavoro ? 700 : 600, color: r.lavoro ? ui.accent : ui.t1 }}>
+        {r.reps ? `${r.reps} × ` : ""}{peso}
       </span>
       {!zavorra && r.dischi && (
         <>

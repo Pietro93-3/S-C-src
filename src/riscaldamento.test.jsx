@@ -62,7 +62,7 @@ describe('Nella scheda del giorno', () => {
     localStorage.setItem('pb_sessions', JSON.stringify({ [oggiChiave()]: { groups: [], exs: 1, sets: 2, kg: 0, sessione: [{ nome: 'Panca Piana', serie: [{ _id: 'a', ...s(87.5, 5) }, { _id: 'b', ...s(87.5, 5) }] }] } }));
     const { getByText, getAllByLabelText, getByLabelText, queryByLabelText } = render(<PowerbuildingAppRoot />);
     fireEvent.click(getByLabelText('Riscaldamento e dischi'));
-    getByText('62,5 × 3'); getByText('25 + 5 + 2,5 + 1,25');
+    getByText('3 × 62,5 kg'); getByText('25 + 5 + 2,5 + 1,25');
     fireEvent.click(getAllByLabelText("Segna fatta la serie 1")[0]);
     expect(queryByLabelText('Riscaldamento e dischi')).toBeNull();
   });
