@@ -93,6 +93,7 @@ src/
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
 - **Schermata Protocolli**: in cima quello in corso (`ProtocolloInCorso.jsx`: anello, prossima seduta, tasti piccoli), che non si ripete nell'elenco; gli altri sono righe, i metodi stanno chiusi.
+- **Tenere premuto per spostare** (`components/useTrascina.js`): gli esercizi dei due tipi di protocollo. Le frecce nella riga aperta restano, per chi non trascina.
 - **Tasti**: uno solo grande per schermata (`btnPrimary`); le azioni secondarie sono pastiglie piccole (`pastiglia` in `lib/stiliSetup.js`, con la classe `tocco`), non tasti larghi in fila.
 - **I protocolli li crea l'utente** (`pb_miei_protocolli`), componendo i metodi di
   `lib/metodi.js`; le tabelle sono solo numeri. I programmi pronti di una volta sono stati tolti (v130): in

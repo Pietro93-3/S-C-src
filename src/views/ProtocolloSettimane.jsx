@@ -18,6 +18,7 @@ import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
 import { GIORNI, LIFT_NOME, it, uid, secondario, pastiglia, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 import { ExercisesView } from "./ExercisesView.jsx";
 import { ui, radiusUi, TAP_MIN } from "../lib/tokens.js";
+import { useTrascina, spostaIn, presa, stilePresa } from "../components/useTrascina.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
 import { metodiPer, metodoDi, compilaEsercizio } from "../lib/metodi.js";
 import {
@@ -145,12 +146,13 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
             <span style={{ flex: 1, fontSize: 15, fontWeight: voci.length ? 650 : 500, color: voci.length ? ui.t1 : ui.t2 }}>{GIORNI_INTERI[g]}{!voci.length && <span style={{ fontSize: 13, fontWeight: 400 }}> · riposo</span>}</span>
             <button aria-label={`Aggiungi a ${GIORNI_INTERI[g]}`} onClick={() => setAggiungi(g)} style={{ ...icona, color: ui.accent, marginRight: voci.length ? -10 : 0 }}><IconPlus size={20} /></button>
           </div>
+          <Righe onSposta={(da, a) => { setGiorno(g, spostaIn(voci, da, a)); setAperta(null); }}>
           {voci.map((v, i) => {
             const id = `${g}-${i}`, on = aperta === id;
             return (
-              <div key={i} style={{ borderTop: `1px solid ${ui.hairline}` }}>
-                <button onClick={() => setAperta(on ? null : id)} aria-expanded={on}
-                  style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "5px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <div key={i} data-riga={i} style={{ borderTop: `1px solid ${ui.hairline}` }}>
+                <button {...presa} onClick={() => setAperta(on ? null : id)} aria-expanded={on}
+                  style={{ ...stilePresa, display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "5px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{nomeMostrato(v)}</span>
                     <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1, lineHeight: 1.4 }}>{riassuntoVoce(v)}{v.ss && i < voci.length - 1 ? " · superset col prossimo" : ""}</span>
@@ -180,6 +182,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
               </div>
             );
           })}
+          </Righe>
         </div>
       ))}
 
@@ -252,6 +255,10 @@ function sostituito(v, nome) {
   const n = { ...v, nome, ...(v.righe ? { righe: v.righe.map(r => ({ ...r, kg: "" })) } : {}) };
   if (n.metodo === "kg") return n;
   return metodiPer(nome).some(m => m.id === n.metodo) ? n : cambiaMetodo(n, "kg");
+}
+
+function Righe({ onSposta, children }) {
+  return <div ref={useTrascina(onSposta)}>{children}</div>;
 }
 
 function Riporta({ v, quante: n, onRiporta }) {

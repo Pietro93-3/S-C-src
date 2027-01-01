@@ -195,7 +195,7 @@ export function compilaProtocollo(p) {
 export const testoSerie = e => (Number(e.serieMax) > Number(e.serie) ? `${e.serie}-${e.serieMax}` : `${e.serie}`);
 
 export function riassuntoEsercizio(e) {
-  const m = metodoDi(e.metodo), rec = `${e.rec ? ` · rec ${e.rec}` : ""}${settimaneCambiate(e) ? " · cambia nelle settimane" : ""}`;
+  const m = metodoDi(e.metodo), rec = `${e.rec ? ` · rec ${e.rec}` : ""}${settimaneCambiate(e) ? " · varia" : ""}`;
   if (m.id === "libero") return `${testoSerie(e)}×${e.reps}${aTempo(e) ? " sec" : ""}${Number(e.piuReps) ? ` · +${e.piuReps} a settimana` : ""}${rec}`;
   if (m.id === "pct") return `${testoSerie(e)}×${e.reps} @${String(e.pct).replace(".", ",")}%${Number(e.passo) ? ` · +${String(e.passo).replace(".", ",")} a settimana` : ""}${rec}`;
   return m.nome;

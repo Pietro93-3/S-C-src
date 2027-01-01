@@ -15,6 +15,7 @@ import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito, ordineScelto } from "../lib/schedule.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { protocolloFinito, protocolliFatti } from "../lib/fineProtocollo.js";
+import { useTrascina, spostaIn, presa, stilePresa } from "../components/useTrascina.js";
 import { ProtocolloInCorso } from "../components/ProtocolloInCorso.jsx";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { PaginaFine, nomeProtocollo, periodo } from "../components/FineProtocollo.jsx";
@@ -257,6 +258,7 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
     const l = [...s.esercizi]; [l[i], l[i + d]] = [l[i + d], l[i]];
     onCambia({ esercizi: l }); setAperto(i + d);
   };
+  const righe = useTrascina((da, a) => { onCambia({ esercizi: spostaIn(s.esercizi, da, a) }); setAperto(null); });
   return (
     <div ref={qui} style={{ ...card, padding: "4px 16px 12px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -265,13 +267,14 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
         {onDuplica && <button aria-label={`Duplica ${s.nome}`} onClick={onDuplica} style={{ ...icona, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><IconCopy size={17} color={ui.t2} /></button>}
         {onTogli && <Conferma conferma="Tolgo?" onConferma={onTogli} stile={{ background: "transparent", padding: 0, minWidth: TAP_MIN }}><span aria-label={`Togli ${s.nome}`}><IconTrash size={17} color={ui.t2} /></span></Conferma>}
       </div>
+      <div ref={righe}>
       {s.esercizi.map((e, i) => {
         const on = aperto === i;
         const voce = eVoce(e), metodi = voce ? [] : metodiPer(e.nome);
         return (
-          <div key={i} style={{ borderTop: `1px solid ${ui.hairline}` }}>
-            <button onClick={() => setAperto(on ? null : i)} aria-expanded={on}
-              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "5px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+          <div key={i} data-riga={i} style={{ borderTop: `1px solid ${ui.hairline}` }}>
+            <button {...presa} onClick={() => setAperto(on ? null : i)} aria-expanded={on}
+              style={{ ...stilePresa, display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "5px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{voce ? testoEn(nomeVoce(e)) : nomeEn(e.nome)}</span>
                 <span style={{ display: "block", fontSize: 13, color: voce || e.metodo === "libero" ? ui.t2 : ui.accent, marginTop: 1 }}>{voce ? `${riassuntoVoce(e)}${e.piuMin ? ` · +${e.piuMin} min a settimana` : ""}` : riassuntoEsercizio(e)}{e.ss && i < s.esercizi.length - 1 ? " · superset col prossimo" : ""}</span>
@@ -306,6 +309,7 @@ function Seduta({ s, settimane, onCambia, apriLibreria, onDuplica, onTogli, vedi
           </div>
         );
       })}
+      </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 5, paddingTop: 10, borderTop: s.esercizi.length ? `1px solid ${ui.hairline}` : "none" }}>
         {[["Esercizi", onAggiungi], ["Circuito", () => setScegli("circuito")], ["Cardio", () => setScegli("cardio")]].map(([n, fai]) => (
           <button key={n} aria-label={`${n}: aggiungi a ${s.nome}`} className="tocco" onClick={fai} style={{ ...pastiglia, display: "inline-flex", alignItems: "center", gap: 4, padding: "0 9px" }}><span style={{ display: "inline-flex", color: ui.accent }}><IconPlus size={13} /></span>{n}</button>
