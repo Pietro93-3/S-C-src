@@ -62,8 +62,8 @@ describe('Test dei massimali', () => {
     fireEvent.click(bottone(/^✓?Weighted pull-up/));
     fireEvent.click(bottone(/^Inizia/));
     fireEvent.change(document.body.querySelector('input[inputmode=decimal]'), { target: { value: '20' } });
-    fireEvent.click(bottone(/^Segna$/));
-    fireEvent.click(bottone(/^Fine/));
+    fireEvent.click(bottone(/^3$/));
+    fireEvent.click(bottone(/^Mi fermo qui$/));
     expect(document.body.textContent).toContain('+30');
     expect(document.body.textContent).toContain('110 kg col corpo');
     fireEvent.click(bottone(/^Salva nel diario$/));

@@ -68,6 +68,18 @@ export function prossimoCarico(serie, { riferimento = 0, corpo = 0 } = {}) {
   return Math.max((Math.floor(adesso / passo) + 1) * passo, Math.round(((adesso + corpo) * 1.025 - corpo) / passo) * passo);
 }
 
+// La scala da mostrare: le serie fatte, poi quelle che mancano se si chiudono tutte.
+// Si ferma al 3RM atteso: oltre, si sale una serie alla volta. Al massimo `max` gradini.
+export function scalaTest(serie, { riferimento = 0, corpo = 0, max = 7 } = {}) {
+  const tutte = [...serie];
+  for (let k = prossimoCarico(tutte, { riferimento, corpo }); k != null && tutte.length < serie.length + max; k = prossimoCarico(tutte, { riferimento, corpo })) {
+    if (tutte.length > serie.length && k + corpo > riferimento * SCALA.at(-1) + 1.25) break;
+    tutte.push({ kg: k, reps: 3, daFare: true });
+  }
+  const da = Math.max(0, Math.min(serie.length - 3, tutte.length - max));
+  return tutte.slice(da, da + max);
+}
+
 // L'esercizio come va nel diario. Le triple leggere sono avvicinamento: non devono
 // contare come serie allenanti per i muscoli.
 export function esercizioDaTest(nome, serie, { corpo = 0, riparti = false, id }) {
