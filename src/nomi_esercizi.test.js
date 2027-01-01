@@ -33,9 +33,9 @@ describe('Nomi degli esercizi in inglese', () => {
   });
 
   it('nei circuiti cambia l\'esercizio, non la frase', () => {
-    expect(testoEn('Piegamenti × 100 → Corsa 400m')).toBe('Push-up × 100 → Run 400m');
+    expect(testoEn('Piegamenti × 100 → Corsa 400m')).toBe('Push-up × 100 → Corsa 400m');
     expect(testoEn("2' di corsa lenta")).toBe("2' di corsa lenta");
-    expect(testoEn('400 metri corsa')).toBe('400 m run');
+    expect(testoEn('400 metri corsa')).toBe('Corsa 400 m');
     expect(testoEn('push-press con bilanciere o manubri')).toBe('push-press con bilanciere o manubri');
   });
 

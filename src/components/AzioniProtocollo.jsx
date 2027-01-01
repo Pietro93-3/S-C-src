@@ -8,7 +8,9 @@ import { nomeCopia } from "../lib/metodi.js";
 
 // Farne una copia da cambiare, mandarlo a qualcuno, eliminarlo
 export function AzioniProtocollo({ p, vai, pronto }) {
-  const { mieiProtocolli, salvaProtocollo, eliminaProtocollo, protocolState } = useAppContext();
+  const { mieiProtocolli, salvaProtocollo, eliminaProtocollo, protocolState, aggiornaProtocollo, modificheInSospeso } = useAppContext();
+  const [rifatti, setRifatti] = useState(false);
+  const inCorso = protocolState?.protocolloId === p.id && !protocolState.sospeso;
   const [invia, setInvia] = useState(false);
   const duplica = () => {
     const copia = { ...JSON.parse(JSON.stringify(p)), id: uid(), nome: nomeCopia(p.nome, mieiProtocolli.map(x => x.nome)) };
@@ -20,6 +22,8 @@ export function AzioniProtocollo({ p, vai, pronto }) {
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 14 }}>
       {pronto && <button className="tocco" aria-label="Fanne una copia" onClick={duplica} style={pastiglia}>Duplica</button>}
       {pronto && <button className="tocco" onClick={() => setInvia(true)} style={pastiglia}>Condividi</button>}
+      {/* Senza modifiche: coi massimali saliti, riscrive i kg delle sedute che restano */}
+      {inCorso && !modificheInSospeso && <button className="tocco" onClick={() => { aggiornaProtocollo(p); setRifatti(true); }} style={pastiglia}>{rifatti ? "✓ Kg ricalcolati" : "Ricalcola i kg"}</button>}
       <Conferma conferma={protocolState?.protocolloId === p.id ? "Elimino anche le sedute future?" : "Elimino il protocollo?"} stile={{ ...pastiglia, color: ui.red }}
         onConferma={() => { vai({ id: "elenco" }); eliminaProtocollo(p.id); }}>Elimina</Conferma>
       {invia && <FoglioInvia titolo={p.nome || "Protocollo"} prepara={o => pacchettoProtocollo(p, o)} onClose={() => setInvia(false)}

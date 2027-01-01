@@ -6,11 +6,10 @@ import { useAppContext } from "../store/AppContext.jsx";
 import { ui, tabularNums } from "../lib/tokens.js";
 import { CARDIO_TYPES, CARDIO_INTENSITIES } from "../data/cardio.js";
 import { eAfterburner, testoSprint } from "../lib/afterburner.js";
-import { eFinisher, leggiFinisher, totaliFinisher } from "../lib/finisher.js";
+import { totaliFinisher } from "../lib/finisher.js";
 import { tipoCardio } from "../lib/cardioCircuito.js";
 import { recordCircuiti, valoreRisultato, testoValore } from "../lib/recordCardio.js";
 import { fmtClock } from "../lib/runningStats.js";
-import { oggiChiave } from "../lib/dateKeys.js";
 import { IconChevron } from "./icons.jsx";
 
 const quantiGiri = n => `${n} ${n === 1 ? "giro" : "giri"}`;
@@ -20,15 +19,6 @@ export function etichettaRisultato(r) {
   if (!v) return r.mode === "fasi" ? r.risultato : "Fatto"; // EMOM e Tabata: finiti, senza un numero
   const giri = r.mode === "fortime" ? (r.giri || []).filter(g => g.completo).length : 0;
   return `${testoValore(v)}${giri ? ` · ${quantiGiri(giri)}` : ""}`;
-}
-
-// Oggi un finisher segnato a mano è finito solo ai giri minimi: a metà lavoro, tornando
-// dal timer o da un'altra sezione, deve restare aperto.
-export function circuitoFinito(ex, dkey) {
-  if (!ex?.condData) return false;
-  if (ex.fatto || ex.runData?.sec > 0) return true;
-  const fatti = eFinisher(ex) ? ex.finisher?.fatti || 0 : 0;
-  return fatti > 0 && (dkey < oggiChiave() || fatti >= (leggiFinisher(ex.condData)?.giriMin || 1));
 }
 
 export function CircuitoChiuso({ ex, dkey, onApri }) {

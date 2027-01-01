@@ -10,7 +10,8 @@ import { risultatiDiCircuito } from "../lib/storicoCondizionamento.js";
 import { riassunto, righeEsercizi, comeWorkout, versioneMio, NOME_MAX } from "../lib/mieiCircuiti.js";
 import { pacchettoCircuito } from "../lib/condividi.js";
 import { FoglioInvia } from "./Condivisione.jsx";
-import { testoEn } from "../lib/nomiEsercizi.js";
+import { rigaCircuito } from "../lib/rigaCircuito.js";
+import { pastiglia } from "../lib/stiliSetup.js";
 import { ui, radiusUi, typeUi, TAP_MIN } from "../lib/tokens.js";
 
 const CARDIO = [[null, "No"], ["facile", "Facile"], ["moderata", "Moderato"], ["intensa", "Intenso"]];
@@ -59,7 +60,7 @@ export function ScegliCircuito({ circuiti, onScegli, onClose }) {
   );
 }
 
-function SchedaMia({ c, giorno, onModifica }) {
+export function SchedaMia({ c, giorno, onModifica, ultima, prima }) {
   const { timerWodLog, eliminaCircuito, setCircuitoBozza, setTimerDkey, setView } = useAppContext();
   const aggiungi = useAggiungiCircuito();
   const [aperta, setAperta] = useState(false);
@@ -69,20 +70,20 @@ function SchedaMia({ c, giorno, onModifica }) {
   const confronto = circuitiRipetuti(timerWodLog).find(x => x.id === c.id);
   const bottone = { minHeight: 46, borderRadius: radiusUi.chip, border: "none", fontSize: 15, fontWeight: 650, cursor: "pointer", fontFamily: "inherit" };
   return (
-    <div style={{ background: ui.card, borderRadius: radiusUi.card, marginBottom: 10, overflow: "clip" }}>
+    <div style={{ borderTop: prima ? "none" : `1px solid ${ui.hairline}` }}>
       <button onClick={() => setAperta(a => !a)} aria-expanded={aperta}
-        style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "17px 18px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+        style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 50, padding: "6px 0", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", ...typeUi.section, color: ui.t1, overflowWrap: "anywhere" }}>{c.nome}</span>
-          <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 3 }}>{c.mode === "fasi" ? `${c.cfg.tipo.toUpperCase()} · ` : ""}{riassunto(c)}{c.mode === "fasi" ? "" : inCardio(c.cardio)}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1, overflowWrap: "anywhere" }}>{c.nome}</span>
+          <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 1 }}>{ultima ? ultima : <>{c.mode === "fasi" ? `${c.cfg.tipo.toUpperCase()} · ` : ""}{riassunto(c)}{c.mode === "fasi" ? "" : inCardio(c.cardio)}</>}</span>
         </span>
         <span style={{ color: ui.t3, fontSize: 15, transform: aperta ? "rotate(90deg)" : "none", transition: "transform 180ms ease-out" }}>›</span>
       </button>
       {aperta && (
-        <div style={{ padding: "0 18px 10px" }}>
+        <div style={{ padding: "4px 0 10px" }}>
           {righeEsercizi(c).length > 0 && (
             <div style={{ background: ui.inset, borderRadius: radiusUi.chip, padding: "13px 15px", fontSize: 15, lineHeight: 1.7, color: ui.t2 }}>
-              {righeEsercizi(c).map((r, i) => <div key={i}>{testoEn(r)}</div>)}
+              {righeEsercizi(c).map((r, i) => <div key={i}>{rigaCircuito(r)}</div>)}
             </div>
           )}
           {volte.length > 0 && (
@@ -105,15 +106,13 @@ function SchedaMia({ c, giorno, onModifica }) {
   );
 }
 
-const tratteggio = { width: "100%", minHeight: 50, marginTop: 4, borderRadius: 14, border: "1px dashed rgba(255,255,255,0.2)", background: "transparent", color: ui.t1, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
-
 // Nella scheda CBI o CAI: i miei di quel tipo, sopra a quelli del catalogo
 export function MieiDelTipo({ tipo, giorno, onForma }) {
   const { mieiCircuiti } = useAppContext();
   return (
-    <div style={{ marginBottom: 18 }}>
-      {mieiCircuiti.filter(c => c.mode === "fasi" && c.cfg.tipo === tipo).map(c => <SchedaMia key={c.id} c={c} giorno={giorno} onModifica={onForma} />)}
-      <button onClick={() => onForma({ tipo })} style={tratteggio}>+ Crea il tuo {tipo.toUpperCase()}</button>
+    <div style={{ borderTop: `1px solid ${ui.hairline}`, padding: "0 0 10px" }}>
+      {mieiCircuiti.filter(c => c.mode === "fasi" && c.cfg.tipo === tipo).map((c, i) => <SchedaMia key={c.id} c={c} giorno={giorno} onModifica={onForma} prima={!i} />)}
+      <button className="tocco" onClick={() => onForma({ tipo })} style={{ ...pastiglia, marginTop: 10 }}>+ Crea il tuo {tipo.toUpperCase()}</button>
     </div>
   );
 }
@@ -125,12 +124,11 @@ export function PannelloMiei({ giorno, onForma }) {
   const testi = (t, s) => <><span style={{ display: "block", fontSize: 15, fontWeight: 600, color: ui.t1 }}>{t}</span><span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>{s}</span></>;
   return (
     <>
-      <div style={{ fontSize: 20, fontWeight: 650, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 12 }}>I miei circuiti</div>
       {!mieiCircuiti.length && (
-        <p style={{ ...typeUi.body, color: ui.t2, margin: "0 0 16px" }}>Qui trovi quelli che crei tu: circuiti con esercizi, oppure corsa, bici e altro cardio. Li ritrovi anche nel Timer.</p>
+        <p style={{ fontSize: 13, lineHeight: 1.5, color: ui.t2, margin: "0 0 10px" }}>Qui trovi quelli che crei tu: circuiti con esercizi, oppure corsa, bici e altro cardio. Li ritrovi anche nel Timer.</p>
       )}
       {mieiCircuiti.map(c => <SchedaMia key={c.id} c={c} giorno={giorno} onModifica={onForma} />)}
-      <button onClick={() => setScelta(true)} style={mieiCircuiti.length ? tratteggio : grande()}>+ Crea circuito</button>
+      <button onClick={() => setScelta(true)} className="tocco" style={{ ...pastiglia, margin: "10px 0", color: ui.accent }}>+ Crea circuito</button>
       {scelta && (
         <Foglio titolo="Cosa vuoi creare?" onClose={() => setScelta(false)}>
           <div style={{ marginTop: 14 }}>

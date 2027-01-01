@@ -4,6 +4,7 @@ import { LastTimeModal, ExNoteModal } from "./components/Modals.jsx";
 import { ImpostazioniView } from "./views/ImpostazioniView.jsx";
 import { ProtocolliView } from "./views/ProtocolliView.jsx";
 import { BottomNav } from "./views/BottomNav.jsx";
+import { ChiediConferma } from "./components/ConfermaModifiche.jsx";
 import { BarraSezioni } from "./components/BarraSezioni.jsx";
 import { Annulla } from "./components/Previsto.jsx";
 import { StorageWarningBanner } from "./components/StorageWarningBanner.jsx";
@@ -253,6 +254,7 @@ function PowerbuildingApp({ storagePrefix }) {
       {view === "feedback" && <ProtocolliView backHandlerRef={backHandlerRef} />}
 
       <BottomNav />
+      <ChiediConferma view={view} />
       <BarraSezioni menuAltro={menuAltro} setMenuAltro={setMenuAltro} />
 
       <SetPopup />

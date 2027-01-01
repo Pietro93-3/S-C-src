@@ -10,7 +10,7 @@ import { sessionsToArray } from './lib/progressStats.js';
 import { serieSettimanaliPerGruppo } from './lib/statsIpertrofia.js';
 import { sedutaFatta } from './lib/progressoProtocollo.js';
 import { giorniPrima, oggiChiave } from './lib/dateKeys.js';
-import { circuitoFinito } from './components/CircuitoChiuso.jsx';
+import { circuitoFinito } from './lib/circuitiSoliti.js';
 
 const FIN = COND_WORKOUTS.filter(w => w.categoria === 'finisher');
 const id = nome => FIN.find(w => w.nome === nome).id;

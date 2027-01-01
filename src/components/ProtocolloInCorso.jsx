@@ -8,6 +8,7 @@ import { progressoProtocollo, statoProtocollo, settimanaCorrente, sedutaFatta } 
 import { inAttesa } from "../lib/carichiInAttesa.js";
 import { protocolloFinito } from "../lib/fineProtocollo.js";
 import { oggiChiave, giorniTra } from "../lib/dateKeys.js";
+import { BarraConferma } from "./ConfermaModifiche.jsx";
 import { Conferma, dataIt, pastiglia } from "./ProtocolloPezzi.jsx";
 
 function Anello({ pct, colore }) {
@@ -58,6 +59,7 @@ export function ProtocolloInCorso({ vai }) {
         {!finito && !st.sospeso && <button className="tocco" aria-label="Metti in pausa" onClick={sospendiProtocollo} style={pastiglia}>Pausa</button>}
         <Conferma conferma="Tolgo le sedute future?" onConferma={cancellaProtocollo} stile={{ ...pastiglia, color: ui.red }}>Termina</Conferma>
       </div>
+      <BarraConferma />
     </div>
   );
 }

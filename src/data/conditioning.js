@@ -85,6 +85,7 @@ export const COND_WORKOUTS = [
   },
   {
     id: "cbi-4",
+    spin: true,
     nome: "Afterburner (AFT)",
     categoria: "cbi",
     schema: [

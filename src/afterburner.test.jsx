@@ -14,7 +14,7 @@ const semina = s => localStorage.setItem('pb_sessions', JSON.stringify(s));
 const leggi = (k = OGGI) => JSON.parse(localStorage.getItem('pb_sessions'))[k].sessione[0];
 const ieri = { runData: { tipo: 'cyclette', sec: 2400, sprint: { n: 3, sec: 30 } } };
 const tocca = nome => fireEvent.click(screen.getAllByRole('button', { name: nome }).at(-1));
-beforeEach(() => { cleanup(); localStorage.clear(); setTimerSession(null); });
+beforeEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); setTimerSession(null); });
 afterEach(() => { vi.useRealTimers(); });
 
 describe('Afterburner: il piano e le tappe', () => {
@@ -131,6 +131,7 @@ describe('Afterburner: nel diario', () => {
     const { container } = render(<App />);
     vaiA(container, 'Condizionamento');
     const b = re => [...document.body.querySelectorAll('button')].filter(x => re.test(x.textContent.trim())).at(-1);
+    fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Lento')));
     fireEvent.click(b(/AFTERBURNER/i)); fireEvent.click(b(/Aggiungi al diario/)); fireEvent.click(b(/^Base/));
     expect(document.body.textContent).not.toMatch(/come cardio/);
     expect(screen.getAllByLabelText('Avvia').length).toBeGreaterThan(0);

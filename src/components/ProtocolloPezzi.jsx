@@ -150,16 +150,9 @@ export function GiorniOccupati({ occupati, sostituibili, sostituisci, onCambia }
   );
 }
 
-// In cima a un protocollo che si sta modificando mentre è in corso
-export function AvvisoInCorso({ p }) {
-  const { protocolState, aggiornaProtocollo } = useAppContext();
-  const [fatto, setFatto] = useState(null); // il protocollo com'era quando è stato aggiornato
-  if (protocolState?.protocolloId !== p.id) return null;
-  const inCorso = !protocolState.sospeso;
-  return (
-    <div style={{ ...card, padding: "12px 16px" }}>
-      <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5 }}>{inCorso ? "È in corso. Quando hai finito di cambiare, aggiorna il calendario: gli allenamenti già fatti restano com'erano." : "È in pausa: le modifiche valgono da quando lo riprendi."}</div>
-      {inCorso && <button className="tocco" onClick={() => { aggiornaProtocollo(p); setFatto(p); }} style={{ ...pastiglia, marginTop: 10, color: ui.accent }}>{fatto === p ? "✓ Calendario aggiornato" : "Aggiorna il calendario"}</button>}
-    </div>
-  );
+// Un protocollo in pausa non chiede conferma: lo si dice, o sembra che le modifiche si perdano
+export function AvvisoPausa({ p }) {
+  const { protocolState } = useAppContext();
+  if (protocolState?.protocolloId !== p.id || !protocolState.sospeso) return null;
+  return <div style={{ fontSize: 13, color: ui.t2, lineHeight: 1.5, margin: "0 2px 12px" }}>È in pausa: le modifiche valgono da quando lo riprendi.</div>;
 }

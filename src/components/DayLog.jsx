@@ -138,7 +138,8 @@ import { GiornoVuoto } from "./GiornoVuoto.jsx";
 import { Descrizione } from "../components/Descrizione.jsx";
 import { InlineSetCard, QUARTO } from "../components/InlineSetCard.jsx";
 import { CardioList } from "../components/CardioList.jsx";
-import { CircuitoChiuso, circuitoFinito, etichettaRisultato } from "../components/CircuitoChiuso.jsx";
+import { circuitoFinito } from "../lib/circuitiSoliti.js";
+import { CircuitoChiuso, etichettaRisultato } from "../components/CircuitoChiuso.jsx";
 import { IconTrash } from "../components/icons.jsx";
 import { recordCircuiti } from "../lib/recordCardio.js";
 import { TimerWodList } from "../components/TimerWodList.jsx";
@@ -161,7 +162,6 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
     profile,
     bwLog,
     sessions,
-    setCopyFrom,
     setExMenu,
     setExNote,
     setExPicker,

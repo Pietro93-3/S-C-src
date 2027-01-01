@@ -66,14 +66,14 @@ describe('Fasi', () => {
 });
 
 describe('Nell\'app', () => {
-  beforeEach(() => { cleanup(); localStorage.clear(); act(() => setTimerSession(null)); });
+  beforeEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); act(() => setTimerSession(null)); });
   afterEach(() => { act(() => setTimerSession(null)); vi.useRealTimers(); });
 
   it('creo un CAI in bici, lo faccio col cronometro e finisce fra il cardio intenso', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     const { container, getByText, getByLabelText, queryByText, getAllByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(getByText('CAI'));
+    fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Intenso')));
     fireEvent.click(getByText('+ Crea il tuo CAI'));
     fireEvent.click(getByText('Bici'));
     fireEvent.click(getByLabelText('Volte: meno'));
@@ -113,7 +113,7 @@ describe('Nell\'app', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     const { container, getByText, getByLabelText, getAllByText, queryByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(getByText('CAI'));
+    fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Intenso')));
     fireEvent.click(getByText('+ Crea il tuo CAI'));
     for (let k = 0; k < 4; k++) fireEvent.click(getByLabelText('Volte: meno'));
     fireEvent.click(getByLabelText('Personalizza Veloce'));
@@ -155,7 +155,7 @@ describe('Nell\'app', () => {
   it('un CBI costante, e la modifica resta nello stesso allenamento', () => {
     const { container, getByText, getByLabelText, queryByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(getByText('Miei'));
+    fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('I miei')));
     fireEvent.click(getByText('+ Crea circuito'));
     fireEvent.click(getByText('Cardio CAI o CBI'));
     fireEvent.click(getByText('CBI · facile'));

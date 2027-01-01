@@ -15,9 +15,10 @@ import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
 import { AzioniProtocollo } from "../components/AzioniProtocollo.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { cardioIconMap, IconPlus, IconTrash } from "../components/icons.jsx";
-import { GIORNI, LIFT_NOME, it, uid, secondario, pastiglia, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
+import { GIORNI, LIFT_NOME, it, uid, secondario, pastiglia, icona, Conferma, Indietro, Passo, SerieRipetizioni, CampoRecupero, AvvisoPausa, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 import { ExercisesView } from "./ExercisesView.jsx";
 import { ui, radiusUi, TAP_MIN } from "../lib/tokens.js";
+import { BarraConferma } from "../components/ConfermaModifiche.jsx";
 import { useTrascina, spostaIn, presa, stilePresa } from "../components/useTrascina.js";
 import { card, btnPrimary, btnGhost, inputStyle, sectionLabel, titoloPasso, sottotitoloPasso } from "../lib/stiliSetup.js";
 import { metodiPer, metodoDi, compilaEsercizio } from "../lib/metodi.js";
@@ -128,7 +129,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
       <Indietro onClick={indietro} />
       <input value={p.nome} maxLength={40} onChange={e => salvaProtocollo({ ...p, nome: e.target.value })} aria-label="Nome del protocollo"
         style={{ ...inputStyle, width: "100%", boxSizing: "border-box", background: "transparent", borderRadius: 0, borderBottom: `1px solid ${ui.hairline}`, padding: "6px 0 10px", fontSize: 20, fontWeight: 700, margin: "0 0 12px" }} />
-      <AvvisoInCorso p={p} />
+      <AvvisoPausa p={p} />
 
       <div role="tablist" aria-label="Settimane" style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 10 }}>
         {p.piano.map((_, k) => <button key={k} role="tab" aria-selected={k === w} aria-label={`Settimana ${k + 1}`} onClick={() => cambia(k)} style={{ ...chip(k === w), minWidth: TAP_MIN, padding: "0 10px", fontSize: 15 }}>{k + 1}</button>)}
@@ -193,6 +194,7 @@ export function ModificaSettimane({ p, dove, vai, indietro, apriLibreria }) {
         </button>
       )}
       <AzioniProtocollo p={p} vai={vai} pronto={pronto} />
+      {protocolState?.protocolloId === p.id && <BarraConferma />}
 
       {aggiungi != null && (
         <Foglio titolo={`Aggiungi a ${GIORNI_INTERI[aggiungi].toLowerCase()}`} sotto={`Settimana ${w + 1}`} onClose={() => setAggiungi(null)}>

@@ -377,17 +377,6 @@ export function WodPanel() {
 
   return (
     <div>
-        {/* Stessa impaginazione delle altre categorie di condizionamento:
-            etichetta, riquadro d'introduzione, poi i contenuti. */}
-        <div style={{ fontSize: 13, fontWeight: 700, color: LIME, marginBottom: 6 }}>
-          WOD / Benchmark
-        </div>
-        <div style={{ background: `${LIME}0A`, border: `1px solid ${LIME}30`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
-          <p style={{ fontSize: 13, color: "#A3A9B1", lineHeight: 1.6, margin: 0 }}>
-            Metti alla prova il motore: un classico, uno generato, o rivedi i tuoi PR.
-          </p>
-        </div>
-
         <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
           {[["famosi", "Benchmark"], ["random", "Casuale"], ["storico", "Storico"]].map(([id, label]) => (
             <button key={id} onClick={() => setTab(id)} style={{ flex: 1, padding: "9px 4px", background: tab === id ? "#CFEF32" : "#1E1E22", color: tab === id ? "#1A1A1E" : "#8B9199", border: "1px solid " + (tab === id ? "transparent" : "#2A2A2E"), borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>{label}</button>

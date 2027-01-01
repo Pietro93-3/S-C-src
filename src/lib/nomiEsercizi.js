@@ -199,8 +199,7 @@ function inInglese(nome) {
 }
 
 // Dentro una frase: prima le forme lunghe, poi quelle corte. La maiuscola segue
-// quella dell'originale. "Corsa" si traduce solo quando è una voce del circuito
-// ("Corsa 400m"), non quando è una parola del discorso ("20' di corsa").
+// quella dell'originale. "Corsa" non si traduce: è una parola della frase, non un esercizio.
 const FRASI = [
   ["plank laterale (?:sinistro|sx)", "left side plank"], ["plank laterale (?:destro|dx)", "right side plank"], ["plank laterale", "side plank"],
   ["piegamenti pliometrici", "plyo push-up"], ["piegamenti su un braccio", "one-arm push-up"], ["piegamenti", "push-up"],
@@ -223,16 +222,18 @@ const comeOriginale = (orig, en) => {
   return orig[0] === orig[0].toUpperCase() ? en[0].toUpperCase() + en.slice(1) : en;
 };
 
+// "400 metri corsa" e "Corsa 400 m" sono la stessa cosa: si scrive sempre la seconda
+const CORSA = /(\d+(?:[.,]\d+)?) ?(m|km|metri) corsa\b(?! lenta| leggera| veloce)/g;
+
 export function testoEn(testo) {
   if (typeof testo !== "string" || !testo) return testo;
+  testo = testo.replace(CORSA, (_, n, u) => `Corsa ${n} ${u === "metri" ? "m" : u}`);
   if (linguaNomi === "it") return inItaliano(testo);
   const uno = esatto(testo);
   if (uno) return uno;
   let t = testo;
   for (const [re, en] of FRASI) t = t.replace(re, m => comeOriginale(m, en));
-  return t
-    .replace(/(?<![\p{L}'’/])Corsa (\d+) metri\b/gu, "Run $1 m").replace(/(?<![\p{L}'’/])Corsa (?=\d)/gu, "Run ")
-    .replace(/(\d+(?:[.,]\d+)?) ?(m|km|metri) corsa\b(?! lenta| leggera| veloce)/g, (_, n, u) => `${n} ${u === "metri" ? "m" : u} run`);
+  return t;
 }
 
 // Dal nome inglese alla chiave italiana della libreria, così chi scrive "Bench

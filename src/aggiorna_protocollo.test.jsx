@@ -39,9 +39,25 @@ describe('Nell\'app', () => {
   it('il tasto porta le modifiche nel diario', () => {
     const c = avvia();
     vaiA(c, 'Protocolli'); tocca('Modifica');
-    fireEvent.click(document.querySelector('button[aria-expanded]')); tocca('Togli esercizio'); tocca('Aggiorna il calendario');
+    fireEvent.click(document.querySelector('button[aria-expanded]')); tocca('Togli esercizio'); tocca('Conferma');
     expect(document.body.textContent).toContain('✓ Calendario aggiornato');
     expect(new Set(Object.values(legge('pb_sessions')).map(x => x.sessione[0].nome))).toEqual(new Set(['Panca Piana']));
+  });
+  it('il diario resta com\'era finché non confermi, e uscendo te lo chiede', () => {
+    const c = avvia(), prima = nomi(legge('pb_sessions')), piano = legge('pb_miei_protocolli');
+    vaiA(c, 'Protocolli'); tocca('Modifica');
+    expect(document.body.textContent).not.toContain('Vuoi confermare');
+    fireEvent.click(document.querySelector('button[aria-expanded]')); tocca('Togli esercizio');
+    expect(nomi(legge('pb_sessions'))).toEqual(prima);
+    vaiA(c, 'Progressi');
+    expect(document.querySelector('[role="dialog"]').textContent).toContain('Vuoi confermare le modifiche?');
+    tocca('Decido dopo');
+    expect(document.querySelector('[role="dialog"]')).toBe(null);
+    vaiA(c, 'Protocolli'); tocca('Scarta');
+    expect(legge('pb_miei_protocolli')).toEqual(piano);
+    expect(nomi(legge('pb_sessions'))).toEqual(prima);
+    vaiA(c, 'Progressi');
+    expect(document.querySelector('[role="dialog"]')).toBe(null);
   });
   it('pausa e ripresa in un giorno di allenamento non perdono sedute', () => {
     const c = avvia(), prima = nomi(legge('pb_sessions'));

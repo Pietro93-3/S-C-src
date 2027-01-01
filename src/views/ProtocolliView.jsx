@@ -15,6 +15,7 @@ import { getProtocollo } from "../data/protocols.js";
 import { generaSlotCalendario, ordineSolito, ordineScelto } from "../lib/schedule.js";
 import { sedutaToccata } from "../lib/progressoProtocollo.js";
 import { protocolloFinito, protocolliFatti } from "../lib/fineProtocollo.js";
+import { BarraConferma } from "../components/ConfermaModifiche.jsx";
 import { useTrascina, spostaIn, presa, stilePresa } from "../components/useTrascina.js";
 import { ProtocolloInCorso } from "../components/ProtocolloInCorso.jsx";
 import { StimaProtocollo } from "../components/StimaProtocollo.jsx";
@@ -27,7 +28,7 @@ import { CondSwapModal } from "../components/CondSwapModal.jsx";
 import { aSettimane, contaAllenamenti, eVoce, nomeVoce, riassuntoVoce } from "../lib/settimane.js";
 import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
 import { IconTrash, IconCopy, IconPlus } from "../components/icons.jsx";
-import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, pastiglia, icona, Conferma, Indietro, Passo, SerieRipetizioni, AvvisoInCorso, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
+import { GIORNI, LIFT_NOME, it, dataIt, uid, generata, secondario, pastiglia, icona, Conferma, Indietro, Passo, SerieRipetizioni, AvvisoPausa, Massimali, GiorniOccupati, giorniOccupati } from "../components/ProtocolloPezzi.jsx";
 
 const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"], 4: ["Lun", "Mar", "Gio", "Ven"], 5: ["Lun", "Mar", "Mer", "Gio", "Ven"], 6: GIORNI.slice(0, 6), 7: GIORNI };
 const LUN = ["Lun"];
@@ -207,7 +208,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
       <Indietro onClick={indietro} />
       <input value={p.nome} maxLength={40} onChange={e => set({ nome: e.target.value })} aria-label="Nome del protocollo"
         style={{ ...inputStyle, width: "100%", boxSizing: "border-box", background: "transparent", borderRadius: 0, borderBottom: `1px solid ${ui.hairline}`, padding: "6px 0 10px", fontSize: 20, fontWeight: 700, margin: "0 0 12px" }} />
-      <AvvisoInCorso p={p} />
+      <AvvisoPausa p={p} />
       <div style={{ ...card, display: "flex", alignItems: "center", padding: "10px 16px" }}>
         <span style={{ flex: 1, fontSize: 15, color: ui.t1 }}>Durata</span>
         <Passo v={p.settimane} min={1} max={SETTIMANE_MAX} onCambia={n => set({ settimane: n })} testo={`${p.settimane} sett.`} nome="settimane" />
@@ -233,6 +234,7 @@ function Modifica({ p, vai, indietro, apriLibreria }) {
         </button>
       )}
       <AzioniProtocollo p={p} vai={vai} pronto={pronto} />
+      {protocolState?.protocolloId === p.id && <BarraConferma />}
     </>
   );
 }

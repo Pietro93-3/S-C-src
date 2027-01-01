@@ -252,7 +252,7 @@ describe('Nell\'app', () => {
     const lettere = () => Object.entries(JSON.parse(localStorage.getItem('pb_sessions'))).sort().map(([, x]) => (x.sessione[0].nome === 'Squat' ? 'B' : 'A')).join('');
     expect(lettere()).toBe('ABAAABABAAAB');
     // in corso: si cambia l'ordine e si aggiorna
-    vaiA(container, 'Protocolli'); tocca('Modifica'); tocca('Settimana 1'); tocca('Aggiorna il calendario');
+    vaiA(container, 'Protocolli'); tocca('Modifica'); tocca('Settimana 1'); tocca('Conferma');
     expect(lettere()).toBe('BBAAABBBAAAB');
   });
   it('copia una seduta e tutto il protocollo, cambia un esercizio tenendo i numeri', () => {

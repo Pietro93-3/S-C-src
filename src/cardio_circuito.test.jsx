@@ -15,7 +15,7 @@ const giorno = (...sessione) => ({ sessione, groups: [], exs: 1, sets: 0, kg: 0 
 const cyclette = { tipo: 'cyclette', sec: 2700, km: null, intensita: 'moderata' };
 const leggi = () => JSON.parse(localStorage.getItem('pb_sessions'));
 const bottone = re => [...document.body.querySelectorAll('button')].filter(b => re.test(b.textContent.trim())).at(-1);
-beforeEach(() => { cleanup(); localStorage.clear(); });
+beforeEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); });
 
 describe('Cardio registrato dentro un circuito', () => {
   it('conta nei Progressi col suo mezzo e la sua intensità', () => {
@@ -51,6 +51,7 @@ describe('Cardio registrato dentro un circuito', () => {
   it('aggiungendo un circuito aerobico si sceglie la cyclette, si salva, si corregge e si toglie', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
+    fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Lento')));
     fireEvent.click(bottone(/^(?!.*AFTERBURNER).*LOADED CARRY/i));
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));
@@ -85,6 +86,7 @@ describe('Cardio registrato dentro un circuito', () => {
   it('"Annulla" lascia il circuito in diario senza contarlo', () => {
     const { container } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
+    fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('Lento')));
     fireEvent.click(bottone(/LOADED CARRY/i));
     fireEvent.click(bottone(/Aggiungi al diario/));
     fireEvent.click(bottone(/^Base/));

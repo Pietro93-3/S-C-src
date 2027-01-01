@@ -93,6 +93,8 @@ src/
   (`lib/carichiRiferimento.js`): il meglio degli ultimi 30 giorni, col massimale del
   profilo solo come riserva. Non usare `profile.squat1rm` direttamente.
 - **Schermata Protocolli**: in cima quello in corso (`ProtocolloInCorso.jsx`: anello, prossima seduta, tasti piccoli), che non si ripete nell'elenco; gli altri sono righe, i metodi stanno chiusi.
+- **Modifiche a un protocollo in corso** (`ConfermaModifiche.jsx`): `salvaProtocollo` tiene in `protocolState.prima` com'era; finché è diverso l'app chiede "Vuoi confermare le modifiche?" e solo allora riscrive il diario.
+  In pausa non chiede: valgono riprendendolo. "Ricalcola i kg" serve senza modifiche, coi massimali saliti.
 - **Tenere premuto per spostare** (`components/useTrascina.js`): gli esercizi dei due tipi di protocollo. Le frecce nella riga aperta restano, per chi non trascina.
 - **Tasti**: uno solo grande per schermata (`btnPrimary`); le azioni secondarie sono pastiglie piccole (`pastiglia` in `lib/stiliSetup.js`, con la classe `tocco`), non tasti larghi in fila.
 - **I protocolli li crea l'utente** (`pb_miei_protocolli`), componendo i metodi di
@@ -111,11 +113,11 @@ src/
 - **Stima di un protocollo** (`lib/stimaProtocollo.js`): costruisce le sedute vere e le conta con `serieSettimanaliPerGruppo`, la funzione di Progressi. Non rifare il conto a parte.
   Forza, massa e resistenza: le fasce di Progressi (1-5, 6-12, 13+) corrette dalla percentuale. Il cardio passa da `riepilogoCardio`; un circuito senza durata resta fuori dai minuti e si dice.
 - **Protocollo non ancora cominciato** (`lib/carichiInAttesa.js`): i massimali usati stanno in `protocolState.carichi`; fino alla prima serie svolta, se salgono, si alzano i kg
-  delle sue sedute (mai quelli scritti a mano, mai in giù). Dopo restano fermi: li ricalcola solo "Aggiorna il calendario".
+  delle sue sedute (mai quelli scritti a mano, mai in giù). Dopo restano fermi: li ricalcolano solo "Ricalcola i kg" e la conferma di una modifica.
 - **Superset**: `ss: true` = in superset con la voce dopo, uguale nei due tipi di protocollo; in diario diventa `superset`. Sull'ultima voce non vale.
 - **ABA / BAB**: con meno sedute che giorni le sedute girano da sole (`ordineSolito`); `ordine` in `p.calendario` c'è solo se l'utente l'ha cambiato: leggerlo con `ordineScelto`.
   Giorni e ordine si scelgono già modificando il protocollo, perché le serie a settimana dipendono da quelli.
-- **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo "Aggiorna il calendario"
+- **Rimandare** (`lib/rimanda.js`): sposta quello che resta del protocollo; ogni seduta tiene `settimana` e `giornoNellaSettimana`. Per questo la conferma delle modifiche
   passa da `ricolloca` (o da `aggiornaSedute`), che cerca le sedute per quei due numeri e non per data. **Fine** (`lib/fineProtocollo.js`): prima settimana contro la migliore dopo, mai
   contro l'ultima, che spesso è di scarico. `setPaginaProtocolli` apre Protocolli su una pagina precisa.
   I protocolli fatti si ricavano dal diario (`protocolliFatti`), non si salvano; fra due protocolli si confronta il massimale stimato della serie migliore, mai i kg.
@@ -197,7 +199,9 @@ src/
 - **Testi e nomi dei circuiti sono scritti da noi** (dicembre 2026): non copiarli né tradurli da libri o siti, nemmeno i nomi propri. I nomi possono cambiare, gli `id` no:
   `lib/nomiCircuiti.js` riallinea all'avvio diario e risultati. Il nome di un circuito non dice mai che muscolo allena: vale `ex.gruppo`.
 - **Niente maiuscolo continuo**: nomi dei circuiti ed etichette in minuscolo con l'iniziale grande ("Corsa variabile"); restano le sigle (AMRAP, EMOM, CBI). Mai `textTransform: "uppercase"`.
-- **Spinbike**: `mezzo: "cyclette"` nel catalogo = il circuito parte da lì; `spin: true` = va bene anche lì. Il filtro in Condizionamento usa tutti e due e tiene il numero della lista intera.
+- **Spinbike**: `mezzo: "cyclette"` nel catalogo = il circuito parte da lì; `spin: true` = va bene anche lì. Il filtro in Condizionamento usa tutti e due.
+- **Condizionamento** (`views/ConditioningView.jsx`): in cima i circuiti fatti negli ultimi 90 giorni (`lib/circuitiSoliti.js`, si calcolano), poi le categorie con un nome in parole, una aperta alla volta.
+  Le righe di uno schema si mostrano con `rigaCircuito()` (`lib/rigaCircuito.js`), che le scrive tutte allo stesso modo: l'originale non si tocca, lo legge il cronometro.
 - **"Murph" è un marchio**: il WOD ha un nome nostro, l'`id` resta `murph`. Mai scrivere CrossFit nell'app.
 - **Livelli di forza** (`data/strengthStandards.js`): curve calcolate da `strumenti/standardForza.py` su OpenPowerlifting. Solo squat, panca e stacco; uomini e donne a parte.
 - **Crediti** (Impostazioni → Crediti e licenze, `public/licenze.txt`): aggiungendo una libreria, un font o dei dati di altri, metterli lì.

@@ -10,7 +10,7 @@ import { bozzaCardio } from "../lib/cardioCircuito.js";
 import { programma, pulisciPiano, stacca } from "../lib/programmaPasti.js";
 import { proteggiDati } from "../lib/salvataggio.js";
 import { copiaDelGiorno } from "../lib/cartella.js";
-import { useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import {
   loadLS, saveLS, setActivePrefix, rawGet, rawSet, nsKey,
   createInternalBackup, deepClone, newSerieId,
@@ -376,8 +376,28 @@ useEffect(() => {
 const [ricevuto, setRicevuto] = useState(null);
 const [paginaProtocolli, setPaginaProtocolli] = useState(null); // quella da cui aprire Protocolli, una volta sola
 const eliminaCircuito = id => setMieiCircuiti(prev => prev.filter(x => x.id !== id));
-const salvaProtocollo = (p) => setMieiProtocolli(prev =>
-  prev.some(x => x.id === p.id) ? prev.map(x => (x.id === p.id ? p : x)) : [...prev, p]);
+const salvaProtocollo = (p) => {
+  // Di quello in corso si tiene com'era: il diario si riscrive solo alla conferma
+  const era = protocolState?.protocolloId === p.id && !protocolState.prima && mieiProtocolli.find(x => x.id === p.id);
+  if (era) setProtocolState(ps => (ps?.protocolloId === p.id && !ps.prima ? { ...ps, prima: era } : ps));
+  setMieiProtocolli(prev => (prev.some(x => x.id === p.id) ? prev.map(x => (x.id === p.id ? p : x)) : [...prev, p]));
+};
+// Il protocollo in corso, se è diverso da quello che c'è in calendario. In pausa no: le
+// modifiche entrano riprendendolo. Il nome da solo non cambia nessuna seduta.
+const modificheInSospeso = useMemo(() => {
+  const prima = protocolState?.prima;
+  if (!prima || protocolState.sospeso) return null;
+  const ora = mieiProtocolli.find(x => x.id === protocolState.protocolloId);
+  const senzaNome = x => JSON.stringify({ ...x, nome: "" });
+  return ora && senzaNome(ora) !== senzaNome(prima) ? ora : null;
+}, [protocolState, mieiProtocolli]);
+const confermaModifiche = () => { if (modificheInSospeso) aggiornaProtocollo(modificheInSospeso); };
+const annullaModifiche = () => {
+  const { prima, ...resto } = protocolState || {};
+  if (!prima) return;
+  setMieiProtocolli(prev => prev.map(x => (x.id === prima.id ? { ...prima, nome: x.nome } : x)));
+  setProtocolState(resto);
+};
 const eliminaProtocollo = (id) => {
   setMieiProtocolli(prev => prev.filter(x => x.id !== id));
   if (protocolState?.protocolloId === id) cancellaProtocollo();
@@ -523,7 +543,7 @@ const aggiornaSettimane = p => {
     slots: slotSettimane(p, { lunedi, giri, da }), oggi: oggiChiave(), dal: protocolState.inizio || "", libero: g => giornoLibero(g, p.id),
     dati: { rms: carichiMetodi(prev, protocolState), bw: latestBodyweight(bwLog, profile), pesi },
   }));
-  setProtocolState({ ...protocolState, carichi: carichiDi(protocolState) });
+  setProtocolState({ ...protocolState, prima: undefined, carichi: carichiDi(protocolState) });
 };
 
 // ABA, BAB…: quello del protocollo com'è adesso, se è fatto per gli stessi giorni
@@ -538,7 +558,7 @@ const aggiornaProtocollo = p => {
     giorni: protocolState.giorni, ordine, dal: protocolState.inizio || protocolState.startDate || "", oggi: oggiChiave(), libero: g => giornoLibero(g, p.id),
     rms: carichiMetodi(prev, protocolState), bw: latestBodyweight(bwLog, profile),
   }));
-  setProtocolState(conTrainingMax({ ...protocolState, ordine, carichi: carichiDi(protocolState) }, lift531, protocolState));
+  setProtocolState(conTrainingMax({ ...protocolState, prima: undefined, ordine, carichi: carichiDi(protocolState) }, lift531, protocolState));
 };
 
 // Sposta in avanti quello che resta del protocollo (lib/rimanda.js), con "Annulla"
@@ -1353,7 +1373,7 @@ const cancellaProtocollo = () => {
     resetConfirm, setResetConfirm, backupListTick, setBackupListTick, backupScrollRef,
     // Protocollo attivo
     protocolState,
-    pianificaProtocollo, pianificaSettimane, aggiornaProtocollo, rimanda, paginaProtocolli, setPaginaProtocolli, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
+    pianificaProtocollo, pianificaSettimane, aggiornaProtocollo, modificheInSospeso, confermaModifiche, annullaModifiche, rimanda, paginaProtocolli, setPaginaProtocolli, sospendiProtocollo, riprendiProtocollo, cancellaProtocollo,
     // Program editing helpers (need state closure)
     SFORZO,
     // Session action handlers

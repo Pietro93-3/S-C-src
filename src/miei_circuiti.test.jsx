@@ -40,14 +40,14 @@ describe('Circuito mio: dati', () => {
 });
 
 describe('Circuito mio: nell\'app', () => {
-  beforeEach(() => { cleanup(); localStorage.clear(); act(() => setTimerSession(null)); });
+  beforeEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); act(() => setTimerSession(null)); });
   afterEach(() => { act(() => setTimerSession(null)); vi.useRealTimers(); });
   const semina = c => localStorage.setItem('pb_miei_circuiti', JSON.stringify([c]));
 
   it('si crea da Condizionamento, si mette in diario, si modifica e si elimina', () => {
     const { container, getByText, getByLabelText, getByPlaceholderText, queryByText, getAllByText } = render(<PowerbuildingAppRoot />);
     vaiA(container, 'Condizionamento');
-    fireEvent.click(getByText('Miei'));
+    fireEvent.click([...document.body.querySelectorAll('button[aria-expanded="false"]')].find(x => x.textContent.startsWith('I miei')));
     fireEvent.click(getByText('+ Crea circuito'));
     fireEvent.click(getByText('Circuito con esercizi'));
     fireEvent.click(getByText('EMOM'));

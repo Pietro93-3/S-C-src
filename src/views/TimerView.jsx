@@ -6,6 +6,7 @@
 // Setup: valori grandi tappabili al centro + picker a lista.
 import { CampoNumero } from "../components/CampoNumero.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
+import { rigaCircuito } from "../lib/rigaCircuito.js";
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { getTimerSession, setTimerSession, subscribeTimerSession } from "../lib/timerStore.js";
@@ -212,7 +213,7 @@ function SchedaCircuito({ cond, colore }) {
       {righe.map((r, i) => (
         <div key={i} style={{ display: "flex", gap: 9, padding: "3px 0" }}>
           <span style={{ width: 5, height: 5, borderRadius: 999, background: colore, flexShrink: 0, marginTop: 7 }} />
-          <span style={{ fontSize: 13, color: ui.t1, lineHeight: 1.45 }}>{testoEn(r)}</span>
+          <span style={{ fontSize: 13, color: ui.t1, lineHeight: 1.45 }}>{rigaCircuito(r)}</span>
         </div>
       ))}
       {cond.testo && (
