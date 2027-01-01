@@ -149,7 +149,9 @@ src/
 - **Copia un giorno** (`lib/copiaGiorno.js`): gli allenamenti diversi fra loro, una volta sola; prima i fatti, poi quelli mai fatti.
 - **Barra in basso** (`BarraSezioni.jsx`): icona e nome accesi = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
   Alta 50 px (`--navbar-h`): il tasto prende tutta l'altezza, sotto i 44 il dito non ci arriva. Quello che ci si appoggia usa la variabile.
-- **Schermata Timer**: "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
+- **Schermata Timer**: prima di partire (`PreparaTimer.jsx`) un anello già diviso com'è il lavoro (`lib/disegnoTimer.js`), sotto le caselle da toccare e una riga di tasti piccoli che aprono
+  esercizi e suoni: niente che serva di rado resta aperto. Un formato nuovo va aggiunto a `disegnoTimer` e a `righe()`.
+  "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
   Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.
 - **Copia fuori dal telefono** (`lib/salvataggio.js`): `sc_copia_fuori` non ha il prefisso `pb_` di
   proposito, così non entra nei backup. Chrome su Android non condivide i `.json`: si mandano come `.txt`.

@@ -69,6 +69,7 @@ describe('Nel Timer', () => {
     const { container, getByText, getByLabelText, queryByText } = render(<PowerbuildingAppRoot />);
     fireEvent.click(bottoneSezione(container, 'Timer'));
     fireEvent.click(getByText('EMOM'));
+    fireEvent.click(getByText('+ Esercizi'));
     const metti = (dove, reps, nome) => {
       fireEvent.change(getByLabelText(`Ripetizioni${dove}`), { target: { value: reps } });
       fireEvent.change(getByLabelText(`Esercizio${dove}`), { target: { value: nome } });
@@ -88,7 +89,7 @@ describe('Nel Timer', () => {
   it('la scelta del suono resta', () => {
     const { container, getByText } = render(<PowerbuildingAppRoot />);
     fireEvent.click(bottoneSezione(container, 'Timer'));
-    fireEvent.click(getByText('Suoni, preparazione e recupero'));
+    fireEvent.click(getByText('Suoni'));
     fireEvent.click(getByText('Suono'));
     fireEvent.click(getByText('Campana'));
     fireEvent.click(getByText('Fatto'));
