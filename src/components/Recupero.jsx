@@ -1,4 +1,5 @@
 // ─── RECUPERO FRA LE SERIE: CONTEGGIO E PANNELLO ──────────────────────────────
+import { useIndietro } from "./useIndietro.js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -64,6 +65,7 @@ export function useRecupero(cede) {
 const kg = v => String(v).replace(".", ",");
 
 export function PannelloRecupero({ recupero, onChiudi, onTimer }) {
+  useIndietro(onChiudi);
   const { sessions } = useAppContext();
   const sess = sessions?.[recupero.dkey];
   const p = prossimaSerie(sess, recupero.ei);

@@ -4,6 +4,7 @@
 // La sessione vive in timerStore (localStorage): sopravvive al cambio vista
 // e alla chiusura dell'app — il tempo deriva dall'orologio di sistema.
 // Setup: valori grandi tappabili al centro + picker a lista.
+import { useIndietro } from "../components/useIndietro.js";
 import { CampoNumero } from "../components/CampoNumero.jsx";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { rigaCircuito } from "../lib/rigaCircuito.js";
@@ -47,8 +48,9 @@ const modoDef = id => MODI.find(m => m.id === id);
 
 // ── Picker a lista (modal) ────────────────────────────────────────────────────
 function PickerModal({ title, options, value, onPick, onClose, colore, custom }) {
+  useIndietro(onClose);
   const selRef = useRef(null);
-  useEffect(() => { selRef.current?.scrollIntoView({ block: "center" }); }, []);
+  useEffect(() => { selRef.current?.scrollIntoView?.({ block: "center" }); }, []);
   // Tempo personalizzato: minuti (custom="min") oppure minuti+secondi (custom="sec")
   const [cMin, setCMin] = useState("");
   const [cSec, setCSec] = useState("");
@@ -836,6 +838,9 @@ export function TimerView() {
   }));
   const up = patch => setCfg(c => { const next = { ...c, ...patch }; if (!bozza) saveLS("pb_timer_cfg", next); return next; });
   const def = modoDef(mode);
+  useIndietro(() => setView("conditioning"), !!bozza);
+  // Pronto ma non partito: indietro lo lascia perdere, e se veniva da un circuito torna al diario
+  useIndietro(() => { const circuito = session.cond || session.wod; setTimerSession(null); if (circuito) setView("calendar"); }, !!session && !bozza && session.startTs == null);
   const [picker, setPicker] = useState(null);
   const prep = Math.min(cfg.prepSec ?? PREP_SEC, 10); // max 10": i vecchi valori salvati vengono limitati
 

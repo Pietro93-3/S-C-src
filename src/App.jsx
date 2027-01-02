@@ -22,6 +22,8 @@ import { BloccoView } from "./views/BloccoView.jsx";
 import { AnnoView } from "./views/AnnoView.jsx";
 import { Ricevi } from "./components/Condivisione.jsx";
 import { TestMaxView } from "./views/TestMaxView.jsx";
+import { useIndietro } from "./components/useIndietro.js";
+import { quantiAperti, chiudiUltimo, ascoltaPila } from "./lib/pilaIndietro.js";
 import { getTimerSession } from "./lib/timerStore.js";
 import { getRecupero } from "./lib/recupero.js";
 import { useAppState } from "./store/useAppState.js";
@@ -93,49 +95,49 @@ function PowerbuildingApp({ storagePrefix }) {
   // della cronologia (sotto) conosce solo gli stati dichiarati in questo file.
   const [menuAltro, setMenuAltro] = useState(false);
 
-  // ── Android back-button / swipe-back handler ──────────────────────────────
-  // Strategy: keep exactly one "guard" history entry while inside any sub-view.
-  // On popstate (back gesture), call the active handler or go to calendar.
-  // The wizard registers its own handler to step backward through its pages.
-  const backHandlerRef = useRef(null);   // overridable by sub-components (wizard)
-  const defaultBackRef = useRef(null);   // reflects current top-level state
-  const guardPushedRef = useRef(false);  // prevent duplicate guard pushes
-  // Con un overlay aperto (wizard protocollo, backup, modal) il back deve chiudere
-  // l'overlay, non azionare il handler della pagina rimasta montata sotto
-  const overlayOpenRef = useRef(false);
+  // ── Tasto e gesto "indietro" ──────────────────────────────────────────────
+  // Chiude l'ultima cosa aperta (lib/pilaIndietro.js); se non c'è niente di aperto torna
+  // alla sezione da cui si arriva, e dal diario lascia fare al browser.
+  useIndietro(() => { setShowBackup(false); setBackupMsg(null); }, !!showBackup);
+  useIndietro(() => setLastTimeView(null), !!lastTimeView);
+  useIndietro(() => setExNote(null), !!exNote);
+  useIndietro(() => setCopyFrom(null), !!copyFrom);
+  useIndietro(() => setExPicker(null), !!exPicker);
+  useIndietro(() => setCardioModal(null), !!cardioModal);
+  useIndietro(() => appState.setExMenu(null), !!appState.exMenu);
+  useIndietro(() => setMenuAltro(false), !!menuAltro);
+  useIndietro(() => setRicevuto(null), !!ricevuto);
 
-  // Keep defaultBackRef current (runs after every relevant state change)
+  // Nella cronologia c'è una voce per ogni cosa da chiudere, messa col tocco che l'apre:
+  // quelle aggiunte senza un tocco Chrome le salta. Chi si chiude con la ✕ ne lascia una
+  // in più: serve alla prossima apertura, o si butta tornando indietro dal diario.
+  const vista = useRef(view); vista.current = view;
+  const voci = useRef(0), scarta = useRef(false);
+  const allinea = useRef(() => {
+    for (const servono = quantiAperti() + (vista.current !== "calendar" ? 1 : 0); voci.current < servono; voci.current++) history.pushState({ sc_guard: true }, "");
+  }).current;
+  useEffect(allinea, [view, allinea]);
   useEffect(() => {
-    overlayOpenRef.current = !!(showBackup
-      || exPicker || copyFrom || cardioModal || exNote || lastTimeView || menuAltro || ricevuto);
-    // I più esterni per primi: se due sono aperti, indietro chiude quello sopra.
-    if (ricevuto) {
-      defaultBackRef.current = () => { setRicevuto(null); return true; };
-    } else if (menuAltro) {
-      defaultBackRef.current = () => { setMenuAltro(false); return true; };
-    } else if (exPicker) {
-      defaultBackRef.current = () => { setExPicker(null); return true; };
-    } else if (cardioModal) {
-      defaultBackRef.current = () => { setCardioModal(null); return true; };
-    } else if (copyFrom) {
-      defaultBackRef.current = () => { setCopyFrom(null); return true; };
-    } else if (exNote) {
-      defaultBackRef.current = () => { setExNote(null); return true; };
-    } else if (lastTimeView) {
-      defaultBackRef.current = () => { setLastTimeView(null); return true; };
-    } else if (showBackup) {
-      defaultBackRef.current = () => { setShowBackup(false); setBackupMsg(null); return true; };
-    } else if (view === "anno" || view === "blocco") {
-      defaultBackRef.current = () => { setView("dashboard"); return true; };
-    } else if (view === "impostazioni" && appState.imposta.pagina) {
-      defaultBackRef.current = () => { appState.chiudiImpostazioni(); return true; };
-    } else if (view !== "calendar") {
-      defaultBackRef.current = () => { setView("calendar"); return false; };
-    } else {
-      defaultBackRef.current = null;
-    }
-  }, [view, appState.imposta, showBackup, // eslint-disable-line react-hooks/exhaustive-deps
-      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro, ricevuto]);
+    if (!history.state) history.replaceState({ sc_root: true }, "");
+    allinea();
+    let t;
+    const torna = () => {
+      if (scarta.current) { scarta.current = false; return; }
+      voci.current = Math.max(0, voci.current - 1);
+      if (!chiudiUltimo()) {
+        if (vista.current === "calendar") {
+          if (voci.current) { scarta.current = true; history.go(-voci.current); voci.current = 0; }
+          return;
+        }
+        setView(vista.current === "anno" || vista.current === "blocco" ? "dashboard" : "calendar");
+      }
+      // Una pagina può chiudersi e mostrarne un'altra (i passi di un protocollo)
+      clearTimeout(t); t = setTimeout(allinea, 60);
+    };
+    const via = ascoltaPila(allinea);
+    window.addEventListener("popstate", torna);
+    return () => { via(); clearTimeout(t); window.removeEventListener("popstate", torna); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Le viste scorrono tutte nello stesso documento: senza, la nuova si apre dove si era
   // arrivati in quella di prima. Prima del disegno, così non si vede il salto.
@@ -144,46 +146,10 @@ function PowerbuildingApp({ storagePrefix }) {
   // Si può ricaricare senza far perdere niente? Lo chiede index.html quando arriva una
   // versione nuova: solo dal diario di oggi, senza fogli aperti né tempi che corrono.
   useEffect(() => {
-    window.__scLibera = () => view === "calendar" && appState.selectedDay === appState.todayKeyNow() && !overlayOpenRef.current && !appState.setPopup
+    window.__scLibera = () => view === "calendar" && appState.selectedDay === appState.todayKeyNow() && !quantiAperti()
       && !getTimerSession() && !getRecupero() && !document.querySelector('[role="dialog"]') && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
   });
 
-  // Push ONE guard entry when entering any sub-view; reset when returning to root
-  useEffect(() => {
-    const inSub = view !== "calendar" || showBackup
-      || !!exPicker || !!copyFrom || !!cardioModal || !!exNote || !!lastTimeView || !!menuAltro || !!ricevuto;
-    if (inSub && !guardPushedRef.current) {
-      history.pushState({ sc_guard: true }, "");
-      guardPushedRef.current = true;
-    } else if (!inSub) {
-      guardPushedRef.current = false;
-    }
-  }, [view, showBackup,
-      exPicker, copyFrom, cardioModal, exNote, lastTimeView, menuAltro, ricevuto]);
-
-  // Stable popstate listener — reads refs, never re-registered
-  useEffect(() => {
-    if (!history.state) history.replaceState({ sc_root: true }, "");
-
-    const handlePop = () => {
-      // Overlay aperto → il suo handler (defaultBackRef) vince sul handler
-      // della pagina sottostante (backHandlerRef), che resta montata
-      const handler = overlayOpenRef.current
-        ? defaultBackRef.current
-        : (backHandlerRef.current || defaultBackRef.current);
-      if (!handler) return; // at root with nothing to intercept — let browser do its thing
-      const stayInSub = handler(); // returns true → still in a sub-view, re-push guard
-      if (stayInSub !== false) {
-        history.pushState({ sc_guard: true }, "");
-      }
-    };
-
-    window.addEventListener("popstate", handlePop);
-    return () => window.removeEventListener("popstate", handlePop);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-
-;
 
   // ── REUSABLE: render giorni with expandable exercises ──
   // ── PROGRAM VIEW ──
@@ -251,7 +217,7 @@ function PowerbuildingApp({ storagePrefix }) {
       {view === "anno" && <AnnoView />}
       {view === "blocco" && <BloccoView />}
       {view === "testmax" && <TestMaxView />}
-      {view === "feedback" && <ProtocolliView backHandlerRef={backHandlerRef} />}
+      {view === "feedback" && <ProtocolliView />}
 
       <BottomNav />
       <ChiediConferma view={view} />

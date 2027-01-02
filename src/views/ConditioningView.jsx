@@ -1,5 +1,6 @@
 // ─── CONDIZIONAMENTO ──────────────────────────────────────────────────────────
 // In cima i circuiti che si fanno, poi tutti per tipo, in sezioni che si aprono.
+import { useIndietro } from "../components/useIndietro.js";
 import { useAggiungiCircuito } from "../components/useAggiungiCircuito.js";
 import { testoEn } from "../lib/nomiEsercizi.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -97,6 +98,7 @@ const SEZIONI = [
 export function ConditioningView() {
   const { setView, selectedDay, todayKeyNow, mieiCircuiti, salvaCircuito, sessions, timerWodLog } = useAppContext();
   const [forma, setForma] = useState(null); // cardio in creazione o modifica
+  useIndietro(() => setForma(null), !!forma);
   const aggiungi = useAggiungiCircuito();
   const targetDay = selectedDay || todayKeyNow();
   const handleAdd = (workout, versione) => {

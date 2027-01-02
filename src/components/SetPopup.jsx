@@ -1,4 +1,5 @@
 // ─── SETPOPUP ───────────────────────────────────────────────────────────
+import { useIndietro } from "./useIndietro.js";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -14,6 +15,7 @@ import { useAppContext } from "../store/AppContext.jsx";
     updateSet,
   } = useAppContext();
 
+ useIndietro(() => setSetPopup(null), !!setPopup);
  if (!setPopup) return null;
  const { di, ei, si, kg, reps, sforzo, rir, nota, prevKg, prevReps, record } = setPopup;
  const set = (patch) => setSetPopup(p => ({ ...p, ...patch }));

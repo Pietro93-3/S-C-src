@@ -4,9 +4,11 @@
 // e nelle WebView è comunque inaffidabile/incoerente col design. Portal su body:
 // immune a transform/stacking degli antenati. z-index 1100 (sopra le modali a 1000).
 
+import { useIndietro } from "./useIndietro.js";
 import { createPortal } from "react-dom";
 
 export function ConfirmDialog({ open, message, confirmLabel = "Conferma", danger = false, onConfirm, onClose }) {
+  useIndietro(onClose, !!open);
   if (!open) return null;
   return createPortal(
     <div onClick={onClose}

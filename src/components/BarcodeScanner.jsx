@@ -2,6 +2,7 @@
 // Usa BarcodeDetector, l'API nativa del browser: niente librerie esterne.
 // Dove non è disponibile (Safari iOS, desktop senza fotocamera) si digita il
 // codice a mano — stesso risultato, un passaggio in più.
+import { useIndietro } from "./useIndietro.js";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { IconClose } from "./icons.jsx";
@@ -94,6 +95,7 @@ export function BarcodeScanner({ onProdotto, onClose }) {
   useEffect(() => stopCamera, [stopCamera]);
 
   const chiudi = () => { stopCamera(); onClose(); };
+  useIndietro(chiudi);
 
   return (
     <div onClick={chiudi} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: 16 }}>
@@ -154,6 +156,7 @@ export function BarcodeScanner({ onProdotto, onClose }) {
 // Pannello che compare dopo la scansione: si sceglie la quantità e si vedono
 // i valori ricalcolati prima di confermare.
 export function ProdottoTrovato({ prodotto, daCache, onConferma, onAnnulla }) {
+  useIndietro(onAnnulla);
   const [grammi, setGrammi] = useState(() => String(grammiDaTesto(prodotto.porzione) || 100));
   const [p, setP] = useState(() => ({ ...prodotto.per100 }));
   const val = porzione(p, grammi);

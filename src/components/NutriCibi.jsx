@@ -2,6 +2,7 @@
 // Gestione della libreria personale: alimenti singoli e ricette composte.
 // Una ricetta somma i suoi ingredienti e li divide per il numero di porzioni,
 // così al diario si aggiunge una porzione e non l'intera preparazione.
+import { useIndietro } from "./useIndietro.js";
 import { CampoNumero } from "./CampoNumero.jsx";
 import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
@@ -25,6 +26,7 @@ function Macro({ v }) {
 
 // Modal di creazione/modifica di una ricetta
 export function RicettaModal({ iniziale, myFoods, onSalva, onElimina, onClose }) {
+  useIndietro(onClose);
   const [nome, setNome] = useState(iniziale?.nome || "");
   const [porzioni, setPorzioni] = useState(String(iniziale?.porzioni || 1));
   const [ing, setIng] = useState(iniziale?.ingredienti || []);

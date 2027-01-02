@@ -6,6 +6,7 @@
 //   modifica → sedute ed esercizi (si salva da solo a ogni tocco)
 //   avvio   → giorni, data, massimali
 //   metodo  → la tabella delle percentuali
+import { useIndietro } from "../components/useIndietro.js";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { ui, radiusUi, tabularNums, TAP_MIN } from "../lib/tokens.js";
@@ -34,7 +35,7 @@ const GIORNI_PROPOSTI = { 1: ["Lun"], 2: ["Lun", "Gio"], 3: ["Lun", "Mer", "Ven"
 const LUN = ["Lun"];
 const LETTERE = "ABCDEFG";
 
-export function ProtocolliView({ backHandlerRef }) {
+export function ProtocolliView() {
   const { mieiProtocolli, salvaProtocollo, protocolState, paginaProtocolli, setPaginaProtocolli } = useAppContext();
   const [pagina, setPagina] = useState(paginaProtocolli || { id: "elenco" });
   // Chi ha aperto la sezione può chiedere una pagina, ma una volta sola
@@ -48,11 +49,7 @@ export function ProtocolliView({ backHandlerRef }) {
     return true;
   };
   // Il tasto indietro del telefono fa un passo, non esce dalla sezione.
-  useEffect(() => {
-    if (pagina.id === "elenco" && !libreria) { backHandlerRef.current = null; return; }
-    backHandlerRef.current = indietro;
-    return () => { backHandlerRef.current = null; };
-  });
+  useIndietro(indietro, pagina.id !== "elenco" || !!libreria);
   useEffect(() => { try { window.scrollTo(0, 0); } catch { /* jsdom */ } }, [pagina.id]);
 
   const p = mieiProtocolli.find(x => x.id === pagina.pid);

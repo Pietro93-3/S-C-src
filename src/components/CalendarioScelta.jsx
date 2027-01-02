@@ -7,6 +7,7 @@
 // hai gia' registrato). Questa griglia usa lo stesso linguaggio del calendario
 // del diario: oggi disco pieno, selezionato disco neutro, pallino sotto i giorni
 // con qualcosa dentro.
+import { useIndietro } from "./useIndietro.js";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ui, radiusUi } from "../lib/tokens.js";
@@ -17,6 +18,7 @@ const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
 
 export function CalendarioScelta({ dkey, oggiKey, maxKey, registrati = {}, onScegli, onChiudi }) {
   const [y0, m0] = dkey.split("-").map(Number);
+  useIndietro(onChiudi);
   const [vista, setVista] = useState({ y: y0, m: m0 - 1 });
   const { y, m } = vista;
 

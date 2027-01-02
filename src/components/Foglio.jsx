@@ -1,8 +1,10 @@
 // Foglio che sale dal basso, chiudibile toccando fuori
+import { useIndietro } from "./useIndietro.js";
 import { createPortal } from "react-dom";
 import { ui, typeUi } from "../lib/tokens.js";
 
 export function Foglio({ titolo, sotto, onClose, children }) {
+  useIndietro(onClose);
   return createPortal(
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div role="dialog" aria-label={titolo} onClick={e => e.stopPropagation()}

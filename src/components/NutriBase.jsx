@@ -1,4 +1,5 @@
 // ─── PEZZI COMUNI DI NUTRIZIONE ───────────────────────────────────────────────
+import { useIndietro } from "./useIndietro.js";
 import { useEffect, useRef } from "react";
 import { ui, radiusUi, typeUi, TAP_MIN } from "../lib/tokens.js";
 
@@ -47,6 +48,7 @@ export function RigaPagina({ label, valore, onClick, ultima }) {
 
 export function PaginaInterna({ indietro, onIndietro, nome, children }) {
   // Si apre da righe in fondo alla pagina: senza, ci si ritrova a metà della nuova
+  useIndietro(onIndietro);
   const cima = useRef(null);
   useEffect(() => { cima.current?.scrollIntoView?.({ block: "start" }); }, [nome]);
   return (

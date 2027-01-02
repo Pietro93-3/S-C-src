@@ -2,6 +2,7 @@
 // Si scelgono gli esercizi, si fanno le triple, si guarda il risultato. Il test in
 // corso è salvato a ogni passo (pb_test_max): fra una serie e l'altra si riposano
 // minuti, e nel frattempo si cambia schermata o il telefono chiude l'app.
+import { useIndietro } from "../components/useIndietro.js";
 import { useEffect, useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CampoNumero } from "../components/CampoNumero.jsx";
@@ -213,6 +214,7 @@ export function TestMaxView() {
   const corpoDi = n => (eZavorrato(n) ? peso : 0);
   const adesso = useMemo(() => Object.fromEntries([...new Set([...BASE, ...t.scelti])].map(n => [n, attuale(n, { sessions, profile, bwLog, todayKey: oggi })])), [t.scelti, sessions, profile, bwLog, oggi]);
   const fuori = () => setView("feedback");
+  useIndietro(() => (t.passo === "fine" ? up({ passo: "prova", i: t.scelti.length - 1 }) : t.passo !== "prova" ? fuori() : up(t.i ? { i: t.i - 1 } : { passo: "scegli" })));
   // Subito, non nell'effetto: cambiando schermata non girerebbe, e il test già salvato
   // si ripresenterebbe la volta dopo
   const svuota = () => { saveLS(CHIAVE, null); setT(VUOTO); };

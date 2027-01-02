@@ -21,6 +21,7 @@
 //    in alto a destra, dove il pollice finisce per sbaglio, e la conferma
 //    sostituiva i tasti con Sì/No facendo saltare la larghezza della riga.
 //    Ora stanno nel menù "⋯", con la conferma dentro il menù stesso.
+import { useIndietro } from "../components/useIndietro.js";
 import { useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { IconChevron, IconMove, IconTrash, IconEsporta, IconCopy } from "../components/icons.jsx";
@@ -55,12 +56,14 @@ export function BottomNav() {
   const [rimando, setRimando] = useState(false);
   const [confermaElimina, setConfermaElimina] = useState(false);
 
+  const chiudiMenu = () => { setMenu(false); setConfermaElimina(false); };
+  useIndietro(chiudiMenu, menu);
+
   if (view !== "calendar") return null;
 
   const oggiKey = todayKeyNow();
   const slitta = menu && protocolState && !protocolState.sospeso && sessions?.[selectedDay]?.protocolloId === protocolState.protocolloId && !sedutaFatta(sessions[selectedDay]);
   const suOggi = selectedDay === oggiKey;
-  const chiudiMenu = () => { setMenu(false); setConfermaElimina(false); };
 
   return (
     <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 320, height: "var(--topbar-h)", background: ui.card, borderBottom: `1px solid ${ui.hairline}` }}>

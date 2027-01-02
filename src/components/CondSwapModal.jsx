@@ -1,3 +1,4 @@
+import { useIndietro } from "./useIndietro.js";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useAppContext } from "../store/AppContext.jsx";
@@ -6,6 +7,7 @@ import { comeWorkout } from "../lib/mieiCircuiti.js";
 
 // Scelta di un circuito, i miei e il catalogo: per sostituirne uno nel diario e nei protocolli
 export function CondSwapModal({ currentId, onPick, onClose, titolo = "Sostituisci workout — solo per questo giorno" }) {
+  useIndietro(onClose);
   const { mieiCircuiti } = useAppContext();
   const miei = mieiCircuiti.map(comeWorkout);
   const [q, setQ] = useState("");

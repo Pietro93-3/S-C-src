@@ -149,6 +149,7 @@ src/
   "Aggiungi" e "Copia un giorno" (`TastiGiorno.jsx`) sono gli stessi in fondo a ogni giorno.
   La luna (`lib/luna.js`, `Luna.jsx`) ha la fase vera del giorno e si ridisegna solo mentre si muove. Sempre grigia, mai del colore dell'app.
 - **Copia un giorno** (`lib/copiaGiorno.js`): gli allenamenti diversi fra loro, una volta sola; prima i fatti, poi quelli mai fatti.
+- **Tasto indietro** (`lib/pilaIndietro.js`, `useIndietro(chiudi, aperto)`): chiude solo l'ultima cosa aperta. Ogni foglio, menu o pagina interna nuova deve chiamarlo (`Foglio`, `ConfirmDialog` e `PaginaInterna` lo fanno già), prima di ogni `return null`.
 - **Barra in basso** (`BarraSezioni.jsx`): icona e nome accesi = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
   Alta 50 px (`--navbar-h`): il tasto prende tutta l'altezza, sotto i 44 il dito non ci arriva. Quello che ci si appoggia usa la variabile.
 - **Schermata Timer**: prima di partire (`PreparaTimer.jsx`) un anello già diviso com'è il lavoro (`lib/disegnoTimer.js`), sotto le caselle da toccare e una riga di tasti piccoli che aprono
