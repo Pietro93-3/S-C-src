@@ -85,7 +85,7 @@ function aggiunta(mode, cfg) {
   return campo && !(cfg[campo] > 1) ? ["+ Ripeti", { [campo]: 2 }] : null;
 }
 
-export function PreparaTimer({ mode, cfg, up, minuti, frase, quanti, apriScelta, onSalva, editor, prep, altroSuoni, aperto: iniziale = null }) {
+export function PreparaTimer({ mode, cfg, up, minuti, frase, quanti, apriScelta, onSalva, onMiei, editor, prep, altroSuoni, aperto: iniziale = null }) {
   const [aperto, setAperto] = useState(iniziale);
   const piu = aggiunta(mode, cfg);
   const tasto = id => ({ className: "tocco", "aria-expanded": aperto === id, onClick: () => setAperto(aperto === id ? null : id) });
@@ -99,6 +99,7 @@ export function PreparaTimer({ mode, cfg, up, minuti, frase, quanti, apriScelta,
         <button {...tasto("esercizi")} style={stile(aperto === "esercizi" || quanti > 0)}>{quanti ? `${quanti} ${quanti === 1 ? "esercizio" : "esercizi"}` : "+ Esercizi"}</button>
         <button {...tasto("suoni")} style={stile(aperto === "suoni")}>Suoni</button>
         {onSalva && <button className="tocco" aria-label="Salva come circuito" onClick={onSalva} style={stile(false)}>Salva</button>}
+        {onMiei && <button className="tocco" onClick={onMiei} style={stile(false)}>I miei circuiti</button>}
       </div>
       {aperto === "esercizi" && <div style={{ padding: "8px 0" }}>{editor}</div>}
       {aperto === "suoni" && (

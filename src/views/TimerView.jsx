@@ -23,7 +23,6 @@ import { TimerFasi } from "../components/TimerFasi.jsx";
 import { su, pista, useSchermoFase } from "../components/SchermoFase.jsx";
 import { schermoPieno } from "../lib/preferenze.js";
 import { PreparaTimer, SceltaModo } from "../components/PreparaTimer.jsx";
-import { pastiglia } from "../lib/stiliSetup.js";
 import { OpzioniTimer } from "../components/OpzioniTimer.jsx";
 import { Foglio } from "../components/Foglio.jsx";
 import { EditorEsercizi, EditorMinuti, ListaEsercizi } from "../components/EserciziTimer.jsx";
@@ -932,19 +931,15 @@ export function TimerView() {
     <div style={{ padding: "16px 0 24px" }}>
       {session && !bozza ? (
         <>
-          {session.startTs == null && <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: 18 }}>Timer</div>}
           {session.mode === "tappe" ? (session.cond ? <TimerFasi session={session} /> : <TimerTappe session={session} />) : <RunningTimer session={session} onExit={() => setTimerSession(null)} onSave={salvaNelDiario} onSalvaCircuito={() => setFoglio("salva")} />}
         </>
       ) : (
         <>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 36, marginBottom: bozza ? 4 : 12 }}>
-            <span style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em" }}>{!bozza ? "Timer" : bozza.id ? "Modifica" : "Nuovo circuito"}</span>
-            {!bozza && mieiCircuiti.length > 0 && <button className="tocco" onClick={() => setFoglio("scegli")} style={{ ...pastiglia, color: ui.t1 }}>I miei circuiti</button>}
-          </div>
+          {bozza && <div style={{ fontSize: 20, fontWeight: 700, color: ui.t1, letterSpacing: "-0.02em", marginBottom: 4 }}>{bozza.id ? "Modifica" : "Nuovo circuito"}</div>}
           {bozza && <div style={{ fontSize: 15, color: ui.t2, marginBottom: 14, overflowWrap: "anywhere" }}>{bozza.id ? bozza.nome : "Scegli il formato e aggiungi gli esercizi."}</div>}
           <SceltaModo modi={MODI} mode={mode} onMode={setMode} />
           <PreparaTimer mode={mode} cfg={cfg} up={up} minuti={mode === "emom" ? minutiEdit : []} frase={frase} quanti={esercizi.length}
-            apriScelta={setPicker} onSalva={bozza ? null : () => setFoglio("salva")} aperto={bozza ? "esercizi" : null}
+            apriScelta={setPicker} onSalva={bozza ? null : () => setFoglio("salva")} onMiei={!bozza && mieiCircuiti.length > 0 ? () => setFoglio("scegli") : null} aperto={bozza ? "esercizi" : null}
             prep={prep} altroSuoni={!bozza && <InterruttoreRecupero />}
             editor={mode === "emom"
               ? <EditorMinuti minuti={minutiEdit} cfg={cfg} onChange={m => up(daMinuti(m))} />

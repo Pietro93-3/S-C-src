@@ -134,7 +134,6 @@ export function ConditioningView() {
   const sezioni = SEZIONI.filter(([k]) => !spin || (k === "mio" ? mieiCircuiti.some(mioSpin) : lista(k).length > 0));
   return (
     <div style={{ padding: "16px 0 24px" }}>
-      <h1 style={{ margin: "0 0 12px", fontSize: 20, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>Condizionamento</h1>
       <div role="radiogroup" aria-label="Quali circuiti" style={{ display: "flex", gap: 8, marginBottom: 14 }}>
         {[[false, "Tutti"], [true, "Spinbike"]].map(([v, nome]) => (
           <button key={nome} className="tocco" role="radio" aria-checked={spin === v} onClick={() => scegliSpin(v)}

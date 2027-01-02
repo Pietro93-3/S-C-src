@@ -152,7 +152,7 @@ src/
 - **Tasto indietro** (`lib/pilaIndietro.js`, `useIndietro(chiudi, aperto)`): chiude solo l'ultima cosa aperta. Ogni foglio, menu o pagina interna nuova deve chiamarlo (`Foglio`, `ConfirmDialog` e `PaginaInterna` lo fanno già), prima di ogni `return null`.
 - **Barra in basso** (`BarraSezioni.jsx`): icona e nome accesi = la sezione aperta, una sola; pillola tenue = un tempo che corre mentre si è altrove.
   Alta 50 px (`--navbar-h`): il tasto prende tutta l'altezza, sotto i 44 il dito non ci arriva. Quello che ci si appoggia usa la variabile.
-- **Schermata Timer**: prima di partire (`PreparaTimer.jsx`) un anello già diviso com'è il lavoro (`lib/disegnoTimer.js`), sotto le caselle da toccare e una riga di tasti piccoli che aprono
+- **Schermata Timer**: niente titolo, lo dice già la barra in basso; prima di partire (`PreparaTimer.jsx`) un anello già diviso com'è il lavoro (`lib/disegnoTimer.js`), sotto le caselle da toccare e una riga di tasti piccoli che aprono
   esercizi e suoni: niente che serva di rado resta aperto. Un formato nuovo va aggiunto a `disegnoTimer` e a `righe()`.
   "Avvia il timer" parte subito (con la preparazione) e resta fisso in fondo; la pagina col ▶ è solo per i circuiti, dove prima si legge.
   Suoni, preparazione e recupero stanno in `OpzioniTimer.jsx`. ✕ e ↺ a cronometro partito chiedono. Le cifre si misurano su `LATO`, il lato del cerchio.
@@ -207,7 +207,7 @@ src/
   `lib/nomiCircuiti.js` riallinea all'avvio diario e risultati. Il nome di un circuito non dice mai che muscolo allena: vale `ex.gruppo`.
 - **Niente maiuscolo continuo**: nomi dei circuiti ed etichette in minuscolo con l'iniziale grande ("Corsa variabile"); restano le sigle (AMRAP, EMOM, CBI). Mai `textTransform: "uppercase"`.
 - **Spinbike**: `mezzo: "cyclette"` nel catalogo = il circuito parte da lì; `spin: true` = va bene anche lì. Il filtro in Condizionamento usa tutti e due.
-- **Condizionamento** (`views/ConditioningView.jsx`): in cima i circuiti fatti negli ultimi 90 giorni (`lib/circuitiSoliti.js`, si calcolano), poi le categorie con un nome in parole, una aperta alla volta.
+- **Condizionamento** (`views/ConditioningView.jsx`): senza titolo, come il Timer; in cima i circuiti fatti negli ultimi 90 giorni (`lib/circuitiSoliti.js`, si calcolano), poi le categorie con un nome in parole, una aperta alla volta.
   Le righe di uno schema si mostrano con `rigaCircuito()` (`lib/rigaCircuito.js`), che le scrive tutte allo stesso modo: l'originale non si tocca, lo legge il cronometro.
   Le versioni (Classica, Base, Avanzata) stanno una volta sola: la riga che le spiega è quella che le sceglie.
 - **WOD** (`components/WodPanel.jsx`): righe col proprio record (★), RX o Scaled si sceglie una volta e vale per tutto; il cronometro è quello del Timer, non ne ha uno suo.
