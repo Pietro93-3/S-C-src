@@ -35,7 +35,7 @@ const DayCell = memo(function DayCell({ dkey, d, fondo, colore, peso, anelli, se
 //
 // Il mese non c'è più: lo dice la data in testata, che è anche il tasto che
 // apre il calendario. Prima era l'unico posto in cui leggerlo a pannello chiuso.
-function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, onSelect }) {
+function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, testProgrammati, onSelect }) {
   const base = new Date((selectedDay || todayKey) + "T00:00:00");
   const monday = new Date(base);
   monday.setDate(base.getDate() - ((base.getDay() + 6) % 7));
@@ -52,7 +52,7 @@ function WeekStrip({ selectedDay, todayKey, sessions, cardioLog, timerWodLog, on
           const sess = sessions[key];
           const isSel = key === selectedDay;
           const isToday = key === todayKey;
-          const anelli = comeTesto(anelliGiorno({ sess, cardioLog: cardioLog?.[key], timerWodLog: timerWodLog?.[key], quando: key > todayKey ? "futuro" : key === todayKey ? "oggi" : "passato" }));
+          const anelli = comeTesto(anelliGiorno({ sess, cardioLog: cardioLog?.[key], timerWodLog: timerWodLog?.[key], test: testProgrammati?.[key], quando: key > todayKey ? "futuro" : key === todayKey ? "oggi" : "passato" }));
           return (
             <button key={key} onClick={() => onSelect(key)} aria-label={`Giorno ${n}`} aria-current={isSel ? "date" : undefined}
               style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
@@ -72,6 +72,7 @@ export function CalendarView() {
     sessions,
     cardioLog,
     timerWodLog,
+    testProgrammati,
     setView,
     calMonth,
     setCalMonth,
@@ -178,7 +179,7 @@ export function CalendarView() {
     const isMoveSrc = key === movingDay;
     const isMoveTarget = movingDay && key !== movingDay;
 
-    const anelli = comeTesto(anelliGiorno({ sess, cardioLog: cardioLog?.[key], timerWodLog: timerWodLog?.[key], quando: key > todayKey ? "futuro" : key === todayKey ? "oggi" : "passato" }));
+    const anelli = comeTesto(anelliGiorno({ sess, cardioLog: cardioLog?.[key], timerWodLog: timerWodLog?.[key], test: testProgrammati?.[key], quando: key > todayKey ? "futuro" : key === todayKey ? "oggi" : "passato" }));
 
     // Come nella striscia: disco pieno = giorno aperto, numero acceso = oggi
     let fondo, colore = anelli === "||" ? "#A3A9B1" : "#F2F3F5", peso = 400;
@@ -278,7 +279,7 @@ export function CalendarView() {
 
           {/* ── Striscia settimanale — solo a calendario chiuso ── */}
           {!calOpen && (
-            <WeekStrip selectedDay={selectedDay} todayKey={todayKey} sessions={sessions} cardioLog={cardioLog} timerWodLog={timerWodLog}
+            <WeekStrip selectedDay={selectedDay} todayKey={todayKey} sessions={sessions} cardioLog={cardioLog} timerWodLog={timerWodLog} testProgrammati={testProgrammati}
               onSelect={key => { setSelectedDay(key); }} />
           )}
 

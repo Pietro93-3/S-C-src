@@ -16,7 +16,7 @@ import { dayKey } from "../lib/schedule.js";
 const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
   "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
 
-export function CalendarioScelta({ dkey, oggiKey, maxKey, registrati = {}, onScegli, onChiudi }) {
+export function CalendarioScelta({ dkey, oggiKey, minKey, maxKey, registrati = {}, onScegli, onChiudi }) {
   const [y0, m0] = dkey.split("-").map(Number);
   useIndietro(onChiudi);
   const [vista, setVista] = useState({ y: y0, m: m0 - 1 });
@@ -63,7 +63,7 @@ export function CalendarioScelta({ dkey, oggiKey, maxKey, registrati = {}, onSce
             {celle.map((d, i) => {
               if (d == null) return <div key={"v" + i} />;
               const k = dayKey(y, m, d);
-              const oltre = maxKey && k > maxKey;
+              const oltre = (maxKey && k > maxKey) || (minKey && k < minKey);
               const sel = k === dkey;
               const oggi = k === oggiKey;
               const haDati = (registrati[k] || []).length > 0;

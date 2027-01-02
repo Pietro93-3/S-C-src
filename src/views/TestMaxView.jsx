@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { CampoNumero } from "../components/CampoNumero.jsx";
 import { Interruttore } from "../components/Recupero.jsx";
+import { CalendarioScelta } from "../components/CalendarioScelta.jsx";
+import { giorniPieni } from "../components/TestInProgramma.jsx";
+import { programmaTest, togliTest } from "../lib/testProgrammati.js";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 import { card, field, primario, testo, titolo, virgola } from "../components/NutriBase.jsx";
 import { BASE, cercaTestabili, stimaTest, senzaCorpo, tabella, attuale, prossimoCarico, scalaTest, esercizioDaTest, campoProfilo, RECUPERO_TEST } from "../lib/testMassimale.js";
@@ -57,7 +60,7 @@ function Spiega() {
   );
 }
 
-function Scelta({ adesso, scelti, setScelti, peso, sessions, miei, onInizia, onEsci }) {
+function Scelta({ adesso, scelti, setScelti, peso, sessions, miei, onInizia, onProgramma, onEsci }) {
   const [cerca, setCerca] = useState(null);           // null = elenco chiuso
   const trovati = useMemo(() => (cerca == null ? [] : cercaTestabili(cerca, { sessions, miei }).slice(0, 40)), [cerca, sessions, miei]);
   const cambia = n => setScelti(scelti.includes(n) ? scelti.filter(x => x !== n) : [...scelti, n]);
@@ -92,8 +95,9 @@ function Scelta({ adesso, scelti, setScelti, peso, sessions, miei, onInizia, onE
             <button onClick={() => setCerca(null)} style={{ ...nudo, marginTop: 4 }}>Chiudi elenco</button>
           </div>
         )}
-      <div style={{ position: "sticky", bottom: "var(--navbar-h)", margin: "14px -4px 0", padding: "8px 4px 10px", background: ui.bg }}>
-        <button onClick={onInizia} disabled={!scelti.length} style={{ ...primario, opacity: scelti.length ? 1 : 0.4 }}>Inizia{scelti.length ? `, ${scelti.length} ${scelti.length === 1 ? "esercizio" : "esercizi"}` : ""}</button>
+      <div style={{ position: "sticky", bottom: "var(--navbar-h)", margin: "14px -4px 0", padding: "8px 4px 10px", display: "flex", gap: 8, background: ui.bg }}>
+        {scelti.length > 0 && <button onClick={onProgramma} style={{ ...primario, flex: "0 0 auto", width: "auto", padding: "0 18px", background: "#26282D", color: ui.t1, fontSize: 15, fontWeight: 600 }}>Programma</button>}
+        <button onClick={onInizia} disabled={!scelti.length} style={{ ...primario, flex: 1, minWidth: 0, opacity: scelti.length ? 1 : 0.4 }}>Inizia{scelti.length ? `, ${scelti.length} ${scelti.length === 1 ? "esercizio" : "esercizi"}` : ""}</button>
       </div>
     </>
   );
@@ -201,10 +205,11 @@ function Prova({ nome, corpo, serie, setSerie, adesso, conta, onAvanti, onIndiet
 }
 
 export function TestMaxView() {
-  const { setView, profile, bwLog, sessions, setProfile, setSessions, setSelectedDay, todayKeyNow } = useAppContext();
+  const { setView, profile, bwLog, sessions, setProfile, setSessions, setSelectedDay, todayKeyNow, setTestProgrammati } = useAppContext();
   const [t, setT] = useState(() => { const s = loadLS(CHIAVE, null); return s?.scelti && s.serie ? { ...VUOTO, ...s } : VUOTO; });
   const [scelte, setScelte] = useState({});           // { nome: usarlo per i carichi? }
   const [esci, setEsci] = useState(false);
+  const [quando, setQuando] = useState(false);        // si sta scegliendo il giorno
   const up = p => setT(x => ({ ...x, ...p }));
   useEffect(() => { saveLS(CHIAVE, t.scelti.length ? t : null); }, [t]);
   useEffect(() => { window.scrollTo?.(0, 0); }, [t.passo, t.i]);
@@ -252,6 +257,7 @@ export function TestMaxView() {
         base.sessione.push(...esiti.map(r => esercizioDaTest(r.nome, r.serie, { corpo: r.corpo, riparti: !!menoDi(r) && usa(r), id: newSerieId })));
         return { ...prev, [giorno]: recalcSession(base) };
       });
+      setTestProgrammati(x => togliTest(x, giorno, esiti.map(r => r.nome)));
       svuota(); setSelectedDay(giorno); setView("calendar");
     };
     return (
@@ -283,9 +289,16 @@ export function TestMaxView() {
     );
   }
 
+  // Un test lasciato a metà non si tocca: resta da finire
+  const programma = k => {
+    setTestProgrammati(x => programmaTest(x, k, t.scelti));
+    if (!Object.values(t.serie).some(s => s.length)) svuota();
+    setSelectedDay(k); setView("calendar");
+  };
   return (
     <div style={{ padding: "8px 0 24px" }}>
-      <Scelta adesso={adesso} scelti={t.scelti} peso={peso} sessions={sessions} miei={miei} setScelti={scelti => up({ scelti })} onEsci={fuori}
+      {quando && <CalendarioScelta dkey={oggi} oggiKey={oggi} minKey={oggi} registrati={giorniPieni(sessions)} onScegli={programma} onChiudi={() => setQuando(false)} />}
+      <Scelta onProgramma={() => setQuando(true)} adesso={adesso} scelti={t.scelti} peso={peso} sessions={sessions} miei={miei} setScelti={scelti => up({ scelti })} onEsci={fuori}
         onInizia={() => up({ passo: "prova", i: 0, dkey: Object.values(t.serie).some(s => s.length) ? giorno : oggi })} />
     </div>
   );

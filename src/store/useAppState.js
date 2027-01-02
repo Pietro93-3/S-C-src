@@ -354,6 +354,9 @@ const salvaCircuito = dati => {
 // I traguardi (lib/traguardi.js) e un allenamento arrivato da un link
 const [traguardi, setTraguardi] = useState(() => loadLS("pb_traguardi", []));
 useEffect(() => { saveP("pb_traguardi", traguardi); }, [traguardi]);
+// I test dei massimali in programma (lib/testProgrammati.js)
+const [testProgrammati, setTestProgrammati] = useState(() => loadLS("pb_test_programmati", {}) || {});
+useEffect(() => { saveP("pb_test_programmati", testProgrammati); }, [testProgrammati]);
 // La stessa app aperta due volte (icona e Chrome, dopo un link): ognuna salvava tutto il suo
 // stato e cancellava quello scritto dall'altra. Qui si prende il nuovo appena l'altra salva.
 // Una chiave tolta si ignora: è un ripristino a metà, il valore vero arriva subito dopo.
@@ -362,7 +365,7 @@ useEffect(() => {
     pb_profile: setProfile, pb_sessions: setSessions, pb_bw_log: setBwLog, pb_wod_log: setWodLog, pb_food_log: setFoodLog,
     pb_piano_pasti: setPianoPasti, pb_my_foods: setMyFoods, pb_nutri_goals: setNutriGoals, pb_recipes: setRecipes, pb_waist_log: setWaistLog,
     pb_cardio_log: setCardioLog, pb_timerwod_log: setTimerWodLog, pb_protocol_state: setProtocolState, pb_operator_state: setOperatorState_,
-    pb_miei_protocolli: setMieiProtocolli, pb_miei_circuiti: setMieiCircuiti, pb_traguardi: setTraguardi,
+    pb_miei_protocolli: setMieiProtocolli, pb_miei_circuiti: setMieiCircuiti, pb_traguardi: setTraguardi, pb_test_programmati: setTestProgrammati,
   };
   const arriva = e => {
     const k = Object.keys(chi).find(x => nsKey(x) === e.key);
@@ -1068,7 +1071,7 @@ const cancellaProtocollo = () => {
   const [tolto, setTolto] = useState(null);
   const conAnnulla = (testo, key, togli) => {
     try { document.activeElement?.blur?.(); } catch { /* niente da confermare */ }
-    const parti = [setSessions, setCardioLog, setTimerWodLog], prima = [];
+    const parti = [setSessions, setCardioLog, setTimerWodLog, setTestProgrammati], prima = [];
     parti.forEach((metti, i) => metti(p => { prima[i] = p[key]; return p; }));
     togli();
     setTolto({ testo, key, rimetti: () => parti.forEach((metti, i) => metti(p => {
@@ -1080,10 +1083,10 @@ const cancellaProtocollo = () => {
   const dopoTolto = useRef(null);
   useEffect(() => {
     if (!tolto) { dopoTolto.current = null; return; }
-    const ora = [sessions, cardioLog, timerWodLog].map(x => x[tolto.key]);
+    const ora = [sessions, cardioLog, timerWodLog, testProgrammati].map(x => x[tolto.key]);
     if (dopoTolto.current?.tolto !== tolto) dopoTolto.current = { tolto, ora };
     else if (ora.some((x, i) => x !== dopoTolto.current.ora[i])) setTolto(null);
-  }, [tolto, sessions, cardioLog, timerWodLog]);
+  }, [tolto, sessions, cardioLog, timerWodLog, testProgrammati]);
 
   // === removeCardio ===
   const removeCardio = (dateKey, id) => {
@@ -1381,7 +1384,7 @@ const cancellaProtocollo = () => {
     addConditioningToDay, addWodToDay, copyExercisesFromDay, replaceDayExercise, removeDayExercise,
     removeSession, reorderDayExercises, logBw, pesoAMano, imposta, apriImpostazioni, chiudiImpostazioni, removeWod, setSixRM,
     operatorState, setOperatorState,
-    mieiCircuiti, salvaCircuito, eliminaCircuito, traguardi, setTraguardi, ricevuto, setRicevuto, importaSeduta, importaDieta, circuitoBozza, setCircuitoBozza,
+    mieiCircuiti, salvaCircuito, eliminaCircuito, traguardi, setTraguardi, testProgrammati, setTestProgrammati, ricevuto, setRicevuto, importaSeduta, importaDieta, circuitoBozza, setCircuitoBozza,
     mieiProtocolli, salvaProtocollo, eliminaProtocollo, togliSeduteFuture,
   };
 }

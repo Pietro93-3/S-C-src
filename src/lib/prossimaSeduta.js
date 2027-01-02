@@ -19,14 +19,15 @@ export function cosaPrevede(sessione = [], traduci = n => n) {
   ].filter(Boolean).join(" + ");
 }
 
-export function prossimaSeduta(sessions = {}, da, oggi = oggiChiave(), traduci) {
+export function prossimaSeduta(sessions = {}, da, oggi = oggiChiave(), traduci = n => n, test = {}) {
   if (da < oggi) return null; // di un giorno passato quello che è venuto dopo si sa già
   let chiave = null;
   for (const k in sessions) {
     if (k > da && (!chiave || k < chiave) && sessions[k]?.sessione?.length) chiave = k;
   }
+  for (const k in test) if (k > da && (!chiave || k < chiave) && test[k]?.length) chiave = k;
   if (!chiave) return null;
   const g = giorniTra(oggi, chiave), d = new Date(`${chiave}T12:00`);
   const quando = g === 1 ? "domani" : d.toLocaleDateString("it-IT", g < 7 ? { weekday: "long" } : { weekday: "long", day: "numeric", month: "long" });
-  return { chiave, quando: quando[0].toUpperCase() + quando.slice(1), cosa: cosaPrevede(sessions[chiave].sessione, traduci) };
+  return { chiave, quando: quando[0].toUpperCase() + quando.slice(1), cosa: [test[chiave]?.length && `test ${test[chiave].map(traduci).join(", ")}`, cosaPrevede(sessions[chiave]?.sessione, traduci)].filter(Boolean).join(" + ") };
 }

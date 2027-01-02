@@ -11,9 +11,9 @@ import { Luna } from "./Luna.jsx";
 import { TastiGiorno } from "./TastiGiorno.jsx";
 
 export function GiornoVuoto({ dkey }) {
-  const { sessions, selectedDay, setSelectedDay } = useAppContext();
-  const poi = prossimaSeduta(sessions, dkey, undefined, testoEn);
-  const gruppi = poi ? sessions[poi.chiave].groups || [] : [];
+  const { sessions, testProgrammati, selectedDay, setSelectedDay } = useAppContext();
+  const poi = prossimaSeduta(sessions, dkey, undefined, testoEn, testProgrammati);
+  const gruppi = poi ? sessions[poi.chiave]?.groups || [] : [];
   return (
     <div style={{ textAlign: "center", paddingTop: 20 }}>
       <Luna dkey={dkey} attiva={dkey === selectedDay} />

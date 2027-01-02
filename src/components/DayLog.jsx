@@ -133,6 +133,7 @@ function SwipeHint() {
 }
 import { TastoCronometro } from "../components/Tasto.jsx";
 import { testoEsercizio } from "../lib/testoEsercizio.js";
+import { TestInProgramma } from "./TestInProgramma.jsx";
 import { TastiGiorno } from "./TastiGiorno.jsx";
 import { GiornoVuoto } from "./GiornoVuoto.jsx";
 import { Descrizione } from "../components/Descrizione.jsx";
@@ -174,7 +175,7 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
     setSixRM,
     setView,
     setTimerDkey,
-    timerWodLog,
+    timerWodLog, testProgrammati,
     setSessions,
   } = useAppContext();
 
@@ -411,9 +412,10 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
  if (!sess || !sess.sessione || sess.sessione.length === 0) {
    const dayCardio = cardioLog[dkey] || [];
    const dayTimerWods = timerWodLog?.[dkey] || [];
-   const hasExtra = dayCardio.length > 0 || dayTimerWods.length > 0;
+   const hasExtra = dayCardio.length > 0 || dayTimerWods.length > 0 || testProgrammati?.[dkey]?.length > 0;
    return (
      <div>
+       <TestInProgramma dkey={dkey} />
        {dayTimerWods.length > 0 && <TimerWodList dkey={dkey} />}
        {dayCardio.length > 0 && <CardioList dkey={dkey} />}
        {hasExtra ? <TastiGiorno dkey={dkey} style={{ margin: "16px 0" }} /> : <GiornoVuoto dkey={dkey} />}
@@ -427,6 +429,8 @@ const recordDi = ricorda((sessions, dkey, profile, bwLog) => recordDelGiorno(ses
      {/* La barra azioni (calendario/Oggi/Sposta/cestino) è renderizzata in modo
          fisso in CalendarView, fuori dal track traslabile, così resta ancorata
          in alto anche col calendario aperto. Qui non va più duplicata. */}
+
+     <TestInProgramma dkey={dkey} />
 
      {/* Modal sostituzione condizionamento (solo questo giorno) */}
      {swapCond != null && (

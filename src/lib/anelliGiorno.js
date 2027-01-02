@@ -5,7 +5,7 @@
 import { serieSvolta } from "./serieSvolta.js";
 import { sedutaFatta } from "./progressoProtocollo.js";
 
-export function anelliGiorno({ sess, cardioLog, timerWodLog, quando = "passato" }) {
+export function anelliGiorno({ sess, cardioLog, timerWodLog, test, quando = "passato" }) {
   const futuro = quando === "futuro", daFare = quando === "passato" ? 0 : "previsto";
   const lista = sess?.sessione || [];
   let serie = 0, fatte = 0, circuitoDaFare = false, cardioDaFare = false;
@@ -34,5 +34,7 @@ export function anelliGiorno({ sess, cardioLog, timerWodLog, quando = "passato" 
   // Una giornata segnata senza serie (un test, una nota, un finisher) è fatta lo stesso
   if (pesi == null && cardio == null && circuito == null) pesi = fatta ? 1 : sess && (lista.length || sess.groups?.length || sess.fromProtocol) ? (futuro ? "previsto" : 0) : null;
   if (pesi === 0 && !futuro && fatta && !cardio && !circuito) pesi = 1;
+  // Un test dei massimali in programma è un allenamento coi pesi ancora da fare
+  if (pesi == null && test?.length) pesi = daFare;
   return { pesi, cardio, circuito };
 }
