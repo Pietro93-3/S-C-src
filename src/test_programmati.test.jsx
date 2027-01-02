@@ -43,6 +43,19 @@ describe('Test dei massimali in programma', () => {
     expect(ls('pb_sessions')[O].sessione.at(-1)).toMatchObject({ nome: 'Squat', testMax: true });
     expect(screen.queryByLabelText('Test dei massimali in programma')).toBeNull();
   });
+  it('toccando un esercizio si parte da quello; prima del giorno dice quando si segnano i pesi', () => {
+    localStorage.setItem('pb_test_programmati', JSON.stringify({ [O]: ['Squat', 'Panca Piana'] }));
+    render(<App />);
+    expect(screen.queryByText(/I pesi li segni/)).toBeNull();
+    fireEvent.click(screen.getByLabelText('Inizia il test: Bench press'));
+    expect(ls('pb_test_max')).toMatchObject({ passo: 'prova', i: 0, scelti: ['Panca Piana', 'Squat'] });
+    cleanup(); localStorage.clear();
+    localStorage.setItem('pb_test_programmati', JSON.stringify({ [giorniPrima(O, -1)]: ['Squat'] }));
+    render(<App />);
+    fireEvent.click(screen.getByText(/test Squat/));
+    expect(screen.getByText(/I pesi li segni da qui, domani/)).toBeTruthy();
+    expect(screen.queryByLabelText('Inizia il test: Squat')).toBeNull();
+  });
   it('si toglie con Annulla', () => {
     localStorage.setItem('pb_test_programmati', JSON.stringify({ [O]: ['Squat'] }));
     render(<App />);

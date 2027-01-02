@@ -6,6 +6,7 @@ import { virgola } from "./NutriBase.jsx";
 import { attuale, scalaTest, senzaCorpo } from "../lib/testMassimale.js";
 import { eZavorrato } from "../lib/carichiRiferimento.js";
 import { doppioni, spostaTest, togliTest } from "../lib/testProgrammati.js";
+import { giorniTra } from "../lib/dateKeys.js";
 import { serieSvolta } from "../lib/serieSvolta.js";
 import { latestBodyweight } from "../lib/weightedLifts.js";
 import { loadLS, saveLS } from "../lib/storage.js";
@@ -45,10 +46,14 @@ export function TestInProgramma({ dkey }) {
 
   const diOggi = dkey === oggi, passato = dkey < oggi, inCorso = loadLS("pb_test_max", null), riprendi = diOggi && haSerie(inCorso);
   const due = passato ? [] : doppioni(nomi, sessions[dkey], serieSvolta);
-  const inizia = () => {
-    if (!riprendi) saveLS("pb_test_max", { passo: "prova", scelti: nomi, i: 0, serie: {}, dkey: oggi });
+  // Toccando un esercizio si comincia da quello; gli altri vengono dopo
+  const inizia = nome => {
+    if (!riprendi) saveLS("pb_test_max", { passo: "prova", scelti: nome ? [nome, ...nomi.filter(n => n !== nome)] : nomi, i: 0, serie: {}, dkey: oggi });
+    else if (inCorso.scelti?.includes(nome)) saveLS("pb_test_max", { ...inCorso, passo: "prova", i: inCorso.scelti.indexOf(nome) });
     setView("testmax");
   };
+  const d = new Date(`${dkey}T12:00`), fra = giorniTra(oggi, dkey);
+  const quando = fra === 1 ? "domani" : fra < 7 ? d.toLocaleDateString("it-IT", { weekday: "long" }) : `il ${d.toLocaleDateString("it-IT", { day: "numeric", month: "long" })}`;
   const vaiA = k => { setSposta(false); setTestProgrammati(t => spostaTest(t, dkey, k)); setSelectedDay(k); };
   return (
     <section aria-label="Test dei massimali in programma" style={{ background: ui.card, border: `1px solid ${ui.hairline}`, borderRadius: 14, padding: "14px 12px 12px", marginBottom: 16 }}>
@@ -58,7 +63,7 @@ export function TestInProgramma({ dkey }) {
           style={{ width: 32, height: 24, marginRight: -11, padding: 0, border: "none", background: "transparent", color: ui.t2, fontSize: 17, fontWeight: 700, lineHeight: "24px", cursor: "pointer", fontFamily: "inherit" }}>⋮</button>
       </div>
       {righe.map((x, i) => (
-        <div key={x.nome} style={{ marginTop: i ? 20 : 4 }}>
+        <div key={x.nome} {...(diOggi ? { role: "button", tabIndex: 0, "aria-label": `Inizia il test: ${nomeEn(x.nome)}`, onClick: () => inizia(x.nome), onKeyDown: e => e.key === "Enter" && inizia(x.nome) } : {})} style={{ marginTop: i ? 20 : 4, cursor: diOggi ? "pointer" : undefined }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1 }}>{nomeEn(x.nome)}</span>
             {x.max && <span style={{ fontSize: 13, color: ui.t2, whiteSpace: "nowrap" }}>max <b style={{ fontSize: 17, color: ui.accent, ...tabularNums }}>{x.max}</b></span>}
@@ -66,7 +71,7 @@ export function TestInProgramma({ dkey }) {
           {x.kg.length > 1 ? <Scaletta kg={x.kg} corpo={x.corpo} /> : <div style={{ fontSize: 13, color: ui.t2, marginTop: 4 }}>Ancora senza massimale: parti leggero</div>}
         </div>
       ))}
-      <div style={{ fontSize: 13, color: ui.t2, marginTop: 10 }}>3 ripetizioni per peso, finché salgono</div>
+      <div style={{ fontSize: 13, color: ui.t2, marginTop: 10 }}>3 ripetizioni per peso, finché salgono{!diOggi && !passato && <><br />I pesi li segni da qui, {quando}</>}</div>
       {due.map(({ ex, ei }) => (
         <div key={ei} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${ui.hairline}` }}>
           <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: ui.t2, lineHeight: 1.4 }}>{nomeEn(ex.nome)} c'è anche nell'allenamento qui sotto.</span>
@@ -75,7 +80,7 @@ export function TestInProgramma({ dkey }) {
       ))}
       {(diOggi || passato || menu) && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-          {diOggi && <button className="tocco" onClick={inizia} style={{ ...pastiglia, background: ui.accent, color: "#1A1A00" }}>▶ {riprendi ? "Riprendi il test" : "Inizia il test"}</button>}
+          {diOggi && <button className="tocco" onClick={() => inizia()} style={{ ...pastiglia, background: ui.accent, color: "#1A1A00" }}>▶ {riprendi ? "Riprendi il test" : "Inizia il test"}</button>}
           {passato && <button className="tocco" onClick={() => vaiA(oggi)} style={{ ...pastiglia, color: ui.accent }}>Fallo oggi</button>}
           {menu && <button className="tocco" onClick={() => { setMenu(false); setSposta(true); }} style={pastiglia}>Sposta</button>}
           {menu && <button className="tocco" onClick={() => conAnnulla("Test tolto", dkey, () => setTestProgrammati(t => togliTest(t, dkey)))} style={{ ...pastiglia, color: ui.red }}>Togli</button>}
