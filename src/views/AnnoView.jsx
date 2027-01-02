@@ -1,74 +1,97 @@
-// ─── IL TUO ANNO, DA SFOGLIARE ────────────────────────────────────────────────
-// Una pagina per schermo, si scorre in su. L'ultima è un'immagine da mandare.
+// ─── IL TUO ANNO ──────────────────────────────────────────────────────────────
+// Una schermata sola: il bilanciere dei dodici mesi e i numeri dell'anno. I dettagli si
+// aprono toccando un riquadro; in fondo la stessa cosa diventa un'immagine da mandare.
 import { useMemo, useState } from "react";
 import { useAppContext } from "../store/AppContext.jsx";
 import { raccontaAnno, annoDaRaccontare } from "../lib/anno.js";
+import { dischiAnno, riquadriAnno, LARGO, ALTO, META } from "../lib/bilanciereAnno.js";
 import { sessionsToArray } from "../lib/progressStats.js";
 import { mandaImmagine } from "../lib/mandaImmagine.js";
 import { nomeEn } from "../lib/nomiEsercizi.js";
 import { virgola, primario, testo } from "../components/NutriBase.jsx";
+import { Foglio } from "../components/Foglio.jsx";
 import { IconClose } from "../components/icons.jsx";
 import { ui, tabularNums } from "../lib/tokens.js";
 
 const LIME = "#CFEF32";
 const volte = n => `${n} ${n === 1 ? "volta" : "volte"}`;
-const tonnellate = kg => (kg >= 10000 ? virgola(kg / 1000, 0) : virgola(kg / 1000, 1));
+const cifra = (fontSize, color) => ({ fontFamily: "var(--font-display)", fontSize, lineHeight: 1.05, fontWeight: 700, color, whiteSpace: "nowrap", ...tabularNums });
 
-function Pagina({ sopra, grande, sotto, children }) {
+function Bilanciere({ perMese }) {
   return (
-    <section style={{ height: "100%", scrollSnapAlign: "start", scrollSnapStop: "always", boxSizing: "border-box", padding: "72px 28px 56px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-      <div style={{ fontSize: 20, fontWeight: 600, color: ui.t2, letterSpacing: "-0.01em" }}>{sopra}</div>
-      <div style={{ fontFamily: "var(--font-display)", fontSize: "min(30vw, 128px)", lineHeight: 1.05, fontWeight: 700, color: LIME, overflowWrap: "anywhere", ...tabularNums }}>{grande}</div>
-      <div style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.4, color: ui.t1 }}>{sotto}</div>
-      {children}
-    </section>
+    <svg viewBox={`0 0 ${LARGO} ${ALTO}`} role="img" aria-label="Giorni di allenamento, mese per mese" style={{ width: "100%", display: "block", marginTop: 10 }}>
+      <rect x="0" y={META - 5} width={LARGO} height="10" rx="5" fill="#6B7178" />
+      {[6, LARGO - 18].map(x => <rect key={x} x={x} y={META - 14} width="12" height="28" rx="4" fill="#8B9199" />)}
+      {dischiAnno(perMese).map((d, i) => (
+        <g key={i}>
+          <rect x={d.x} y={d.y} width={d.w} height={d.h} rx="7" fill={d.colore} />
+          {d.n > 0 && <text x={d.x + d.w / 2} y={META + 4.5} textAnchor="middle" fontSize="13" fontWeight="700" fill="#0E0F10" letterSpacing="-0.5">{d.n}</text>}
+          <text x={d.x + d.w / 2} y={ALTO - 5} textAnchor="middle" fontSize="13" fontWeight="600" fill={d.meglio ? LIME : "#A3A9B1"}>{d.lettera}</text>
+        </g>
+      ))}
+    </svg>
   );
 }
+
 const Righe = ({ voci }) => (
-  <div style={{ marginTop: 28 }}>
-    {voci.filter(Boolean).map(([a, b]) => (
-      <div key={a} style={{ display: "flex", gap: 14, alignItems: "baseline", padding: "13px 0", borderTop: `1px solid ${ui.hairline}`, fontSize: 17 }}>
-        <span style={{ flex: 1, minWidth: 0, color: ui.t2 }}>{a}</span><span style={{ color: ui.t1, fontWeight: 650, textAlign: "right", ...tabularNums }}>{b}</span>
+  <div style={{ marginTop: 10 }}>
+    {voci.filter(Boolean).map(([a, b, sotto], i) => (
+      <div key={a} style={{ display: "flex", gap: 14, alignItems: "baseline", padding: "12px 0", borderTop: i ? `1px solid ${ui.hairline}` : "none", fontSize: 15 }}>
+        <span style={{ flex: 1, minWidth: 0, color: ui.t1 }}>{a}{sotto && <span style={{ display: "block", fontSize: 13, color: ui.t2, marginTop: 2 }}>{sotto}</span>}</span>
+        <span style={{ color: ui.t1, fontWeight: 650, textAlign: "right", ...tabularNums }}>{b}</span>
       </div>
     ))}
   </div>
 );
-function Mesi({ perMese }) {
-  const max = Math.max(...perMese, 1);
-  return (
-    <div role="img" aria-label="Allenamenti mese per mese" style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 5, alignItems: "end", marginTop: 32, textAlign: "center", fontSize: 13, color: ui.t2 }}>
-      {perMese.map((n, i) => <div key={i}><div style={{ height: Math.max(3, n / max * 120), borderRadius: 5, background: n === max ? LIME : "#4E5A17", marginBottom: 6 }} />{"GFMAMGLASOND"[i]}</div>)}
-    </div>
-  );
+
+// Cosa c'è dietro ogni numero: [titolo, righe]
+function dettaglio(id, r) {
+  const ore = m => (m >= 60 ? `${Math.round(m / 60)} ${Math.round(m / 60) === 1 ? "ora" : "ore"}` : `${Math.round(m)} min`);
+  if (id === "pesi") return ["Coi pesi", [["Allenamenti", r.pesi], ["Serie", virgola(r.serie, 0)], ["Chili sollevati", virgola(r.kg, 0)], r.preferito && ["Il più fatto", nomeEn(r.preferito.nome), volte(r.preferito.n)]]];
+  if (id === "forza") return ["Quanto sei salito", r.forza.length ? r.forza.map(f => [nomeEn(f.nome), `+${virgola(f.piu)} kg`, `massimale da ${virgola(f.meglio - f.piu)} a ${virgola(f.meglio)} kg`]) : [["Volte meglio di sempre", r.record]]];
+  if (id === "cardio") return ["Cardio", [...r.cardio.tipi.map(t => [t.label, ore(t.minuti), volte(t.sessioni)]), r.cardio.km >= 1 && ["Chilometri in tutto", virgola(r.cardio.km, 0)]]];
+  return ["In salita", [...r.salita.tipi.map(t => [t.label, `${virgola(t.dislivello, 0)} m`, volte(t.sessioni)]), ["Uscita con più salita", `${virgola(r.salita.top.metri, 0)} m`, r.salita.top.luogo], r.salita.paragone && ["In tutto", r.salita.paragone]]];
 }
 
-// L'immagine: disegnata a mano su un canvas, 1080 × 1350
+function Riquadro({ v, onTap }) {
+  const stile = { display: "flex", flexDirection: "column", justifyContent: "flex-start", width: "100%", minWidth: 0, minHeight: 68, boxSizing: "border-box", padding: "10px 14px", border: "none", borderRadius: 18, background: `linear-gradient(160deg, ${v.colore}2B, ${v.colore}0C)`, textAlign: "left", fontFamily: "inherit", position: "relative" };
+  const dentro = (
+    <>
+      <span style={{ display: "block", ...cifra(v.n.length > 8 ? 26 : 34, v.colore) }}>{v.n}</span>
+      <span style={{ display: "block", fontSize: 13, color: ui.t2, lineHeight: 1.3, marginTop: 1 }}>{v.t}</span>
+      {onTap && <span aria-hidden="true" style={{ position: "absolute", top: 10, right: 12, fontSize: 17, color: ui.t3 }}>›</span>}
+    </>
+  );
+  return onTap ? <button onClick={onTap} style={{ ...stile, cursor: "pointer" }}>{dentro}</button> : <div style={stile}>{dentro}</div>;
+}
+
+// L'immagine: lo stesso bilanciere su un canvas, 1080 × 1350
 function disegnaAnno(r, crea = () => document.createElement("canvas")) {
   const c = crea(); c.width = 1080; c.height = 1350;
-  const x = c.getContext("2d"), F = getComputedStyle(document.body).fontFamily || "sans-serif";
+  const x = c.getContext("2d"), F = getComputedStyle(document.body).fontFamily || "sans-serif", O = "Oswald, sans-serif";
   const scrivi = (t, px, py, dim, colore, { peso = 700, f = F, allinea = "left", max = 920 } = {}) => {
     x.fillStyle = colore; x.textAlign = allinea; x.font = `${peso} ${dim}px ${f}`; x.fillText(t, px, py, max);
   };
+  const tondo = (px, py, w, h, q, colore) => { x.fillStyle = colore; x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, q); else x.rect(px, py, w, h); x.fill(); };
   x.fillStyle = "#0B0C0D"; x.fillRect(0, 0, 1080, 1350);
-  x.fillStyle = LIME; x.fillRect(80, 92, 72, 12);
-  scrivi(`Il mio ${r.anno}`, 80, 190, 64, "#F2F3F5");
-  scrivi(String(r.giorni), 74, 460, 270, LIME, { f: "Oswald, sans-serif" });
-  scrivi("giorni di allenamento", 80, 530, 44, "#F2F3F5", { peso: 600 });
-  const max = Math.max(...r.perMese, 1);
-  r.perMese.forEach((n, i) => { const h = Math.max(6, n / max * 130); x.fillStyle = n === max ? LIME : "#4E5A17"; x.fillRect(80 + i * 78, 710 - h, 62, h); });
-  const voci = [
-    r.kg > 0 && [`${tonnellate(r.kg)} t`, "sollevate"],
-    r.cardio && (r.cardio.km >= 1 ? [`${virgola(r.cardio.km, 0)} km`, "di cardio"] : [`${r.cardio.ore} h`, "di cardio"]),
-    r.record > 0 && [String(r.record), r.record === 1 ? "record" : "record battuti"],
-    r.fila > 1 && [String(r.fila), "settimane di fila"],
-  ].filter(Boolean).slice(0, 4);
-  voci.forEach(([v, n], i) => {
-    const px = 80 + (i % 2) * 470, py = 870 + Math.floor(i / 2) * 175;
-    scrivi(v, px, py, 92, "#F2F3F5", { f: "Oswald, sans-serif", peso: 600, max: 430 });
-    scrivi(n, px, py + 48, 36, "#A3A9B1", { peso: 500, max: 430 });
+  scrivi(`Il mio ${r.anno}`, 80, 130, 52, "#F2F3F5");
+  scrivi(String(r.giorni), 74, 345, 210, LIME, { f: O });
+  const largo = x.measureText(String(r.giorni))?.width || 300;
+  scrivi(r.giorni === 1 ? "giorno di allenamento" : "giorni di allenamento", 74 + largo + 34, 345, 42, "#F2F3F5", { peso: 600, max: 900 - largo });
+  const S = 920 / LARGO, X = v => 80 + v * S, Y = v => 372 + v * S;
+  tondo(X(0), Y(META - 5), 920, 10 * S, 5 * S, "#6B7178");
+  for (const v of [6, LARGO - 18]) tondo(X(v), Y(META - 14), 12 * S, 28 * S, 4 * S, "#8B9199");
+  for (const d of dischiAnno(r.perMese)) {
+    tondo(X(d.x), Y(d.y), d.w * S, d.h * S, 7 * S, d.colore);
+    if (d.n) scrivi(String(d.n), X(d.x + d.w / 2), Y(META + 4.5), 34, "#0E0F10", { allinea: "center" });
+    scrivi(d.lettera, X(d.x + d.w / 2), Y(ALTO - 5), 34, d.meglio ? LIME : "#A3A9B1", { allinea: "center", peso: 600 });
+  }
+  riquadriAnno(r, { virgola }).slice(0, 4).forEach((v, i) => {
+    const px = 80 + (i % 2) * 468, py = 1112 + Math.floor(i / 2) * 128;
+    scrivi(v.n, px, py + 20, 66, v.colore, { f: O, max: 440 });
+    scrivi(v.t, px, py + 60, 30, "#A3A9B1", { peso: 500, max: 440 });
   });
-  if (r.preferito) scrivi(`Il più fatto: ${nomeEn(r.preferito.nome)}`, 80, 1235, 38, "#F2F3F5", { peso: 600 });
-  scrivi("S&C", 1000, 1290, 34, "#8B9199", { allinea: "right" });
+  scrivi("S&C", 1000, 130, 34, "#8B9199", { allinea: "right" });
   return c;
 }
 
@@ -82,56 +105,36 @@ export function AnnoView() {
   const oggi = todayKeyNow(), questo = Number(oggi.slice(0, 4));
   const [anno, setAnno] = useState(annoDaRaccontare(oggi) || questo);
   const [esito, setEsito] = useState(null);
+  const [su, setSu] = useState(null); // il riquadro aperto
   const sessArr = useMemo(() => sessionsToArray(sessions), [sessions]);
   const r = useMemo(() => raccontaAnno({ anno, sessArr, sessions, cardioLog, bwLog, profile, oggi }), [anno, sessArr, sessions, cardioLog, bwLog, profile, oggi]);
   const primo = Math.min(questo, ...[...Object.keys(sessions), ...Object.keys(cardioLog || {})].map(k => Number(k.slice(0, 4))).filter(n => n > 2000));
-  const freccia = (d, on) => <button onClick={() => { setAnno(anno + d); setEsito(null); }} disabled={!on} aria-label={d < 0 ? "Anno prima" : "Anno dopo"} style={{ width: 44, height: 44, border: "none", background: "transparent", color: ui.t1, fontSize: 26, fontFamily: "inherit", cursor: "pointer", opacity: on ? 1 : 0.2 }}>{d < 0 ? "‹" : "›"}</button>;
+  const freccia = (d, on) => <button onClick={() => { setAnno(anno + d); setEsito(null); }} disabled={!on} aria-label={d < 0 ? "Anno prima" : "Anno dopo"} style={{ width: 44, height: 44, padding: 0, border: "none", background: "transparent", color: ui.t2, fontSize: 26, fontFamily: "inherit", cursor: "pointer", opacity: on ? 1 : 0.25 }}>{d < 0 ? "‹" : "›"}</button>;
+  const aperto = su && r && dettaglio(su, r);
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 400, background: "#08090A", maxWidth: 480, margin: "0 auto" }}>
-      <div style={{ position: "absolute", top: "calc(8px + env(safe-area-inset-top, 0px))", left: 12, right: 12, zIndex: 1, display: "flex", alignItems: "center" }}>
-        {primo < questo ? <>{freccia(-1, anno > primo)}<span style={{ fontSize: 17, fontWeight: 700, color: ui.t1, ...tabularNums }}>{anno}</span>{freccia(1, anno < questo)}</> : <span style={{ paddingLeft: 16, fontSize: 17, fontWeight: 700, color: ui.t1 }}>{anno}</span>}
-        <button onClick={() => setView("dashboard")} aria-label="Chiudi" style={{ marginLeft: "auto", width: 44, height: 44, border: "none", background: "transparent", color: ui.t2, cursor: "pointer" }}><IconClose size={22} /></button>
+    <div style={{ position: "fixed", inset: 0, zIndex: 400, background: "#08090A", maxWidth: 480, margin: "0 auto", overflowY: "auto", boxSizing: "border-box", padding: "calc(6px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px))" }}>
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: ui.t1, ...tabularNums }}>Il tuo {anno}</h1>
+        {primo < questo && <span style={{ marginLeft: 4, whiteSpace: "nowrap" }}>{freccia(-1, anno > primo)}{freccia(1, anno < questo)}</span>}
+        <button onClick={() => setView("dashboard")} aria-label="Chiudi" style={{ marginLeft: "auto", marginRight: -10, width: 44, height: 44, padding: 0, display: "grid", placeItems: "center", border: "none", background: "transparent", color: ui.t2, cursor: "pointer" }}><IconClose size={22} /></button>
       </div>
-      <div key={anno} style={{ height: "100%", overflowY: "auto", scrollSnapType: "y mandatory", overscrollBehavior: "contain" }}>
-        {!r ? <Pagina sopra={`Nel ${anno}`} grande="0" sotto="Nessun allenamento segnato in quest'anno." /> : (
-          <>
-            <Pagina sopra={`Nel ${anno} ti sei allenato`} grande={r.giorni} sotto={r.giorni === 1 ? "giorno" : "giorni"}>
-              <Mesi perMese={r.perMese} />
-              <p style={{ ...testo, marginTop: 26, textAlign: "center" }}>Scorri verso l'alto</p>
-            </Pagina>
-            {r.kg > 0 && (
-              <Pagina sopra="Hai sollevato" grande={tonnellate(r.kg)} sotto={<>tonnellate{r.paragone ? `, il peso di ${r.paragone}` : ""}</>}>
-                <Righe voci={[["Allenamenti coi pesi", r.pesi], ["Serie", virgola(r.serie, 0)]]} />
-              </Pagina>
-            )}
-            {(r.forza.length > 0 || r.record > 0) && (
-              <Pagina sopra="Record battuti" grande={r.record} sotto={r.forza.length ? "Quanto sei salito, dalla prima volta dell'anno:" : "volte meglio di quanto avessi mai fatto"}>
-                {r.forza.length > 0 && <Righe voci={r.forza.map(f => [nomeEn(f.nome), `+${virgola(f.piu)} kg`])} />}
-              </Pagina>
-            )}
-            {r.cardio && (
-              <Pagina sopra="Cardio" grande={r.cardio.km >= 1 ? virgola(r.cardio.km, 0) : r.cardio.ore || "<1"} sotto={r.cardio.km >= 1 ? "chilometri" : "ore"}>
-                <Righe voci={[["Volte", r.cardio.sessioni], r.cardio.km >= 1 && ["Ore", r.cardio.ore || "meno di una"], ...r.cardio.tipi.map(t => [t.label, volte(t.sessioni)])]} />
-              </Pagina>
-            )}
-            {r.salita && (
-              <Pagina sopra="In salita hai fatto" grande={r.salita.metri.toLocaleString("it-IT")} sotto={<>metri di dislivello{r.salita.paragone ? `, ${r.salita.paragone}` : ""}</>}>
-                <Righe voci={[...r.salita.tipi.map(t => [t.label, `${volte(t.sessioni)}, ${t.dislivello.toLocaleString("it-IT")} m`]), [r.salita.top.luogo ? `Uscita con più salita: ${r.salita.top.luogo}` : "Uscita con più salita", `${r.salita.top.metri.toLocaleString("it-IT")} m`]]} />
-              </Pagina>
-            )}
-            <Pagina sopra="Il mese migliore" grande={r.mese.n} sotto={`${r.mese.n === 1 ? "giorno" : "giorni"} di allenamento a ${r.mese.nome}`}>
-              <Righe voci={[r.preferito && ["Esercizio più fatto", nomeEn(r.preferito.nome)], r.preferito && ["Quante volte", r.preferito.n], ["Il tuo giorno", r.giorno.nome], r.fila > 1 && ["Settimane di fila", r.fila]]} />
-            </Pagina>
-            <Pagina sopra={r.inCorso ? "E l'anno non è finito" : "Bel lavoro"} grande={anno} sotto="Mandalo a chi vuoi: è un'immagine coi numeri principali.">
-              <button onClick={async () => setEsito(await manda(r))} style={{ ...primario, marginTop: 28 }}>Condividi l'immagine</button>
-              {esito === "scaricata" && <p role="status" style={{ ...testo, marginTop: 12 }}>Salvata nei Download.</p>}
-              {esito === "errore" && <p role="status" style={{ ...testo, marginTop: 12, color: "#F0883E" }}>Non sono riuscito a creare l'immagine.</p>}
-              <button onClick={() => setView("dashboard")} style={{ ...primario, marginTop: 8, background: "#26282D", color: ui.t1, fontSize: 15, fontWeight: 600 }}>Torna a Progressi</button>
-            </Pagina>
-          </>
-        )}
-      </div>
+      {!r ? <p style={{ ...testo, padding: "30vh 0", textAlign: "center" }}>Nessun allenamento segnato nel {anno}.</p> : (
+        <>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+            <span style={cifra(84, LIME)}>{r.giorni}</span>
+            <span style={{ fontSize: 17, fontWeight: 600, color: ui.t1, lineHeight: 1.25 }}>{r.giorni === 1 ? "giorno" : "giorni"} di allenamento{r.inCorso ? " finora" : ""}</span>
+          </div>
+          <Bilanciere perMese={r.perMese} />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginTop: 12 }}>
+            {riquadriAnno(r, { virgola }).map(v => <Riquadro key={v.t} v={v} onTap={v.id ? () => setSu(v.id) : null} />)}
+          </div>
+          <button onClick={async () => setEsito(await manda(r))} style={{ ...primario, minHeight: 48, fontSize: 15, marginTop: 14 }}>Condividi l'immagine</button>
+          {esito === "scaricata" && <p role="status" style={{ ...testo, fontSize: 13, marginTop: 10, textAlign: "center" }}>Salvata nei Download.</p>}
+          {esito === "errore" && <p role="status" style={{ ...testo, fontSize: 13, marginTop: 10, textAlign: "center", color: "#F0883E" }}>Non sono riuscito a creare l'immagine.</p>}
+        </>
+      )}
+      {aperto && <Foglio titolo={aperto[0]} onClose={() => setSu(null)}><Righe voci={aperto[1]} /></Foglio>}
     </div>
   );
 }

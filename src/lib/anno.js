@@ -16,7 +16,7 @@ export function annoDaRaccontare(oggi) {
   return m === 12 ? a : m === 1 ? a - 1 : null;
 }
 
-const PARAGONI = [[180000, "balenottere azzurre"], [6000, "elefanti"], [1300, "automobili"], [80, "persone"]];
+const PARAGONI = [[6000, "elefanti"], [1300, "automobili"], [80, "persone"]];
 export function paragone(kg) {
   for (const [peso, nome] of PARAGONI) if (kg / peso >= 2) return `circa ${Math.round(kg / peso)} ${nome}`;
   return null;

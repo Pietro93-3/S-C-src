@@ -4,6 +4,7 @@ import App from './App.jsx';
 import { vaiA } from './testUtils/naviga.js';
 import { pacchettoSeduta, pacchettoCircuito, creaLink, leggiLink, apriPacchetto, mandaLink } from './lib/condividi.js';
 import { puntoTraguardo, passoAlGiorno, stimaCorsa } from './lib/traguardi.js';
+import { dischiAnno, riquadriAnno } from './lib/bilanciereAnno.js';
 import { raccontaAnno, annoDaRaccontare, paragone } from './lib/anno.js';
 import { fraseEsercizi, fraseFase, fraseSerie, esercizioTabata, durataAVoce, pezzoNome } from './lib/voceGuida.js';
 import { dici, impostaVoceGuida } from './lib/suonoTimer.js';
@@ -151,7 +152,20 @@ it("nell'app: creo un traguardo, lo cambio, lo elimino; e l'anno si apre e si ch
   fireEvent.click(screen.getByLabelText(/^Modifica traguardo/)); fireEvent.click(screen.getByText('Elimina traguardo'));
   expect(ls('pb_traguardi')).toEqual([]);
   fireEvent.click(screen.getByText(/^Il tuo (anno|\d{4})$/));
-  expect(screen.getByText(/ti sei allenato/)).toBeTruthy();
+  expect(screen.getByText(/di allenamento/)).toBeTruthy();
+  fireEvent.click(screen.getByText('record battuti'));                       // i dettagli stanno dietro il riquadro
+  expect(screen.getByRole('dialog').textContent).toMatch(/Bench press.*massimale da 99 a 1/);
   await act(async () => { fireEvent.click(screen.getByLabelText('Chiudi')); });
   expect(screen.getByRole('tab', { name: 'Forza' })).toBeTruthy();
+});
+
+it('il bilanciere: il mese migliore è il più alto, i mesi vuoti restano sottili, i riquadri sono pari', () => {
+  const d = dischiAnno([0, 5, 20, 10, 20, 0, 0, 0, 0, 0, 0, 1]);
+  expect(d.map(x => x.meglio).indexOf(true)).toBe(2);
+  expect(d.filter(x => x.meglio)).toHaveLength(1);
+  expect(d[2].h).toBeGreaterThan(d[3].h); expect(d[11].h).toBeGreaterThan(d[0].h); expect(d[0].spento).toBe(true);
+  const r = { kg: 0, forza: [], record: 0, cardio: null, salita: null, mese: { nome: 'marzo' }, fila: 1, giorno: { nome: 'lunedì' } };
+  const virgola = n => String(Math.round(n));
+  expect(riquadriAnno(r, { virgola }).map(v => v.n)).toEqual(['Marzo', 'Lunedì']);
+  expect(riquadriAnno({ ...r, kg: 12000, paragone: 'circa 2 elefanti' }, { virgola })).toHaveLength(2);
 });
