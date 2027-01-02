@@ -46,6 +46,7 @@ describe('Test dei massimali in programma', () => {
   it('si toglie con Annulla', () => {
     localStorage.setItem('pb_test_programmati', JSON.stringify({ [O]: ['Squat'] }));
     render(<App />);
+    fireEvent.click(screen.getByLabelText('Sposta o togli il test'));
     fireEvent.click(screen.getByText('Togli'));
     expect(ls('pb_test_programmati')).toEqual({});
     fireEvent.click(screen.getByText('Annulla'));
