@@ -13,7 +13,7 @@ import { SwipeGiorni } from "./SwipeGiorni.jsx";
 import { RiepilogoMicro } from "./NutriMicro.jsx";
 import { AddFoodModal, EditQtaModal, RiepilogoVeloce } from "./NutriModali.jsx";
 import { MACRO, card, field, lbl, primario, testo, virgola } from "./NutriBase.jsx";
-import { PASTI_DEFAULT, pastiSoliti, eDigiuno, totaliVoci, qtaScalabile, shiftKey, r0 } from "../lib/nutrizione.js";
+import { PASTI_DEFAULT, pastiSoliti, eDigiuno, totaliVoci, qtaScalabile, qtaLeggibile, shiftKey, r0 } from "../lib/nutrizione.js";
 import { totaliMicro } from "../lib/micronutrienti.js";
 import { kcalPerPastoVuoto, pastoDellOra } from "../lib/verdettoPeso.js";
 import { pastiglia } from "../lib/stiliSetup.js";
@@ -121,7 +121,7 @@ function Pasto({ nome, voci, stimate, onAggiungi, onQta, onTogli }) {
                   style={{ flex: 1, minWidth: 0, minHeight: 56, display: "flex", alignItems: "center", gap: 10, border: "none", background: "transparent", padding: "6px 0", textAlign: "left", cursor: scala ? "pointer" : "default", fontFamily: "inherit" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15, color: ui.t1 }}>{v.nome}</span>
-                    {v.qta && <span style={{ fontSize: 15, color: scala ? ui.accent : ui.t2 }}>{v.qta}</span>}
+                    {v.qta && <span style={{ fontSize: 15, color: scala ? ui.accent : ui.t2 }}>{qtaLeggibile(v.qta)}</span>}
                   </span>
                   <span style={{ fontSize: 15, color: ui.t2, fontVariantNumeric: "tabular-nums" }}>{r0(v.kcal)}</span>
                 </button>

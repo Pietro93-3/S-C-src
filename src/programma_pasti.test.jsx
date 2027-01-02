@@ -79,7 +79,7 @@ it('un cibo si corregge: calorie da adesso, nome anche nel diario', () => {
   expect(ls('pb_my_foods')).toEqual([{ id: 'm', nome: 'Petto di pollo', qta: '100 g', kcal: 165, carb: 0, prot: 31, gras: 3.6 }]);
   expect(ls('pb_food_log')['2026-12-26'][0]).toMatchObject({ nome: 'Petto di pollo', kcal: 3300 });
   fireEvent.click(screen.getByLabelText('Modifica Petto di pollo'));
-  fireEvent.click(screen.getByText('Elimina dai tuoi cibi'));
+  fireEvent.click(screen.getByLabelText('Elimina dai tuoi cibi'));
   fireEvent.click(screen.getByText('Togli'));
   expect(ls('pb_my_foods')).toEqual([]);
 });

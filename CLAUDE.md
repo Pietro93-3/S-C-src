@@ -232,6 +232,7 @@ src/
 - **Quanto si consuma viene da `stimaAdattiva` e basta**, calcolata una volta in `NutritionView`. Prima di toccarne i
   parametri: `node docs/nutrizione-adattiva/coorti.mjs` (tre anni simulati; accetta la cartella di un'altra versione per
   confrontarle). Il minimo di calorie è `pavimentoCalorico()`, mai kcal/kg da sole. Con una fase scelta la direzione è sua.
+- **Quantità senza unità**: "50" si legge "50 g" e "1" "1 pezzo" con `qtaLeggibile()`, solo a schermo; nei dati resta com'è scritta. I campi di un cibo sono un componente solo (`CampiCibo.jsx`), per crearlo e per correggerlo.
 - **Giorno vuoto ≠ digiuno**: `kcalGiorno()` dà null se non è segnato e 0 se c'è una voce `digiuno`. Non usare `kcal > 0` per
   sapere se un giorno è compilato.
 - **Digiuno e obiettivo** (`lib/digiuno.js`): le calorie di un digiuno vanno nei sei giorni dopo. L'obiettivo di un giorno è

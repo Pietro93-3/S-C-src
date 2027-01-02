@@ -270,6 +270,15 @@ export function numeroQta(testo) {
   return m ? Number(m[0]) : 0;
 }
 
+// "50" da solo non dice 50 di cosa. Solo a schermo: da 10 in su sono grammi, sotto sono
+// pezzi; quello che l'utente ha scritto resta com'è nei dati, e lì non si tocca.
+export function qtaLeggibile(testo) {
+  const s = String(testo ?? "").trim();
+  if (!/^\d+([.,]\d+)?$/.test(s)) return s;
+  const n = Number(s.replace(",", "."));
+  return n >= 10 ? `${s} g` : `${s} ${n === 1 ? "pezzo" : "pezzi"}`;
+}
+
 // Unità/testo che segue il numero ("150 g" → "g", "2 fette" → "fette").
 export function unitaQta(testo) {
   const s = String(testo ?? "").trim();

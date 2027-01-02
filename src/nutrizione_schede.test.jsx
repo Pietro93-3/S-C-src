@@ -80,9 +80,9 @@ describe('Oggi', () => {
     apri();
     premi(/^Aggiungi cibo$/);
     const campo = ph => document.body.querySelector(`input[placeholder="${ph}"]`);
-    fireEvent.change(campo('Petto di pollo'), { target: { value: 'Ricotta' } });
-    fireEvent.change(campo('165'), { target: { value: '150' } });
-    fireEvent.change(campo('3,6'), { target: { value: '10,5' } });
+    fireEvent.change(campo('es. petto di pollo'), { target: { value: 'Ricotta' } });
+    fireEvent.change(document.body.querySelector('[aria-label="Calorie"]'), { target: { value: '150' } });
+    fireEvent.change(document.body.querySelector('[aria-label="Grassi (g)"]'), { target: { value: '10,5' } });
     premi(/^Aggiungi 150 kcal$/);
     expect(Object.values(leggi('pb_food_log'))[0][0]).toMatchObject({ nome: 'Ricotta', kcal: 150, gras: 10.5 });
     expect(leggi('pb_my_foods')[0].nome).toBe('Ricotta');
